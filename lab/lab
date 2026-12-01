@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Akhara lab: real engine matches through akhara, recorded for the UI's visual tests.
+#   bash lab/lab list | run <suite|all> [--only=a,b] [--jobs=N] | validate
+set -euo pipefail
+LAB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export AKHARA_LAB_DIR="$LAB_ROOT"
+cd "$LAB_ROOT"
+[[ -f .dart_tool/package_config.json ]] || dart pub get --offline >/dev/null
+exec dart run bin/lab_runner.dart "$@"

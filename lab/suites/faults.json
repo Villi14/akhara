@@ -1,0 +1,28 @@
+{
+  "name": "faults",
+  "description": "What the UI shows when things go wrong: an engine that crashes mid-game, one that cannot start, a tournament stopped from the UI.",
+  "scenarios": [
+    {
+      "id": "engine_failure",
+      "description": "Maharajah against Akhara's test engine, which plays random legal moves and exits at its 4th move.",
+      "engines": [{"engine": "maharajah"}, {"engine": "fake", "name": "Crashing engine", "args": ["--mode", "random", "--crash-at", "4"]}],
+      "args": ["--tc", "1+0.05"],
+      "expect": {"allEndIn": ["engine_failure"]}
+    },
+    {
+      "id": "start_failure",
+      "description": "The second engine's command does not exist: akhara reports it and plays nothing.",
+      "engines": [{"engine": "maharajah"}, {"engine": "missing"}],
+      "args": ["--tc", "1+0.05"],
+      "expect": {"events": ["error"], "exitCode": 1}
+    },
+    {
+      "id": "cancelled",
+      "description": "Maharajah against Fairy-Stockfish, stopped (a \"stop\" line, as the UI's Stop button sends) after 10 plies.",
+      "engines": [{"engine": "maharajah"}, {"engine": "fsf"}],
+      "args": ["--tc", "10+0.1", "--rounds", "2"],
+      "stopAfterPlies": 10,
+      "expect": {"events": ["game_cancelled"], "cancelled": true}
+    }
+  ]
+}

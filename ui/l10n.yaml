@@ -1,0 +1,9 @@
+arb-dir: l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n
+untranslated-messages-file: untranslated_report.txt
+# Flutter 3.50 gen-l10n still emits the deprecated flutter_localizations
+# Global{Material,Cupertino}Localizations; main.dart uses the material_ui /
+# cupertino_ui ones. Drop this header when gen-l10n catches up.
+header: "// ignore_for_file: deprecated_member_use"

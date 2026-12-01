@@ -1,0 +1,2 @@
+{"event":"lab","suite":"faults","scenario":"start_failure","description":"The second engine's command does not exist: akhara reports it and plays nothing.","engines":["Maharajah","Missing engine"],"arguments":["--json","--engine","name=Maharajah","cmd=$MAHARAJAH","--engine","name=Missing engine","cmd=$LAB/build/no-such-engine","--tc","1+0.05"],"exit_code":1}
+{"event":"error","message":"Missing engine: cannot start '$LAB/build/no-such-engine': No such file or directory"}

@@ -1,0 +1,10 @@
+name: akhara_lab
+description: Akhara lab — real engine matches through the akhara binary, recorded for the UI's visual tests.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+executables:
+  lab_runner:

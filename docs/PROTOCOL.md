@@ -1,0 +1,48 @@
+# akhara --json: the UI line protocol
+
+The UI runs the `akhara` binary as a child process and reads one JSON object per line from
+its stdout (UTF-8, flushed per line). Human-readable errors also go to stderr. Every
+object has `"event"`. Fields may be added later; readers ignore unknown ones.
+
+## Probe an engine
+
+`akhara --probe cmd=COMMAND [dir=DIR] [option.NAME=VALUE ...] --json` → one line, exit 0:
+
+```json
+{"event":"engine","name":"Fairy-Stockfish 250726","author":"Fabian Fichter","options":[
+  {"name":"Hash","type":"spin","default":"16","min":1,"max":33554432},
+  {"name":"Use NNUE","type":"check","default":"true"},
+  {"name":"UCI_Variant","type":"combo","default":"chess","vars":["3check","..."]},
+  {"name":"Clear Hash","type":"button","default":""}]}
+```
+
+`default` is always a string (`"<empty>"` reads as `""`; a string option's default runs to
+the end of the line). `min`/`max` only for spin, `vars` only for combo. Options given with
+`option.` are set before `isready` (needed when e.g. `VariantPath` changes the
+`UCI_Variant` list). On failure: `{"event":"error","message":"..."}`, exit 1.
+
+## Tournament
+
+`akhara --json --engine ... [any tournament option]`. Stdin: a line `stop`, or stdin
+closing, cancels (no new games; running games stop before their next move and count
+nowhere). Events in order:
+
+| event | fields |
+| --- | --- |
+| `seed` | `seed` (only with `order=random`, before anything else) |
+| `tournament_started` | `schedule`: `[{game, round, white, black, fen}]` (`white`/`black` index the `--engine` list) |
+| `game_started` | `game`, `round` (string), `white`, `black` (names), `fen`, `white_tc`, `black_tc` (`"10+0.1"`), `white_clock_ms`, `black_clock_ms` |
+| `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move, Akhara FEN), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
+| `game_finished` | `game`, `result` (`1-0`, `0-1`, `1/2-1/2`), `termination` (code below), `reason` (text), `detail`, `pgn` (the game as written to `--pgnout`) |
+| `game_cancelled` | `game` |
+| `standings` | `after_game`, `standings`: `[{name, wins, draws, losses, points, elo, margin, los}]` in `--engine` order; `elo`/`margin` may be `null` |
+| `sprt` | `llr`, `lower`, `upper`, `decision` (`"H0"`, `"H1"` or `null`) |
+| `tournament_finished` | `cancelled`, `standings` |
+| `error` | `message` (bad arguments: exit 2; an engine that cannot start, or any other failure: exit 1) |
+
+Termination codes: `checkmate`, `stalemate`, `repetition`, `fifty_moves`,
+`insufficient_material`, `adjudicated_draw`, `adjudicated_resign`, `max_moves`,
+`illegal_move`, `time_forfeit`, `engine_failure`.
+
+With `--concurrency` > 1 the events of different games interleave; `game` tells them
+apart. Numbers with a fraction are written with two decimals.

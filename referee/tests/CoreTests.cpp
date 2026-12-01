@@ -1,0 +1,845 @@
+// Tournament core: engine processes, games, adjudication, SAN/PGN, schedule, Elo, CLI.
+// End-to-end tests play the fake UCI engine (tests/fake_engine).
+
+#include "../headers/Cli.h"
+#include "../headers/Engine.h"
+#include "../headers/Game.h"
+#include "../headers/Json.h"
+#include "../headers/Tournament.h"
+#include "gtest/gtest.h"
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using namespace akhara;
+
+namespace {
+
+EngineConfig fake(const std::string& name, const std::string& args = "") {
+  EngineConfig config;
+  config.name = name;
+  config.command = std::string("\"") + AKHARA_FAKE_ENGINE + "\" --name " + name + (args.empty() ? "" : " " + args);
+  return config;
+}
+
+GameConfig quick_game(const int max_moves = 0) {
+  GameConfig config;
+  config.tc = { 5000, 50 };
+  config.adjudication.max_moves = max_moves;
+  return config;
+}
+
+std::string temp_path(const std::string& name) {
+  const auto path = std::filesystem::temp_directory_path() / ("akhara_test_" + name);
+  std::filesystem::remove(path);
+  return path.string();
+}
+
+std::vector<std::string> lines_of(const std::string& path) {
+  std::ifstream in(path);
+  std::vector<std::string> lines;
+  for(std::string line; std::getline(in, line);) lines.push_back(line);
+  return lines;
+}
+
+std::string san_of(const std::string& fen, const std::string& uci) {
+  maharajah::Board board;
+  EXPECT_TRUE(board.parse_fen(fen).has_value()) << fen;
+  const int move = board.parse_move(uci);
+  EXPECT_NE(move, 0) << uci;
+  return to_san(board, move);
+}
+
+}  // namespace
+
+// --- engine process -------------------------------------------------------------------
+
+TEST(core_engine, split_command_handles_quotes_and_escapes) {
+  EXPECT_EQ(split_command("./fsf  --a \"b c\" d\\ e"), (std::vector<std::string>{ "./fsf", "--a", "b c", "d e" }));
+  EXPECT_THROW(split_command("\"open"), std::invalid_argument);
+  // a backslash before any other character is part of the word: Windows paths as typed
+  EXPECT_EQ(split_command("C:\\engines\\fsf.exe --x"), (std::vector<std::string>{ "C:\\engines\\fsf.exe", "--x" }));
+  EXPECT_EQ(split_command("\"C:\\\\My Engines\\\\fsf.exe\" a\\\"b"),
+            (std::vector<std::string>{ "C:\\My Engines\\fsf.exe", "a\"b" }));
+}
+
+TEST(core_engine, parse_info_score_reads_cp_and_mate) {
+  EXPECT_EQ(parse_info_score("info depth 3 score cp -42 nodes 5")->cp, -42);
+  EXPECT_EQ(parse_info_score("info depth 9 score mate 3 pv e2e4")->cp, Score::mate_score - 3);
+  EXPECT_TRUE(parse_info_score("info score mate -2")->mate);
+  EXPECT_EQ(parse_info_score("info score mate -2")->cp, -Score::mate_score + 2);
+  EXPECT_FALSE(parse_info_score("info depth 3 nodes 5").has_value());
+  EXPECT_FALSE(parse_info_score("bestmove e2e4").has_value());
+}
+
+TEST(core_engine, handshake_sends_options_in_order_and_reads_id_name) {
+  const auto log = temp_path("handshake.log");
+  auto config = fake("Alpha", "--log " + log);
+  config.options = { { "Hash", "64" }, { "UCI_Variant", "akhara17" } };
+  Engine engine(config);
+  engine.start();
+  EXPECT_EQ(engine.id_name(), "Alpha");
+  engine.stop();
+  const auto lines = lines_of(log);
+  ASSERT_GE(lines.size(), 4u);
+  EXPECT_EQ(lines[0], "uci");
+  EXPECT_EQ(lines[1], "setoption name Hash value 64");
+  EXPECT_EQ(lines[2], "setoption name UCI_Variant value akhara17");
+  EXPECT_EQ(lines[3], "isready");
+}
+
+TEST(core_engine, parse_option_line_reads_every_type) {
+  const auto spin = parse_option_line("option name Hash type spin default 16 min 1 max 33554432");
+  ASSERT_TRUE(spin.has_value());
+  EXPECT_EQ(*spin, (EngineOption{ "Hash", "spin", "16", 1, 33554432, { } }));
+  // names with spaces, a combo's choices
+  EXPECT_EQ(*parse_option_line("option name Use NNUE type check default true"), (EngineOption{ "Use NNUE", "check", "true", { }, { }, { } }));
+  EXPECT_EQ(parse_option_line("option name UCI_Variant type combo default chess var 3check var akhara17")->vars,
+            (std::vector<std::string>{ "3check", "akhara17" }));
+  // a string default runs to the end of the line, keywords included; "<empty>" is empty
+  EXPECT_EQ(parse_option_line("option name Path type string default a var b min c")->default_value, "a var b min c");
+  EXPECT_EQ(parse_option_line("option name EvalFile type string default <empty>")->default_value, "");
+  EXPECT_EQ(parse_option_line("option name Debug Log File type string default")->default_value, "");
+  EXPECT_EQ(parse_option_line("option name Clear Hash type button")->type, "button");
+  EXPECT_FALSE(parse_option_line("option name NoType").has_value());
+  EXPECT_FALSE(parse_option_line("id name Foo").has_value());
+}
+
+TEST(core_engine, handshake_collects_author_and_options) {
+  Engine engine(fake("Alpha"));
+  engine.start();
+  EXPECT_EQ(engine.id_author(), "Akhara tests");
+  ASSERT_EQ(engine.options().size(), 4u);
+  EXPECT_EQ(engine.options()[1].name, "Use NNUE");
+  EXPECT_EQ(engine.options()[2].vars, (std::vector<std::string>{ "Solid", "Normal" }));
+  EXPECT_EQ(engine.options()[3].default_value, "my net.nnue");
+  // a restart does not list them twice
+  engine.stop();
+  engine.start();
+  EXPECT_EQ(engine.options().size(), 4u);
+}
+
+TEST(core_engine, missing_executable_fails_to_start_with_the_reason) {
+  EngineConfig config{ .name = "Ghost", .command = "/nonexistent/akhara-engine" };
+  Engine engine(config);
+  try {
+    engine.start();
+    FAIL() << "started a missing engine";
+  } catch(const EngineError& e) {
+    EXPECT_EQ(e.kind(), EngineError::Kind::start_failed);
+#ifdef _WIN32
+    EXPECT_NE(std::string(e.what()).find("cannot find"), std::string::npos) << e.what();
+#else
+    EXPECT_NE(std::string(e.what()).find("No such file"), std::string::npos) << e.what();
+#endif
+  }
+}
+
+TEST(core_engine, silent_engine_times_out_at_handshake) {
+  Engine engine(fake("Mute", "--no-uciok"));
+  EXPECT_THROW(engine.start(300), EngineError);
+  EXPECT_FALSE(engine.running());
+}
+
+// Regression: the first slice sent "position fen <current position> moves <all moves>",
+// applying every move twice. Each position command must be the start FEN plus the moves.
+TEST(core_game, position_command_is_start_fen_plus_moves) {
+  const auto log = temp_path("position.log");
+  auto config = quick_game(2);
+  const auto record = play_game(fake("W", "--script e2e4,g1f3 --log " + log), fake("B", "--script e7e5,b8c6"), config);
+  ASSERT_EQ(record.uci_moves.size(), 4u);
+  std::vector<std::string> positions;
+  for(const auto& line : lines_of(log))
+    if(line.rfind("position", 0) == 0) positions.push_back(line);
+  ASSERT_EQ(positions.size(), 2u);
+  const std::string start = "position fen " + std::string(maharajah::Fen::start_position);
+  EXPECT_EQ(positions[0], start);
+  EXPECT_EQ(positions[1], start + " moves e2e4 e7e5");
+}
+
+// --- game results ---------------------------------------------------------------------
+
+TEST(core_game, fools_mate_is_a_black_win_by_checkmate) {
+  const auto record = play_game(fake("W", "--script f2f3,g2g4"), fake("B", "--script e7e5,d8h4"), quick_game());
+  EXPECT_EQ(record.outcome, Outcome::black_wins);
+  EXPECT_EQ(record.termination, Termination::checkmate);
+  EXPECT_EQ(record.san_moves, (std::vector<std::string>{ "f3", "e5", "g4", "Qh4#" }));
+}
+
+TEST(core_game, stalemate_is_a_draw) {
+  // after Kc6-c7 the black king on a8 is not in check and a7, b7, b8 are all covered
+  auto config = quick_game();
+  config.start_fen = "k7/8/1QK5/8/8/8/8/8 w - - 0 1";
+  const auto record = play_game(fake("W", "--script c6c7"), fake("B"), config);
+  EXPECT_EQ(record.termination, Termination::stalemate);
+  EXPECT_EQ(record.outcome, Outcome::draw);
+}
+
+TEST(core_game, threefold_repetition_is_a_draw) {
+  const auto record = play_game(fake("W", "--script g1f3,f3g1,g1f3,f3g1"), fake("B", "--script g8f6,f6g8,g8f6,f6g8"), quick_game());
+  EXPECT_EQ(record.termination, Termination::repetition);
+  EXPECT_EQ(record.outcome, Outcome::draw);
+  EXPECT_EQ(record.uci_moves.size(), 8u);
+}
+
+TEST(core_game, illegal_move_loses) {
+  const auto record = play_game(fake("W", "--script e2e4"), fake("B", "--illegal-at 1"), quick_game());
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+  EXPECT_EQ(record.termination, Termination::illegal_move);
+  EXPECT_EQ(record.detail, "a1a1");
+}
+
+TEST(core_game, crash_loses) {
+  const auto record = play_game(fake("W", "--crash-at 2"), fake("B"), quick_game());
+  EXPECT_EQ(record.outcome, Outcome::black_wins);
+  EXPECT_EQ(record.termination, Termination::engine_failure);
+  EXPECT_EQ(record.uci_moves.size(), 2u);
+}
+
+TEST(core_game, engine_that_cannot_start_loses) {
+  const auto record = play_game(fake("W"), EngineConfig{ .name = "Ghost", .command = "/nonexistent/engine" }, quick_game());
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+  EXPECT_EQ(record.termination, Termination::engine_failure);
+}
+
+TEST(core_game, hanging_engine_loses_on_time) {
+  auto config = quick_game();
+  config.tc = { 300, 0 };
+  const auto started = std::chrono::steady_clock::now();
+  const auto record = play_game(fake("W", "--hang-at 1"), fake("B"), config);
+  EXPECT_EQ(record.outcome, Outcome::black_wins);
+  EXPECT_EQ(record.termination, Termination::time_forfeit);
+  EXPECT_LT(std::chrono::steady_clock::now() - started, std::chrono::seconds(3));
+}
+
+TEST(core_game, slow_engine_loses_on_time_and_margin_saves_it) {
+  auto config = quick_game(1);
+  config.tc = { 100, 0 };
+  EXPECT_EQ(play_game(fake("W", "--sleep 250"), fake("B"), config).termination, Termination::time_forfeit);
+  config.time_margin_ms = 2000;
+  EXPECT_EQ(play_game(fake("W", "--sleep 250"), fake("B"), config).termination, Termination::max_moves);
+}
+
+TEST(core_game, max_moves_counts_full_moves) {
+  const auto record = play_game(fake("W"), fake("B"), quick_game(3));
+  EXPECT_EQ(record.termination, Termination::max_moves);
+  EXPECT_EQ(record.uci_moves.size(), 6u);
+}
+
+TEST(core_game, resign_adjudication_after_consecutive_losing_scores) {
+  auto config = quick_game(50);
+  config.adjudication.resign_move_count = 3;
+  config.adjudication.resign_score = 500;
+  const auto record = play_game(fake("W", "--score 10"), fake("B", "--score -600"), config);
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+  EXPECT_EQ(record.termination, Termination::adjudicated_resign);
+  EXPECT_EQ(record.uci_moves.size(), 6u);
+}
+
+TEST(core_game, being_mated_counts_as_a_losing_score) {
+  auto config = quick_game(50);
+  config.adjudication.resign_move_count = 1;
+  config.adjudication.resign_score = 1000;
+  const auto record = play_game(fake("W", "--mate -5"), fake("B"), config);
+  EXPECT_EQ(record.outcome, Outcome::black_wins);
+  EXPECT_EQ(record.termination, Termination::adjudicated_resign);
+}
+
+TEST(core_game, draw_adjudication_waits_for_move_number_and_both_sides) {
+  auto config = quick_game(50);
+  config.adjudication.draw_move_number = 5;
+  config.adjudication.draw_move_count = 2;
+  config.adjudication.draw_score = 10;
+  const auto record = play_game(fake("W", "--score 5"), fake("B", "--score -3"), config);
+  EXPECT_EQ(record.termination, Termination::adjudicated_draw);
+  // moves 5 and 6 of both sides count: 12 plies
+  EXPECT_EQ(record.uci_moves.size(), 12u);
+
+  // one side out of the window keeps the game going
+  const auto open = play_game(fake("W", "--score 5"), fake("B", "--score 80"), config);
+  EXPECT_EQ(open.termination, Termination::max_moves);
+}
+
+TEST(core_game, fifty_move_rule_only_in_orthodox_positions) {
+  auto config = quick_game();
+  config.start_fen = "4k3/8/8/8/8/8/R7/4K3 w - - 99 80";
+  const auto record = play_game(fake("W", "--script a2a3"), fake("B"), config);
+  EXPECT_EQ(record.termination, Termination::fifty_moves);
+
+  // the same with a white archbishop: no fifty-move rule, so the move limit ends it
+  config.start_fen = "4k3/8/8/8/8/8/A7/4K3 w - - 99 80";
+  config.adjudication.max_moves = 1;
+  EXPECT_EQ(play_game(fake("W"), fake("B"), config).termination, Termination::max_moves);
+}
+
+TEST(core_game, observer_sees_every_move_with_score_and_clocks) {
+  struct Recorder : GameObserver {
+    int started{ }, finished{ };
+    std::vector<MoveEvent> moves;
+    void game_started(const GameRecord&) override { ++started; }
+    void move_played(const GameRecord&, const MoveEvent& move) override { moves.push_back(move); }
+    void game_finished(const GameRecord&) override { ++finished; }
+  } recorder;
+  play_game(fake("W", "--score 25"), fake("B"), quick_game(2), &recorder);
+  EXPECT_EQ(recorder.started, 1);
+  EXPECT_EQ(recorder.finished, 1);
+  ASSERT_EQ(recorder.moves.size(), 4u);
+  EXPECT_EQ(recorder.moves[0].ply, 1);
+  ASSERT_TRUE(recorder.moves[0].score.has_value());
+  EXPECT_EQ(recorder.moves[0].score->cp, 25);
+  EXPECT_FALSE(recorder.moves[1].score.has_value());
+  EXPECT_GT(recorder.moves[0].white_clock_ms, 0);
+  EXPECT_LE(recorder.moves[0].white_clock_ms, 5050);
+}
+
+TEST(core_game, move_events_carry_the_position_after_the_move) {
+  struct Recorder : GameObserver {
+    std::vector<std::string> fens;
+    void move_played(const GameRecord&, const MoveEvent& move) override { fens.push_back(move.fen); }
+  } recorder;
+  play_game(fake("W", "--script e2e4,g1f3"), fake("B", "--script e7e5"), quick_game(2), &recorder);
+  ASSERT_GE(recorder.fens.size(), 3u);
+  EXPECT_EQ(recorder.fens[0].rfind("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1", 0), 0u) << recorder.fens[0];
+  EXPECT_EQ(recorder.fens[1].rfind("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2", 0), 0u) << recorder.fens[1];
+  EXPECT_EQ(recorder.fens[2].rfind("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2", 0), 0u) << recorder.fens[2];
+}
+
+TEST(core_game, cancel_stops_a_game_before_the_next_move) {
+  std::atomic<bool> cancel{ false };
+  struct Recorder : GameObserver {
+    std::atomic<bool>* cancel{ };
+    int moves{ }, finished{ }, cancelled{ };
+    void move_played(const GameRecord&, const MoveEvent&) override {
+      if(++moves == 3) *cancel = true;
+    }
+    void game_finished(const GameRecord&) override { ++finished; }
+    void game_cancelled(const GameRecord& record) override { cancelled += record.uci_moves.size() == 3; }
+  } recorder;
+  recorder.cancel = &cancel;
+  auto config = quick_game();
+  config.cancel = &cancel;
+  EXPECT_THROW(play_game(fake("W"), fake("B"), config, &recorder), GameCancelled);
+  EXPECT_EQ(recorder.moves, 3);
+  EXPECT_EQ(recorder.finished, 0);
+  EXPECT_EQ(recorder.cancelled, 1);
+}
+
+TEST(core_game, each_side_plays_its_own_time_control) {
+  const auto log = temp_path("own_tc.log");
+  auto white = fake("W", "--log " + log);
+  white.tc = TimeControl{ 2000, 0 };
+  auto config = quick_game(1);  // 5000 + 50 for black
+  const auto record = play_game(white, fake("B"), config);
+  EXPECT_EQ(record.white_tc, (TimeControl{ 2000, 0 }));
+  EXPECT_EQ(record.black_tc, (TimeControl{ 5000, 50 }));
+  std::string first_go;
+  for(const auto& line : lines_of(log))
+    if(line.rfind("go ", 0) == 0) {
+      first_go = line;
+      break;
+    }
+  EXPECT_EQ(first_go, "go wtime 2000 btime 5000 winc 0 binc 50");
+  const auto pgn = to_pgn(record);
+  EXPECT_NE(pgn.find("[WhiteTimeControl \"2\"]"), std::string::npos);
+  EXPECT_NE(pgn.find("[BlackTimeControl \"5+0.05\"]"), std::string::npos);
+  EXPECT_EQ(pgn.find("[TimeControl "), std::string::npos);
+}
+
+// Regression: a kept engine that crashed must not be reused; the next game starts a new
+// process instead of losing again at ucinewgame.
+TEST(core_game, kept_engine_is_replaced_after_a_crash) {
+  const auto marker = temp_path("crash_once.marker");
+  Engine white(fake("W", "--crash-once " + marker)), black(fake("B"));
+  const auto first = play_game(white, black, quick_game(2));
+  EXPECT_EQ(first.termination, Termination::engine_failure);
+  EXPECT_FALSE(white.running());
+  EXPECT_TRUE(black.running());
+  const auto second = play_game(white, black, quick_game(2));
+  EXPECT_EQ(second.termination, Termination::max_moves);
+}
+
+TEST(core_game, kept_engine_is_replaced_after_losing_on_time) {
+  Engine white(fake("W", "--hang-at 1")), black(fake("B"));
+  auto config = quick_game(1);
+  config.tc = { 300, 0 };
+  EXPECT_EQ(play_game(white, black, config).termination, Termination::time_forfeit);
+  EXPECT_FALSE(white.running());
+}
+
+// --- SAN and PGN ----------------------------------------------------------------------
+
+TEST(core_pgn, san_disambiguation_castling_promotion_en_passant) {
+  // knights on b1 and f3 both reach d2: file disambiguation
+  EXPECT_EQ(san_of("4k3/8/8/8/8/5N2/8/1N2K3 w - - 0 1", "b1d2"), "Nbd2");
+  // rooks on a1 and a5 both reach a3: rank disambiguation
+  EXPECT_EQ(san_of("4k3/8/8/R7/8/8/8/R3K3 w - - 0 1", "a1a3"), "R1a3");
+  EXPECT_EQ(san_of("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"), "O-O");
+  EXPECT_EQ(san_of("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8c8"), "O-O-O");
+  EXPECT_EQ(san_of("4k3/1P6/8/8/8/8/8/4K3 w - - 0 1", "b7b8q"), "b8=Q+");
+  EXPECT_EQ(san_of("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "e5d6"), "exd6");
+  EXPECT_EQ(san_of("4k3/8/8/8/8/8/8/R3K3 w - - 0 1", "a1a8"), "Ra8+");
+}
+
+TEST(core_pgn, san_of_a_pinned_rival_needs_no_disambiguation) {
+  // knights on b5 and e2 both reach d4, but the rook on e8 pins the e2 knight
+  EXPECT_EQ(san_of("4r1k1/8/8/1N6/8/8/4N3/4K3 w - - 0 1", "b5d4"), "Nd4");
+  EXPECT_EQ(san_of("6k1/8/8/1N6/8/8/4N3/4K3 w - - 0 1", "b5d4"), "Nbd4");
+}
+
+TEST(core_pgn, san_uses_fen_letters_for_fairy_pieces) {
+  EXPECT_EQ(san_of("4k3/8/8/8/8/8/8/A3K3 w - - 0 1", "a1b3"), "Ab3");
+  // wazir W steps one square orthogonally
+  EXPECT_EQ(san_of("4k3/8/8/8/8/8/8/W3K3 w - - 0 1", "a1a2"), "Wa2");
+}
+
+TEST(core_pgn, pgn_has_tags_numbered_san_and_termination) {
+  GameRecord record;
+  record.white = "A \"quoted\"";
+  record.black = "B";
+  record.start_fen = maharajah::Fen::start_position;
+  record.white_tc = record.black_tc = { 10000, 100 };
+  record.event = "Test";
+  record.round = "3";
+  record.date = "2026.12.01";
+  record.san_moves = { "f3", "e5", "g4", "Qh4#" };
+  record.outcome = Outcome::black_wins;
+  record.termination = Termination::checkmate;
+  const auto pgn = to_pgn(record);
+  EXPECT_NE(pgn.find("[White \"A \\\"quoted\\\"\"]"), std::string::npos) << pgn;
+  EXPECT_NE(pgn.find("[TimeControl \"10+0.1\"]"), std::string::npos) << pgn;
+  EXPECT_NE(pgn.find("[Termination \"normal\"]"), std::string::npos) << pgn;
+  EXPECT_EQ(pgn.find("[FEN"), std::string::npos) << pgn;
+  EXPECT_EQ(pgn.find("[Variant"), std::string::npos) << pgn;
+  EXPECT_NE(pgn.find("1. f3 e5 2. g4 Qh4# {checkmate} 0-1"), std::string::npos) << pgn;
+}
+
+TEST(core_pgn, pgn_from_a_fairy_position_with_black_to_move) {
+  GameRecord record;
+  record.white = "A";
+  record.black = "B";
+  record.start_fen = "4k3/8/8/8/8/8/8/A3K3 b - - 0 12";
+  record.san_moves = { "Kd7", "Ab3" };
+  record.outcome = Outcome::draw;
+  record.termination = Termination::max_moves;
+  const auto pgn = to_pgn(record);
+  EXPECT_NE(pgn.find("[Variant \"akhara17\"]"), std::string::npos) << pgn;
+  EXPECT_NE(pgn.find("[SetUp \"1\"]"), std::string::npos) << pgn;
+  EXPECT_NE(pgn.find("[Termination \"adjudication\"]"), std::string::npos) << pgn;
+  EXPECT_NE(pgn.find("12... Kd7 13. Ab3 {move limit} 1/2-1/2"), std::string::npos) << pgn;
+}
+
+TEST(core_pgn, movetext_lines_stay_within_80_columns) {
+  GameRecord record;
+  record.start_fen = maharajah::Fen::start_position;
+  for(int i = 0; i < 100; ++i) record.san_moves.push_back(i % 2 ? "Nf6" : "Nf3");
+  const auto pgn = to_pgn(record);
+  std::istringstream in(pgn);
+  for(std::string line; std::getline(in, line);) EXPECT_LE(line.size(), 80u) << line;
+}
+
+TEST(core_pgn, time_control_parse_and_format) {
+  EXPECT_EQ(parse_tc("10+0.1").base_ms, 10000);
+  EXPECT_EQ(parse_tc("10+0.1").increment_ms, 100);
+  EXPECT_EQ(parse_tc("60").increment_ms, 0);
+  EXPECT_EQ(format_tc(parse_tc("0.5+0.05")), "0.5+0.05");
+  EXPECT_EQ(format_tc(parse_tc("60")), "60");
+  EXPECT_THROW(parse_tc("abc"), std::invalid_argument);
+  EXPECT_THROW(parse_tc("10+x"), std::invalid_argument);
+  EXPECT_THROW(parse_tc("0+1"), std::invalid_argument);
+  EXPECT_THROW(parse_tc("-5"), std::invalid_argument);
+}
+
+// --- tournaments ----------------------------------------------------------------------
+
+TEST(core_tournament, round_robin_schedule_swaps_colours_per_opening) {
+  const std::vector<std::string> openings{ "fenA", "fenB" };
+  const auto schedule = make_schedule(Format::round_robin, 3, 2, openings);
+  ASSERT_EQ(schedule.size(), 12u);  // 3 pairs x 2 colours x 2 rounds
+  EXPECT_EQ(schedule[0].white, 0);
+  EXPECT_EQ(schedule[0].black, 1);
+  EXPECT_EQ(schedule[1].white, 1);
+  EXPECT_EQ(schedule[1].black, 0);
+  EXPECT_EQ(schedule[0].fen, "fenA");
+  EXPECT_EQ(schedule[1].fen, "fenA");
+  EXPECT_EQ(schedule[2].fen, "fenB");
+  EXPECT_EQ(schedule[4].fen, "fenA");  // openings cycle
+  EXPECT_EQ(schedule[6].round, 2);
+  for(size_t i = 0; i < schedule.size(); ++i) EXPECT_EQ(schedule[i].game, static_cast<int>(i) + 1);
+}
+
+TEST(core_tournament, gauntlet_schedule_pits_the_first_engine_against_the_rest) {
+  const auto schedule = make_schedule(Format::gauntlet, 4, 1, {});
+  ASSERT_EQ(schedule.size(), 6u);
+  for(const auto& pairing : schedule) {
+    EXPECT_TRUE(pairing.white == 0 || pairing.black == 0);
+    EXPECT_EQ(pairing.fen, maharajah::Fen::start_position);
+  }
+  EXPECT_THROW(make_schedule(Format::gauntlet, 1, 1, {}), std::invalid_argument);
+  EXPECT_THROW(make_schedule(Format::round_robin, 2, 0, {}), std::invalid_argument);
+}
+
+TEST(core_tournament, read_openings_accepts_fen_epd_comments_and_akhara_fields) {
+  std::istringstream in(
+    "# armies\n"
+    "\n"
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1\n"
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - bm e4; id \"start\";\r\n"
+    "4k3/8/8/8/8/8/8/W3K3 w - - 0 1 V\n");
+  const auto fens = read_openings(in);
+  ASSERT_EQ(fens.size(), 3u);
+  EXPECT_EQ(fens[1], "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+  EXPECT_EQ(fens[2], "4k3/8/8/8/8/8/8/W3K3 w - - 0 1 V");
+
+  std::istringstream bad("8/8/8 w - -\n");
+  try {
+    read_openings(bad, "bad.epd");
+    FAIL();
+  } catch(const std::invalid_argument& e) {
+    EXPECT_NE(std::string(e.what()).find("bad.epd:1"), std::string::npos) << e.what();
+  }
+}
+
+TEST(core_tournament, elo_estimate_matches_the_logistic_formula) {
+  const auto even = estimate_elo({ "x", 5, 0, 5 });
+  ASSERT_TRUE(even.elo.has_value());
+  EXPECT_NEAR(*even.elo, 0.0, 1e-9);
+  EXPECT_NEAR(even.los, 0.5, 1e-9);
+
+  const auto good = estimate_elo({ "x", 30, 40, 10 });  // 50 / 80 = 62.5%
+  ASSERT_TRUE(good.elo.has_value());
+  EXPECT_NEAR(*good.elo, -400 * std::log10(1 / 0.625 - 1), 1e-9);
+  ASSERT_TRUE(good.margin.has_value());
+  EXPECT_GT(*good.margin, 30);
+  EXPECT_LT(*good.margin, 80);
+  EXPECT_GT(good.los, 0.99);
+
+  EXPECT_FALSE(estimate_elo({ "x", 3, 0, 0 }).elo.has_value());
+  EXPECT_FALSE(estimate_elo({ "x", 0, 0, 0 }).elo.has_value());
+}
+
+TEST(core_tournament, round_robin_plays_every_game_and_writes_pgn) {
+  const auto pgn_path = temp_path("rr.pgn");
+  TournamentConfig config;
+  config.game = quick_game(4);
+  config.pgn_path = pgn_path;
+  config.openings = { "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1" };
+  struct Counter : TournamentObserver {
+    int games{ }, standings{ };
+    void game_finished(const GameRecord&) override { ++games; }
+    void standings_updated(const std::vector<Standing>&, const GameRecord&) override { ++standings; }
+  } counter;
+  const auto standings = run_tournament({ fake("A"), fake("B", "--mode random --seed 7"), fake("C", "--crash-at 1") }, config, &counter);
+  EXPECT_EQ(counter.games, 6);
+  EXPECT_EQ(counter.standings, 6);
+  ASSERT_EQ(standings.size(), 3u);
+  // C crashes at its first move in each of its four games
+  EXPECT_EQ(standings[2].losses, 4);
+  EXPECT_EQ(standings[0].games() + standings[1].games() + standings[2].games(), 12);
+
+  std::ifstream in(pgn_path);
+  std::stringstream text;
+  text << in.rdbuf();
+  int events = 0;
+  for(size_t at = 0; (at = text.str().find("[Event ", at)) != std::string::npos; ++at) ++events;
+  EXPECT_EQ(events, 6);
+  EXPECT_NE(text.str().find("[FEN \"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1\"]"), std::string::npos);
+}
+
+TEST(core_tournament, an_engine_that_cannot_start_aborts_before_the_first_game) {
+  TournamentConfig config;
+  config.game = quick_game(2);
+  EXPECT_THROW(run_tournament({ fake("A"), EngineConfig{ .name = "Ghost", .command = "/nonexistent/engine" } }, config), std::runtime_error);
+}
+
+TEST(core_tournament, shuffle_openings_is_a_seeded_permutation) {
+  std::vector<std::string> openings;
+  for(int i = 0; i < 20; ++i) openings.push_back("fen" + std::to_string(i));
+  const auto a = shuffle_openings(openings, 42), b = shuffle_openings(openings, 42), c = shuffle_openings(openings, 43);
+  EXPECT_EQ(a, b);
+  EXPECT_NE(a, c);
+  EXPECT_NE(a, openings);
+  auto sorted = a;
+  std::sort(sorted.begin(), sorted.end());
+  auto expected = openings;
+  std::sort(expected.begin(), expected.end());
+  EXPECT_EQ(sorted, expected);
+}
+
+TEST(core_tournament, sprt_llr_bounds_and_decisions) {
+  const Sprt sprt{ 0, 5, 0.05, 0.05 };
+  const auto empty = sprt_status(sprt, Standing{ });
+  EXPECT_NEAR(empty.lower, std::log(0.05 / 0.95), 1e-12);
+  EXPECT_NEAR(empty.upper, std::log(0.95 / 0.05), 1e-12);
+  EXPECT_EQ(empty.llr, 0);
+  // reference values from an independent Python bisection of the same MLE equations
+  const auto mid = sprt_status(sprt, { "x", 60, 20, 20 });
+  EXPECT_NEAR(mid.llr, 0.70725, 1e-4);
+  EXPECT_EQ(mid.decision, SprtDecision::none);
+  EXPECT_NEAR(sprt_status(sprt, { "x", 400, 200, 200 }).llr, 3.73013, 1e-4);
+  EXPECT_EQ(sprt_status(sprt, { "x", 400, 200, 200 }).decision, SprtDecision::accept_h1);
+  EXPECT_NEAR(sprt_status(sprt, { "x", 200, 200, 400 }).llr, -3.94490, 1e-4);
+  EXPECT_EQ(sprt_status(sprt, { "x", 200, 200, 400 }).decision, SprtDecision::accept_h0);
+  // Regression: the normal approximation saw zero variance after only wins and accepted
+  // H1 after two games. Ten straight wins are worth 10 ln(s1 / s0), nowhere near a decision.
+  const auto wins = sprt_status(sprt, { "x", 10, 0, 0 });
+  EXPECT_NEAR(wins.llr, 10 * std::log((1 / (1 + std::pow(10.0, -5.0 / 400))) / 0.5), 1e-3);
+  EXPECT_EQ(wins.decision, SprtDecision::none);
+  EXPECT_THROW(sprt_status({ 5, 0, 0.05, 0.05 }, Standing{ }), std::invalid_argument);
+  EXPECT_THROW(sprt_status({ 0, 5, 0.6, 0.05 }, Standing{ }), std::invalid_argument);
+}
+
+TEST(core_tournament, sprt_stops_the_match_once_decided) {
+  TournamentConfig config;
+  config.game = quick_game(2);
+  config.rounds = 50;
+  // B always crashes: every game a win, ln(s1 / s0) = 0.418 each, so H1 after 8 games
+  config.sprt = Sprt{ 0, 200, 0.05, 0.05 };
+  struct Recorder : TournamentObserver {
+    int games{ };
+    std::vector<SprtStatus> sprt;
+    void game_finished(const GameRecord&) override { ++games; }
+    void sprt_updated(const SprtStatus& status) override { sprt.push_back(status); }
+  } recorder;
+  const auto standings = run_tournament({ fake("A"), fake("B", "--crash-at 1") }, config, &recorder);
+  ASSERT_FALSE(recorder.sprt.empty());
+  EXPECT_EQ(recorder.sprt.back().decision, SprtDecision::accept_h1);
+  EXPECT_EQ(recorder.games, 8);
+  EXPECT_EQ(recorder.sprt.size(), 8u);
+  EXPECT_EQ(standings[0].wins, recorder.games);
+  EXPECT_THROW(run_tournament({ fake("A"), fake("B"), fake("C") }, config), std::invalid_argument);
+}
+
+TEST(core_tournament, random_openings_follow_the_seed) {
+  TournamentConfig config;
+  config.game = quick_game(1);
+  config.openings = { "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1", "8/8/8/4k3/8/8/3P4/4K3 w - - 0 1",
+                      "8/8/8/4k3/8/8/2P5/4K3 w - - 0 1", "8/8/8/4k3/8/8/1P6/4K3 w - - 0 1" };
+  config.random_openings = true;
+  config.seed = 7;
+  config.rounds = 4;
+  struct Recorder : TournamentObserver {
+    std::vector<std::string> fens;
+    void tournament_started(const std::vector<Pairing>& schedule) override {
+      for(const auto& pairing : schedule) fens.push_back(pairing.fen);
+    }
+  } recorder;
+  run_tournament({ fake("A"), fake("B") }, config, &recorder);
+  const auto order = shuffle_openings(config.openings, 7);
+  ASSERT_EQ(recorder.fens.size(), 8u);
+  for(size_t i = 0; i < 8; ++i) EXPECT_EQ(recorder.fens[i], order[i / 2]);
+}
+
+TEST(core_tournament, engines_are_kept_between_games_unless_restart) {
+  const auto kept_log = temp_path("kept.log"), restarted_log = temp_path("restarted.log");
+  TournamentConfig config;
+  config.game = quick_game(1);
+  config.rounds = 2;
+  auto restarted = fake("R", "--log " + restarted_log);
+  restarted.restart = true;
+  run_tournament({ fake("K", "--log " + kept_log), restarted }, config);
+  const auto count = [](const std::string& path, const std::string& command) {
+    int n = 0;
+    for(const auto& line : lines_of(path)) n += line == command;
+    return n;
+  };
+  // the start check plus four games
+  EXPECT_EQ(count(kept_log, "uci"), 1);
+  EXPECT_EQ(count(kept_log, "ucinewgame"), 4);
+  EXPECT_EQ(count(restarted_log, "uci"), 5);
+  EXPECT_EQ(count(restarted_log, "ucinewgame"), 4);
+}
+
+TEST(core_tournament, concurrent_games_all_count_once) {
+  const auto pgn_path = temp_path("concurrent.pgn");
+  TournamentConfig config;
+  config.game = quick_game(3);
+  config.rounds = 2;
+  config.concurrency = 4;
+  config.pgn_path = pgn_path;
+  struct Recorder : TournamentObserver {
+    int running{ }, most{ }, updates{ }, crashes_seen{ };
+    std::vector<int> numbers;
+    void game_started(const GameRecord&) override { most = std::max(most, ++running); }
+    void game_finished(const GameRecord& record) override {
+      --running;
+      numbers.push_back(record.game_number);
+      crashes_seen += record.termination == Termination::engine_failure;
+    }
+    void standings_updated(const std::vector<Standing>&, const GameRecord&) override { ++updates; }
+  } recorder;
+  const auto standings = run_tournament(
+    { fake("A", "--sleep 15"), fake("B", "--sleep 15 --mode random"), fake("C", "--sleep 15"), fake("D", "--crash-at 2") },
+    config, &recorder);
+  EXPECT_EQ(recorder.updates, 24);
+  EXPECT_GT(recorder.most, 1);
+  std::sort(recorder.numbers.begin(), recorder.numbers.end());
+  for(int i = 0; i < 24; ++i) EXPECT_EQ(recorder.numbers[i], i + 1);
+  int games = 0;
+  for(const auto& s : standings) games += s.games();
+  EXPECT_EQ(games, 48);
+  EXPECT_EQ(standings[3].losses, 12);  // D crashes in every game
+  // Regression: pipe ends inherited by an engine spawned on another thread kept a crashed
+  // engine's output open, so its crash read as a hang and a loss on time.
+  EXPECT_EQ(recorder.crashes_seen, 12);
+  std::ifstream in(pgn_path);
+  std::stringstream text;
+  text << in.rdbuf();
+  int events = 0;
+  for(size_t at = 0; (at = text.str().find("[Event ", at)) != std::string::npos; ++at) ++events;
+  EXPECT_EQ(events, 24);
+}
+
+TEST(core_tournament, cancel_ends_the_tournament_without_counting_the_running_games) {
+  std::atomic<bool> cancel{ false };
+  TournamentConfig config;
+  config.game = quick_game(4);
+  config.rounds = 5;
+  config.concurrency = 2;
+  config.cancel = &cancel;
+  struct Recorder : TournamentObserver {
+    std::atomic<bool>* cancel{ };
+    int finished{ }, cancelled{ }, pairings{ };
+    void pairing_started(const Pairing&) override { ++pairings; }
+    void game_finished(const GameRecord&) override {
+      if(++finished == 3) *cancel = true;
+    }
+    void game_cancelled(const GameRecord&) override { ++cancelled; }
+  } recorder;
+  recorder.cancel = &cancel;
+  const auto standings =
+    run_tournament({ fake("A", "--sleep 5"), fake("B", "--sleep 5 --mode random") }, config, &recorder);
+  EXPECT_EQ(standings[0].games(), recorder.finished);
+  EXPECT_GE(recorder.finished, 3);
+  EXPECT_LE(recorder.finished, 4);  // the other worker's game may end on its own first
+  EXPECT_EQ(recorder.finished + recorder.cancelled, recorder.pairings);
+  EXPECT_LT(recorder.pairings, 10);
+}
+
+// --- JSON protocol --------------------------------------------------------------------
+
+TEST(core_json, strings_are_escaped) {
+  EXPECT_EQ(json_string("a\"b\\c\nd\te\x01é"), "\"a\\\"b\\\\c\\nd\\te\\u0001é\"");
+}
+
+TEST(core_json, engine_line_lists_options) {
+  Engine engine(fake("Alpha"));
+  engine.start();
+  const auto json = engine_json(engine);
+  EXPECT_EQ(json.rfind("{\"event\":\"engine\",\"name\":\"Alpha\",\"author\":\"Akhara tests\",\"options\":[", 0), 0u) << json;
+  EXPECT_NE(json.find("{\"name\":\"Hash\",\"type\":\"spin\",\"default\":\"16\",\"min\":1,\"max\":1024}"), std::string::npos) << json;
+  EXPECT_NE(json.find("{\"name\":\"Style\",\"type\":\"combo\",\"default\":\"Normal\",\"vars\":[\"Solid\",\"Normal\"]}"), std::string::npos) << json;
+}
+
+TEST(core_json, tournament_events_one_per_line) {
+  std::ostringstream out;
+  JsonObserver observer(out);
+  TournamentConfig config;
+  config.game = quick_game(1);
+  const auto standings = run_tournament({ fake("A", "--score 30"), fake("B", "--mate -2") }, config, &observer);
+  observer.tournament_finished(standings, false);
+  std::vector<std::string> lines;
+  std::istringstream in(out.str());
+  for(std::string line; std::getline(in, line);) lines.push_back(line);
+  // started, then per game: started, 2 moves, finished, standings
+  ASSERT_EQ(lines.size(), 1u + 2 * 5 + 1) << out.str();
+  EXPECT_EQ(lines[0].rfind("{\"event\":\"tournament_started\",\"schedule\":[{\"game\":1,\"round\":1,\"white\":0,\"black\":1,", 0), 0u);
+  EXPECT_EQ(lines[1].rfind("{\"event\":\"game_started\",\"game\":1,\"round\":\"1\",\"white\":\"A\",\"black\":\"B\",", 0), 0u);
+  EXPECT_NE(lines[2].find("\"ply\":1,\"uci\":\"a2a3\",\"san\":\"a3\",\"fen\":\"rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1"), std::string::npos) << lines[2];
+  EXPECT_NE(lines[2].find("\"score\":{\"cp\":30}"), std::string::npos) << lines[2];
+  EXPECT_NE(lines[3].find("\"score\":{\"mate\":-2}"), std::string::npos) << lines[3];
+  EXPECT_EQ(lines[4].rfind("{\"event\":\"game_finished\",\"game\":1,\"result\":\"1/2-1/2\",\"termination\":\"max_moves\",\"reason\":\"move limit\",\"detail\":\"\",\"pgn\":\"[Event ", 0), 0u) << lines[4];
+  EXPECT_EQ(lines[5], "{\"event\":\"standings\",\"after_game\":1,\"standings\":[{\"name\":\"A\",\"wins\":0,\"draws\":1,\"losses\":0,"
+                      "\"points\":0.50,\"elo\":0.00,\"margin\":0.00,\"los\":0.50},{\"name\":\"B\",\"wins\":0,\"draws\":1,"
+                      "\"losses\":0,\"points\":0.50,\"elo\":0.00,\"margin\":0.00,\"los\":0.50}]}");
+  EXPECT_EQ(lines.back().rfind("{\"event\":\"tournament_finished\",\"cancelled\":false,\"standings\":[", 0), 0u);
+}
+
+// --- command line ---------------------------------------------------------------------
+
+TEST(core_cli, parses_engines_tc_adjudication_and_each) {
+  const auto cli = parse_cli({ "--engine", "name=A", "cmd=./a --x", "option.Hash=32", "--engine", "name=B", "cmd=./b",
+                               "dir=/tmp", "--each", "option.Hash=16", "option.Threads=1", "--tc", "40+0.4", "--rounds",
+                               "3", "--tournament", "gauntlet", "--draw", "movenumber=40", "movecount=8", "score=10",
+                               "--resign", "movecount=3", "score=600", "--maxmoves", "200", "--pgnout", "out.pgn" });
+  ASSERT_EQ(cli.engines.size(), 2u);
+  EXPECT_EQ(cli.engines[0].command, "./a --x");
+  // --each first, then the engine's own value wins
+  EXPECT_EQ(cli.engines[0].options, (std::vector<std::pair<std::string, std::string>>{ { "Hash", "32" }, { "Threads", "1" } }));
+  EXPECT_EQ(cli.engines[1].options, (std::vector<std::pair<std::string, std::string>>{ { "Hash", "16" }, { "Threads", "1" } }));
+  EXPECT_EQ(cli.engines[1].directory, "/tmp");
+  EXPECT_EQ(cli.tournament.game.tc.base_ms, 40000);
+  EXPECT_EQ(cli.tournament.game.tc.increment_ms, 400);
+  EXPECT_EQ(cli.tournament.rounds, 3);
+  EXPECT_EQ(cli.tournament.format, Format::gauntlet);
+  EXPECT_EQ(cli.tournament.game.adjudication.draw_move_number, 40);
+  EXPECT_EQ(cli.tournament.game.adjudication.draw_move_count, 8);
+  EXPECT_EQ(cli.tournament.game.adjudication.resign_score, 600);
+  EXPECT_EQ(cli.tournament.game.adjudication.max_moves, 200);
+  EXPECT_EQ(cli.tournament.pgn_path, "out.pgn");
+}
+
+TEST(core_cli, rejects_bad_input_with_a_message) {
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a" }), std::invalid_argument);  // one engine
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "--engine", "name=A", "cmd=./b" }), std::invalid_argument);
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "--engine", "name=B", "cmd=./b", "--rounds", "0" }), std::invalid_argument);
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "--engine", "name=B", "cmd=./b", "--bogus" }), std::invalid_argument);
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "bad=1", "cmd=./a" }), std::invalid_argument);
+  EXPECT_TRUE(parse_cli({ "--help" }).help);
+}
+
+TEST(core_cli, per_engine_tc_restart_openings_order_concurrency_sprt) {
+  const auto cli = parse_cli({ "--engine", "name=A", "cmd=./a", "tc=5+0.05", "restart=off", "--engine", "name=B",
+                               "cmd=./b", "--each", "restart=on", "tc=60", "--openings", "armies.epd", "order=random",
+                               "--seed", "123", "--concurrency", "3", "--sprt", "elo0=0", "elo1=10", "alpha=0.1" });
+  ASSERT_EQ(cli.engines.size(), 2u);
+  EXPECT_EQ(cli.engines[0].tc, (TimeControl{ 5000, 50 }));
+  EXPECT_FALSE(cli.engines[0].restart);  // its own restart=off wins over --each
+  EXPECT_EQ(cli.engines[1].tc, (TimeControl{ 60000, 0 }));
+  EXPECT_TRUE(cli.engines[1].restart);
+  EXPECT_EQ(cli.openings_path, "armies.epd");
+  EXPECT_TRUE(cli.tournament.random_openings);
+  EXPECT_EQ(cli.tournament.seed, 123u);
+  EXPECT_EQ(cli.tournament.concurrency, 3);
+  ASSERT_TRUE(cli.tournament.sprt.has_value());
+  EXPECT_EQ(cli.tournament.sprt->elo1, 10);
+  EXPECT_EQ(cli.tournament.sprt->alpha, 0.1);
+  EXPECT_EQ(cli.tournament.sprt->beta, 0.05);
+}
+
+TEST(core_cli, rejects_bad_new_options) {
+  const std::vector<std::string> two{ "--engine", "name=A", "cmd=./a", "--engine", "name=B", "cmd=./b" };
+  const auto with = [&](std::vector<std::string> extra) {
+    auto args = two;
+    args.insert(args.end(), extra.begin(), extra.end());
+    return args;
+  };
+  EXPECT_THROW(parse_cli(with({ "--sprt", "elo0=5", "elo1=0" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--sprt", "elo1=5" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--engine", "name=C", "cmd=./c", "--sprt", "elo0=0", "elo1=5" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--openings", "f.epd", "order=shuffled" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--seed", "-1" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--concurrency", "0" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--each", "restart=maybe" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--each", "tc=fast" })), std::invalid_argument);
+  EXPECT_THROW(parse_cli(with({ "--each", "name=X" })), std::invalid_argument);
+}
+
+TEST(core_cli, json_and_probe) {
+  EXPECT_TRUE(parse_cli({ "--engine", "name=A", "cmd=./a", "--engine", "name=B", "cmd=./b", "--json" }).json);
+  const auto probe = parse_cli({ "--probe", "cmd=./fsf --x", "dir=/tmp", "option.VariantPath=a.ini", "--json" });
+  ASSERT_TRUE(probe.probe.has_value());
+  EXPECT_EQ(probe.probe->command, "./fsf --x");
+  EXPECT_EQ(probe.probe->directory, "/tmp");
+  EXPECT_EQ(probe.probe->options.size(), 1u);
+  EXPECT_TRUE(probe.json);
+  EXPECT_TRUE(probe.engines.empty());
+  EXPECT_THROW(parse_cli({ "--probe", "dir=/tmp" }), std::invalid_argument);
+  EXPECT_THROW(parse_cli({ "--probe", "cmd=./a", "--engine", "name=A", "cmd=./a" }), std::invalid_argument);
+}

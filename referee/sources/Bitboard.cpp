@@ -1,0 +1,242 @@
+#include "../headers/Bitboard.h"
+#include "../headers/tables/MagicNumbersTable.h"
+
+namespace maharajah {
+
+u64 mask_pawn_attacks(const Colors color, const Squares square) {
+  u64 attacks{ };
+  u64 bitboard{ };
+
+  set_bit(bitboard, square);
+
+  if(color == white) {
+    if((bitboard >> 7) & FileMask::not_a_file)
+      attacks |= (bitboard >> 7);
+    if((bitboard >> 9) & FileMask::not_h_file)
+      attacks |= (bitboard >> 9);
+  } else {
+    if((bitboard << 7) & FileMask::not_h_file)
+      attacks |= (bitboard << 7);
+    if((bitboard << 9) & FileMask::not_a_file)
+      attacks |= (bitboard << 9);
+  }
+
+  return attacks;
+}
+
+u64 mask_knight_attacks(const Squares square) {
+  u64 attacks{ };
+  u64 bitboard{ };
+
+  set_bit(bitboard, square);
+
+  if((bitboard >> 17) & FileMask::not_h_file)
+    attacks |= (bitboard >> 17);
+  if((bitboard >> 15) & FileMask::not_a_file)
+    attacks |= (bitboard >> 15);
+  if((bitboard >> 10) & FileMask::not_gh_file)
+    attacks |= (bitboard >> 10);
+  if((bitboard >> 6) & FileMask::not_ab_file)
+    attacks |= (bitboard >> 6);
+  if((bitboard << 17) & FileMask::not_a_file)
+    attacks |= (bitboard << 17);
+  if((bitboard << 15) & FileMask::not_h_file)
+    attacks |= (bitboard << 15);
+  if((bitboard << 10) & FileMask::not_ab_file)
+    attacks |= (bitboard << 10);
+  if((bitboard << 6) & FileMask::not_gh_file)
+    attacks |= (bitboard << 6);
+
+  return attacks;
+}
+
+u64 mask_king_attacks(const Squares square) {
+  u64 attacks{ };
+  u64 bitboard{ };
+
+  set_bit(bitboard, square);
+
+  if(bitboard >> 8)
+    attacks |= (bitboard >> 8);
+  if((bitboard >> 9) & FileMask::not_h_file)
+    attacks |= (bitboard >> 9);
+  if((bitboard >> 7) & FileMask::not_a_file)
+    attacks |= (bitboard >> 7);
+  if((bitboard >> 1) & FileMask::not_h_file)
+    attacks |= (bitboard >> 1);
+  if(bitboard << 8)
+    attacks |= (bitboard << 8);
+  if((bitboard << 9) & FileMask::not_a_file)
+    attacks |= (bitboard << 9);
+  if((bitboard << 7) & FileMask::not_h_file)
+    attacks |= (bitboard << 7);
+  if((bitboard << 1) & FileMask::not_a_file)
+    attacks |= (bitboard << 1);
+
+  return attacks;
+}
+
+u64 mask_wazir_attacks(const Squares square) {
+  return mask_king_attacks(square) & rook_attacks_on_the_fly(square, zero);
+}
+
+u64 mask_ferz_attacks(const Squares square) {
+  return mask_king_attacks(square) & bishop_attacks_on_the_fly(square, zero);
+}
+
+u64 mask_bishop_attacks(const Squares square) {
+  u64 attacks{ };
+  int rank{ }, file{ };
+  const int target_rank = square / BoardGeometry::ranks;
+  const int target_file = square % BoardGeometry::files;
+
+  for(rank = target_rank + 1, file = target_file + 1; rank <= 6 && file <= 6; ++rank, ++file)
+    attacks |= (one << (rank * BoardGeometry::files + file));
+  for(rank = target_rank - 1, file = target_file + 1; rank >= 1 && file <= 6; --rank, ++file)
+    attacks |= (one << (rank * BoardGeometry::files + file));
+  for(rank = target_rank + 1, file = target_file - 1; rank <= 6 && file >= 1; ++rank, --file)
+    attacks |= (one << (rank * BoardGeometry::files + file));
+  for(rank = target_rank - 1, file = target_file - 1; rank >= 1 && file >= 1; --rank, --file)
+    attacks |= (one << (rank * BoardGeometry::files + file));
+
+  return attacks;
+}
+
+u64 mask_rook_attacks(const Squares square) {
+  u64 attacks{ };
+  int rank{ }, file{ };
+  const int target_rank = square / BoardGeometry::ranks;
+  const int target_file = square % BoardGeometry::files;
+
+  for(rank = target_rank + 1; rank <= 6; ++rank)
+    attacks |= (one << (rank * BoardGeometry::files + target_file));
+  for(rank = target_rank - 1; rank >= 1; --rank)
+    attacks |= (one << (rank * BoardGeometry::files + target_file));
+  for(file = target_file + 1; file <= 6; ++file)
+    attacks |= (one << (target_rank * BoardGeometry::files + file));
+  for(file = target_file - 1; file >= 1; --file)
+    attacks |= (one << (target_rank * BoardGeometry::files + file));
+
+  return attacks;
+}
+
+u64 bishop_attacks_on_the_fly(const Squares square, const u64 block) {
+  u64 attacks{ };
+  int rank{ }, file{ };
+  const int target_rank = square / BoardGeometry::ranks;
+  const int target_file = square % BoardGeometry::files;
+
+  for(rank = target_rank + 1, file = target_file + 1; rank <= 7 && file <= 7; ++rank, ++file) {
+    attacks |= (one << (rank * BoardGeometry::files + file));
+    if((one << (rank * BoardGeometry::files + file)) & block)
+      break;
+  }
+
+  for(rank = target_rank - 1, file = target_file + 1; rank >= 0 && file <= 7; --rank, ++file) {
+    attacks |= (one << (rank * BoardGeometry::files + file));
+    if((one << (rank * BoardGeometry::files + file)) & block)
+      break;
+  }
+
+  for(rank = target_rank + 1, file = target_file - 1; rank <= 7 && file >= 0; ++rank, --file) {
+    attacks |= (one << (rank * BoardGeometry::files + file));
+    if((one << (rank * BoardGeometry::files + file)) & block)
+      break;
+  }
+
+  for(rank = target_rank - 1, file = target_file - 1; rank >= 0 && file >= 0; --rank, --file) {
+    attacks |= (one << (rank * BoardGeometry::files + file));
+    if((one << (rank * BoardGeometry::files + file)) & block)
+      break;
+  }
+
+  return attacks;
+}
+
+u64 rook_attacks_on_the_fly(const Squares square, const u64 block) {
+  u64 attacks{ };
+  int rank{ }, file{ };
+  const int target_rank = square / BoardGeometry::ranks;
+  const int target_file = square % BoardGeometry::files;
+
+  for(rank = target_rank + 1; rank <= 7; ++rank) {
+    attacks |= (one << (rank * BoardGeometry::files + target_file));
+    if((one << (rank * BoardGeometry::files + target_file)) & block)
+      break;
+  }
+
+  for(rank = target_rank - 1; rank >= 0; --rank) {
+    attacks |= (one << (rank * BoardGeometry::files + target_file));
+    if((one << (rank * BoardGeometry::files + target_file)) & block)
+      break;
+  }
+
+  for(file = target_file + 1; file <= 7; ++file) {
+    attacks |= (one << (target_rank * BoardGeometry::files + file));
+    if((one << (target_rank * BoardGeometry::files + file)) & block)
+      break;
+  }
+
+  for(file = target_file - 1; file >= 0; --file) {
+    attacks |= (one << (target_rank * BoardGeometry::files + file));
+    if((one << (target_rank * BoardGeometry::files + file)) & block)
+      break;
+  }
+
+  return attacks;
+}
+
+u64 set_occupancy(const int index, const int bits_in_mask, u64 attack_mask) {
+  u64 occupancy{ };
+
+  for(int count{ }; count < bits_in_mask; count++) {
+    const int square = pop_ls1b(attack_mask);
+
+    if(index & (one << count))
+      occupancy |= (one << square);
+  }
+
+  return occupancy;
+}
+
+namespace {
+
+// Stores the attacks from `square` for every blocker subset of its mask, at the
+// subset's magic index.
+template <typename Row>
+void fill_slider_row(Row& row, const Squares square, const u64 attack_mask, const u64 magic_number, const int relevant_bits,
+                     u64 (*attacks_on_the_fly)(Squares, u64)) {
+  const int relevant_bits_count = count_bits(attack_mask);
+  const int occupancy_indices = (1 << relevant_bits_count);
+
+  for(int index{ }; index < occupancy_indices; index++) {
+    const u64 occupancy = set_occupancy(index, relevant_bits_count, attack_mask);
+    const u64 magic_index = (occupancy * magic_number) >> (BoardGeometry::squares - relevant_bits);
+    row[magic_index] = attacks_on_the_fly(square, occupancy);
+  }
+}
+
+} // namespace
+
+AttackTables::AttackTables() {
+  for(Squares square{ a8 }; square < no_square; ++square) {
+    pawn[white][square] = mask_pawn_attacks(white, square);
+    pawn[black][square] = mask_pawn_attacks(black, square);
+    knight[square] = mask_knight_attacks(square);
+    king[square] = mask_king_attacks(square);
+    wazir[square] = mask_wazir_attacks(square);
+    ferz[square] = mask_ferz_attacks(square);
+
+    bishop_masks[square] = mask_bishop_attacks(square);
+    fill_slider_row(bishop[square], square, bishop_masks[square], MagicTables::bishop_numbers[square],
+                    MagicTables::bishop_relevant_bits[square], bishop_attacks_on_the_fly);
+
+    rook_masks[square] = mask_rook_attacks(square);
+    fill_slider_row(rook[square], square, rook_masks[square], MagicTables::rook_numbers[square],
+                    MagicTables::rook_relevant_bits[square], rook_attacks_on_the_fly);
+  }
+}
+
+const AttackTables attack_tables{ };
+
+} // namespace maharajah

@@ -1,0 +1,113 @@
+# Akhara
+
+Engine-vs-engine arena for the 17-piece base: every piece made of the three ways to move
+orthogonally (none, one step W, slide R), three diagonally (none, F, B) and the knight's
+jump N or not (3 × 3 × 2 − 1 = 17). Akhara runs matches and tournaments between engines;
+it does not play itself. Status: referee done, tournament core + CLI working (macOS, Linux; Windows written, tested by CI), desktop app for macOS, Windows and Linux with the CLI built in. Plan and decisions:
+[docs/PLAN.md](docs/PLAN.md).
+
+Parts (one repo): `referee/` (rules); a match/tournament runner with a command-line
+interface in C++ next to the referee; `ui/`, a desktop UI in
+Flutter/Dart that runs the `akhara` binary and reads its JSON event stream
+([docs/PROTOCOL.md](docs/PROTOCOL.md)). Dart is only the UI.
+
+## Supported systems
+
+The app (with the `akhara` CLI inside) runs on:
+
+| System | Minimum |
+| --- | --- |
+| macOS | 12 Monterey, Apple silicon and Intel |
+| Windows | 10, 64-bit (x64); the zip carries the Visual C++ runtime, `akhara.exe` has it linked in |
+| Linux | x86_64, glibc 2.39: Ubuntu 24.04+, Debian 13, Fedora 40+ (AppImage built on Ubuntu 24.04) |
+
+Older Linux distributions are not supported (as in the Maharajah app). No web version: a
+browser cannot start engine processes.
+
+## Tournament core and CLI
+
+`referee/` also builds `akhara_core` and the `akhara` CLI: UCI engines as child processes,
+every move checked by the referee, clocks (per engine if wanted), adjudication, round
+robin and gauntlet, opening files (in order or shuffled by seed), games in parallel,
+SPRT, PGN in SAN, live standings with Elo ± error. Engine processes are kept between
+games and replaced after a failure. macOS, Linux and Windows (CreateProcess, overlapped
+named pipe for the engine's output).
+
+```sh
+cd referee
+cmake -S . -B build && cmake --build build
+./build/akhara \
+  --engine name=FSF cmd=/path/to/fairy-stockfish option.VariantPath=$PWD/fsf/akhara17.ini option.UCI_Variant=akhara17 \
+  --engine name=Other "cmd=./other-engine --flag" dir=/path/to/other \
+  --rounds 10 --tc 10+0.1 --openings armies.epd order=random --concurrency 4 \
+  --resign movecount=3 score=800 --draw movenumber=40 movecount=8 score=10 \
+  --pgnout games.pgn
+```
+
+`--json` prints events as JSON lines (the UI's protocol); `--probe cmd=… --json` lists an
+engine's UCI options. `--tc` is seconds + increment (`tc=` on an engine overrides it). `--sprt elo0=0 elo1=5`
+with two engines stops once the test decides. `--help` lists every option. Opening lines are FENs (with
+Akhara's fields 7 and 8 for armies) or EPD.
+
+## referee/
+
+The rules, in C++23: board, move generation, check, FEN, perft. Copied from
+[MaharajahCXX](https://github.com/Villi14/MaharajahCXX) (`main` at `fcde12e`, files keep
+its layout and names) without search or evaluation, and extended with nine pieces.
+
+| Betza | Enum (white/black) | FEN | Name |
+| --- | --- | --- | --- |
+| W | `W` / `w` | `W` / `w` | wazir |
+| F | `F` / `f` | `F` / `f` | ferz |
+| WN | `WN` / `wn` | `X` / `x` | |
+| FN | `FN` / `fn` | `Y` / `y` | |
+| WFN | `WFN` / `wfn` | `Z` / `z` | centaur |
+| BW | `BW` / `bw` | `H` / `h` | dragon horse |
+| RF | `RF` / `rf` | `G` / `g` | dragon king |
+| BWN | `BWN` / `bwn` | `U` / `u` | |
+| RFN | `RFN` / `rfn` | `T` / `t` | |
+
+With MaharajahCXX's P N B R Q K, A (BN), C (RN), M (QN) that is all 17. **FEN letters
+are provisional** until the first public release; `D`/`d` is never used (H.G. Muller's
+unmoved variant pawn).
+
+- The nine follow the 18 pieces of Maharajah (indices 18..35), black = white + 9 in
+  both groups. Moves carry 6-bit piece fields (`headers/Move.h`).
+- Rules for them as for A/C/M: without FEN field 7 a side holding one plays variant
+  rules (no castling, compound promotions, double step from field 8), and the fifty-move
+  and insufficient-material rules are off. Pawns never promote to the nine.
+- Tests (`referee/tests`): MaharajahCXX's perft cases unchanged; perft of positions
+  with the nine counted by Fairy-Stockfish 250726 (`referee/fsf/akhara17.ini`); mobility,
+  corner, centre, colour binding and diameter of all 17 against the table in the
+  Maharajah monorepo's `docs/ideas/piece_geometry_analysis_2026-11-06.md` §4; attack
+  detection against each piece's attack set on random boards.
+
+```sh
+cd referee
+cmake -S . -B build && cmake --build build -j8 && ./build/akhara_referee_tests
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DAKHARA_SANITIZE=ON   # ASan + UBSan
+```
+
+## ui/
+
+```sh
+cd referee && cmake -S . -B build && cmake --build build   # the UI finds referee/build/akhara
+cd ../ui && flutter run -d macos
+flutter test
+flutter test integration_test -d macos   # Maharajah vs Fairy-Stockfish played live in the app window
+```
+
+`flutter run -d windows` / `-d linux` work the same; `flutter build macos|windows|linux`
+builds the `akhara` CLI from `../referee` into the app (`Akhara.app/Contents/Resources/akhara`,
+`bin\akhara.exe` beside `Akhara.exe`, `bundle/bin/akhara`), where the app finds it. Linux
+needs clang 19+ (the referee's `std::expected`); `tool/build_appimage.sh` makes the
+AppImage. CI (`.github/workflows/ci.yml`) builds and tests all three and uploads the apps.
+
+Engines (options read from the engine, NNUE on/off), tournament setup, live boards with
+clocks, standings, SPRT, PGN. Board, themes, font and icon follow the Maharajah app; piece
+images from Wikimedia Commons ([ui/assets/pieces/README.md](ui/assets/pieces/README.md)).
+
+## Licence
+
+MIT (`LICENSE`). The referee derives from MaharajahCXX (MIT). Piece images: see
+`ui/assets/pieces/README.md` (BSD / CC0); Montserrat font: SIL OFL (`ui/assets/fonts/OFL.txt`).

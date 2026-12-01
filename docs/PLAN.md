@@ -1,0 +1,293 @@
+# Akhara — plan (current state, 2026-12-01)
+
+Engine-vs-engine tournament runner for the 17-piece base, in the spirit of cutechess-cli /
+XBoard's tourney manager. Akhara never plays: it runs engines, referees, records. **No new
+engine is written here, and MaharajahCXX (the Maharajah engine) is never modified for
+Akhara.** Origin: `docs/ideas/engine_arena_17_pieces_2026-12-01.md` in the Maharajah monorepo
+(`~/Projects/Maharajah`, private); this file supersedes it for Akhara.
+
+## Decisions (owner, 2026-12-01)
+
+- One public repo `Villi14/akhara`, MIT. Desktop only (Windows, macOS, Linux): engines are
+  child processes, impossible on iOS/Android and blocked by the Mac App Store sandbox.
+  Distribution = GitHub releases (Windows zip/installer, macOS dmg signed + notarized,
+  Linux AppImage).
+- **Core + CLI in C++**, next to `referee/`. **Dart/Flutter only for the UI.** No fork of
+  cutechess (GPL, Qt) or XBoard.
+- UI board taken from the Maharajah app (`Maharajah_ui`); owner agreed to open the reused
+  app code (board, themes, own piece images) under MIT.
+- In-app Tournament of the Maharajah app stays a debug-only video rig; Akhara is the public
+  tool.
+- Name Akhara (Indian wrestling ground); binary `akhara`.
+- **UI = an exact copy of Maharajah_ui (owner, 2026-12-01):** the same buttons,
+  panels, screens' look, settings, colours, themes, font (Montserrat), icon and the same
+  languages (Maharajah_ui `l10n/`: en ar bn de es fr hi id ja ko pl pt ru tr uk ur,
+  gen-l10n as in its `l10n.yaml`). Not "in the spirit of": reuse its widgets/components
+  and colours, only the content (engines, tournament, live games) is Akhara's.
+- Piece images: **all** from Wikimedia Commons
+  <https://commons.wikimedia.org/wiki/Template:SVG_chess_pieces> (owner, 2026-12-01);
+  CC BY-SA allowed (owner, 2026-12-01), besides BSD/CC0/MIT.
+
+## Steps
+
+### (a) Referee — DONE (commit 0a82f7f)
+
+`referee/`: rules copied from MaharajahCXX `main` `fcde12e` + nine pieces. See README.
+Key facts for later steps:
+
+- `Board::parse_fen` / `to_fen` / `generate_moves` (pseudo-legal) / `make_move` (false if
+  illegal; `pop_state` undoes) / `parse_move("e2e4")` / `in_check` / `is_draw`
+  (repetition, 50-move, insufficient material; the last two only with `standard_rules`).
+- Piece enum: P..k (Maharajah's 18), then `W F WN FN WFN BW RF BWN RFN`, `w f wn fn wfn bw rf
+  bwn rfn`. FEN letters provisional `W F X Y Z H G U T` (never D/d) — freeze before first
+  release. Promotion letters for the nine: none (pawns never promote to them).
+- FEN field 7 (`V`/`v`/`-`) = per-side variant rules (no castling, promotion also to A/C/M,
+  double step only for pawns listed in field 8). Without field 7 a side holding a non-orthodox
+  piece is variant. Authoritative rules: Maharajah monorepo `docs/MAHARAJAH_RULES.md` §7.
+- References: `referee/fsf/akhara17.ini` defines all 17 for Fairy-Stockfish (FSF binary in
+  the monorepo: `third_party/fairy-stockfish/src/stockfish`, build 250726).
+
+### (b) Tournament core + CLI in C++ — DONE (POSIX; Windows written 2026-12-02)
+
+- Engine process layer: spawn, UCI handshake (`uci`/`isready`/`ucinewgame`/`position fen …
+  moves …`/`go wtime btime winc binc`/`stop`/`quit`), timeouts, crash = loss, engine
+  options (`option.Name=value`). xboard/CECP later (after Muller answers, see below).
+- Game loop: referee checks every move (illegal move = loss), clocks, results: mate,
+  stalemate, repetition, 50-move (orthodox only), insufficient material; adjudication
+  (draw after N moves within ±X cp, resign at −Y cp for M moves, max moves).
+- Tournaments: round-robin and gauntlet first, `--rounds`, colour swap per opening,
+  opening book (EPD/FEN list; Maharajah armies are just start FENs), concurrency later.
+- Output: PGN (FEN + SetUp tags, variant name), live and final standings, Elo with error
+  bars.
+- CLI draft:
+
+  ```text
+  akhara --engine name=Maharajah cmd=./maharajah \
+         --engine name=FSF cmd=./fairy-stockfish option.VariantPath=akhara17.ini option.UCI_Variant=akhara17 \
+         --rounds 50 --tc 10+0.1 --openings armies.epd --pgnout games.pgn
+  ```
+
+**Done (POSIX):** `referee/` builds `akhara_core` (headers `Engine.h`, `Game.h`,
+`Tournament.h`, `Cli.h`) and the `akhara` CLI (`akhara --help`).
+
+- Engine: no shell; `cmd=` split into argv (quotes/backslash), `dir=` working dir, exec
+  errors reported through a CLOEXEC pipe, SIGPIPE ignored, killed (SIGKILL) on timeout or
+  after a 0.5 s `quit` grace. `info score cp/mate` parsed (mate = ±(100000 − N)).
+  `--each` applies dir/option/debug to all engines; `debug` echoes UCI to stderr.
+- Game: `position fen <start> moves …` (never the current FEN), real clocks, forfeit at
+  clock + `--timemargin`; crash / failure to start / protocol error = loss
+  (`engine failure`), illegal move = loss; mate, stalemate, threefold, 50-move (orthodox
+  positions only), insufficient material; adjudication `--draw movenumber= movecount=
+  score=` (both sides, 2×movecount plies), `--resign movecount= score=` (one-sided, own
+  moves), `--maxmoves` (full moves). One engine process per game per side.
+- PGN: SAN (FEN letters uppercase for all pieces; disambiguation ignores pinned rivals),
+  `Variant "akhara17"` + SetUp/FEN when the start is not orthodox, Termination tag,
+  reason comment, 80-column movetext. `--tc S+I` in seconds (cutechess style).
+- Tournament: round robin / gauntlet; each encounter plays one opening twice, colours
+  swapped; openings cycle in file order (FEN with fields 7/8, or EPD → "0 1"); all engines
+  start once before game 1 (abort if one cannot). Live standings after every game: Elo vs
+  field ± 95% (cutechess formula), LOS, draw %. `GameObserver` / `TournamentObserver` =
+  the event stream (game started, move with score/clocks, game finished, standings).
+- Per-engine `tc=` (UCI `winc`/`binc` per side; PGN `White/BlackTimeControl` when they
+  differ). Processes are kept between games (`play_game(Engine&, Engine&, …)`); an engine
+  that fails is stopped so the next game spawns a fresh one; `restart=on` = a new process
+  every game. `--each` takes dir/option/tc/restart/debug; an engine's own fields win.
+- `--concurrency N`: N worker threads, each with its own engine pool (first worker keeps
+  the processes of the start check). Observer calls serialized by one mutex;
+  `GameRecord::game_number` identifies the game; standings and PGN in finishing order.
+  Spawning: pipe → fork → close under a mutex, all six descriptors CLOEXEC. Referee has no
+  mutable globals (const tables, static-local Zobrist), so games run in parallel safely.
+  TSan + ASan/UBSan clean.
+- `--openings FILE order=random` + `--seed N` (random seed printed): own Fisher-Yates over
+  `mt19937_64`, same order on every platform; shuffled once, then cycled.
+- `--sprt elo0= elo1= [alpha= beta=]` (two engines; `--rounds` is the cap): generalized
+  SPRT with maximum-likelihood W/D/L distributions (fishtest's method, trinomial). The
+  normal approximation was tried and rejected: zero variance after a few wins decided H1
+  after two games. After a decision no new game starts; running games finish and count.
+- Tests: `tests/CoreTests.cpp` (46) against `tests/fake_engine/FakeEngine.cpp` (scripted /
+  first / random moves; crash, crash-once, hang, illegal, sleep, no-uciok, score, command
+  log). Checked live against FSF 250726 with `akhara17.ini` (concurrency 4, SPRT, random
+  openings, per-engine tc). The CLOEXEC/spawn-mutex fix has no test that fails without
+  it: the race window is too narrow to hit reliably.
+- Army FENs need fields 7/8: without them a side holding a fairy piece is variant with no
+  pawn double steps, while FSF allows e2e4 → the referee rightly scores it illegal. FSF
+  ignores fields 7/8, so it does not know variant-side castling / promotion limits either.
+
+Windows (2026-12-02, `Engine.cpp` `#ifdef _WIN32`): `spawn()` is the per-platform part,
+the handshake is shared. CreateProcessW (UTF-8 → UTF-16; arguments quoted for
+CommandLineToArgvW), `CREATE_NO_WINDOW`; stdin an anonymous pipe, stdout a named pipe
+`\\.\pipe\akhara-<pid>-<n>` opened overlapped, so `read_line` waits with a deadline as
+poll does (one read stays pending across calls; cancelled before the buffer goes);
+stderr = Akhara's own or NUL. `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` = only the child's three
+handles are inherited (the CLOEXEC rule). A relative `cmd=` with a path separator is
+resolved against `dir=` (CreateProcess would look in Akhara's directory). `split_command`:
+backslash escapes only `\`, `"`, space, tab, so typed Windows paths survive. Compiles and
+links with MinGW on the Mac (`brew install mingw-w64`, toolchain file with
+`CMAKE_SYSTEM_NAME Windows`); run only by CI (windows-2025, MSVC + Ninja).
+
+Outstanding in (b): Later, if wanted: pentanomial SPRT over game pairs, PGN in schedule order
+under concurrency, pondering.
+
+- Reuse by the UI: chosen in (c) — child process + JSON lines (`docs/PROTOCOL.md`).
+- Existing Dart code in the monorepo to read for logic (do NOT port wholesale, the core
+  is C++): `Maharajah_lab/lib/elo/` — `arbiter.dart` (repetition key, terminal states),
+  `match_runner.dart`, `match_players.dart`, `opening_book.dart`, `elo_stats.dart`,
+  `elo_report.dart`, `uci_engine.dart`; `Maharajah_lab/lib/fsf/fsf_engine.dart`,
+  `fen_adapter.dart`.
+
+### (c) UI in Flutter (desktop) — macOS working; Windows and Linux built by CI
+
+**Bridge (decided at the start of (c)): child process + JSON lines.** The UI runs the
+`akhara` binary; `akhara --json` writes one event per line, `akhara --probe cmd=… --json`
+lists an engine's UCI options. Spec: `docs/PROTOCOL.md`. Why not dart:ffi: no callbacks from
+the core's worker threads into Dart, no native library per platform in the Flutter build,
+a crash stays in akhara, and the UI runs exactly what the CLI runs.
+
+Core additions for the UI (tests in `CoreTests.cpp`, 55 core / 283 total, ASan+UBSan and
+TSan clean):
+
+- `EngineOption` / `parse_option_line` / `Engine::options()`, `id_author()`: the
+  `option name …` lines of the handshake (names with spaces, combo `var`s, a string
+  default runs to the end of the line, `<empty>` = "").
+- `MoveEvent::fen`: the position after each move (Akhara FEN), so the UI needs no rules.
+- Cancel: `GameConfig::cancel` / `TournamentConfig::cancel` (`std::atomic<bool>*`),
+  checked before every move; `GameCancelled`, `GameObserver::game_cancelled`; a cancelled
+  game counts nowhere. In `--json` mode a `stop` line or stdin closing cancels (so akhara
+  also stops when the UI dies).
+- `JsonObserver` (`Json.h`): the event stream; termination as stable codes plus text,
+  each game's PGN in `game_finished`.
+
+`ui/` (Flutter 3.50, package `akhara_ui`, app "Akhara", bundle `one.maharajah.akhara`):
+
+- `lib/core/`: `protocol.dart` (events), `akhara_process.dart` (find the binary: setting,
+  `$AKHARA_BIN`, next to the executable / `Contents/Resources`, else `referee/build/akhara`
+  above the working directory or the executable; probe; `TournamentRun` with stop →
+  `stop` line, SIGKILL after 30 s), `settings.dart` (engines + setup → akhara arguments,
+  saved as JSON in the app support dir), `live_tournament.dart` (events → running games
+  with ticking clocks, standings, SPRT, PGN), `app_controller.dart`.
+- **UI = Maharajah_ui's own code (2026-12-01).** Copied verbatim from Maharajah_ui
+  `lib/` (diff against it to see Akhara's changes): `model/` app_colors (+2 logo
+  colours), app_themes, game_palette, app_constants, app_languages, board_themes;
+  `views/components/shared/` (buttons, header, glows, ornaments, panels, dialogs,
+  segmented control, status overlay, selectable card …; Docs action off by default),
+  `settings_view/` pickers + language picker, `settings_view.dart` (Pieces tab dropped:
+  one piece set; Options = language + akhara binary), `main_menu_view` (Tournament gold,
+  Engines, Live games where About is; stats = engines, games; logo.png = Maharajah's
+  knight + "Akhara" in Apple Chancery with its rim and shadow, made by
+  `tool/make_logo.py`, shown by Maharajah's own code), `tournament_widgets.dart` (results card, segmented control). Shell =
+  Maharajah's `Chess` widget (`main.dart`: CupertinoApp, Montserrat, desktop scale,
+  provider `AppModel`). `model/app_model.dart` = `AppController` + the names the copied
+  components read (theme, boardTheme, languageCode, setters, reset); theme / board /
+  language are saved in Akhara's settings.json, not shared_preferences.
+- Akhara screens made of those parts: `engines_view.dart` (saved-game cards + Settings
+  panels; probe, UCI option editors: check = switch, combo = the language picker's
+  dialog, spin/string = the FEN dialog's text field), `tournament_view.dart` (setup;
+  Start in the header, gold when ready), `live_view.dart` (Maharajah TournamentView
+  layout: board, summary with game selector, clocks in TimerWidget style, standings,
+  SPRT bar, finished games, Stop / Save PGN). Shared rows:
+  `views/components/shared/settings_rows.dart`, frame `split_screen.dart`. Board
+  `views/components/board/fen_board.dart` = Maharajah's ChessBoardWidget frame with its
+  Flame board's drawing (pieces in tileSize - 10, last-move and check colours worked out
+  from the theme as `ChessGame._updatePaints` does), fed by a FEN. Commons pieces keep a
+  margin Maharajah's don't: `tool/piece_bounds.py` measures each drawing
+  (`piece_bounds.dart`) and the board grows it to fill its square. Live view below the
+  standings: TournamentPlaybackBar (start, move back, pause / follow, move on, back to
+  the game) over the shown game's positions, clocks, Move History list.
+- l10n: Maharajah's 16 languages; `tool/akhara_strings.py <Maharajah_ui>/l10n l10n`
+  rebuilds `ui/l10n/*.arb` = the Maharajah keys `lib/` uses + Akhara's own strings
+  (all 16 translated in that file), then `flutter gen-l10n` (generated
+  `lib/l10n/` is committed, as in Maharajah). Pitfall: Maharajah's `start` means
+  "New Classic Game"; Akhara uses `startTournament`.
+- Saves are chained (`AppController.save`): two quick saves wrote the same .tmp file at
+  once (theme picker scrolling); regression test in core_test.
+- Checked live on macOS (2026-12-01): the real app driven through every screen and a
+  FSF-vs-FSF tournament (probe, 2 games at once, clocks, standings, Save PGN). It found
+  two gaps the widget tests could not: `cupertino_icons` was missing (back chevron and
+  other CupertinoIcons drew as "?"), and the window was 800x600; now Maharajah's
+  `MainFlutterWindow.swift` (1024x768, minimum the same). Driving it through
+  `integration_test -d macos` works; keep the real mouse off the window, or its hover
+  events clash with the test's pointer 0 (assertion in GestureBinding).
+- macOS App Sandbox is off (engines are child processes; distribution outside the App
+  Store anyway).
+- Tests `ui/test/`: protocol, arguments, settings round trip, AppModel, l10n completeness,
+  board helpers, live state, the real binary + fake engine when `referee/build` exists;
+  `render_test.dart` pumps all five screens (with `--update-goldens` it writes
+  `test/goldens/*.png` to look at; not committed). In the goldens Cupertino icons and
+  text inside CupertinoButton (language row, reset) show as boxes: the test loads only
+  Montserrat.
+
+**Piece images — DONE (all 17 from Commons).** `ui/assets/pieces/commons/` = unmodified
+Commons files under descriptive names; `ui/assets/pieces/derived/` = made by
+`ui/tool/compose_pieces.py` (run: `python3 tool/compose_pieces.py assets/pieces/commons
+assets/pieces/derived` in `ui/`). Licences and authors per file:
+`ui/assets/pieces/README.md`. Mapping (`pieceImages` in `ui/lib/views/components/board/fen_board.dart`):
+
+| FEN | Betza | Image |
+| --- | --- | --- |
+| K Q R B N P | | Cburnett (BSD) |
+| A | BN | archbishop (CC BY-SA 3.0; CSS-inlined copy) |
+| C | RN | chancellor (CC BY-SA 3.0) |
+| M | QN | amazon (white BY-SA 4.0, black CC0; CSS-inlined copy) |
+| W / F | W / F | wazir / ferz (CC0) |
+| Z | WFN | centaur (white BY-SA 4.0, black CC0) |
+| X Y H G U T | WN FN BW RF BWN RFN | knight / knight / bishop / rook / archbishop / chancellor with a small wazir (+) or ferz (×) in the top-left corner (owner approved, 2026-12-01) |
+
+Commons has no piece moving like WN, FN, BW, RF, BWN or RFN (its Dragon is a knight-based
+problem piece, Mann/Commoner = non-royal WF, the rest other leapers/riders), hence the
+composites, drawn the way Commons combines pieces itself (archbishop = knight with the
+bishop's base).
+
+Pitfalls: (1) macOS file names ignore case and Commons names pieces by case
+(`Chess_alt45` archbishop vs `Chess_Alt45` amazon). (2) upload.wikimedia.org answers 429
+to an anonymous curl User-Agent: send a descriptive one (tool name + contact URL), as
+Wikimedia's policy asks. (3) Licences from the API's `prop=categories`; `LicenseShortName`
+shows only the first of several. (4) flutter_svg ignores `<style>`: Commons files that
+style through CSS classes (archbishop, black amazon) get copies with the CSS inlined
+(`inline_styles` in the tool); `ui/test/render_test.dart --update-goldens` shows the
+result.
+
+Next in (c):
+
+- Windows and Linux runners (2026-12-02): `flutter create --platforms=linux,windows`, then
+  Maharajah_ui's own changes copied (store / app_control code left out). Windows:
+  `Akhara.exe`, 1024x768 with that as minimum (`WM_GETMINMAXINFO`), icon
+  `assets/icon/app_icon.ico`, Runner.rc names. Linux: binary `akhara`, id
+  `one.maharajah.akhara`, X11 preferred, header bar on GNOME, fixed 1024x768 (Maharajah's
+  resize flicker note), icon from the bundle's `share/icons`; `tool/build_appimage.sh`
+  (linuxdeploy) with `linux/runner/akhara.desktop`.
+- The akhara CLI is built into every app (owner, 2026-12-02: users install only the app).
+  Windows/Linux: the runner's CMakeLists `add_subdirectory(../../referee)` (tests off) and
+  installs it as `bin/akhara[.exe]`; not beside the app's executable because Windows names
+  ignore case (`Akhara.exe`). macOS: Xcode phase "Bundle akhara CLI" runs
+  `tool/bundle_akhara_macos.sh` (cmake, the app's ARCHS and deployment target, codesigned
+  with the app's identity) into `Contents/Resources`. `findAkhara` tries `bin/` first.
+  Linux builds need clang ≥ 19 first in PATH (Flutter compiles with clang; clang 18 lacks
+  libstdc++'s `std::expected`).
+- CI `.github/workflows/ci.yml` (Linux, Windows, macOS): referee + core tests, flutter
+  analyze + test, app build, artifact (AppImage / zip / zip). Unsigned.
+- Web: not now (owner, 2026-12-02). A browser cannot start engine processes; the only
+  form considered was the core compiled to WASM with WASM-built engines, and requiring
+  engines built for the web is too much.
+- Not yet checked on a real Windows/Linux desktop: whether a console window flashes when
+  the app starts `akhara.exe` (Dart's Process.start), window icon on Linux desktops.
+- Signing + notarization (macOS), Windows installer, GitHub releases.
+- Engine options are probed on request only; a changed `VariantPath` needs "Read options
+  again" before `UCI_Variant` lists `akhara17`.
+- Later: move list / PGN viewer of finished games, board flip, piece themes, opening
+  file preview, tournament presets.
+
+### (d) Later
+
+- xboard (CECP) support in the core.
+- Letter to H.G. Muller (chessvariants.com, maintains XBoard/WinBoard) once Akhara can be
+  shown: XBetza for the variant pawn, his letters for the nine pieces, KingSlayer/Fairy-Max
+  in Akhara. Owner writes it; no claims beyond what the owner knows.
+- Announce: Muller thread, TalkChess, r/ComputerChess, r/MaharajahChess, maharajah.one.
+
+## Working rules carried over from the Maharajah project
+
+- Every bug gets a regression test that fails without the fix.
+- Commit trailer `Co-Authored-By: Claude …` is kept. No CLAUDE.md / agent guides in the repo.
+- Push only when the owner asks. Docs are dense and current-state, written for the next
+  session.
+- Manual cmake on macOS: `env -u CFLAGS -u CXXFLAGS -u CPPFLAGS cmake …` (Homebrew flags clash).

@@ -1,0 +1,100 @@
+// The app's state: settings (saved on every change), the akhara binary, the running
+// tournament.
+
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import 'akhara_process.dart';
+import 'live_tournament.dart';
+import 'protocol.dart';
+import 'settings.dart';
+
+/// Why a tournament cannot start (the UI words them in the user's language).
+enum SetupProblem {
+  noAkhara('akhara binary not found: set its path in Settings'),
+  tooFewEngines('select at least two engines'),
+  sameName('two selected engines have the same name'),
+  sprtNeedsTwo('SPRT needs exactly two engines');
+
+  final String message;
+  const SetupProblem(this.message);
+}
+
+class AppController extends ChangeNotifier {
+  final File settingsFile;
+  AppSettings settings;
+  LiveTournament? live;
+  TournamentRun? _run;
+
+  AppController(this.settingsFile, this.settings);
+
+  static Future<AppController> load(File file) async =>
+      AppController(file, await AppSettings.load(file));
+
+  String? get akhara => findAkhara(settings.akharaPath);
+  bool get running => _run != null;
+
+  /// The last save; the next one waits for it, so two saves never write the
+  /// same temporary file at once (a theme picker scrolled fast saves on every item).
+  Future<void> _saving = Future.value();
+
+  Future<void> save() {
+    notifyListeners();
+    final next = _saving
+        .catchError((_) {})
+        .then((_) => settings.save(settingsFile));
+    _saving = next;
+    return next;
+  }
+
+  Future<EngineInfo> probe(EngineEntry engine) {
+    final path = akhara;
+    if (path == null) {
+      throw AkharaException('akhara binary not found: set its path in Settings');
+    }
+    return probeEngine(path, engine);
+  }
+
+  /// A problem that keeps the tournament from starting, or null.
+  SetupProblem? checkSetup() {
+    final engines = settings.selectedEngines();
+    if (akhara == null) return SetupProblem.noAkhara;
+    if (engines.length < 2) return SetupProblem.tooFewEngines;
+    final names = engines.map((e) => e.displayName).toSet();
+    if (names.length != engines.length) return SetupProblem.sameName;
+    if (settings.tournament.sprt && engines.length != 2) return SetupProblem.sprtNeedsTwo;
+    return null;
+  }
+
+  Future<void> start() async {
+    if (_run != null) return;
+    final problem = checkSetup();
+    if (problem != null) throw AkharaException(problem.message);
+    final engines = settings.selectedEngines();
+    final tournament = LiveTournament([for (final e in engines) e.displayName]);
+    final run = await TournamentRun.start(
+      akhara!,
+      settings.tournament.arguments(engines),
+    );
+    live = tournament;
+    _run = run;
+    notifyListeners();
+    run.events.listen(
+      tournament.apply,
+      onDone: () {
+        tournament.ended();
+        _run = null;
+        notifyListeners();
+      },
+    );
+  }
+
+  Future<void> stop() async => _run?.stop();
+
+  @override
+  void dispose() {
+    _run?.stop(grace: const Duration(seconds: 2));
+    super.dispose();
+  }
+}

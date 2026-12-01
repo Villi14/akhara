@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Akhara
+Comment=Engine-vs-engine tournaments for the 17-piece base
+Type=Application
+Categories=Game;BoardGame;
+Exec=akhara_launcher
+Icon=akhara
+Terminal=false
+StartupNotify=true
+StartupWMClass=akhara

@@ -1,0 +1,31 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../../engines_view.dart';
+import '../../live_view.dart';
+import '../../settings_view.dart';
+import '../../tournament_view.dart';
+
+/// The main menu's routes, pushed as Maharajah_ui pushes its screens.
+class MainMenuRoutes {
+  MainMenuRoutes._();
+
+  static void openTournament(BuildContext context) => Navigator.push(
+    context,
+    CupertinoPageRoute(builder: (context) => const TournamentView()),
+  );
+
+  static void openEngines(BuildContext context) => Navigator.push(
+    context,
+    CupertinoPageRoute(builder: (context) => const EnginesView()),
+  );
+
+  static void openLive(BuildContext context) => Navigator.push(
+    context,
+    CupertinoPageRoute(builder: (context) => const LiveView()),
+  );
+
+  static void openSettings(BuildContext context) => Navigator.push(
+    context,
+    CupertinoPageRoute(builder: (context) => const SettingsView()),
+  );
+}

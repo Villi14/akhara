@@ -1,0 +1,263 @@
+{
+  "name": "variants",
+  "description": "Maharajah against Fairy-Stockfish in the armies of the Maharajah game: orthodox, a Maharajah army, an Archbishop/Chancellor army, both sides variant, three Maharajahs, promotion for a classic and a variant side; the 17-piece base between two Fairy-Stockfish (Maharajah does not know its nine pieces). Each encounter plays the position twice, colours swapped.",
+  "scenarios": [
+    {
+      "id": "classic",
+      "description": "Orthodox start, both sides classic (castling, promotion to N B R Q).",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "40"
+      ],
+      "attempts": 3,
+      "expect": {
+        "san": [
+          "^O-O"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves"
+        ]
+      }
+    },
+    {
+      "id": "maharajah_army",
+      "description": "White a variant army with a Maharajah (39 points: M, one rook, nine pawns; the pawn on d3 counts as moved, as Fairy-Stockfish cannot double-step it), Black orthodox and classic.",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/3P4/PPPPPPPP/RNBMKBN1 w kq - 0 1 V a2b2c2d2e2f2g2h2",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "40"
+      ],
+      "expect": {
+        "san": [
+          "^M"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves"
+        ]
+      }
+    },
+    {
+      "id": "compound_army",
+      "description": "White orthodox and classic, Black a variant army of Archbishops and a Chancellor (39 points).",
+      "fen": "rnackan1/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1 v a7b7c7d7e7f7g7h7",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "40"
+      ],
+      "attempts": 3,
+      "expect": {
+        "san": [
+          "^A",
+          "^C"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves"
+        ]
+      }
+    },
+    {
+      "id": "both_armies",
+      "description": "Both sides variant: the Maharajah army against the Archbishop/Chancellor army; promotion to A, C, M allowed for both.",
+      "fen": "rnackan1/pppppppp/8/8/8/3P4/PPPPPPPP/RNBMKBN1 w - - 0 1 Vv a2b2c2d2e2f2g2h2a7b7c7d7e7f7g7h7",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf-variant"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "40"
+      ],
+      "attempts": 3,
+      "expect": {
+        "san": [
+          "^M",
+          "^[AC]"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves"
+        ]
+      }
+    },
+    {
+      "id": "three_maharajahs",
+      "description": "White spends its 39 points on three Maharajahs and no pawns, Black orthodox.",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/8/1M2KM1M w kq - 0 1 V -",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "60"
+      ],
+      "attempts": 3,
+      "expect": {
+        "san": [
+          "^M.*#$"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves"
+        ]
+      }
+    },
+    {
+      "id": "variant_promotion",
+      "description": "A variant White pawn on a7: Maharajah promotes to a Maharajah, Fairy-Stockfish (variant file) to what it likes.",
+      "fen": "8/P6k/8/8/8/8/6K1/8 w - - 0 1 V -",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf-variant"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "6"
+      ],
+      "expect": {
+        "san": [
+          "=M"
+        ],
+        "allEndIn": [
+          "max_moves",
+          "checkmate"
+        ]
+      }
+    },
+    {
+      "id": "classic_promotion",
+      "description": "The same pawn for a classic White: both engines promote to a queen.",
+      "fen": "8/P6k/8/8/8/8/6K1/8 w - - 0 1",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf"
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "6"
+      ],
+      "expect": {
+        "san": [
+          "^a8=Q"
+        ],
+        "allEndIn": [
+          "max_moves",
+          "checkmate"
+        ]
+      }
+    },
+    {
+      "id": "base17",
+      "description": "The 17-piece base (all nine new pieces on the board), Fairy-Stockfish at full strength against Skill Level 10.",
+      "fen": "tmackzgh/xyuwfpnb/8/8/8/8/XYUWFPNB/TMACKZGH w - - 0 1 Vv",
+      "engines": [
+        {
+          "engine": "fsf"
+        },
+        {
+          "engine": "fsf",
+          "name": "Fairy-Stockfish (Skill 10)",
+          "options": {
+            "Skill Level": "10"
+          }
+        }
+      ],
+      "args": [
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "40"
+      ],
+      "expect": {
+        "san": [
+          "^[WFXYZHGUT]"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves"
+        ]
+      }
+    }
+  ]
+}

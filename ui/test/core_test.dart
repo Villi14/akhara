@@ -1,0 +1,323 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:akhara_ui/core/akhara_process.dart';
+import 'package:akhara_ui/core/live_tournament.dart';
+import 'package:akhara_ui/core/protocol.dart';
+import 'package:akhara_ui/core/settings.dart';
+import 'package:akhara_ui/core/app_controller.dart';
+import 'package:akhara_ui/model/app_model.dart';
+import 'package:akhara_ui/model/board_themes.dart';
+import 'package:akhara_ui/views/components/board/fen_board.dart';
+import 'package:akhara_ui/views/components/board/piece_bounds.dart';
+import 'package:flutter/painting.dart';
+import 'package:akhara_ui/views/components/live_view/ticking.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('protocol', () {
+    test('parses every event the core writes', () {
+      final engine = AkharaEvent.parse(
+        '{"event":"engine","name":"FSF","author":"F","options":[{"name":"Hash","type":"spin","default":"16","min":1,"max":1024},'
+        '{"name":"Style","type":"combo","default":"Normal","vars":["Solid","Normal"]}]}',
+      ) as EngineInfo;
+      expect(engine.options[0].max, 1024);
+      expect(engine.options[1].vars, ['Solid', 'Normal']);
+
+      final move = AkharaEvent.parse(
+        '{"event":"move","game":3,"ply":1,"uci":"e2e4","san":"e4","fen":"x b - - 0 1 -","score":{"mate":-2},'
+        '"time_ms":12,"white_clock_ms":900,"black_clock_ms":1000}',
+      ) as MovePlayed;
+      expect(move.game, 3);
+      expect(move.score!.format(), '#-2');
+      expect(const Score(cp: 25).format(), '+0.25');
+      expect(const Score(cp: -140).format(), '-1.40');
+
+      final standings = AkharaEvent.parse(
+        '{"event":"standings","after_game":1,"standings":[{"name":"A","wins":1,"draws":0,"losses":0,'
+        '"points":1.00,"elo":null,"margin":null,"los":0.84}]}',
+      ) as StandingsUpdated;
+      expect(standings.standings.single.elo, isNull);
+      expect(standings.standings.single.games, 1);
+
+      expect(
+        AkharaEvent.parse('{"event":"sprt","llr":0.5,"lower":-2.94,"upper":2.94,"decision":null}'),
+        isA<SprtUpdated>(),
+      );
+      expect(AkharaEvent.parse('{"event":"something_new"}'), isA<UnknownEvent>());
+      expect(AkharaEvent.parse('not json'), isNull);
+      expect(AkharaEvent.parse('[1]'), isNull);
+    });
+  });
+
+  group('settings', () {
+    test('engine fields and the NNUE name', () {
+      final e = EngineEntry(
+        name: 'FSF',
+        command: '"/opt/my fsf/stockfish"',
+        directory: '/opt',
+        options: {'Use NNUE': 'false', 'VariantPath': '/a b/akhara17.ini'},
+        tc: '5+0.05',
+      );
+      expect(e.displayName, 'FSF (no NNUE)');
+      expect(e.engineFields(), [
+        'name=FSF (no NNUE)',
+        'cmd="/opt/my fsf/stockfish"',
+        'dir=/opt',
+        'option.Use NNUE=false',
+        'option.VariantPath=/a b/akhara17.ini',
+        'tc=5+0.05',
+      ]);
+      expect(quoteCommandWord('/usr/bin/fsf'), '/usr/bin/fsf');
+      expect(quoteCommandWord(r'C:\Engines\my fsf.exe'), r'"C:\\Engines\\my fsf.exe"');
+    });
+
+    test('tournament arguments', () {
+      final t = TournamentSetup(
+        format: TournamentFormat.gauntlet,
+        rounds: 4,
+        concurrency: 2,
+        openingsPath: 'a.epd',
+        randomOpenings: true,
+        seed: '7',
+        drawMoveNumber: 40,
+        drawMoveCount: 8,
+        drawScore: 10,
+        sprt: true,
+      );
+      final args = t.arguments([EngineEntry(name: 'A', command: 'a'), EngineEntry(name: 'B', command: 'b')]);
+      expect(
+        args.join(' '),
+        '--json --engine name=A cmd=a --engine name=B cmd=b --tournament gauntlet --rounds 4 --tc 10+0.1 '
+        '--concurrency 2 --openings a.epd order=random --seed 7 --event Akhara '
+        '--draw movenumber=40 movecount=8 score=10 --sprt elo0=0 elo1=5 alpha=0.05 beta=0.05',
+      );
+    });
+
+    test('round trip through JSON', () async {
+      final dir = await Directory.systemTemp.createTemp('akhara_ui_test');
+      final file = File('${dir.path}/settings.json');
+      final s = AppSettings(
+        boardTheme: 'Wood',
+        themeName: 'Walnut',
+        languageCode: 'uk',
+        engines: [
+          EngineEntry(name: 'A', command: 'a', options: {'Hash': '64'}),
+        ],
+      );
+      s.tournament.selected = ['A'];
+      await s.save(file);
+      final back = await AppSettings.load(file);
+      expect(back.boardTheme, 'Wood');
+      expect(back.themeName, 'Walnut');
+      expect(back.languageCode, 'uk');
+      expect(back.engines.single.options, {'Hash': '64'});
+      expect(back.selectedEngines().single.name, 'A');
+      await file.writeAsString('{broken');
+      expect((await AppSettings.load(file)).engines, isEmpty);
+      await dir.delete(recursive: true);
+    });
+  });
+
+  group('board', () {
+    test('FEN squares and move squares', () {
+      final squares = parseFenBoard('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 -');
+      expect(squares[0], 'r');
+      expect(squares[squareIndex('e4')!], 'P');
+      expect(squares[squareIndex('e2')!], isNull);
+      expect(parseFenBoard('8/8/8/8/8/8/8/W6t w - - 0 1 -')[56], 'W');
+      expect(pieceAsset('K'), 'assets/pieces/commons/king_white.svg');
+      expect(pieceAsset('f'), 'assets/pieces/commons/ferz_black.svg');
+      expect(pieceAsset('M'), 'assets/pieces/derived/amazon_white.svg');
+      expect(pieceAsset('u'), 'assets/pieces/derived/bwn_black.svg');
+      expect(pieceAsset('D'), isNull);
+      // every letter of the referee's FEN has an image, and the file exists
+      for (final letter in 'PNBRQACMKWFXYZHGUT'.split('')) {
+        for (final l in [letter, letter.toLowerCase()]) {
+          expect(File(pieceAsset(l)!).existsSync(), isTrue, reason: l);
+        }
+      }
+      // each image has the square around its drawing, so it fills its square
+      // as Maharajah_ui's pieces do
+      for (final image in pieceImages.values) {
+        final bounds = pieceBounds[image];
+        expect(bounds, isNotNull, reason: image);
+        expect(bounds!.side, inInclusiveRange(20, 45), reason: image);
+      }
+      expect(kingToMoveSquare('4k3/8/8/8/8/8/8/4K3 b - - 0 1'), squareIndex('e8'));
+      expect(kingToMoveSquare('4k3/8/8/8/8/8/8/4K3 w - - 0 1'), squareIndex('e1'));
+      // Maharajah_ui's walnut board: the last move turned blue-violet, about 0.36 opaque
+      final walnut = BoardOverlayColors.of(boardThemeList.first);
+      expect(walnut.latestMove.a, closeTo(0.36, 0.01));
+      expect(HSLColor.fromColor(walnut.latestMove).hue, inInclusiveRange(200, 280));
+      expect(formatClock(65300), '1:05.3');
+      expect(formatClock(-5), '0:00.0');
+    });
+  });
+
+  group('app model', () {
+    test('themes, board themes and language as Maharajah_ui keeps them', () async {
+      final dir = await Directory.systemTemp.createTemp('akhara_ui_test');
+      final model = AppModel(File('${dir.path}/settings.json'), AppSettings());
+      expect(model.theme.name, 'Ocean');
+      expect(model.boardTheme.name, 'Mahogany');
+      expect(model.locale, isNull);
+      model.settings.boardTheme = 'nope';
+      model.settings.themeName = 'nope';
+      expect(model.boardThemeIndex, 0);
+      expect(model.themeIndex, 0);
+      await model.setLanguageCode('uk');
+      expect(model.locale?.languageCode, 'uk');
+      await model.setLanguageCode('xx'); // a language this build does not offer
+      expect(model.locale, isNull);
+      model.setBoardTheme(1);
+      await model.resetSettingsToDefaults();
+      expect(model.boardTheme.name, 'Mahogany');
+      expect(model.languageCode, '');
+      await dir.delete(recursive: true);
+    });
+
+    test('setup problems', () {
+      final model = AppModel(File('/nonexistent/settings.json'), AppSettings());
+      // akhara is found when referee/build exists; then the engines are missing
+      expect(model.checkSetup(), findAkhara('') == null ? SetupProblem.noAkhara : SetupProblem.tooFewEngines);
+      model.settings.engines.addAll([EngineEntry(name: 'A', command: 'a'), EngineEntry(name: 'B', command: 'b')]);
+      model.settings.tournament.selected = ['A', 'B'];
+      model.settings.tournament.sprt = true;
+      if (findAkhara('') != null) expect(model.checkSetup(), isNull);
+    });
+
+    test('the app itself is never taken for akhara', () {
+      // Akhara.app/Contents/MacOS/akhara is the app (Akhara) on a case-insensitive disk
+      final dir = Directory.systemTemp.createTempSync('akhara_self_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final app = File('${dir.path}/Akhara')..writeAsStringSync('app');
+      final other = File('${dir.path}/referee')..writeAsStringSync('referee');
+      final caseInsensitive = File('${dir.path}/akhara').existsSync();
+      expect(isAppItself(app.path, executable: app.path), isTrue);
+      expect(isAppItself('${dir.path}/akhara', executable: app.path), caseInsensitive);
+      expect(isAppItself(other.path, executable: app.path), isFalse);
+      expect(isAppItself('${dir.path}/missing', executable: app.path), isFalse);
+      final found = findAkhara('');
+      if (found != null) expect(isAppItself(found), isFalse);
+    });
+  });
+
+  group('l10n', () {
+    test('every language has every key of English', () {
+      final en = (jsonDecode(File('l10n/app_en.arb').readAsStringSync()) as Map).keys
+          .where((k) => !k.startsWith('@'))
+          .toSet();
+      for (final code in ['ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ja', 'ko', 'pl', 'pt', 'ru', 'tr', 'uk', 'ur']) {
+        final arb = (jsonDecode(File('l10n/app_$code.arb').readAsStringSync()) as Map).keys.toSet();
+        expect(en.difference(arb), isEmpty, reason: code);
+      }
+    });
+  });
+
+  group('live tournament', () {
+    test('events build games, standings and clocks', () {
+      var now = DateTime(2026, 12, 1, 12);
+      final live = LiveTournament(['A', 'B'], clock: () => now);
+      live.apply(
+        const GameStarted(
+          game: 1,
+          round: '1',
+          white: 'A',
+          black: 'B',
+          fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+          whiteTc: '10+0',
+          blackTc: '10+0',
+          whiteClockMs: 10000,
+          blackClockMs: 10000,
+        ),
+      );
+      now = now.add(const Duration(seconds: 2));
+      expect(live.running[1]!.clocksAt(now), (8000, 10000));
+      live.apply(
+        const MovePlayed(
+          game: 1,
+          ply: 1,
+          uci: 'e2e4',
+          san: 'e4',
+          fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 -',
+          score: Score(cp: 30),
+          timeMs: 2000,
+          whiteClockMs: 8000,
+          blackClockMs: 10000,
+        ),
+      );
+      now = now.add(const Duration(seconds: 1));
+      expect(live.running[1]!.clocksAt(now), (8000, 9000));
+      // every position of the game stays, for stepping back through it
+      expect(live.running[1]!.fenAt(0), startsWith('rnbqkbnr/pppppppp/8/8/8/'));
+      expect(live.running[1]!.fenAt(1), startsWith('rnbqkbnr/pppppppp/8/8/4P3/'));
+      expect(live.running[1]!.moves.single.givesCheck, isFalse);
+      expect(const LiveMove('Qxf7#', 'h5f7', '', null, 0).givesCheck, isTrue);
+      expect(live.running[1]!.lastScore(white: true)!.cp, 30);
+      expect(live.running[1]!.lastScore(white: false), isNull);
+      live.apply(
+        const GameFinished(
+          game: 1,
+          result: '1-0',
+          termination: 'checkmate',
+          reason: 'checkmate',
+          detail: '',
+          pgn: 'P1\n',
+        ),
+      );
+      expect(live.running, isEmpty);
+      expect(live.pgn, 'P1\n');
+      live.apply(
+        const StandingsUpdated(1, [
+          Standing(name: 'A', wins: 0, draws: 0, losses: 1, points: 0),
+          Standing(name: 'B', wins: 1, draws: 0, losses: 0, points: 1),
+        ]),
+      );
+      expect(live.ranked.first.name, 'B');
+      live.apply(const TournamentFinished(true, []));
+      expect(live.done && live.cancelled, isTrue);
+    });
+  });
+
+  // The real binary and the fake engine, when referee/build has them.
+  final akhara = findAkhara('');
+  final fake = File('../referee/build/akhara_fake_engine${Platform.isWindows ? '.exe' : ''}');
+  group('akhara binary', skip: akhara == null || !fake.existsSync() ? 'referee/build not built' : null, () {
+    test('probe reads the options', () async {
+      final info = await probeEngine(akhara!, EngineEntry(name: 'X', command: '${quoteCommandWord(fake.absolute.path)} --name Fake'));
+      expect(info.name, 'Fake');
+      expect(info.options.map((o) => o.name), contains('Use NNUE'));
+      await expectLater(
+        probeEngine(akhara, EngineEntry(name: 'X', command: '/no/such/engine')),
+        throwsA(isA<AkharaException>()),
+      );
+    });
+
+    test('a tournament runs, and stop cancels it', () async {
+      final engines = [
+        EngineEntry(name: 'A', command: '${quoteCommandWord(fake.absolute.path)} --mode random --sleep 10'),
+        EngineEntry(name: 'B', command: '${quoteCommandWord(fake.absolute.path)} --mode random --seed 5 --sleep 10'),
+      ];
+      final run = await TournamentRun.start(akhara!, TournamentSetup(rounds: 20, maxMoves: 10).arguments(engines));
+      final live = LiveTournament(['A', 'B']);
+      final done = run.events.forEach((e) {
+        live.apply(e);
+        if (e is GameFinished && live.finished.length == 2) run.stop();
+      });
+      await done.timeout(const Duration(seconds: 30));
+      expect(await run.exitCode, 0);
+      expect(live.done && live.cancelled, isTrue);
+      expect(live.finished.length, inInclusiveRange(2, 3));
+      expect(live.standings.fold<int>(0, (n, s) => n + s.games), live.finished.length * 2);
+      expect(live.error, isNull);
+    });
+
+    test('a bad argument becomes an error event', () async {
+      final run = await TournamentRun.start(akhara!, ['--json', '--bogus']);
+      final events = await run.events.toList();
+      expect(events.whereType<ErrorEvent>().single.message, contains('--bogus'));
+      expect(await run.exitCode, 2);
+    });
+  });
+}

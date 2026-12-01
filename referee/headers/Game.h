@@ -1,0 +1,132 @@
+#pragma once
+
+#include "Board.h"
+#include "Constants.h"
+#include "Engine.h"
+
+#include <atomic>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace akhara {
+
+// Parses "SECONDS[+INCREMENT]" (cutechess style, e.g. "10+0.1", "60"); throws
+// std::invalid_argument on anything else. `format_tc` is the PGN TimeControl tag.
+TimeControl parse_tc(const std::string& text);
+std::string format_tc(const TimeControl& tc);
+
+// Adjudication in the spirit of cutechess-cli; every rule is off while its count is 0.
+// Scores are each engine's own report from its side's point of view.
+struct Adjudication {
+  // draw once both engines report |score| <= draw_score for draw_move_count consecutive
+  // moves each, from full move draw_move_number on
+  int draw_move_number{ };
+  int draw_move_count{ };
+  int draw_score{ };
+  // an engine loses once it reports score <= -resign_score for resign_move_count
+  // consecutive moves of its own
+  int resign_move_count{ };
+  int resign_score{ };
+  // draw after this many full moves
+  int max_moves{ };
+};
+
+struct GameConfig {
+  std::string start_fen{ maharajah::Fen::start_position };
+  // for an engine without its own EngineConfig::tc
+  TimeControl tc;
+  // time an engine may overstep its clock before it loses on time
+  int time_margin_ms{ };
+  Adjudication adjudication;
+  // PGN tags
+  std::string event{ "Akhara" };
+  std::string round{ "1" };
+  // the game's number in its tournament (0 = none), copied to the record
+  int game_number{ };
+  // checked before every move: once true the game stops (GameCancelled)
+  const std::atomic<bool>* cancel{ };
+};
+
+// Thrown by play_game when GameConfig::cancel is set; the game has no result.
+class GameCancelled : public std::runtime_error {
+ public:
+  GameCancelled() : std::runtime_error("game cancelled") {}
+};
+
+enum class Outcome { white_wins, black_wins, draw };
+
+enum class Termination {
+  checkmate,
+  stalemate,
+  repetition,
+  fifty_moves,
+  insufficient_material,
+  adjudicated_draw,
+  adjudicated_resign,
+  max_moves,
+  illegal_move,
+  time_forfeit,
+  engine_failure,
+};
+
+[[nodiscard]] const char* termination_text(Termination termination);
+[[nodiscard]] const char* result_text(Outcome outcome);
+
+struct GameRecord {
+  std::string white, black;
+  std::string start_fen;
+  TimeControl white_tc, black_tc;
+  std::string event, round, date;
+  int game_number{ };
+  std::vector<std::string> uci_moves;
+  std::vector<std::string> san_moves;
+  Outcome outcome{ Outcome::draw };
+  Termination termination{ Termination::max_moves };
+  // human-readable detail: the illegal move, the engine's error, ...
+  std::string detail;
+};
+
+// What a running game reports; the CLI prints it, the UI will subscribe to it.
+struct MoveEvent {
+  int ply{ };
+  std::string uci, san;
+  // the position after the move (Akhara FEN, fields 7/8 included)
+  std::string fen;
+  std::optional<Score> score;
+  int time_ms{ };
+  int white_clock_ms{ }, black_clock_ms{ };
+};
+
+class GameObserver {
+ public:
+  virtual ~GameObserver() = default;
+  virtual void game_started(const GameRecord& /*record*/) {}
+  virtual void move_played(const GameRecord& /*record*/, const MoveEvent& /*move*/) {}
+  virtual void game_finished(const GameRecord& /*record*/) {}
+  // a started game stopped by GameConfig::cancel; game_finished does not follow
+  virtual void game_cancelled(const GameRecord& /*record*/) {}
+};
+
+// Plays one game; every engine failure ends the game as a loss for that engine
+// (a failure to start included). Throws std::invalid_argument on a bad start FEN and
+// GameCancelled once GameConfig::cancel is set (checked before each move, so a cancel
+// waits for the engine on move at most).
+GameRecord play_game(const EngineConfig& white, const EngineConfig& black, const GameConfig& config,
+                     GameObserver* observer = nullptr);
+
+// The same with engines the caller keeps: each is started if it is not running, then sent
+// ucinewgame. An engine that fails is stopped, so the next game starts a fresh process.
+GameRecord play_game(Engine& white, Engine& black, const GameConfig& config, GameObserver* observer = nullptr);
+
+// Standard algebraic notation of `move` (pseudo-legal, legal or not is not checked) in
+// `board`'s position, with the + / # suffix. Pieces use the FEN letters, uppercase.
+std::string to_san(maharajah::Board& board, int move);
+
+// The game as PGN: FEN/SetUp tags unless it starts from the orthodox position, a Variant
+// tag when the start position is not orthodox chess, TimeControl (White/BlackTimeControl
+// when the sides differ), SAN movetext wrapped at 80 columns.
+std::string to_pgn(const GameRecord& record);
+
+}  // namespace akhara

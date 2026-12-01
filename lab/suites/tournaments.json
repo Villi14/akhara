@@ -1,0 +1,45 @@
+{
+  "name": "tournaments",
+  "description": "Whole tournaments as the UI starts them: round robin over the armies with games at the same time, a gauntlet over shuffled openings, an SPRT test.",
+  "scenarios": [
+    {
+      "id": "round_robin",
+      "description": "Maharajah and two Fairy-Stockfish strengths, every army opening once each way, two games at a time.",
+      "engines": [
+        {"engine": "maharajah"},
+        {"engine": "fsf"},
+        {"engine": "fsf", "name": "Fairy-Stockfish (Skill 5)", "options": {"Skill Level": "5"}}
+      ],
+      "openings": "openings/armies.fen",
+      "args": ["--rounds", "4", "--tc", "1+0.05", "--maxmoves", "30", "--concurrency", "2", "--pgnout", "/dev/null"],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {"events": ["standings", "tournament_finished"], "allEndIn": ["checkmate", "stalemate", "repetition", "fifty_moves", "insufficient_material", "max_moves"]}
+    },
+    {
+      "id": "gauntlet",
+      "description": "Maharajah against two Fairy-Stockfish strengths on shuffled classic openings (seed 7), per-engine time controls, three games at a time.",
+      "engines": [
+        {"engine": "maharajah", "tc": "2+0.05"},
+        {"engine": "fsf", "tc": "1+0.05"},
+        {"engine": "fsf", "name": "Fairy-Stockfish (Skill 3)", "options": {"Skill Level": "3"}, "tc": "1+0.05"}
+      ],
+      "openings": "openings/classic.epd",
+      "args": ["order=random", "--seed", "7", "--tournament", "gauntlet", "--rounds", "2", "--maxmoves", "30", "--concurrency", "3", "--resign", "movecount=3", "score=900"],
+      "timeoutSeconds": 1200,
+      "expect": {"events": ["seed", "standings", "tournament_finished"]}
+    },
+    {
+      "id": "sprt",
+      "description": "Maharajah against Fairy-Stockfish Skill 0 with an SPRT (elo0=0, elo1=200), at most 8 rounds.",
+      "engines": [
+        {"engine": "maharajah"},
+        {"engine": "fsf", "name": "Fairy-Stockfish (Skill 0)", "options": {"Skill Level": "0"}}
+      ],
+      "openings": "openings/classic.epd",
+      "args": ["--sprt", "elo0=0", "elo1=200", "--rounds", "8", "--tc", "1+0.05", "--maxmoves", "60", "--concurrency", "2", "--resign", "movecount=3", "score=600"],
+      "timeoutSeconds": 1200,
+      "expect": {"events": ["sprt", "tournament_finished"]}
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+// Renders every screen (main menu, settings, engines, tournament, live games with two
+// running games) to catch layout and asset errors, and plays the live page's controls.
+// What the screens look like is visual_test.dart's.
+
+
+import 'package:akhara_ui/core/live_tournament.dart';
+import 'package:akhara_ui/core/protocol.dart';
+import 'package:akhara_ui/core/settings.dart';
+import 'package:akhara_ui/main.dart';
+import 'package:akhara_ui/views/engines_view.dart';
+import 'package:akhara_ui/views/live_view.dart';
+import 'package:akhara_ui/views/main_menu_view.dart';
+import 'package:akhara_ui/views/settings_view.dart';
+import 'package:akhara_ui/views/tournament_view.dart';
+import 'package:akhara_ui/views/components/board/fen_board.dart';
+import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/harness.dart';
+
+void main() {
+  testWidgets('live page renders games of the 17-piece base', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 900);
+    tester.view.devicePixelRatio = 1;
+    final app = TestModel();
+    final live = LiveTournament(['Fairy-Stockfish', 'Maharajah (no NNUE)', 'Other']);
+    app.live = live;
+    const start = GameStarted(
+      game: 1,
+      round: '1',
+      white: 'Fairy-Stockfish',
+      black: 'Maharajah (no NNUE)',
+      fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+      whiteTc: '60+1',
+      blackTc: '60+1',
+      whiteClockMs: 60000,
+      blackClockMs: 60000,
+    );
+    live.apply(start);
+    live.apply(
+      const MovePlayed(
+        game: 1,
+        ply: 1,
+        uci: 'e2e4',
+        san: 'e4',
+        fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 -',
+        score: Score(cp: 31),
+        timeMs: 812,
+        whiteClockMs: 60188,
+        blackClockMs: 60000,
+      ),
+    );
+    live.apply(
+      const GameStarted(
+        game: 2,
+        round: '1',
+        white: 'Other',
+        black: 'Fairy-Stockfish',
+        fen: 'tmackzgh/xyuwfpnb/8/8/8/8/XYUWFPNB/TMACKZGH w - - 0 1 Vv',
+        whiteTc: '60+1',
+        blackTc: '60+1',
+        whiteClockMs: 60000,
+        blackClockMs: 60000,
+      ),
+    );
+    await tester.pumpWidget(AppProviders(app, home: const LiveView()));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Game 1 · round 1'), findsOneWidget);
+    // the header's back button, and the move list with the board on e4
+    expect(find.byIcon(CupertinoIcons.back), findsOneWidget);
+    expect(find.text('1. e4'), findsOneWidget);
+    FenBoard board() => tester.widget<FenBoard>(find.byType(FenBoard));
+    expect(board().lastMove, 'e2e4');
+    // a move back: the start, nothing marked; pause shows play
+    final tiles = find.byType(PlaybackTile);
+    expect(tiles, findsNWidgets(5));
+    await tester.tap(tiles.at(1));
+    await settle(tester);
+    expect(board().fen, startsWith('rnbqkbnr/pppppppp/8/8/8/'));
+    expect(board().lastMove, isNull);
+    expect(tester.widget<PlaybackTile>(tiles.at(2)).pulse, isTrue);
+    // a new move while paused: the board stays put; the last tile follows again
+    live.apply(
+      const MovePlayed(
+        game: 1,
+        ply: 2,
+        uci: 'e7e5',
+        san: 'e5',
+        fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2 -',
+        score: null,
+        timeMs: 700,
+        whiteClockMs: 60188,
+        blackClockMs: 60300,
+      ),
+    );
+    await settle(tester);
+    expect(board().lastMove, isNull);
+    await tester.tap(tiles.at(4));
+    await settle(tester);
+    expect(board().lastMove, 'e7e5');
+    expect(find.text('#2'), findsOneWidget);
+    await tester.tap(find.text('#2'));
+    await settle(tester);
+    expect(find.text('Game 2 · round 1'), findsOneWidget);
+  });
+
+  for (final (name, screen) in <(String, Widget)>[
+    ('main_menu', const MainMenuView()),
+    ('settings', const SettingsView()),
+    ('engines', const EnginesView()),
+    ('tournament', const TournamentView()),
+  ]) {
+    testWidgets('$name renders', (tester) async {
+      await tester.runAsync(loadFonts);
+      tester.view.physicalSize = const Size(1500, 900);
+      tester.view.devicePixelRatio = 1;
+      final app = TestModel();
+      app.settings.engines.addAll([
+        EngineEntry(name: 'Fairy-Stockfish', command: '/opt/fsf/stockfish', tc: '60+1'),
+        EngineEntry(name: 'Maharajah', command: '/opt/maharajah/maharajah', options: {'Use NNUE': 'false'}),
+      ]);
+      app.settings.tournament.selected = ['Fairy-Stockfish'];
+      await tester.pumpWidget(AppProviders(app, home: screen));
+      await settle(tester);
+      if (name == 'engines') {
+        await tester.tap(find.text('Fairy-Stockfish'));
+        await settle(tester);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
+
+

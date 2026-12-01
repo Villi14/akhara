@@ -1,0 +1,175 @@
+// Runs the akhara binary: --probe for an engine's options, --json for a tournament.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'protocol.dart';
+import 'settings.dart';
+
+class AkharaException implements Exception {
+  final String message;
+  AkharaException(this.message);
+  @override
+  String toString() => message;
+}
+
+/// Where the akhara binary is: the configured path, $AKHARA_BIN, the one bundled with the
+/// app (bin/ beside the executable on Windows and Linux, Resources on macOS), next to the
+/// executable, or a development build in referee/build above the working directory or
+/// the executable.
+String? findAkhara(String configured) {
+  final exe = Platform.isWindows ? 'akhara.exe' : 'akhara';
+  final candidates = <String>[
+    if (configured.isNotEmpty) configured,
+    ?Platform.environment['AKHARA_BIN'],
+  ];
+  final appDir = File(Platform.resolvedExecutable).parent;
+  candidates.add('${appDir.path}/bin/$exe');
+  if (Platform.isMacOS) candidates.add('${appDir.parent.path}/Resources/$exe');
+  candidates.add('${appDir.path}/$exe');
+  // development: the repository above the working directory or the app's build folder
+  for (final start in [Directory.current.absolute, appDir]) {
+    var dir = start;
+    for (var i = 0; i < 12 && dir.parent.path != dir.path; ++i) {
+      candidates.add('${dir.path}/referee/build/$exe');
+      dir = dir.parent;
+    }
+  }
+  for (final path in candidates) {
+    if (File(path).existsSync() && !isAppItself(path)) return path;
+  }
+  return null;
+}
+
+/// Whether [path] is this app's own executable: on macOS's case-insensitive disk
+/// Akhara.app/Contents/MacOS/akhara is the app (Akhara), which started as "akhara"
+/// would open another window instead of a tournament.
+bool isAppItself(String path, {String? executable}) {
+  try {
+    return FileSystemEntity.identicalSync(
+      path,
+      executable ?? Platform.resolvedExecutable,
+    );
+  } on FileSystemException {
+    return false;
+  }
+}
+
+/// `akhara --probe ... --json`: the engine's id and options.
+Future<EngineInfo> probeEngine(
+  String akhara,
+  EngineEntry engine, {
+  Duration timeout = const Duration(seconds: 20),
+}) async {
+  // only the options that change what the engine advertises matter here (VariantPath)
+  final ProcessResult result;
+  try {
+    result = await Process.run(
+      akhara,
+      [
+        '--probe',
+        ...engine
+            .engineFields(withName: false)
+            .where((f) => !f.startsWith('tc=') && !f.startsWith('restart=')),
+        '--json',
+      ],
+      stdoutEncoding: utf8,
+      stderrEncoding: utf8,
+    ).timeout(timeout);
+  } on ProcessException catch (e) {
+    throw AkharaException('cannot run $akhara: ${e.message}');
+  } on TimeoutException {
+    throw AkharaException(
+      'the engine did not answer within ${timeout.inSeconds} s',
+    );
+  }
+  for (final line in const LineSplitter().convert(result.stdout as String)) {
+    switch (AkharaEvent.parse(line)) {
+      case EngineInfo info:
+        return info;
+      case ErrorEvent error:
+        throw AkharaException(error.message);
+      default:
+    }
+  }
+  final stderr = (result.stderr as String).trim();
+  throw AkharaException(
+    stderr.isNotEmpty ? stderr : 'akhara exited with code ${result.exitCode}',
+  );
+}
+
+/// A running `akhara --json` tournament. [events] ends after the process exits; a
+/// non-zero exit without an error event becomes an ErrorEvent.
+class TournamentRun {
+  final Process _process;
+  final _events = StreamController<AkharaEvent>();
+  final _stderr = StringBuffer();
+  bool _sawError = false;
+  bool _stopRequested = false;
+
+  TournamentRun._(this._process) {
+    // a write after akhara exited must not surface as an unhandled error
+    _process.stdin.done.catchError((Object _) {});
+    final out = _process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+          final event = AkharaEvent.parse(line);
+          if (event == null) return;
+          if (event is ErrorEvent) _sawError = true;
+          _events.add(event);
+        })
+        .asFuture<void>();
+    final err = _process.stderr
+        .transform(utf8.decoder)
+        .listen(_stderr.write)
+        .asFuture<void>();
+    Future.wait([out, err, _process.exitCode]).then((results) {
+      final code = results[2] as int;
+      if (code != 0 && !_sawError) {
+        final text = _stderr.toString().trim();
+        _events.add(
+          ErrorEvent(text.isNotEmpty ? text : 'akhara exited with code $code'),
+        );
+      }
+      _events.close();
+    });
+  }
+
+  static Future<TournamentRun> start(
+    String akhara,
+    List<String> arguments,
+  ) async {
+    try {
+      return TournamentRun._(await Process.start(akhara, arguments));
+    } on ProcessException catch (e) {
+      throw AkharaException('cannot run $akhara: ${e.message}');
+    }
+  }
+
+  Stream<AkharaEvent> get events => _events.stream;
+  Future<int> get exitCode => _process.exitCode;
+  bool get stopRequested => _stopRequested;
+
+  /// Asks akhara to stop: no new games, running games end before their next move.
+  /// Killed if it has not exited after [grace].
+  Future<void> stop({Duration grace = const Duration(seconds: 30)}) async {
+    if (_stopRequested) return;
+    _stopRequested = true;
+    try {
+      _process.stdin.writeln('stop');
+      await _process.stdin.flush();
+      await _process.stdin.close();
+    } on Object {
+      // already gone
+    }
+    await _process.exitCode.timeout(
+      grace,
+      onTimeout: () {
+        _process.kill(ProcessSignal.sigkill);
+        return -1;
+      },
+    );
+  }
+}

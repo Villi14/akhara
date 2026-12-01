@@ -1,0 +1,337 @@
+// What the user configured: engines and the tournament setup, saved as one JSON file,
+// and their translation into akhara's command line.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'protocol.dart';
+
+class EngineEntry {
+  String name;
+
+  /// executable and arguments, as `cmd=` takes them (quotes group, backslash escapes)
+  String command;
+
+  /// working directory; empty = akhara's own
+  String directory;
+
+  /// UCI options set by the user (name -> value), sent in this order
+  Map<String, String> options;
+
+  /// own time control "S[+I]"; empty = the tournament's
+  String tc;
+  bool restart;
+
+  /// options the engine advertised when last probed (for the editor)
+  List<EngineOption> advertised;
+
+  EngineEntry({
+    required this.name,
+    required this.command,
+    this.directory = '',
+    Map<String, String>? options,
+    this.tc = '',
+    this.restart = false,
+    List<EngineOption>? advertised,
+  }) : options = options ?? {},
+       advertised = advertised ?? [];
+
+  /// NNUE switched off for an engine that has the option.
+  bool get nnueOff => options['Use NNUE']?.toLowerCase() == 'false';
+
+  /// The name in standings and PGN: says when NNUE is off, so the same engine can play
+  /// itself with and without it.
+  String get displayName =>
+      nnueOff && !name.contains('no NNUE') ? '$name (no NNUE)' : name;
+
+  EngineEntry copy() => EngineEntry(
+    name: name,
+    command: command,
+    directory: directory,
+    options: Map.of(options),
+    tc: tc,
+    restart: restart,
+    advertised: List.of(advertised),
+  );
+
+  factory EngineEntry.fromJson(Map<String, dynamic> j) => EngineEntry(
+    name: j['name'] as String? ?? '',
+    command: j['command'] as String? ?? '',
+    directory: j['directory'] as String? ?? '',
+    options: {
+      for (final e in ((j['options'] as Map?) ?? {}).entries)
+        e.key as String: e.value as String,
+    },
+    tc: j['tc'] as String? ?? '',
+    restart: j['restart'] == true,
+    advertised: [
+      for (final o in (j['advertised'] as List?) ?? const [])
+        EngineOption.fromJson(o as Map<String, dynamic>),
+    ],
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'command': command,
+    'directory': directory,
+    'options': options,
+    'tc': tc,
+    'restart': restart,
+    'advertised': [for (final o in advertised) o.toJson()],
+  };
+
+  /// The fields of `--engine` (or of `--probe` without name=).
+  List<String> engineFields({bool withName = true}) => [
+    if (withName) 'name=$displayName',
+    'cmd=$command',
+    if (directory.isNotEmpty) 'dir=$directory',
+    for (final e in options.entries) 'option.${e.key}=${e.value}',
+    if (tc.isNotEmpty) 'tc=$tc',
+    if (restart) 'restart=on',
+  ];
+}
+
+/// Quotes an executable path for `cmd=` when it contains spaces, quotes or backslashes.
+String quoteCommandWord(String word) {
+  if (!word.contains(RegExp(r'[\s"\\]'))) return word;
+  return '"${word.replaceAll(r'\', r'\\').replaceAll('"', r'\"')}"';
+}
+
+enum TournamentFormat { roundRobin, gauntlet }
+
+class TournamentSetup {
+  TournamentFormat format;
+  int rounds;
+  String tc;
+  int timeMarginMs;
+  int concurrency;
+  String openingsPath;
+  bool randomOpenings;
+  String seed; // empty = random
+  String event;
+  String pgnPath; // empty = none
+  // adjudication; 0 = off
+  int drawMoveNumber, drawMoveCount, drawScore;
+  int resignMoveCount, resignScore;
+  int maxMoves;
+  // SPRT (exactly two engines)
+  bool sprt;
+  double sprtElo0, sprtElo1, sprtAlpha, sprtBeta;
+
+  /// names of the playing engines, in play order (the first is the gauntlet's)
+  List<String> selected;
+
+  TournamentSetup({
+    this.format = TournamentFormat.roundRobin,
+    this.rounds = 1,
+    this.tc = '10+0.1',
+    this.timeMarginMs = 0,
+    this.concurrency = 1,
+    this.openingsPath = '',
+    this.randomOpenings = false,
+    this.seed = '',
+    this.event = 'Akhara',
+    this.pgnPath = '',
+    this.drawMoveNumber = 0,
+    this.drawMoveCount = 0,
+    this.drawScore = 0,
+    this.resignMoveCount = 0,
+    this.resignScore = 0,
+    this.maxMoves = 0,
+    this.sprt = false,
+    this.sprtElo0 = 0,
+    this.sprtElo1 = 5,
+    this.sprtAlpha = 0.05,
+    this.sprtBeta = 0.05,
+    List<String>? selected,
+  }) : selected = selected ?? [];
+
+  factory TournamentSetup.fromJson(Map<String, dynamic> j) {
+    int i(String k, int d) => (j[k] as num?)?.toInt() ?? d;
+    double f(String k, double d) => (j[k] as num?)?.toDouble() ?? d;
+    String s(String k, String d) => j[k] as String? ?? d;
+    return TournamentSetup(
+      format: j['format'] == 'gauntlet'
+          ? TournamentFormat.gauntlet
+          : TournamentFormat.roundRobin,
+      rounds: i('rounds', 1),
+      tc: s('tc', '10+0.1'),
+      timeMarginMs: i('timeMarginMs', 0),
+      concurrency: i('concurrency', 1),
+      openingsPath: s('openingsPath', ''),
+      randomOpenings: j['randomOpenings'] == true,
+      seed: s('seed', ''),
+      event: s('event', 'Akhara'),
+      pgnPath: s('pgnPath', ''),
+      drawMoveNumber: i('drawMoveNumber', 0),
+      drawMoveCount: i('drawMoveCount', 0),
+      drawScore: i('drawScore', 0),
+      resignMoveCount: i('resignMoveCount', 0),
+      resignScore: i('resignScore', 0),
+      maxMoves: i('maxMoves', 0),
+      sprt: j['sprt'] == true,
+      sprtElo0: f('sprtElo0', 0),
+      sprtElo1: f('sprtElo1', 5),
+      sprtAlpha: f('sprtAlpha', 0.05),
+      sprtBeta: f('sprtBeta', 0.05),
+      selected: [
+        for (final n in (j['selected'] as List?) ?? const []) n as String,
+      ],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'format': format == TournamentFormat.gauntlet ? 'gauntlet' : 'round-robin',
+    'rounds': rounds,
+    'tc': tc,
+    'timeMarginMs': timeMarginMs,
+    'concurrency': concurrency,
+    'openingsPath': openingsPath,
+    'randomOpenings': randomOpenings,
+    'seed': seed,
+    'event': event,
+    'pgnPath': pgnPath,
+    'drawMoveNumber': drawMoveNumber,
+    'drawMoveCount': drawMoveCount,
+    'drawScore': drawScore,
+    'resignMoveCount': resignMoveCount,
+    'resignScore': resignScore,
+    'maxMoves': maxMoves,
+    'sprt': sprt,
+    'sprtElo0': sprtElo0,
+    'sprtElo1': sprtElo1,
+    'sprtAlpha': sprtAlpha,
+    'sprtBeta': sprtBeta,
+    'selected': selected,
+  };
+
+  /// akhara's arguments for these engines (in this order), --json included.
+  List<String> arguments(List<EngineEntry> engines) {
+    String n(double v) =>
+        v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    return [
+      '--json',
+      for (final e in engines) ...['--engine', ...e.engineFields()],
+      '--tournament',
+      format == TournamentFormat.gauntlet ? 'gauntlet' : 'round-robin',
+      '--rounds',
+      '$rounds',
+      '--tc',
+      tc,
+      if (timeMarginMs > 0) ...['--timemargin', '$timeMarginMs'],
+      if (concurrency > 1) ...['--concurrency', '$concurrency'],
+      if (openingsPath.isNotEmpty) ...[
+        '--openings',
+        openingsPath,
+        if (randomOpenings) 'order=random',
+      ],
+      if (openingsPath.isNotEmpty && randomOpenings && seed.isNotEmpty) ...[
+        '--seed',
+        seed,
+      ],
+      if (event.isNotEmpty) ...['--event', event],
+      if (pgnPath.isNotEmpty) ...['--pgnout', pgnPath],
+      if (drawMoveCount > 0) ...[
+        '--draw',
+        'movenumber=$drawMoveNumber',
+        'movecount=$drawMoveCount',
+        'score=$drawScore',
+      ],
+      if (resignMoveCount > 0) ...[
+        '--resign',
+        'movecount=$resignMoveCount',
+        'score=$resignScore',
+      ],
+      if (maxMoves > 0) ...['--maxmoves', '$maxMoves'],
+      if (sprt && engines.length == 2) ...[
+        '--sprt',
+        'elo0=${n(sprtElo0)}',
+        'elo1=${n(sprtElo1)}',
+        'alpha=${n(sprtAlpha)}',
+        'beta=${n(sprtBeta)}',
+      ],
+    ];
+  }
+}
+
+/// Maharajah_ui's defaults (user_preferences.dart).
+const defaultThemeName = 'Ocean';
+const defaultBoardThemeName = 'Mahogany';
+
+class AppSettings {
+  /// path of the akhara binary; empty = found automatically (see AkharaBinary)
+  String akharaPath;
+
+  /// screen theme name (Maharajah_ui's themeList)
+  String themeName;
+
+  /// board theme name (Maharajah_ui's boardThemeList)
+  String boardTheme;
+
+  /// the language picked in Settings, or empty to follow the system
+  String languageCode;
+  List<EngineEntry> engines;
+  TournamentSetup tournament;
+
+  AppSettings({
+    this.akharaPath = '',
+    this.themeName = defaultThemeName,
+    this.boardTheme = defaultBoardThemeName,
+    this.languageCode = '',
+    List<EngineEntry>? engines,
+    TournamentSetup? tournament,
+  }) : engines = engines ?? [],
+       tournament = tournament ?? TournamentSetup();
+
+  factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
+    akharaPath: j['akharaPath'] as String? ?? '',
+    themeName: j['themeName'] as String? ?? defaultThemeName,
+    boardTheme: j['boardTheme'] as String? ?? defaultBoardThemeName,
+    languageCode: j['languageCode'] as String? ?? '',
+    engines: [
+      for (final e in (j['engines'] as List?) ?? const [])
+        EngineEntry.fromJson(e as Map<String, dynamic>),
+    ],
+    tournament: j['tournament'] is Map<String, dynamic>
+        ? TournamentSetup.fromJson(j['tournament'] as Map<String, dynamic>)
+        : null,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'akharaPath': akharaPath,
+    'themeName': themeName,
+    'boardTheme': boardTheme,
+    'languageCode': languageCode,
+    'engines': [for (final e in engines) e.toJson()],
+    'tournament': tournament.toJson(),
+  };
+
+  static Future<AppSettings> load(File file) async {
+    try {
+      if (await file.exists()) {
+        return AppSettings.fromJson(
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+        );
+      }
+    } on FormatException {
+      // a damaged file starts over; the old one is kept beside it
+      await file.copy('${file.path}.bad');
+    }
+    return AppSettings();
+  }
+
+  Future<void> save(File file) async {
+    await file.parent.create(recursive: true);
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(
+      const JsonEncoder.withIndent('  ').convert(toJson()),
+    );
+    await tmp.rename(file.path);
+  }
+
+  /// The selected engines, in the tournament's order (unknown names skipped).
+  List<EngineEntry> selectedEngines() => [
+    for (final name in tournament.selected)
+      ...engines.where((e) => e.name == name).take(1),
+  ];
+}

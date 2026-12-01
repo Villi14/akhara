@@ -1,0 +1,129 @@
+name: CI
+
+# Every platform: the referee + core tests (C++), the UI tests (Flutter, with the real
+# akhara binary and the fake engine), then the desktop app with the akhara CLI built in,
+# uploaded as an artifact (Windows zip, Linux AppImage, macOS zip; unsigned).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      # clang 19: the Flutter Linux build compiles the referee with clang, and clang 18
+      # (Ubuntu 24.04's) does not see libstdc++'s std::expected
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 cmake ninja-build pkg-config libgtk-3-dev liblzma-dev file
+          echo /usr/lib/llvm-19/bin >> "$GITHUB_PATH"
+      - name: Referee and core (build + tests)
+        working-directory: referee
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: UI (analyze + test)
+        working-directory: ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test --exclude-tags visual
+      - name: App (AppImage)
+        working-directory: ui
+        run: tool/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Akhara-linux-x86_64
+          path: ui/build/appimage/Akhara-x86_64.AppImage
+
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Referee and core (build + tests)
+        working-directory: referee
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: UI (analyze + test)
+        working-directory: ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test --exclude-tags visual
+      - name: App
+        working-directory: ui
+        run: |
+          flutter build windows --release
+          if (!(Test-Path build/windows/x64/runner/Release/bin/akhara.exe)) { throw "akhara.exe not bundled" }
+          # the Flutter app needs the Visual C++ runtime; shipped beside Akhara.exe
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" build/windows/x64/runner/Release/
+          }
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath build/Akhara-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Akhara-windows-x64
+          path: ui/build/Akhara-windows-x64.zip
+
+  macos:
+    name: macOS
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Referee and core (build + tests)
+        working-directory: referee
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j "$(sysctl -n hw.ncpu)"
+          ctest --test-dir build --output-on-failure
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: UI (analyze + test)
+        working-directory: ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test --exclude-tags visual
+      - name: App
+        working-directory: ui
+        run: |
+          flutter build macos --release
+          test -x build/macos/Build/Products/Release/Akhara.app/Contents/Resources/akhara
+          ditto -c -k --keepParent build/macos/Build/Products/Release/Akhara.app build/Akhara-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Akhara-macos
+          path: ui/build/Akhara-macos.zip

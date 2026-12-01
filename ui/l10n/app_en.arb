@@ -1,0 +1,198 @@
+{
+  "@@locale": "en",
+  "boardSection": "Board",
+  "cancel": "Cancel",
+  "classic": "Classic",
+  "contrast": "Contrast",
+  "cream": "Cream",
+  "docs": "Docs",
+  "emerald": "Emerald",
+  "language": "Language",
+  "languageSystemDefault": "System default",
+  "lavender": "Lavender",
+  "mahogany": "Mahogany",
+  "mainMenuGames": "Games",
+  "midnight": "Midnight",
+  "mint": "Mint",
+  "mist": "Mist",
+  "moveHistoryTitle": "Move History",
+  "moveListEmpty": "Moves will appear here",
+  "ocean": "Ocean",
+  "options": "Options",
+  "paper": "Paper",
+  "quickSelect": "Quick Select",
+  "reset": "Reset",
+  "resetAllSettings": "Reset all settings",
+  "resetSettingsMessage": "Are you sure you want to reset all settings to their defaults?",
+  "resetSettingsTitle": "Reset Settings?",
+  "rosewood": "Rosewood",
+  "settings": "Settings",
+  "sky": "Sky",
+  "slate": "Slate",
+  "uiSection": "UI",
+  "walnut": "Walnut",
+  "wood": "Oak",
+  "engines": "Engines",
+  "engine": "Engine",
+  "tournament": "Tournament",
+  "liveGames": "Live games",
+  "addEngine": "Add engine",
+  "noEnginesYet": "No engines yet: add one with \"Add engine\".",
+  "selectEngineHint": "Select an engine on the left to edit it.",
+  "noCommand": "no command",
+  "engineName": "Name",
+  "engineCommand": "Command (executable and arguments)",
+  "engineDirectory": "Working directory",
+  "engineOwnTimeControl": "Own time control",
+  "engineOwnTimeControlHint": "Seconds + increment; empty = the tournament's",
+  "engineRestart": "New process every game",
+  "engineRestartSubtitle": "Start the engine afresh for each game",
+  "nnue": "NNUE",
+  "nnueOnSubtitle": "On",
+  "nnueOffSubtitle": "Off: plays as \"{name}\"",
+  "@nnueOffSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readOptions": "Read options from the engine",
+  "readOptionsAgain": "Read options again",
+  "readingOptions": "Reading options…",
+  "uciOptions": "UCI options",
+  "uciOptionsHint": "Changed options (*) are sent to the engine. After changing VariantPath, read the options again.",
+  "remove": "Remove",
+  "removeEngineTitle": "Remove engine?",
+  "removeEngineMessage": "{name} will be removed from the list and from the tournament.",
+  "@removeEngineMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choose": "Choose…",
+  "akharaBinary": "akhara binary",
+  "akharaBinaryAutomatic": "Empty = found automatically",
+  "akharaUsing": "Using {path}",
+  "@akharaUsing": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "akharaNotFound": "Not found: choose the akhara binary",
+  "playingEngines": "Engines in play order",
+  "playingEnginesHint": "Tap an engine to add it or take it out. The first one is the gauntlet's.",
+  "noEnginesForTournament": "No engines yet: add them under Engines.",
+  "ownTimeControlValue": "Own time control {tc}",
+  "@ownTimeControlValue": {
+    "placeholders": {
+      "tc": {
+        "type": "String"
+      }
+    }
+  },
+  "format": "Format",
+  "roundRobin": "Round robin",
+  "gauntlet": "Gauntlet",
+  "rounds": "Rounds",
+  "gamesAtOnce": "Games at once",
+  "event": "Event",
+  "time": "Time",
+  "timeControl": "Time control",
+  "timeControlHint": "Seconds + increment, e.g. 10+0.1",
+  "timeMargin": "Margin (ms)",
+  "openings": "Openings",
+  "openingsFile": "FEN / EPD file",
+  "openingsFileHint": "Empty = the orthodox start",
+  "randomOrder": "Random order",
+  "randomOrderSubtitle": "Shuffle the openings once, by the seed",
+  "seed": "Seed",
+  "seedHint": "Empty = random",
+  "adjudication": "Adjudication",
+  "adjudicationHint": "0 = off. Scores in centipawns.",
+  "drawFromMove": "Draw from move",
+  "drawMoves": "Draw: moves",
+  "drawScore": "Draw: |score|",
+  "resignMoves": "Resign: moves",
+  "resignScore": "Resign: score",
+  "maxMoves": "Max moves",
+  "sprt": "SPRT",
+  "sprtSubtitle": "Two engines; the rounds are the upper bound",
+  "pgnFile": "Append games to",
+  "pgnFileHint": "Empty = none; Live games can save them too",
+  "tournamentRunning": "A tournament is running.",
+  "problemNoAkhara": "akhara binary not found: set its path in Settings.",
+  "problemTooFewEngines": "Select at least two engines.",
+  "problemSameName": "Two selected engines have the same name.",
+  "problemSprtNeedsTwo": "SPRT needs exactly two engines.",
+  "noTournamentYet": "No tournament yet: set one up under Tournament.",
+  "statusRunning": "Running",
+  "statusStarting": "Starting",
+  "statusFinished": "Finished",
+  "statusStopped": "Stopped",
+  "statusFailed": "Failed",
+  "gamesProgress": "{done} / {total} games",
+  "@gamesProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "seedValue": "Seed {seed}",
+  "@seedValue": {
+    "placeholders": {
+      "seed": {
+        "type": "int"
+      }
+    }
+  },
+  "gameAndRound": "Game {number} · round {round}",
+  "@gameAndRound": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "round": {
+        "type": "String"
+      }
+    }
+  },
+  "startPosition": "Start position",
+  "moveInfo": "Move {number}: {san} ({ms} ms)",
+  "@moveInfo": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "san": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "standings": "Standings",
+  "pointsShort": "Pts",
+  "winDrawLossShort": "W-D-L",
+  "sprtAccepted": "{hypothesis} accepted",
+  "@sprtAccepted": {
+    "placeholders": {
+      "hypothesis": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedGames": "Finished games",
+  "stop": "Stop",
+  "savePgn": "Save PGN",
+  "startTournament": "Start"
+}

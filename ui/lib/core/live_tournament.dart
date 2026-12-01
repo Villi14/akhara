@@ -1,0 +1,158 @@
+// The tournament as the UI shows it, built from akhara's events.
+
+import 'package:flutter/foundation.dart';
+
+import 'protocol.dart';
+
+class LiveMove {
+  final String san, uci;
+
+  /// the position after the move
+  final String fen;
+  final Score? score;
+  final int timeMs;
+  const LiveMove(this.san, this.uci, this.fen, this.score, this.timeMs);
+
+  /// SAN marks a check with + and a mate with #.
+  bool get givesCheck => san.endsWith('+') || san.endsWith('#');
+}
+
+class LiveGame {
+  final int number;
+  final String round, white, black, startFen, whiteTc, blackTc;
+  String fen;
+  int whiteClockMs, blackClockMs;
+
+  /// when the clocks above were reported (the side to move's clock runs from here)
+  DateTime clockTime;
+  final List<LiveMove> moves = [];
+  GameFinished? finished;
+
+  LiveGame(GameStarted e, DateTime now)
+    : number = e.game,
+      round = e.round,
+      white = e.white,
+      black = e.black,
+      startFen = e.fen,
+      whiteTc = e.whiteTc,
+      blackTc = e.blackTc,
+      fen = e.fen,
+      whiteClockMs = e.whiteClockMs,
+      blackClockMs = e.blackClockMs,
+      clockTime = now;
+
+  bool get whiteToMove => fen.split(' ').elementAtOrNull(1) != 'b';
+
+  /// The position after [ply] moves (0: the start).
+  String fenAt(int ply) => ply == 0 ? startFen : moves[ply - 1].fen;
+  String? get lastMove => moves.isEmpty ? null : moves.last.uci;
+
+  /// Both clocks now: the side to move's keeps running while the game is on.
+  (int white, int black) clocksAt(DateTime now) {
+    if (finished != null) return (whiteClockMs, blackClockMs);
+    final running = now.difference(clockTime).inMilliseconds;
+    return whiteToMove
+        ? (whiteClockMs - running, blackClockMs)
+        : (whiteClockMs, blackClockMs - running);
+  }
+
+  /// The last score reported by each side.
+  Score? lastScore({required bool white}) {
+    final whiteStarts = startFen.split(' ').elementAtOrNull(1) != 'b';
+    for (var i = moves.length - 1; i >= 0; --i) {
+      final byWhite = (i % 2 == 0) == whiteStarts;
+      if (byWhite == white && moves[i].score != null) return moves[i].score;
+    }
+    return null;
+  }
+}
+
+class LiveTournament extends ChangeNotifier {
+  final List<String> engineNames;
+  List<ScheduledGame> schedule = [];
+  final Map<int, LiveGame> running = {};
+  final List<LiveGame> finished = [];
+  List<Standing> standings;
+  SprtUpdated? sprt;
+  int? seed;
+  String? error;
+  bool done = false, cancelled = false;
+
+  /// ok to show with a live clock; the UI rebuilds on its own timer
+  final DateTime Function() clock;
+
+  LiveTournament(this.engineNames, {DateTime Function()? clock})
+    : clock = clock ?? DateTime.now,
+      standings = [
+        for (final n in engineNames)
+          Standing(name: n, wins: 0, draws: 0, losses: 0, points: 0),
+      ];
+
+  int get totalGames => schedule.length;
+
+  /// All games' PGN in the order they finished.
+  String get pgn => finished.map((g) => g.finished!.pgn).join();
+
+  void apply(AkharaEvent event) {
+    final now = clock();
+    switch (event) {
+      case SeedEvent e:
+        seed = e.seed;
+      case TournamentStarted e:
+        schedule = e.schedule;
+      case GameStarted e:
+        running[e.game] = LiveGame(e, now);
+      case MovePlayed e:
+        final game = running[e.game];
+        if (game == null) return;
+        game.moves.add(LiveMove(e.san, e.uci, e.fen, e.score, e.timeMs));
+        game.fen = e.fen;
+        game.whiteClockMs = e.whiteClockMs;
+        game.blackClockMs = e.blackClockMs;
+        game.clockTime = now;
+      case GameFinished e:
+        final game = running.remove(e.game);
+        if (game == null) return;
+        game.finished = e;
+        finished.add(game);
+      case GameCancelled e:
+        running.remove(e.game);
+      case StandingsUpdated e:
+        standings = e.standings;
+      case SprtUpdated e:
+        sprt = e;
+      case TournamentFinished e:
+        standings = e.standings;
+        cancelled = e.cancelled;
+        done = true;
+        running.clear();
+      case ErrorEvent e:
+        error = e.message;
+      case EngineInfo() || UnknownEvent():
+        return;
+    }
+    notifyListeners();
+  }
+
+  /// The process ended (after an error, or killed): nothing runs any more.
+  void ended() {
+    if (done) return;
+    done = true;
+    running.clear();
+    notifyListeners();
+  }
+
+  /// Standings best first: points, then fewer games (a better rate), then name.
+  List<Standing> get ranked {
+    final list = List.of(standings);
+    list.sort((a, b) {
+      final rate = (b.games == 0 ? 0 : b.points / b.games).compareTo(
+        a.games == 0 ? 0 : a.points / a.games,
+      );
+      if (b.points != a.points) return b.points.compareTo(a.points);
+      if (rate != 0) return rate;
+      return a.name.compareTo(b.name);
+    });
+    return list;
+  }
+}
