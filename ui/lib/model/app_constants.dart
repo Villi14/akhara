@@ -112,8 +112,12 @@ class AppConstants {
   static const double editorDesktopBoardMaxWidth = 720;
   static const double editorDesktopSidebarWidth = 340;
 
-  /// Each column beside the board on the wide live page.
-  static const double liveSidebarWidth = 320;
+  /// The wide live page: the board only shows the game, so it takes this
+  /// share of the height; the side columns split the width beside it (no
+  /// narrower than [liveSidebarMinWidth]), the finished games the height below.
+  static const double liveBoardHeightShare = 0.58;
+  static const double liveSidebarMinWidth = 220;
+  static const double liveFinishedStripMinHeight = 100;
   static const double editorButtonHeight = 44;
   static const double editorCompactButtonHeight = 40;
   static const double editorCompactButtonFontSize = 16;

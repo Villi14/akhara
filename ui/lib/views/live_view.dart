@@ -238,25 +238,38 @@ class _LiveViewState extends State<LiveView> {
               );
             }
 
-            // The board as large as the window lets it be, between the
-            // tournament (left) and the game (right) when there is room for
-            // both beside it without shrinking it much; else the game and
-            // the tournament share one column on its right.
-            const side = AppConstants.liveSidebarWidth;
-            const gap = AppConstants.sectionGapXL;
+            // Four parts at every size, as an editor's window is laid out:
+            // the tournament (left), the board, the game (right), the
+            // finished games along the bottom filling the rest. Every part
+            // grows with the window: the board (it only shows the game) takes
+            // a share of the height, the columns split the width beside it,
+            // the list below takes the height under them.
+            final small = constraints.maxWidth < 1200;
+            final gap = small
+                ? AppConstants.sectionGapM
+                : AppConstants.sectionGapXL;
             final headerHeight =
                 (AppConstants.desktopBoardHeaderHeight +
                     AppConstants.screenHeaderContentGap) *
                 scale;
             final height = constraints.maxHeight - headerHeight;
-            final oneSide = min(height, constraints.maxWidth - side - gap);
-            final twoSides = min(
-              height,
-              constraints.maxWidth - 2 * (side + gap),
+            final boardSize = max(
+              0.0,
+              [
+                height * AppConstants.liveBoardHeightShare,
+                height -
+                    AppConstants.liveFinishedStripMinHeight -
+                    AppConstants.sectionGapM,
+                constraints.maxWidth -
+                    2 * (AppConstants.liveSidebarMinWidth + gap),
+              ].reduce(min),
             );
-            final three = twoSides >= oneSide * 0.85;
-            final boardSize = max(0.0, three ? twoSides : oneSide);
-            final width = boardSize + (three ? 2 : 1) * (side + gap);
+            final side = max(
+              AppConstants.liveSidebarMinWidth,
+              (constraints.maxWidth - boardSize) / 2 - gap,
+            );
+            final width = boardSize + 2 * (side + gap);
+            final narrow = side < 320;
 
             Widget column(List<Widget> children) => SizedBox(
               width: side,
@@ -288,35 +301,30 @@ class _LiveViewState extends State<LiveView> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (three) ...[
-                              column([
-                                parts.status(),
-                                const SizedBox(
-                                  height: AppConstants.sectionGapM,
+                            column([
+                              parts.status(),
+                              const SizedBox(height: AppConstants.sectionGapM),
+                              Expanded(
+                                child: _scroll(
+                                  parts.tournament(withFinished: false),
                                 ),
-                                Expanded(child: _scroll(parts.tournament())),
-                                const SizedBox(
-                                  height: AppConstants.sectionGapM,
-                                ),
-                                _LiveButtons(appModel: appModel, live: live),
-                              ]),
-                              const SizedBox(width: gap),
-                            ],
+                              ),
+                              const SizedBox(height: AppConstants.sectionGapM),
+                              _LiveButtons(
+                                appModel: appModel,
+                                live: live,
+                                stacked: narrow,
+                              ),
+                            ]),
+                            SizedBox(width: gap),
                             SizedBox(width: boardSize, child: board),
-                            const SizedBox(width: gap),
-                            if (three)
-                              column(parts.game(expandMoves: true))
-                            else
-                              column([
-                                Expanded(child: _scroll(parts.combined())),
-                                const SizedBox(
-                                  height: AppConstants.sectionGapM,
-                                ),
-                                _LiveButtons(appModel: appModel, live: live),
-                              ]),
+                            SizedBox(width: gap),
+                            column(parts.game(expandMoves: true)),
                           ],
                         ),
                       ),
+                      const SizedBox(height: AppConstants.sectionGapM),
+                      Expanded(child: parts.finishedStrip()),
                     ],
                   ),
                 ),
@@ -535,23 +543,31 @@ class _Parts {
   Widget status() =>
       state._summaryPanel(context, appModel, live, boards, shown, game: false);
 
-  /// Standings, SPRT, the finished games.
-  List<Widget> tournament() => [
+  /// Standings, SPRT and (unless they have their own strip) the finished
+  /// games.
+  List<Widget> tournament({bool withFinished = true}) => [
     _StandingsCard(live: live, titleSize: _titleSize, bodySize: _bodySize),
     if (live.sprt case final sprt?) ...[
       const SizedBox(height: AppConstants.sectionGapM),
       _SprtCard(sprt: sprt, titleSize: _titleSize, bodySize: _bodySize),
     ],
-    if (live.finished.isNotEmpty) ...[
+    if (withFinished && live.finished.isNotEmpty) ...[
       const SizedBox(height: AppConstants.sectionGapM),
-      _FinishedGamesCard(
-        live: live,
-        shown: shown?.finished != null ? shown!.number : null,
-        titleSize: _titleSize,
-        onPick: (n) => state._pick(n, finished: true),
-      ),
+      _finished(grid: false),
     ],
   ];
+
+  Widget _finished({required bool grid}) => _FinishedGamesCard(
+    live: live,
+    shown: shown?.finished != null ? shown!.number : null,
+    titleSize: _titleSize,
+    grid: grid,
+    onPick: (n) => state._pick(n, finished: true),
+  );
+
+  /// The finished games along the bottom of the wide page, filling its height
+  /// (the room is kept while there are none yet, so the board does not jump).
+  Widget finishedStrip() => _finished(grid: true);
 
   /// The clocks, the playback bar and the moves of the game on the board;
   /// [expandMoves] lets the moves fill the rest of the column.
@@ -604,19 +620,22 @@ class _Parts {
 }
 
 /// The finished games, newest first: a tap shows one on the board, and the one
-/// shown is marked.
+/// shown is marked. One under the other in a column, or with [grid] as a table
+/// scrolling inside the card (the wide page's bottom panel).
 class _FinishedGamesCard extends StatelessWidget {
   const _FinishedGamesCard({
     required this.live,
     required this.shown,
     required this.titleSize,
     required this.onPick,
+    this.grid = false,
   });
 
   final LiveTournament live;
   final int? shown;
   final double titleSize;
   final ValueChanged<int> onPick;
+  final bool grid;
 
   @override
   Widget build(BuildContext context) {
@@ -647,24 +666,30 @@ class _FinishedGamesCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          for (final (i, g) in live.finished.reversed.indexed) ...[
-            if (i > 0) const SizedBox(height: 4),
-            _row(theme, g),
-          ],
+          if (grid)
+            Expanded(
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                itemCount: live.finished.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 4),
+                itemBuilder: (context, i) => _tableRow(
+                  theme,
+                  live.finished[live.finished.length - 1 - i],
+                ),
+              ),
+            )
+          else
+            for (final (i, g) in live.finished.reversed.indexed) ...[
+              if (i > 0) const SizedBox(height: 4),
+              _row(theme, g),
+            ],
         ],
       ),
     );
   }
 
-  Widget _row(AppTheme theme, LiveGame g) {
+  Widget _tappable(AppTheme theme, LiveGame g, Widget child) {
     final picked = g.number == shown;
-    final style = TextStyle(
-      color: picked ? theme.foreground : theme.mutedText,
-      fontSize: 12,
-      fontWeight: picked ? FontWeight.w700 : FontWeight.w600,
-      height: 1.2,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -682,18 +707,86 @@ class _FinishedGamesCard extends StatelessWidget {
               color: picked ? theme.selectedGold : const Color(0x00000000),
             ),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 28, child: Text('#${g.number}', style: style)),
-              SizedBox(
-                width: 52,
-                child: Text(g.finished!.result, style: style),
-              ),
-              Expanded(child: Text('${g.white} – ${g.black}', style: style)),
-            ],
-          ),
+          child: child,
         ),
+      ),
+    );
+  }
+
+  TextStyle _style(AppTheme theme, LiveGame g, {bool strong = false}) {
+    final picked = g.number == shown;
+    return TextStyle(
+      color: picked || strong ? theme.foreground : theme.mutedText,
+      fontSize: 12,
+      fontWeight: picked || strong ? FontWeight.w700 : FontWeight.w600,
+      height: 1.2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+  }
+
+  /// A line of the bottom table: number, White, result, Black, how it ended;
+  /// a long cell gets smaller, not cut.
+  Widget _tableRow(AppTheme theme, LiveGame g) {
+    final finished = g.finished!;
+    final style = _style(theme, g);
+    final strong = _style(theme, g, strong: true);
+    Widget cell(
+      String text,
+      TextStyle style, {
+      AlignmentGeometry alignment = AlignmentDirectional.centerStart,
+    }) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignment,
+      child: Text(text, maxLines: 1, style: style),
+    );
+    final how = finished.detail.isEmpty
+        ? finished.reason
+        : '${finished.reason}: ${finished.detail}';
+    return _tappable(
+      theme,
+      g,
+      SizedBox(
+        height: 20,
+        child: Row(
+          children: [
+            SizedBox(width: 44, child: cell('#${g.number}', style)),
+            Expanded(
+              flex: 3,
+              child: cell(
+                g.white,
+                strong,
+                alignment: AlignmentDirectional.centerEnd,
+              ),
+            ),
+            SizedBox(
+              width: 76,
+              child: cell(
+                finished.result,
+                strong,
+                alignment: AlignmentDirectional.center,
+              ),
+            ),
+            Expanded(flex: 3, child: cell(g.black, strong)),
+            const SizedBox(width: AppConstants.sectionGapM),
+            Expanded(flex: 4, child: cell(how, style)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(AppTheme theme, LiveGame g) {
+    final style = _style(theme, g);
+    return _tappable(
+      theme,
+      g,
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 28, child: Text('#${g.number}', style: style)),
+          SizedBox(width: 52, child: Text(g.finished!.result, style: style)),
+          Expanded(child: Text('${g.white} – ${g.black}', style: style)),
+        ],
       ),
     );
   }
@@ -1002,12 +1095,18 @@ class _SprtCard extends StatelessWidget {
 }
 
 /// TournamentView's Restart / Exit row as Stop / Save PGN: Stop on a red
-/// face like every destructive button.
+/// face like every destructive button. [stacked] puts one under the other
+/// (a narrow column, where side by side their labels would not fit).
 class _LiveButtons extends StatelessWidget {
-  const _LiveButtons({required this.appModel, required this.live});
+  const _LiveButtons({
+    required this.appModel,
+    required this.live,
+    this.stacked = false,
+  });
 
   final AppModel appModel;
   final LiveTournament live;
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
@@ -1018,52 +1117,60 @@ class _LiveButtons extends StatelessWidget {
       theme.panelBackground,
     );
     final showLabels = !isPhoneViewport(context);
+    final stop = RoundedButton(
+      l10n.stop,
+      faceColor: appModel.running ? GamePalette.danger : null,
+      backgroundColor: surfaceColor,
+      borderColor: theme.panelBorder,
+      textColor: theme.foreground,
+      menuHeight: true,
+      fontSize: AppConstants.gameActionButtonFontSize,
+      leading: AppIcons.styledExit(size: 28, iconSize: 18),
+      showLabel: showLabels,
+      onPressed: appModel.running ? appModel.stop : null,
+    );
+    final save = Builder(
+      builder: (buttonContext) => RoundedButton(
+        l10n.savePgn,
+        backgroundColor: surfaceColor,
+        borderColor: theme.panelBorder,
+        textColor: theme.foreground,
+        menuHeight: true,
+        fontSize: AppConstants.gameActionButtonFontSize,
+        leading: AppIcons.styledSavedGames(size: 28, iconSize: 18),
+        showLabel: showLabels,
+        onPressed: live.finished.isEmpty
+            ? null
+            : () async {
+                final location = await getSaveLocation(
+                  suggestedName: 'akhara.pgn',
+                );
+                if (location == null) return;
+                try {
+                  await File(location.path).writeAsString(live.pgn);
+                } catch (e) {
+                  if (buttonContext.mounted) {
+                    showStatusOverlay(buttonContext, '$e');
+                  }
+                }
+              },
+      ),
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          stop,
+          const SizedBox(height: AppConstants.sectionGapS),
+          save,
+        ],
+      );
+    }
     return Row(
       children: [
-        Expanded(
-          child: RoundedButton(
-            l10n.stop,
-            faceColor: appModel.running ? GamePalette.danger : null,
-            backgroundColor: surfaceColor,
-            borderColor: theme.panelBorder,
-            textColor: theme.foreground,
-            menuHeight: true,
-            fontSize: AppConstants.gameActionButtonFontSize,
-            leading: AppIcons.styledExit(size: 28, iconSize: 18),
-            showLabel: showLabels,
-            onPressed: appModel.running ? appModel.stop : null,
-          ),
-        ),
+        Expanded(child: stop),
         const SizedBox(width: AppConstants.sectionGapS),
-        Expanded(
-          child: Builder(
-            builder: (buttonContext) => RoundedButton(
-              l10n.savePgn,
-              backgroundColor: surfaceColor,
-              borderColor: theme.panelBorder,
-              textColor: theme.foreground,
-              menuHeight: true,
-              fontSize: AppConstants.gameActionButtonFontSize,
-              leading: AppIcons.styledSavedGames(size: 28, iconSize: 18),
-              showLabel: showLabels,
-              onPressed: live.finished.isEmpty
-                  ? null
-                  : () async {
-                      final location = await getSaveLocation(
-                        suggestedName: 'akhara.pgn',
-                      );
-                      if (location == null) return;
-                      try {
-                        await File(location.path).writeAsString(live.pgn);
-                      } catch (e) {
-                        if (buttonContext.mounted) {
-                          showStatusOverlay(buttonContext, '$e');
-                        }
-                      }
-                    },
-            ),
-          ),
-        ),
+        Expanded(child: save),
       ],
     );
   }
