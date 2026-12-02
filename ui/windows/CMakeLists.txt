@@ -4,7 +4,7 @@ project(akhara_ui LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "akhara_ui")
+set(BINARY_NAME "Akhara")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -51,8 +51,6 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
-# As Maharajah_ui: the executable is Akhara.exe.
-set_target_properties(${BINARY_NAME} PROPERTIES OUTPUT_NAME "Akhara")
 
 # The akhara CLI (../../referee) is built with the app and installed as bin\akhara.exe,
 # where the app looks for it (lib/core/akhara_process.dart findAkhara). Not next to
