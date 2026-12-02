@@ -192,7 +192,7 @@ TSan clean):
   margin Maharajah's don't: `tool/piece_bounds.py` measures each drawing
   (`piece_bounds.dart`) and the board grows it to fill its square. Live view on a wide window (owner, 2026-12-02: "four parts,
   like VSCode, stretched proportionally; the board is only a demonstration"): tournament
-  (status, standings, SPRT, Stop / Save PGN pinned) | board (0.58 of the height) | game
+  (status, standings, SPRT, Stop / Save PGN pinned) | board (0.65 of the height) | game
   (picker, clocks, TournamentPlaybackBar, Move History filling the column), and the
   finished games as a table along the bottom, filling the rest; the columns split the
   width beside the board (min 220, buttons stacked under 320). Phones: one column. A
