@@ -121,23 +121,16 @@ static void my_application_activate(GApplication *application)
     gtk_window_set_title(window, "Akhara");
   }
 
-  // Fixed size on purpose. While a window is being resized, the Flutter GTK
-  // embedder waits at most 100 ms for a frame of the new size and otherwise
-  // draws the stale smaller frame over the background, so the window flickers
-  // ("Timed out waiting for OpenGL frame"). Re-checked 2026-10-05 on X11 with
-  // fast frames on our side; see docs/server/BUILD_LINUX_APPIMAGE.md.
+  // Resizable, no smaller than 1024x768. Was fixed: on 2026-10-05 (older Flutter,
+  // GTK header bar) resizing flickered, the GTK embedder waiting at most 100 ms
+  // for a frame of the new size ("Timed out waiting for OpenGL frame"); see
+  // Maharajah's docs/server/BUILD_LINUX_APPIMAGE.md. Re-trying 2026-12-02.
   gtk_window_set_default_size(window, 1024, 768);
 
   GdkGeometry geometry;
   geometry.min_width = 1024;
   geometry.min_height = 768;
-  geometry.max_width = 1024;
-  geometry.max_height = 768;
-  gtk_window_set_geometry_hints(
-      window, nullptr, &geometry,
-      static_cast<GdkWindowHints>(GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE));
-
-  gtk_window_set_resizable(window, FALSE);
+  gtk_window_set_geometry_hints(window, nullptr, &geometry, GDK_HINT_MIN_SIZE);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
