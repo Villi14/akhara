@@ -8,6 +8,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:provider/provider.dart';
 
@@ -49,6 +50,9 @@ class _LiveViewState extends State<LiveView> {
 
   /// The game on the board; null follows the lowest running game.
   int? _shownGame;
+
+  /// Whether [_shownGame] was picked in the finished games.
+  bool _shownFinished = false;
 
   /// The position on the board while one is looked back at: how many moves of
   /// game [_browsedGame] are played on it. Null follows the game.
@@ -141,12 +145,51 @@ class _LiveViewState extends State<LiveView> {
           ..sort((a, b) => a.number.compareTo(b.number)))
       : [?live.finished.lastOrNull];
 
+  /// The game on the board: a finished one picked in the list, else the
+  /// running one picked above the board, else the lowest running one.
+  LiveGame? _shown(LiveTournament live, List<LiveGame> boards) {
+    if (_shownFinished) {
+      final picked = live.finished
+          .where((g) => g.number == _shownGame)
+          .firstOrNull;
+      if (picked != null) return picked;
+    }
+    return boards.where((g) => g.number == _shownGame).firstOrNull ??
+        boards.firstOrNull;
+  }
+
+  void _pick(int number, {required bool finished}) => setState(() {
+    _shownGame = number;
+    _shownFinished = finished;
+    _ply = null;
+  });
+
+  /// The playback bar's keys: arrows step through the moves, Home and End go
+  /// to the start and back to the game as it stands, Space pauses / follows.
+  Map<ShortcutActivator, VoidCallback> _keys(LiveGame? game) {
+    if (game == null) return const {};
+    final position = _position(game);
+    final end = game.moves.length;
+    final paused = _browsing(game) && game.finished == null;
+    return {
+      const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+        if (position > 0) _showPly(game, position - 1);
+      },
+      const SingleActivator(LogicalKeyboardKey.arrowRight): () {
+        if (position < end) _showPly(game, position + 1);
+      },
+      const SingleActivator(LogicalKeyboardKey.home): () => _showPly(game, 0),
+      const SingleActivator(LogicalKeyboardKey.end): () => _showPly(game, null),
+      const SingleActivator(LogicalKeyboardKey.space): () {
+        if (game.finished == null) _showPly(game, paused ? null : position);
+      },
+    };
+  }
+
   Widget _layout(BuildContext context, AppModel appModel, LiveTournament live) {
     final l10n = AppLocalizations.of(context)!;
     final boards = _boards(live);
-    final shown =
-        boards.where((g) => g.number == _shownGame).firstOrNull ??
-        boards.firstOrNull;
+    final shown = _shown(live, boards);
     final position = shown == null ? 0 : _position(shown);
     final lastPlayed = position == 0 ? null : shown!.moves[position - 1];
     final board = shown == null
@@ -157,206 +200,157 @@ class _LiveViewState extends State<LiveView> {
             inCheck: lastPlayed?.givesCheck ?? false,
             theme: appModel.boardTheme,
           );
+    final parts = _Parts(this, context, appModel, live, boards, shown);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final scale = MediaQuery.textScalerOf(context).scale(1.0);
-        if (!useWideLayout(context)) {
-          return ShadowRoom(
-            child: SingleChildScrollView(
-              clipBehavior: Clip.none,
-              child: Column(
-                children: [
-                  ScreenHeader(
-                    title: l10n.liveGames,
-                    onBack: () => Navigator.pop(context),
-                    desktop: false,
-                  ),
-                  SizedBox(height: AppConstants.screenHeaderContentGap * scale),
-                  board,
-                  SizedBox(
-                    height: AppConstants.tournamentMobileSectionGap * scale,
-                  ),
-                  _sidePanel(
-                    context,
-                    appModel,
-                    live,
-                    boards,
-                    shown,
-                    scrollable: false,
-                  ),
-                  const BottomPadding(),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final desktopContentWidth = min(
-          constraints.maxWidth,
-          AppConstants.editorDesktopMaxWidth,
-        );
-        const sidebarWidth = AppConstants.editorDesktopSidebarWidth - 24;
-        final boardAreaWidth =
-            desktopContentWidth - sidebarWidth - AppConstants.sectionGapXL;
-        final maxBoardHeight =
-            constraints.maxHeight -
-            AppConstants.desktopBoardTopPadding -
-            (AppConstants.desktopBoardHeaderHeight * scale) -
-            (AppConstants.desktopBoardHeaderGap * scale);
-        final boardSize = min(
-          AppConstants.editorDesktopBoardMaxWidth,
-          min(boardAreaWidth, maxBoardHeight),
-        );
-
-        return SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppConstants.editorDesktopMaxWidth,
-              ),
-              child: SizedBox(
-                width: desktopContentWidth,
-                height: constraints.maxHeight,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ScreenHeader(
-                      title: l10n.liveGames,
-                      onBack: () => Navigator.pop(context),
-                      desktop: true,
-                      desktopTitleWidth: boardSize,
-                    ),
-                    SizedBox(
-                      height: AppConstants.screenHeaderContentGap * scale,
-                    ),
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: boardSize,
-                            height: boardSize,
-                            child: board,
-                          ),
-                          const SizedBox(width: AppConstants.sectionGapXL),
-                          SizedBox(
-                            width: sidebarWidth,
-                            height: boardSize,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child: _sidePanel(
-                                    context,
-                                    appModel,
-                                    live,
-                                    boards,
-                                    shown,
-                                    scrollable: true,
-                                  ),
-                                ),
-                                const BottomPadding(),
-                              ],
-                            ),
-                          ),
-                        ],
+    return CallbackShortcuts(
+      bindings: _keys(shown),
+      child: Focus(
+        autofocus: true,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scale = MediaQuery.textScalerOf(context).scale(1.0);
+            if (!useWideLayout(context)) {
+              return ShadowRoom(
+                child: SingleChildScrollView(
+                  clipBehavior: Clip.none,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ScreenHeader(
+                        title: l10n.liveGames,
+                        onBack: () => Navigator.pop(context),
+                        desktop: false,
                       ),
-                    ),
-                  ],
+                      SizedBox(
+                        height: AppConstants.screenHeaderContentGap * scale,
+                      ),
+                      board,
+                      SizedBox(
+                        height: AppConstants.tournamentMobileSectionGap * scale,
+                      ),
+                      ...parts.combined(),
+                      const SizedBox(height: AppConstants.sectionGapM),
+                      _LiveButtons(appModel: appModel, live: live),
+                      const BottomPadding(),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            // The board as large as the window lets it be, between the
+            // tournament (left) and the game (right) when there is room for
+            // both beside it without shrinking it much; else the game and
+            // the tournament share one column on its right.
+            const side = AppConstants.liveSidebarWidth;
+            const gap = AppConstants.sectionGapXL;
+            final headerHeight =
+                (AppConstants.desktopBoardHeaderHeight +
+                    AppConstants.screenHeaderContentGap) *
+                scale;
+            final height = constraints.maxHeight - headerHeight;
+            final oneSide = min(height, constraints.maxWidth - side - gap);
+            final twoSides = min(
+              height,
+              constraints.maxWidth - 2 * (side + gap),
+            );
+            final three = twoSides >= oneSide * 0.85;
+            final boardSize = max(0.0, three ? twoSides : oneSide);
+            final width = boardSize + (three ? 2 : 1) * (side + gap);
+
+            Widget column(List<Widget> children) => SizedBox(
+              width: side,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            );
+
+            return SafeArea(
+              child: Center(
+                child: SizedBox(
+                  width: width,
+                  height: constraints.maxHeight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ScreenHeader(
+                        title: l10n.liveGames,
+                        onBack: () => Navigator.pop(context),
+                        desktop: true,
+                        desktopTitleWidth: boardSize,
+                      ),
+                      SizedBox(
+                        height: AppConstants.screenHeaderContentGap * scale,
+                      ),
+                      SizedBox(
+                        height: boardSize,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (three) ...[
+                              column([
+                                parts.status(),
+                                const SizedBox(
+                                  height: AppConstants.sectionGapM,
+                                ),
+                                Expanded(child: _scroll(parts.tournament())),
+                                const SizedBox(
+                                  height: AppConstants.sectionGapM,
+                                ),
+                                _LiveButtons(appModel: appModel, live: live),
+                              ]),
+                              const SizedBox(width: gap),
+                            ],
+                            SizedBox(width: boardSize, child: board),
+                            const SizedBox(width: gap),
+                            if (three)
+                              column(parts.game(expandMoves: true))
+                            else
+                              column([
+                                Expanded(child: _scroll(parts.combined())),
+                                const SizedBox(
+                                  height: AppConstants.sectionGapM,
+                                ),
+                                _LiveButtons(appModel: appModel, live: live),
+                              ]),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sidePanel(
-    BuildContext context,
-    AppModel appModel,
-    LiveTournament live,
-    List<LiveGame> boards,
-    LiveGame? shown, {
-    required bool scrollable,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    final children = [
-      _summaryPanel(context, appModel, live, boards, shown),
-      const SizedBox(height: AppConstants.sectionGapM),
-      _StandingsCard(
-        live: live,
-        titleSize: _compactCardTitleSize,
-        bodySize: _compactBodySize,
+            );
+          },
+        ),
       ),
-      if (live.sprt case final sprt?) ...[
-        const SizedBox(height: AppConstants.sectionGapM),
-        _SprtCard(
-          sprt: sprt,
-          titleSize: _compactCardTitleSize,
-          bodySize: _compactBodySize,
-        ),
-      ],
-      if (live.finished.isNotEmpty) ...[
-        const SizedBox(height: AppConstants.sectionGapM),
-        TournamentResultsCompactCard(
-          title: l10n.finishedGames,
-          stats: [
-            for (final g in live.finished.reversed)
-              '#${g.number}  ${g.finished!.result}  ${g.white} – ${g.black}',
-          ],
-          titleSize: _compactCardTitleSize,
-          bodySize: 12,
-        ),
-      ],
-      if (shown != null) ...[
-        const SizedBox(height: AppConstants.sectionGapM),
-        _playbackBar(shown),
-        const SizedBox(height: AppConstants.sectionGapM),
-        _Clocks(game: shown, clock: live.clock),
-        const SizedBox(height: AppConstants.sectionGapS),
-        MoveHistorySectionHeader(theme: appModel.theme),
-        const SizedBox(height: AppConstants.sectionGapS),
-        SizedBox(
-          height: 220,
-          child: _LiveMoveList(
-            game: shown,
-            position: _position(shown),
-            browsing: _browsing(shown),
-          ),
-        ),
-      ],
-      const SizedBox(height: AppConstants.sectionGapM),
-      _LiveButtons(appModel: appModel, live: live),
-    ];
-
-    if (scrollable) {
-      return ShadowRoom(
-        child: ListView(
-          clipBehavior: Clip.none,
-          padding: const EdgeInsets.only(bottom: AppConstants.sectionGapS),
-          children: children,
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
     );
   }
 
+  static Widget _scroll(List<Widget> children) => ShadowRoom(
+    child: ListView(
+      clipBehavior: Clip.none,
+      padding: const EdgeInsets.only(bottom: AppConstants.sectionGapS),
+      children: children,
+    ),
+  );
+
+  /// The tournament's state: status, how many games are done, the seed, an
+  /// error; with [shown], the picker of the running games and what the game
+  /// on the board is at.
   Widget _summaryPanel(
     BuildContext context,
     AppModel appModel,
     LiveTournament live,
     List<LiveGame> boards,
-    LiveGame? shown,
-  ) {
+    LiveGame? shown, {
+    bool status = true,
+    bool game = true,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     final theme = appModel.theme;
-    final status = live.done
+    final statusText = live.done
         ? (live.cancelled
               ? l10n.statusStopped
               : live.error != null
@@ -372,6 +366,8 @@ class _LiveViewState extends State<LiveView> {
       color: theme.mutedText,
       fontSize: _compactBodySize,
     );
+    final pickedFinished =
+        _shownFinished && shown != null && !boards.contains(shown);
 
     return Container(
       width: double.infinity,
@@ -388,27 +384,27 @@ class _LiveViewState extends State<LiveView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$status · ${l10n.gamesProgress(live.finished.length, total)}',
-            style: bodyStyle,
-          ),
-          if (live.seed != null)
-            Text(l10n.seedValue(live.seed!), style: bodyStyle),
-          if (boards.length > 1) ...[
-            const SizedBox(height: AppConstants.sectionGapS),
+          if (status) ...[
+            Text(
+              '$statusText · ${l10n.gamesProgress(live.finished.length, total)}',
+              style: bodyStyle,
+            ),
+            if (live.seed != null)
+              Text(l10n.seedValue(live.seed!), style: bodyStyle),
+          ],
+          if (game && (boards.length > 1 || pickedFinished)) ...[
+            if (status) const SizedBox(height: AppConstants.sectionGapS),
             TournamentSegmentedControl<int>(
-              groupValue: shown!.number,
+              groupValue: pickedFinished ? null : shown!.number,
               options: [for (final g in boards) g.number],
               labelBuilder: (n) => '#$n',
               fontSize: _compactBodySize,
-              onValueChanged: (n) => setState(() {
-                _shownGame = n;
-                _ply = null;
-              }),
+              onValueChanged: (n) => _pick(n, finished: false),
             ),
           ],
-          if (shown != null) ...[
-            const SizedBox(height: AppConstants.sectionGapS),
+          if (game && shown != null) ...[
+            if (status || boards.length > 1 || pickedFinished)
+              const SizedBox(height: AppConstants.sectionGapS),
             Text(
               l10n.gameAndRound(shown.number, shown.round),
               style: TextStyle(
@@ -431,7 +427,7 @@ class _LiveViewState extends State<LiveView> {
               style: bodyStyle,
             ),
           ],
-          if (live.error != null) ...[
+          if (status && live.error != null) ...[
             const SizedBox(height: AppConstants.sectionGapS),
             Text(
               live.error!,
@@ -508,6 +504,196 @@ class _LiveViewState extends State<LiveView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The live page's blocks, laid out in one column (a phone, a narrow window)
+/// or in the two beside the board: the tournament and the game on the board.
+class _Parts {
+  _Parts(
+    this.state,
+    this.context,
+    this.appModel,
+    this.live,
+    this.boards,
+    this.shown,
+  );
+
+  final _LiveViewState state;
+  final BuildContext context;
+  final AppModel appModel;
+  final LiveTournament live;
+  final List<LiveGame> boards;
+  final LiveGame? shown;
+
+  static const _titleSize = _LiveViewState._compactCardTitleSize;
+  static const _bodySize = _LiveViewState._compactBodySize;
+
+  /// Status and progress.
+  Widget status() =>
+      state._summaryPanel(context, appModel, live, boards, shown, game: false);
+
+  /// Standings, SPRT, the finished games.
+  List<Widget> tournament() => [
+    _StandingsCard(live: live, titleSize: _titleSize, bodySize: _bodySize),
+    if (live.sprt case final sprt?) ...[
+      const SizedBox(height: AppConstants.sectionGapM),
+      _SprtCard(sprt: sprt, titleSize: _titleSize, bodySize: _bodySize),
+    ],
+    if (live.finished.isNotEmpty) ...[
+      const SizedBox(height: AppConstants.sectionGapM),
+      _FinishedGamesCard(
+        live: live,
+        shown: shown?.finished != null ? shown!.number : null,
+        titleSize: _titleSize,
+        onPick: (n) => state._pick(n, finished: true),
+      ),
+    ],
+  ];
+
+  /// The clocks, the playback bar and the moves of the game on the board;
+  /// [expandMoves] lets the moves fill the rest of the column.
+  List<Widget> _board({bool expandMoves = false}) {
+    final game = shown;
+    if (game == null) return const [];
+    final moves = _LiveMoveList(
+      game: game,
+      position: state._position(game),
+      browsing: state._browsing(game),
+    );
+    return [
+      const SizedBox(height: AppConstants.sectionGapM),
+      _Clocks(game: game, clock: live.clock),
+      const SizedBox(height: AppConstants.sectionGapM),
+      state._playbackBar(game),
+      const SizedBox(height: AppConstants.sectionGapM),
+      MoveHistorySectionHeader(theme: appModel.theme),
+      const SizedBox(height: AppConstants.sectionGapS),
+      if (expandMoves)
+        Expanded(child: moves)
+      else
+        SizedBox(height: _moveListHeight, child: moves),
+    ];
+  }
+
+  static const double _moveListHeight = 220;
+
+  /// The game on the board, its moves filling the column.
+  List<Widget> game({bool expandMoves = false}) => [
+    if (shown != null)
+      state._summaryPanel(
+        context,
+        appModel,
+        live,
+        boards,
+        shown,
+        status: false,
+      ),
+    ..._board(expandMoves: expandMoves),
+  ];
+
+  /// Everything one under the other: the game first, then the tournament.
+  List<Widget> combined() => [
+    state._summaryPanel(context, appModel, live, boards, shown),
+    ..._board(),
+    const SizedBox(height: AppConstants.sectionGapM),
+    ...tournament(),
+  ];
+}
+
+/// The finished games, newest first: a tap shows one on the board, and the one
+/// shown is marked.
+class _FinishedGamesCard extends StatelessWidget {
+  const _FinishedGamesCard({
+    required this.live,
+    required this.shown,
+    required this.titleSize,
+    required this.onPick,
+  });
+
+  final LiveTournament live;
+  final int? shown;
+  final double titleSize;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = context.select((AppModel model) => model.theme);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: _tournamentSurface(theme, theme.panelBackground),
+        borderRadius: BorderRadius.circular(AppConstants.editorPanelRadius),
+        border: Border.all(
+          color: theme.panelEdge,
+          width: AppConstants.adaptivePanelBorderWidth(context),
+        ),
+        boxShadow: panelShadows,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.finishedGames,
+            style: TextStyle(
+              fontSize: titleSize,
+              fontWeight: FontWeight.w700,
+              color: theme.foreground,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final (i, g) in live.finished.reversed.indexed) ...[
+            if (i > 0) const SizedBox(height: 4),
+            _row(theme, g),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _row(AppTheme theme, LiveGame g) {
+    final picked = g.number == shown;
+    final style = TextStyle(
+      color: picked ? theme.foreground : theme.mutedText,
+      fontSize: 12,
+      fontWeight: picked ? FontWeight.w700 : FontWeight.w600,
+      height: 1.2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onPick(g.number),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: _tournamentSurface(
+              theme,
+              theme.accent.withValues(alpha: picked ? 0.5 : 0.28),
+            ),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: picked ? theme.selectedGold : const Color(0x00000000),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 28, child: Text('#${g.number}', style: style)),
+              SizedBox(
+                width: 52,
+                child: Text(g.finished!.result, style: style),
+              ),
+              Expanded(child: Text('${g.white} – ${g.black}', style: style)),
+            ],
+          ),
+        ),
       ),
     );
   }

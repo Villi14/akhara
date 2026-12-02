@@ -2,7 +2,6 @@
 // running games) to catch layout and asset errors, and plays the live page's controls.
 // What the screens look like is visual_test.dart's.
 
-
 import 'package:akhara_ui/core/live_tournament.dart';
 import 'package:akhara_ui/core/protocol.dart';
 import 'package:akhara_ui/core/settings.dart';
@@ -15,6 +14,7 @@ import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,6 +108,35 @@ void main() {
     expect(find.text('Game 2 · round 1'), findsOneWidget);
   });
 
+  testWidgets('a finished game opens on the board; arrows step through it', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1920, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = TestModel();
+    app.live = runningTournament();
+    await tester.pumpWidget(AppProviders(app, home: const LiveView()));
+    await settle(tester);
+    FenBoard board() => tester.widget<FenBoard>(find.byType(FenBoard));
+    expect(find.text('Game 1 · round 1'), findsOneWidget);
+    await tester.tap(find.text('#3'));
+    await settle(tester);
+    expect(find.text('Game 3 · round 2'), findsOneWidget);
+    expect(find.text('1-0 · resign: score 900 for 3 moves'), findsOneWidget);
+    // a running game's tab brings the board back to it; arrows step through it
+    await tester.tap(find.text('#1'));
+    await settle(tester);
+    expect(find.text('Game 1 · round 1'), findsOneWidget);
+    final now = board().fen;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await settle(tester);
+    expect(board().fen, isNot(now));
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await settle(tester);
+    expect(board().fen, now);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (name, screen) in <(String, Widget)>[
     ('main_menu', const MainMenuView()),
     ('settings', const SettingsView()),
@@ -134,5 +163,3 @@ void main() {
     });
   }
 }
-
-

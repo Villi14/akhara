@@ -93,7 +93,7 @@ class TournamentResultsCompactCard extends StatelessWidget {
 }
 
 class TournamentSegmentedControl<T extends Object> extends StatelessWidget {
-  final T groupValue;
+  final T? groupValue;
   final List<T> options;
   final String Function(T value) labelBuilder;
   final ValueChanged<T> onValueChanged;

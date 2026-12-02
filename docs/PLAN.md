@@ -190,9 +190,13 @@ TSan clean):
   Flame board's drawing (pieces in tileSize - 10, last-move and check colours worked out
   from the theme as `ChessGame._updatePaints` does), fed by a FEN. Commons pieces keep a
   margin Maharajah's don't: `tool/piece_bounds.py` measures each drawing
-  (`piece_bounds.dart`) and the board grows it to fill its square. Live view below the
-  standings: TournamentPlaybackBar (start, move back, pause / follow, move on, back to
-  the game) over the shown game's positions, clocks, Move History list.
+  (`piece_bounds.dart`) and the board grows it to fill its square. Live view: the board
+  as large as the window's height lets it be (no 720 cap); on a wide window (2026-12-02)
+  three columns - tournament (status, standings, SPRT, finished games, Stop / Save PGN
+  pinned at the bottom) | board | game (picker, clocks, TournamentPlaybackBar, Move
+  History filling the column); narrower, one column right of the board (game first,
+  then tournament; buttons pinned). A finished game is tapped to show it on the board;
+  ← → step, Home / End, Space pauses / follows.
 - l10n: Maharajah's 16 languages; `tool/akhara_strings.py <Maharajah_ui>/l10n l10n`
   rebuilds `ui/l10n/*.arb` = the Maharajah keys `lib/` uses + Akhara's own strings
   (all 16 translated in that file), then `flutter gen-l10n` (generated

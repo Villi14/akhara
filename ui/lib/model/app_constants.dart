@@ -111,6 +111,9 @@ class AppConstants {
   static const double editorDesktopMaxWidth = 1400;
   static const double editorDesktopBoardMaxWidth = 720;
   static const double editorDesktopSidebarWidth = 340;
+
+  /// Each column beside the board on the wide live page.
+  static const double liveSidebarWidth = 320;
   static const double editorButtonHeight = 44;
   static const double editorCompactButtonHeight = 40;
   static const double editorCompactButtonFontSize = 16;
