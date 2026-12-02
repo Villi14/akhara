@@ -242,8 +242,8 @@ class _LiveViewState extends State<LiveView> {
             // the tournament (left), the board, the game (right), the
             // finished games along the bottom filling the rest. Every part
             // grows with the window: the board (it only shows the game) takes
-            // a share of the height, the columns split the width beside it,
-            // the list below takes the height under them.
+            // the height above the list, which keeps a quarter of it; the
+            // columns split the width beside the board.
             final small = constraints.maxWidth < 1200;
             final gap = small
                 ? AppConstants.sectionGapM
@@ -253,16 +253,18 @@ class _LiveViewState extends State<LiveView> {
                     AppConstants.screenHeaderContentGap) *
                 scale;
             final height = constraints.maxHeight - headerHeight;
+            final topHeight = max(
+              0.0,
+              height * (1 - AppConstants.liveFinishedShare) -
+                  AppConstants.sectionGapM,
+            );
             final boardSize = max(
               0.0,
-              [
-                height * AppConstants.liveBoardHeightShare,
-                height -
-                    AppConstants.liveFinishedStripMinHeight -
-                    AppConstants.sectionGapM,
+              min(
+                topHeight,
                 constraints.maxWidth -
                     2 * (AppConstants.liveSidebarMinWidth + gap),
-              ].reduce(min),
+              ),
             );
             final side = max(
               AppConstants.liveSidebarMinWidth,
@@ -297,7 +299,7 @@ class _LiveViewState extends State<LiveView> {
                         height: AppConstants.screenHeaderContentGap * scale,
                       ),
                       SizedBox(
-                        height: boardSize,
+                        height: topHeight,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -317,7 +319,16 @@ class _LiveViewState extends State<LiveView> {
                               ),
                             ]),
                             SizedBox(width: gap),
-                            SizedBox(width: boardSize, child: board),
+                            SizedBox(
+                              width: boardSize,
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: SizedBox.square(
+                                  dimension: boardSize,
+                                  child: board,
+                                ),
+                              ),
+                            ),
                             SizedBox(width: gap),
                             column(parts.game(expandMoves: true)),
                           ],
