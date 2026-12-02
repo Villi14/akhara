@@ -95,23 +95,17 @@ static void my_application_activate(GApplication *application)
   // Help desktop shells resolve icon through application id/themed icon mapping.
   gtk_window_set_icon_name(window, "akhara");
 
-  // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
-  // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
+  // On X11 (main.cc prefers it) the window manager draws the title bar, GNOME
+  // included. With a GTK header bar, GTK repaints it over the Flutter GL view now
+  // and then, and on Ubuntu with the NVIDIA driver (GT 1030, 580, XWayland,
+  // 2026-12-02) the picture then froze while the app kept drawing frames, until
+  // the window was minimised and restored. Without it: three tournaments, no
+  // freeze. Wayland, the fallback, keeps the header bar.
   gboolean use_header_bar = TRUE;
 #ifdef GDK_WINDOWING_X11
-  GdkScreen *screen = gtk_window_get_screen(window);
-  if (GDK_IS_X11_SCREEN(screen))
+  if (GDK_IS_X11_SCREEN(gtk_window_get_screen(window)))
   {
-    const gchar *wm_name = gdk_x11_screen_get_window_manager_name(screen);
-    if (g_strcmp0(wm_name, "GNOME Shell") != 0)
-    {
-      use_header_bar = FALSE;
-    }
+    use_header_bar = FALSE;
   }
 #endif
   if (use_header_bar)
