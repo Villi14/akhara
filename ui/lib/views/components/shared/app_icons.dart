@@ -126,6 +126,23 @@ class AppIcons {
     );
   }
 
+  /// The live page's Pause / Resume: the playback bar's amber hold and green go.
+  static Widget styledPause({double size = 30, double iconSize = 18}) {
+    return _styledWrapper(
+      child: pause(color: const Color(0xFFF0C27A), size: iconSize),
+      bgColor: GamePalette.coinOrange,
+      size: size,
+    );
+  }
+
+  static Widget styledResume({double size = 30, double iconSize = 18}) {
+    return _styledWrapper(
+      child: play(color: const Color(0xFF8FE3BC), size: iconSize),
+      bgColor: GamePalette.coinEmerald,
+      size: size,
+    );
+  }
+
   static Widget styledSavedGames({double size = 30, double iconSize = 18}) {
     return _styledWrapper(
       child: savedGames(

@@ -99,6 +99,9 @@ struct TournamentConfig {
   // once true no new game starts and running games stop before their next move (they
   // count nowhere); run_tournament then returns the standings so far
   const std::atomic<bool>* cancel{ };
+  // while held no new game starts and running games wait before their next move
+  // (GameConfig::pause); call pause->wake() after setting cancel
+  const PauseGate* pause{ };
 };
 
 // Plays the schedule on `concurrency` threads, each with its own engine processes, which

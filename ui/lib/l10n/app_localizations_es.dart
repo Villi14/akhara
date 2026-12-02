@@ -349,6 +349,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusStopped => 'Detenido';
 
   @override
+  String get statusPaused => 'En pausa';
+
+  @override
   String get statusFailed => 'Falló';
 
   @override
@@ -393,6 +396,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stop => 'Detener';
+
+  @override
+  String get pauseTournament => 'Pausa';
+
+  @override
+  String get resumeTournament => 'Reanudar';
 
   @override
   String get savePgn => 'Guardar PGN';

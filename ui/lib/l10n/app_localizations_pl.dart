@@ -347,6 +347,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statusStopped => 'Zatrzymany';
 
   @override
+  String get statusPaused => 'Wstrzymano';
+
+  @override
   String get statusFailed => 'Błąd';
 
   @override
@@ -391,6 +394,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stop => 'Zatrzymaj';
+
+  @override
+  String get pauseTournament => 'Pauza';
+
+  @override
+  String get resumeTournament => 'Wznów';
 
   @override
   String get savePgn => 'Zapisz PGN';

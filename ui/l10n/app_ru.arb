@@ -106,6 +106,7 @@
   "statusStarting": "Запуск",
   "statusFinished": "Завершён",
   "statusStopped": "Остановлен",
+  "statusPaused": "На паузе",
   "statusFailed": "Ошибка",
   "gamesProgress": "{done} / {total} партий",
   "seedValue": "Сид {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} принята",
   "finishedGames": "Сыгранные партии",
   "stop": "Остановить",
+  "pauseTournament": "Пауза",
+  "resumeTournament": "Продолжить",
   "savePgn": "Сохранить PGN",
   "startTournament": "Начать"
 }

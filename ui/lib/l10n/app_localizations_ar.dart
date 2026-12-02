@@ -343,6 +343,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusStopped => 'أوقفت';
 
   @override
+  String get statusPaused => 'متوقف مؤقتًا';
+
+  @override
   String get statusFailed => 'فشلت';
 
   @override
@@ -387,6 +390,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stop => 'إيقاف';
+
+  @override
+  String get pauseTournament => 'إيقاف مؤقت';
+
+  @override
+  String get resumeTournament => 'استئناف';
 
   @override
   String get savePgn => 'حفظ PGN';

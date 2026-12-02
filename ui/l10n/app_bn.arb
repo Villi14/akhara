@@ -106,6 +106,7 @@
   "statusStarting": "শুরু হচ্ছে",
   "statusFinished": "শেষ",
   "statusStopped": "থামানো হয়েছে",
+  "statusPaused": "বিরতিতে",
   "statusFailed": "ব্যর্থ",
   "gamesProgress": "{done} / {total} খেলা",
   "seedValue": "সিড {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} গৃহীত",
   "finishedGames": "শেষ হওয়া খেলা",
   "stop": "থামান",
+  "pauseTournament": "বিরতি",
+  "resumeTournament": "আবার শুরু",
   "savePgn": "PGN সংরক্ষণ",
   "startTournament": "শুরু করুন"
 }

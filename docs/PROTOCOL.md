@@ -25,7 +25,10 @@ the end of the line). `min`/`max` only for spin, `vars` only for combo. Options 
 
 `akhara --json --engine ... [any tournament option]`. Stdin: a line `stop`, or stdin
 closing, cancels (no new games; running games stop before their next move and count
-nowhere). Events in order:
+nowhere). A line `pause` holds the tournament until a line `resume`: no new game starts,
+and each running game waits before its next move (the engine on move finishes its search
+first, so one more `move` may come). Time on hold is on nobody's clock. `stop` also ends a
+paused tournament. Events in order:
 
 | event | fields |
 | --- | --- |
@@ -35,6 +38,8 @@ nowhere). Events in order:
 | `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move, Akhara FEN), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
 | `game_finished` | `game`, `result` (`1-0`, `0-1`, `1/2-1/2`), `termination` (code below), `reason` (text), `detail`, `pgn` (the game as written to `--pgnout`) |
 | `game_cancelled` | `game` |
+| `game_paused` | `game` (it waits for `resume`; the side to move's clock stands still) |
+| `game_resumed` | `game` (the side to move's clock runs again; not sent for a game cancelled while paused) |
 | `standings` | `after_game`, `standings`: `[{name, wins, draws, losses, points, elo, margin, los}]` in `--engine` order; `elo`/`margin` may be `null` |
 | `sprt` | `llr`, `lower`, `upper`, `decision` (`"H0"`, `"H1"` or `null`) |
 | `tournament_finished` | `cancelled`, `standings` |

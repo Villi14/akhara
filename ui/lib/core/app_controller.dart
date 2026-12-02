@@ -35,6 +35,10 @@ class AppController extends ChangeNotifier {
   String? get akhara => findAkhara(settings.akharaPath);
   bool get running => _run != null;
 
+  /// Whether the running tournament is held (pause / resume).
+  bool get paused => _paused;
+  bool _paused = false;
+
   /// The last save; the next one waits for it, so two saves never write the
   /// same temporary file at once (a theme picker scrolled fast saves on every item).
   Future<void> _saving = Future.value();
@@ -79,18 +83,37 @@ class AppController extends ChangeNotifier {
     );
     live = tournament;
     _run = run;
+    _paused = false;
     notifyListeners();
     run.events.listen(
       tournament.apply,
       onDone: () {
         tournament.ended();
         _run = null;
+        _paused = false;
         notifyListeners();
       },
     );
   }
 
   Future<void> stop() async => _run?.stop();
+
+  /// Holds the running tournament until [resume]; time on hold is on nobody's clock.
+  Future<void> pause() async {
+    final run = _run;
+    if (run == null || _paused || run.stopRequested) return;
+    _paused = true;
+    notifyListeners();
+    await run.pause();
+  }
+
+  Future<void> resume() async {
+    final run = _run;
+    if (run == null || !_paused) return;
+    _paused = false;
+    notifyListeners();
+    await run.resume();
+  }
 
   @override
   void dispose() {

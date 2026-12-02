@@ -106,6 +106,7 @@
   "statusStarting": "शुरू हो रहा है",
   "statusFinished": "समाप्त",
   "statusStopped": "रोका गया",
+  "statusPaused": "रुका हुआ",
   "statusFailed": "विफल",
   "gamesProgress": "{done} / {total} खेल",
   "seedValue": "सीड {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} स्वीकृत",
   "finishedGames": "खेले गए खेल",
   "stop": "रोकें",
+  "pauseTournament": "रोकें",
+  "resumeTournament": "फिर शुरू करें",
   "savePgn": "PGN सहेजें",
   "startTournament": "शुरू करें"
 }

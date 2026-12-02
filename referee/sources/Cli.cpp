@@ -54,7 +54,8 @@ Adjudication (all off by default):
 Output:
   --json              events as JSON lines on stdout (the UI's protocol, see
                       docs/PROTOCOL.md); a "stop" line on stdin, or stdin
-                      closing, cancels the tournament
+                      closing, cancels the tournament; "pause" holds the
+                      games before their next move until "resume"
   --pgnout FILE       append every game as PGN (SAN movetext)
   --event NAME        PGN Event tag (default Akhara)
   --moves             print every move with score and clocks

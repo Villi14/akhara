@@ -134,6 +134,7 @@
   "statusStarting": "Starting",
   "statusFinished": "Finished",
   "statusStopped": "Stopped",
+  "statusPaused": "Paused",
   "statusFailed": "Failed",
   "gamesProgress": "{done} / {total} games",
   "@gamesProgress": {
@@ -193,6 +194,8 @@
   },
   "finishedGames": "Finished games",
   "stop": "Stop",
+  "pauseTournament": "Pause",
+  "resumeTournament": "Resume",
   "savePgn": "Save PGN",
   "startTournament": "Start"
 }

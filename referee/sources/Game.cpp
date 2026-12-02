@@ -61,6 +61,35 @@ bool orthodox(const BoardState& state) {
 
 }  // namespace
 
+void PauseGate::hold() {
+  std::lock_guard lock(mutex_);
+  held_ = true;
+}
+
+void PauseGate::release() {
+  {
+    std::lock_guard lock(mutex_);
+    held_ = false;
+  }
+  changed_.notify_all();
+}
+
+bool PauseGate::held() const {
+  std::lock_guard lock(mutex_);
+  return held_;
+}
+
+void PauseGate::wake() const {
+  // the lock orders the caller's cancel flag before a waiter's next look at it
+  { std::lock_guard lock(mutex_); }
+  changed_.notify_all();
+}
+
+void PauseGate::wait(const std::atomic<bool>* cancel) const {
+  std::unique_lock lock(mutex_);
+  changed_.wait(lock, [&] { return !held_ || (cancel && cancel->load()); });
+}
+
 TimeControl parse_tc(const std::string& text) {
   const auto plus = text.find('+');
   const auto to_ms = [&](const std::string& part) {
@@ -321,6 +350,12 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
     if(adj.max_moves > 0 && full_moves >= adj.max_moves && board.state.side == (black_starts ? black : white))
       return finish(Outcome::draw, Termination::max_moves);
 
+    // the time a game waits here is on nobody's clock: it runs only around engine.go
+    if(config.pause && config.pause->held()) {
+      if(observer) observer->game_paused(record);
+      config.pause->wait(config.cancel);
+      if(observer && !(config.cancel && config.cancel->load())) observer->game_resumed(record);
+    }
     if(config.cancel && config.cancel->load()) {
       if(observer) observer->game_cancelled(record);
       throw GameCancelled();

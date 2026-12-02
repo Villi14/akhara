@@ -10,12 +10,14 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace akhara;
@@ -328,6 +330,67 @@ TEST(core_game, cancel_stops_a_game_before_the_next_move) {
   EXPECT_THROW(play_game(fake("W"), fake("B"), config, &recorder), GameCancelled);
   EXPECT_EQ(recorder.moves, 3);
   EXPECT_EQ(recorder.finished, 0);
+  EXPECT_EQ(recorder.cancelled, 1);
+}
+
+TEST(core_game, pause_holds_a_game_between_moves_off_the_clock) {
+  PauseGate gate;
+  struct Recorder : GameObserver {
+    PauseGate* gate{ };
+    std::atomic<bool> paused{ false };
+    int moves{ }, paused_after{ -1 }, resumed{ }, lowest_clock{ 1 << 30 };
+    void move_played(const GameRecord&, const MoveEvent& move) override {
+      lowest_clock = std::min({ lowest_clock, move.white_clock_ms, move.black_clock_ms });
+      if(++moves == 2) gate->hold();
+    }
+    void game_paused(const GameRecord& record) override {
+      paused_after = static_cast<int>(record.uci_moves.size());
+      paused = true;
+    }
+    void game_resumed(const GameRecord&) override { ++resumed; }
+  } recorder;
+  recorder.gate = &gate;
+  std::thread releaser([&] {
+    while(!recorder.paused) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    std::this_thread::sleep_for(std::chrono::milliseconds(400));
+    gate.release();
+  });
+  auto config = quick_game(3);
+  config.pause = &gate;
+  const auto record = play_game(fake("W"), fake("B"), config, &recorder);
+  releaser.join();
+  EXPECT_EQ(recorder.paused_after, 2);
+  EXPECT_EQ(recorder.resumed, 1);
+  EXPECT_EQ(record.termination, Termination::max_moves);
+  EXPECT_EQ(record.uci_moves.size(), 6u);
+  // 5000 ms base: the 400 ms on hold would show here
+  EXPECT_GT(recorder.lowest_clock, 4800);
+}
+
+TEST(core_game, cancel_ends_a_paused_game) {
+  PauseGate gate;
+  gate.hold();
+  std::atomic<bool> cancel{ false };
+  struct Recorder : GameObserver {
+    std::atomic<bool> paused{ false };
+    int moves{ }, resumed{ }, cancelled{ };
+    void move_played(const GameRecord&, const MoveEvent&) override { ++moves; }
+    void game_paused(const GameRecord&) override { paused = true; }
+    void game_resumed(const GameRecord&) override { ++resumed; }
+    void game_cancelled(const GameRecord&) override { ++cancelled; }
+  } recorder;
+  std::thread stopper([&] {
+    while(!recorder.paused) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    cancel = true;
+    gate.wake();
+  });
+  auto config = quick_game();
+  config.cancel = &cancel;
+  config.pause = &gate;
+  EXPECT_THROW(play_game(fake("W"), fake("B"), config, &recorder), GameCancelled);
+  stopper.join();
+  EXPECT_EQ(recorder.moves, 0);
+  EXPECT_EQ(recorder.resumed, 0);
   EXPECT_EQ(recorder.cancelled, 1);
 }
 
@@ -720,6 +783,29 @@ TEST(core_tournament, cancel_ends_the_tournament_without_counting_the_running_ga
   EXPECT_LE(recorder.finished, 4);  // the other worker's game may end on its own first
   EXPECT_EQ(recorder.finished + recorder.cancelled, recorder.pairings);
   EXPECT_LT(recorder.pairings, 10);
+}
+
+TEST(core_tournament, pause_starts_no_game_until_resumed) {
+  PauseGate gate;
+  gate.hold();
+  TournamentConfig config;
+  config.game = quick_game(1);
+  config.pause = &gate;
+  struct Recorder : TournamentObserver {
+    std::atomic<int> pairings{ };
+    void pairing_started(const Pairing&) override { ++pairings; }
+  } recorder;
+  std::atomic<int> pairings_on_hold{ -1 };
+  std::thread releaser([&] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    pairings_on_hold = recorder.pairings.load();
+    gate.release();
+  });
+  const auto standings = run_tournament({ fake("A"), fake("B") }, config, &recorder);
+  releaser.join();
+  EXPECT_EQ(pairings_on_hold, 0);
+  EXPECT_EQ(recorder.pairings, 2);
+  EXPECT_EQ(standings[0].games(), 2);
 }
 
 // --- JSON protocol --------------------------------------------------------------------

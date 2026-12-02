@@ -106,6 +106,7 @@
   "statusStarting": "開始中",
   "statusFinished": "終了",
   "statusStopped": "停止",
+  "statusPaused": "一時停止中",
   "statusFailed": "失敗",
   "gamesProgress": "{done} / {total} 局",
   "seedValue": "シード {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} を採択",
   "finishedGames": "終了した対局",
   "stop": "停止",
+  "pauseTournament": "一時停止",
+  "resumeTournament": "再開",
   "savePgn": "PGNを保存",
   "startTournament": "開始"
 }

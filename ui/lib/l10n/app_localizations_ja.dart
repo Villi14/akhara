@@ -339,6 +339,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statusStopped => '停止';
 
   @override
+  String get statusPaused => '一時停止中';
+
+  @override
   String get statusFailed => '失敗';
 
   @override
@@ -383,6 +386,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stop => '停止';
+
+  @override
+  String get pauseTournament => '一時停止';
+
+  @override
+  String get resumeTournament => '再開';
 
   @override
   String get savePgn => 'PGNを保存';

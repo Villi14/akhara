@@ -346,6 +346,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get statusStopped => 'Dihentikan';
 
   @override
+  String get statusPaused => 'Dijeda';
+
+  @override
   String get statusFailed => 'Gagal';
 
   @override
@@ -390,6 +393,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stop => 'Hentikan';
+
+  @override
+  String get pauseTournament => 'Jeda';
+
+  @override
+  String get resumeTournament => 'Lanjutkan';
 
   @override
   String get savePgn => 'Simpan PGN';

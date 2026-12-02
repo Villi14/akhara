@@ -5,6 +5,8 @@
 #include "Engine.h"
 
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -33,6 +35,25 @@ struct Adjudication {
   int max_moves{ };
 };
 
+// The UI's pause: while held, games wait before asking for their next move (no clock
+// runs, the engine on move finishes its search first) and no new game starts.
+// Thread-safe; it outlives every game that waits on it.
+class PauseGate {
+ public:
+  void hold();
+  void release();
+  [[nodiscard]] bool held() const;
+  // Wakes the waiters to look at their cancel flag again: call after setting it.
+  void wake() const;
+  // Blocks while held, until released or `cancel` is set.
+  void wait(const std::atomic<bool>* cancel) const;
+
+ private:
+  mutable std::mutex mutex_;
+  mutable std::condition_variable changed_;
+  bool held_{ };
+};
+
 struct GameConfig {
   std::string start_fen{ maharajah::Fen::start_position };
   // for an engine without its own EngineConfig::tc
@@ -47,6 +68,8 @@ struct GameConfig {
   int game_number{ };
   // checked before every move: once true the game stops (GameCancelled)
   const std::atomic<bool>* cancel{ };
+  // checked before every move: while held the game waits (game_paused, game_resumed)
+  const PauseGate* pause{ };
 };
 
 // Thrown by play_game when GameConfig::cancel is set; the game has no result.
@@ -107,6 +130,10 @@ class GameObserver {
   virtual void game_finished(const GameRecord& /*record*/) {}
   // a started game stopped by GameConfig::cancel; game_finished does not follow
   virtual void game_cancelled(const GameRecord& /*record*/) {}
+  // the game waits on GameConfig::pause before its next move; game_resumed follows when
+  // it goes on (not when it is cancelled while waiting)
+  virtual void game_paused(const GameRecord& /*record*/) {}
+  virtual void game_resumed(const GameRecord& /*record*/) {}
 };
 
 // Plays one game; every engine failure ends the game as a loss for that engine

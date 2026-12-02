@@ -152,6 +152,23 @@ class TournamentRun {
   Future<int> get exitCode => _process.exitCode;
   bool get stopRequested => _stopRequested;
 
+  /// Holds the tournament: no new games, running games wait before their next
+  /// move (the engine on move finishes its search first). Ignored once stopping.
+  Future<void> pause() => _send('pause');
+
+  /// Lets a paused tournament go on.
+  Future<void> resume() => _send('resume');
+
+  Future<void> _send(String line) async {
+    if (_stopRequested) return;
+    try {
+      _process.stdin.writeln(line);
+      await _process.stdin.flush();
+    } on Object {
+      // already gone
+    }
+  }
+
   /// Asks akhara to stop: no new games, running games end before their next move.
   /// Killed if it has not exited after [grace].
   Future<void> stop({Duration grace = const Duration(seconds: 30)}) async {

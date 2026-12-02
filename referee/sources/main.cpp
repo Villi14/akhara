@@ -135,19 +135,31 @@ int main(int argc, char** argv) {
   try {
     if(cli.probe) return probe(cli);
     if(cli.json) {
-      // the UI stops a tournament with "stop", or by closing stdin (also when it dies).
-      // The reader blocks in getline for good, so it is detached; exit ends it.
+      // the UI stops a tournament with "stop", or by closing stdin (also when it dies),
+      // and holds it with "pause" until "resume". The reader blocks in getline for good,
+      // so it is detached; exit ends it.
       static std::atomic<bool> cancel{ false };
+      static akhara::PauseGate pause;
       cli.tournament.cancel = &cancel;
+      cli.tournament.pause = &pause;
       std::thread([] {
         std::string line;
-        while(std::getline(std::cin, line) && line != "stop") {}
+        while(std::getline(std::cin, line)) {
+          if(!line.empty() && line.back() == '\r') line.pop_back();
+          if(line == "stop") break;
+          if(line == "pause") pause.hold();
+          else if(line == "resume") pause.release();
+        }
         cancel = true;
+        pause.wake();
       }).detach();
       if(cli.tournament.random_openings) json_out.line("{\"event\":\"seed\",\"seed\":" + std::to_string(cli.tournament.seed) + "}");
       const auto standings = akhara::run_tournament(cli.engines, cli.tournament, &json_out);
       json_out.tournament_finished(standings, cancel.load());
-      return 0;
+      // a normal exit would wait for the reader, which holds stdin in getline until the
+      // UI closes it: leave at once (the output is flushed, the engines are stopped)
+      std::cout.flush();
+      std::_Exit(0);
     }
     if(cli.tournament.random_openings) std::cout << "Openings shuffled with --seed " << cli.tournament.seed << "\n";
     ConsoleObserver observer(cli.moves, cli.tournament.concurrency > 1);

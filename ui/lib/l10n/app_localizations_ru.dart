@@ -348,6 +348,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusStopped => 'Остановлен';
 
   @override
+  String get statusPaused => 'На паузе';
+
+  @override
   String get statusFailed => 'Ошибка';
 
   @override
@@ -392,6 +395,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stop => 'Остановить';
+
+  @override
+  String get pauseTournament => 'Пауза';
+
+  @override
+  String get resumeTournament => 'Продолжить';
 
   @override
   String get savePgn => 'Сохранить PGN';

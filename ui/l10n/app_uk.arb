@@ -106,6 +106,7 @@
   "statusStarting": "Запуск",
   "statusFinished": "Завершено",
   "statusStopped": "Зупинено",
+  "statusPaused": "На паузі",
   "statusFailed": "Помилка",
   "gamesProgress": "{done} / {total} партій",
   "seedValue": "Сід {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} прийнято",
   "finishedGames": "Зіграні партії",
   "stop": "Зупинити",
+  "pauseTournament": "Пауза",
+  "resumeTournament": "Продовжити",
   "savePgn": "Зберегти PGN",
   "startTournament": "Почати"
 }

@@ -346,6 +346,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get statusStopped => 'روکا گیا';
 
   @override
+  String get statusPaused => 'وقفے پر';
+
+  @override
   String get statusFailed => 'ناکام';
 
   @override
@@ -390,6 +393,12 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get stop => 'روکیں';
+
+  @override
+  String get pauseTournament => 'وقفہ';
+
+  @override
+  String get resumeTournament => 'دوبارہ شروع';
 
   @override
   String get savePgn => 'PGN محفوظ کریں';

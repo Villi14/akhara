@@ -106,6 +106,7 @@
   "statusStarting": "시작 중",
   "statusFinished": "종료",
   "statusStopped": "중지됨",
+  "statusPaused": "일시정지됨",
   "statusFailed": "실패",
   "gamesProgress": "{done} / {total} 대국",
   "seedValue": "시드 {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} 채택",
   "finishedGames": "끝난 대국",
   "stop": "중지",
+  "pauseTournament": "일시정지",
+  "resumeTournament": "재개",
   "savePgn": "PGN 저장",
   "startTournament": "시작"
 }

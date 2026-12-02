@@ -763,6 +763,12 @@ abstract class AppLocalizations {
   /// **'Stopped'**
   String get statusStopped;
 
+  /// No description provided for @statusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get statusPaused;
+
   /// No description provided for @statusFailed.
   ///
   /// In en, this message translates to:
@@ -834,6 +840,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop'**
   String get stop;
+
+  /// No description provided for @pauseTournament.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseTournament;
+
+  /// No description provided for @resumeTournament.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeTournament;
 
   /// No description provided for @savePgn.
   ///

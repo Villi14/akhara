@@ -345,6 +345,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusStopped => 'रोका गया';
 
   @override
+  String get statusPaused => 'रुका हुआ';
+
+  @override
   String get statusFailed => 'विफल';
 
   @override
@@ -389,6 +392,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stop => 'रोकें';
+
+  @override
+  String get pauseTournament => 'रोकें';
+
+  @override
+  String get resumeTournament => 'फिर शुरू करें';
 
   @override
   String get savePgn => 'PGN सहेजें';

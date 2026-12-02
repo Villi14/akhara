@@ -140,6 +140,8 @@ void JsonObserver::game_finished(const GameRecord& record) {
 }
 
 void JsonObserver::game_cancelled(const GameRecord& record) { line(game_head("game_cancelled", record) + "}"); }
+void JsonObserver::game_paused(const GameRecord& record) { line(game_head("game_paused", record) + "}"); }
+void JsonObserver::game_resumed(const GameRecord& record) { line(game_head("game_resumed", record) + "}"); }
 
 void JsonObserver::standings_updated(const std::vector<Standing>& standings, const GameRecord& last_game) {
   line("{\"event\":\"standings\",\"after_game\":" + std::to_string(last_game.game_number) +

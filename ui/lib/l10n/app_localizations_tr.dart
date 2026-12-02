@@ -345,6 +345,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusStopped => 'Durduruldu';
 
   @override
+  String get statusPaused => 'Duraklatıldı';
+
+  @override
   String get statusFailed => 'Başarısız';
 
   @override
@@ -389,6 +392,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stop => 'Durdur';
+
+  @override
+  String get pauseTournament => 'Duraklat';
+
+  @override
+  String get resumeTournament => 'Devam et';
 
   @override
   String get savePgn => 'PGN kaydet';

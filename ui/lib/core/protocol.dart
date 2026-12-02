@@ -29,6 +29,8 @@ sealed class AkharaEvent {
       'move' => MovePlayed.fromJson(j),
       'game_finished' => GameFinished.fromJson(j),
       'game_cancelled' => GameCancelled(_int(j['game'])),
+      'game_paused' => GamePaused(_int(j['game'])),
+      'game_resumed' => GameResumed(_int(j['game'])),
       'standings' => StandingsUpdated(
         _int(j['after_game']),
         _standings(j['standings']),
@@ -227,6 +229,18 @@ class GameFinished extends AkharaEvent {
 class GameCancelled extends AkharaEvent {
   final int game;
   const GameCancelled(this.game);
+}
+
+/// The game waits for `resume` before its next move; its clocks stand still.
+class GamePaused extends AkharaEvent {
+  final int game;
+  const GamePaused(this.game);
+}
+
+/// The paused game goes on: the side to move's clock runs again.
+class GameResumed extends AkharaEvent {
+  final int game;
+  const GameResumed(this.game);
 }
 
 class Standing {

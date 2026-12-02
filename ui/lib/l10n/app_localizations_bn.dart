@@ -348,6 +348,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusStopped => 'থামানো হয়েছে';
 
   @override
+  String get statusPaused => 'বিরতিতে';
+
+  @override
   String get statusFailed => 'ব্যর্থ';
 
   @override
@@ -392,6 +395,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get stop => 'থামান';
+
+  @override
+  String get pauseTournament => 'বিরতি';
+
+  @override
+  String get resumeTournament => 'আবার শুরু';
 
   @override
   String get savePgn => 'PGN সংরক্ষণ';

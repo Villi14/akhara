@@ -28,6 +28,8 @@ class JsonObserver : public TournamentObserver {
   void move_played(const GameRecord& record, const MoveEvent& move) override;
   void game_finished(const GameRecord& record) override;
   void game_cancelled(const GameRecord& record) override;
+  void game_paused(const GameRecord& record) override;
+  void game_resumed(const GameRecord& record) override;
   void standings_updated(const std::vector<Standing>& standings, const GameRecord& last_game) override;
   void sprt_updated(const SprtStatus& status) override;
 

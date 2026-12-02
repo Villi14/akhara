@@ -339,6 +339,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statusStopped => '중지됨';
 
   @override
+  String get statusPaused => '일시정지됨';
+
+  @override
   String get statusFailed => '실패';
 
   @override
@@ -383,6 +386,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stop => '중지';
+
+  @override
+  String get pauseTournament => '일시정지';
+
+  @override
+  String get resumeTournament => '재개';
 
   @override
   String get savePgn => 'PGN 저장';

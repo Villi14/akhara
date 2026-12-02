@@ -106,6 +106,7 @@
   "statusStarting": "Uruchamianie",
   "statusFinished": "Zakończony",
   "statusStopped": "Zatrzymany",
+  "statusPaused": "Wstrzymano",
   "statusFailed": "Błąd",
   "gamesProgress": "{done} / {total} partii",
   "seedValue": "Ziarno {seed}",
@@ -118,6 +119,8 @@
   "sprtAccepted": "{hypothesis} przyjęta",
   "finishedGames": "Rozegrane partie",
   "stop": "Zatrzymaj",
+  "pauseTournament": "Pauza",
+  "resumeTournament": "Wznów",
   "savePgn": "Zapisz PGN",
   "startTournament": "Rozpocznij"
 }

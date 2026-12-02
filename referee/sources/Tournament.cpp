@@ -205,6 +205,14 @@ class SerializedObserver : public GameObserver {
     std::lock_guard lock(mutex_);
     target_->game_cancelled(record);
   }
+  void game_paused(const GameRecord& record) override {
+    std::lock_guard lock(mutex_);
+    target_->game_paused(record);
+  }
+  void game_resumed(const GameRecord& record) override {
+    std::lock_guard lock(mutex_);
+    target_->game_resumed(record);
+  }
 
  private:
   GameObserver* target_;
@@ -264,6 +272,7 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
     try {
       while(true) {
         Pairing pairing;
+        if(config.pause) config.pause->wait(config.cancel);
         {
           std::lock_guard lock(mutex);
           if(stop || next >= schedule.size() || (config.cancel && config.cancel->load())) return;
@@ -278,6 +287,7 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
         game.round = std::to_string(pairing.round);
         game.game_number = pairing.game;
         game.cancel = config.cancel;
+        game.pause = config.pause;
         GameRecord record;
         try {
           record = play_game(*pool[pairing.white], *pool[pairing.black], game, observer ? &game_observer : nullptr);

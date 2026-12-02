@@ -44,6 +44,8 @@ void main() {
         AkharaEvent.parse('{"event":"sprt","llr":0.5,"lower":-2.94,"upper":2.94,"decision":null}'),
         isA<SprtUpdated>(),
       );
+      expect((AkharaEvent.parse('{"event":"game_paused","game":2}') as GamePaused).game, 2);
+      expect((AkharaEvent.parse('{"event":"game_resumed","game":2}') as GameResumed).game, 2);
       expect(AkharaEvent.parse('{"event":"something_new"}'), isA<UnknownEvent>());
       expect(AkharaEvent.parse('not json'), isNull);
       expect(AkharaEvent.parse('[1]'), isNull);
@@ -256,6 +258,26 @@ void main() {
       expect(const LiveMove('Qxf7#', 'h5f7', '', null, 0).givesCheck, isTrue);
       expect(live.running[1]!.lastScore(white: true)!.cp, 30);
       expect(live.running[1]!.lastScore(white: false), isNull);
+      // a paused game's clocks stand still, and run on from the resume
+      live.apply(
+        const MovePlayed(
+          game: 1,
+          ply: 2,
+          uci: 'e7e5',
+          san: 'e5',
+          fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2 -',
+          score: null,
+          timeMs: 1000,
+          whiteClockMs: 8000,
+          blackClockMs: 9000,
+        ),
+      );
+      live.apply(const GamePaused(1));
+      now = now.add(const Duration(seconds: 30));
+      expect(live.running[1]!.clocksAt(now), (8000, 9000));
+      live.apply(const GameResumed(1));
+      now = now.add(const Duration(seconds: 1));
+      expect(live.running[1]!.clocksAt(now), (7000, 9000));
       live.apply(
         const GameFinished(
           game: 1,
@@ -311,6 +333,32 @@ void main() {
       expect(live.finished.length, inInclusiveRange(2, 3));
       expect(live.standings.fold<int>(0, (n, s) => n + s.games), live.finished.length * 2);
       expect(live.error, isNull);
+    });
+
+    test('pause holds the games until resume', () async {
+      final engines = [
+        EngineEntry(name: 'A', command: '${quoteCommandWord(fake.absolute.path)} --mode random --sleep 20'),
+        EngineEntry(name: 'B', command: '${quoteCommandWord(fake.absolute.path)} --mode random --seed 5 --sleep 20'),
+      ];
+      final run = await TournamentRun.start(akhara!, TournamentSetup(rounds: 1, maxMoves: 10).arguments(engines));
+      final live = LiveTournament(['A', 'B']);
+      var pausedAt = DateTime(0), resumedAt = DateTime(0), movesOnHold = 0;
+      final events = run.events.listen((e) {
+        live.apply(e);
+        if (e is MovePlayed && e.ply == 3 && live.finished.isEmpty) run.pause();
+        if (e is MovePlayed && live.running[e.game]!.paused) ++movesOnHold;
+        if (e is GamePaused) {
+          pausedAt = DateTime.now();
+          Future<void>.delayed(const Duration(milliseconds: 300), run.resume);
+        }
+        if (e is GameResumed) resumedAt = DateTime.now();
+      });
+      await events.asFuture<void>().timeout(const Duration(seconds: 30));
+      expect(await run.exitCode, 0);
+      expect(resumedAt.difference(pausedAt).inMilliseconds, greaterThanOrEqualTo(250));
+      expect(movesOnHold, 0);
+      expect(live.done && !live.cancelled, isTrue);
+      expect(live.finished.length, 2);
     });
 
     test('a bad argument becomes an error event', () async {

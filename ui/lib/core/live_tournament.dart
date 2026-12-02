@@ -25,6 +25,9 @@ class LiveGame {
 
   /// when the clocks above were reported (the side to move's clock runs from here)
   DateTime clockTime;
+
+  /// The game waits on a paused tournament: no clock runs.
+  bool paused = false;
   final List<LiveMove> moves = [];
   GameFinished? finished;
 
@@ -49,7 +52,7 @@ class LiveGame {
 
   /// Both clocks now: the side to move's keeps running while the game is on.
   (int white, int black) clocksAt(DateTime now) {
-    if (finished != null) return (whiteClockMs, blackClockMs);
+    if (finished != null || paused) return (whiteClockMs, blackClockMs);
     final running = now.difference(clockTime).inMilliseconds;
     return whiteToMove
         ? (whiteClockMs - running, blackClockMs)
@@ -117,6 +120,15 @@ class LiveTournament extends ChangeNotifier {
         finished.add(game);
       case GameCancelled e:
         running.remove(e.game);
+      case GamePaused e:
+        final game = running[e.game];
+        if (game == null) return;
+        game.paused = true;
+      case GameResumed e:
+        final game = running[e.game];
+        if (game == null) return;
+        game.paused = false;
+        game.clockTime = now;
       case StandingsUpdated e:
         standings = e.standings;
       case SprtUpdated e:

@@ -375,6 +375,8 @@ class _LiveViewState extends State<LiveView> {
               : live.error != null
               ? l10n.statusFailed
               : l10n.statusFinished)
+        : appModel.paused
+        ? l10n.statusPaused
         : appModel.running
         ? l10n.statusRunning
         : l10n.statusStarting;
@@ -1105,9 +1107,10 @@ class _SprtCard extends StatelessWidget {
   }
 }
 
-/// TournamentView's Restart / Exit row as Stop / Save PGN: Stop on a red
-/// face like every destructive button. [stacked] puts one under the other
-/// (a narrow column, where side by side their labels would not fit).
+/// TournamentView's Restart / Exit row as Pause / Stop / Save PGN: Stop on a
+/// red face like every destructive button; Pause turns into Resume on a green
+/// face while the tournament is held. [stacked] puts one under the other (a
+/// narrow column, where side by side their labels would not fit).
 class _LiveButtons extends StatelessWidget {
   const _LiveButtons({
     required this.appModel,
@@ -1140,6 +1143,25 @@ class _LiveButtons extends StatelessWidget {
       showLabel: showLabels,
       onPressed: appModel.running ? appModel.stop : null,
     );
+    final paused = appModel.paused;
+    final hold = RoundedButton(
+      paused ? l10n.resumeTournament : l10n.pauseTournament,
+      faceColor: paused ? GamePalette.coinEmerald : null,
+      backgroundColor: surfaceColor,
+      borderColor: theme.panelBorder,
+      textColor: theme.foreground,
+      menuHeight: true,
+      fontSize: AppConstants.gameActionButtonFontSize,
+      leading: paused
+          ? AppIcons.styledResume(size: 28, iconSize: 16)
+          : AppIcons.styledPause(size: 28, iconSize: 16),
+      showLabel: showLabels,
+      onPressed: !appModel.running
+          ? null
+          : paused
+          ? appModel.resume
+          : appModel.pause,
+    );
     final save = Builder(
       builder: (buttonContext) => RoundedButton(
         l10n.savePgn,
@@ -1171,6 +1193,8 @@ class _LiveButtons extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          hold,
+          const SizedBox(height: AppConstants.sectionGapS),
           stop,
           const SizedBox(height: AppConstants.sectionGapS),
           save,
@@ -1179,6 +1203,8 @@ class _LiveButtons extends StatelessWidget {
     }
     return Row(
       children: [
+        Expanded(child: hold),
+        const SizedBox(width: AppConstants.sectionGapS),
         Expanded(child: stop),
         const SizedBox(width: AppConstants.sectionGapS),
         Expanded(child: save),
