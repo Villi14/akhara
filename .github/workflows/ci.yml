@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # clang 19: the Flutter Linux build compiles the referee with clang, and clang 18
       # (Ubuntu 24.04's) does not see libstdc++'s std::expected
       - name: Install toolchain
@@ -50,7 +50,7 @@ jobs:
       - name: App (AppImage)
         working-directory: ui
         run: tool/build_appimage.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Akhara-linux-x86_64
           path: ui/build/appimage/Akhara-x86_64.AppImage
@@ -60,8 +60,16 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: actions/checkout@v7
+      # MSVC for the Ninja build (vcvars64 into the job's environment; no action on Node 20)
+      - name: MSVC environment
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File $env:GITHUB_ENV -Append -Encoding utf8 }
+          }
       - name: Referee and core (build + tests)
         working-directory: referee
         run: |
@@ -89,7 +97,7 @@ jobs:
             Copy-Item "$env:WINDIR\System32\$dll" build/windows/x64/runner/Release/
           }
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath build/Akhara-windows-x64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Akhara-windows-x64
           path: ui/build/Akhara-windows-x64.zip
@@ -99,7 +107,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Referee and core (build + tests)
         working-directory: referee
         run: |
@@ -123,7 +131,7 @@ jobs:
           flutter build macos --release
           test -x build/macos/Build/Products/Release/Akhara.app/Contents/Resources/akhara
           ditto -c -k --keepParent build/macos/Build/Products/Release/Akhara.app build/Akhara-macos.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Akhara-macos
           path: ui/build/Akhara-macos.zip
