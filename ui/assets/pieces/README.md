@@ -33,7 +33,8 @@ under the BSD licence below.
 Made by `ui/tool/compose_pieces.py` from the files above, in Commons' own way of combining
 pieces (its archbishop is a knight with the bishop's base): the base piece, made smaller and
 standing at the foot of the square, with the wazir (+, orthogonal step) or ferz (×,
-diagonal step) standing in front of it at the top centre.
+diagonal step) standing in front of it at the top centre. The bishop under BW's wazir is drawn
+without its cross, which would read as a second +.
 
 | File | Akhara FEN | Betza | Made from | Licence |
 | --- | --- | --- | --- | --- |

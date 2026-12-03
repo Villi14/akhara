@@ -23,6 +23,10 @@ import xml.etree.ElementTree as ET
 
 SVG = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', SVG)
+# Cburnett's bishop draws its cross in one path with the two bands at its foot; under
+# a wazir's + it would read as a second +, so a composite leaves the cross out
+# (owner's choice, 2026-12-03).
+BISHOP_CROSS = ' M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18'
 BASE_SIZE = 32.0   # of the 45 x 45 square, centred at the bottom
 MARK_SIZE = 22.0   # centred at the top, drawn over the base
 
@@ -105,6 +109,9 @@ def compose(base_path, mark_path):
     for path, prefix, size, top in ((base_path, 'b-', BASE_SIZE, 45 - BASE_SIZE),
                                     (mark_path, 'm-', MARK_SIZE, 0)):
         elements, width = drawing(path, prefix)
+        for el in [e for c in elements for e in c.iter()]:
+            if BISHOP_CROSS in el.get('d', ''):
+                el.set('d', el.get('d').replace(BISHOP_CROSS, ''))
         ET.SubElement(out, '{%s}g' % SVG, {'transform': 'translate(%g %g) scale(%g)' % (
             (45 - size) / 2, top, size / width)}).extend(elements)
     return inline_styles(out)
