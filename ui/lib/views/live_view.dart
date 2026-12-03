@@ -389,6 +389,32 @@ class _LiveViewState extends State<LiveView> {
     );
     final pickedFinished =
         _shownFinished && shown != null && !boards.contains(shown);
+    // On the wide page the panel keeps one height while the tournament runs,
+    // so the clocks, the playback bar and the moves under it stay in place:
+    // the game picker keeps its room while hidden, every text keeps its lines.
+    final steady = useWideLayout(context);
+    final showPicker = boards.length > 1 || pickedFinished;
+    final finishedText = finished == null
+        ? null
+        : '${finished.result} · ${finished.reason}'
+              '${finished.detail.isEmpty ? '' : ': ${finished.detail}'}';
+    Widget lines(String text, TextStyle style, int count) {
+      if (!steady) return Text(text, style: style);
+      return Stack(
+        children: [
+          Opacity(
+            opacity: 0,
+            child: Text(List.filled(count, ' ').join('\n'), style: style),
+          ),
+          Text(
+            text,
+            style: style,
+            maxLines: count,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      );
+    }
 
     return Container(
       width: double.infinity,
@@ -406,46 +432,57 @@ class _LiveViewState extends State<LiveView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (status) ...[
-            Text(
+            lines(
               '$statusText · ${l10n.gamesProgress(live.finished.length, total)}',
-              style: bodyStyle,
+              bodyStyle,
+              1,
             ),
             if (live.seed != null)
-              Text(l10n.seedValue(live.seed!), style: bodyStyle),
+              lines(l10n.seedValue(live.seed!), bodyStyle, 1)
+            else if (steady)
+              lines('', bodyStyle, 1),
           ],
-          if (game && (boards.length > 1 || pickedFinished)) ...[
+          if (game && shown != null && (showPicker || steady)) ...[
             if (status) const SizedBox(height: AppConstants.sectionGapS),
-            TournamentSegmentedControl<int>(
-              groupValue: pickedFinished ? null : shown!.number,
-              options: [for (final g in boards) g.number],
-              labelBuilder: (n) => '#$n',
-              fontSize: _compactBodySize,
-              onValueChanged: (n) => _pick(n, finished: false),
+            Visibility(
+              visible: showPicker,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: TournamentSegmentedControl<int>(
+                groupValue: pickedFinished ? null : shown.number,
+                options: showPicker
+                    ? [for (final g in boards) g.number]
+                    : [shown.number],
+                labelBuilder: (n) => '#$n',
+                fontSize: _compactBodySize,
+                onValueChanged: (n) => _pick(n, finished: false),
+              ),
             ),
           ],
           if (game && shown != null) ...[
-            if (status || boards.length > 1 || pickedFinished)
+            if (status || showPicker || steady)
               const SizedBox(height: AppConstants.sectionGapS),
-            Text(
+            lines(
               l10n.gameAndRound(shown.number, shown.round),
-              style: TextStyle(
+              TextStyle(
                 color: theme.foreground,
                 fontSize: _compactBodySize,
                 fontWeight: FontWeight.w700,
               ),
+              1,
             ),
-            Text(
-              finished != null
-                  ? '${finished.result} · ${finished.reason}'
-                        '${finished.detail.isEmpty ? '' : ': ${finished.detail}'}'
-                  : last == null
-                  ? l10n.startPosition
-                  : l10n.moveInfo(
-                      (shown.moves.length + 1) ~/ 2,
-                      last.san,
-                      last.timeMs,
-                    ),
-              style: bodyStyle,
+            lines(
+              finishedText ??
+                  (last == null
+                      ? l10n.startPosition
+                      : l10n.moveInfo(
+                          (shown.moves.length + 1) ~/ 2,
+                          last.san,
+                          last.timeMs,
+                        )),
+              bodyStyle,
+              2,
             ),
           ],
           if (status && live.error != null) ...[
@@ -832,42 +869,53 @@ class _Clocks extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: white ? AppColors.white : AppColors.black,
-                        border: Border.all(color: theme.panelBorder),
+                // a fixed height: the bold name of the side to move (scaled
+                // down when long) and the score coming and going would
+                // otherwise move everything below on every move
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(18),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: white ? AppColors.white : AppColors.black,
+                          border: Border.all(color: theme.panelBorder),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      // a long name gets smaller, not cut
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          white ? game.white : game.black,
-                          maxLines: 1,
-                          style: TextStyle(
-                            color: toMove ? theme.foreground : theme.mutedText,
-                            fontSize: 13,
-                            fontWeight: toMove
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                      const SizedBox(width: 6),
+                      Expanded(
+                        // a long name gets smaller, not cut
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            white ? game.white : game.black,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: toMove
+                                  ? theme.foreground
+                                  : theme.mutedText,
+                              fontSize: 13,
+                              fontWeight: toMove
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    if (score != null)
-                      Text(
-                        score.format(),
-                        style: TextStyle(color: theme.mutedText, fontSize: 12),
-                      ),
-                  ],
+                      if (score != null)
+                        Text(
+                          score.format(),
+                          style: TextStyle(
+                            color: theme.mutedText,
+                            fontSize: 12,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 4),
                 SizedBox(
