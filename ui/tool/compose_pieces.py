@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Draws Akhara's six pieces that Wikimedia Commons has no image for, in Commons' own
 way of combining pieces: the base piece (Cburnett's knight, bishop or rook, or Commons'
-archbishop / chancellor) with a small wazir (+) or ferz (x) mark in the top-left corner.
+archbishop / chancellor), made smaller and standing at the foot of the square, with the
+wazir (+) or ferz (x) standing in front of it at the top centre (owner's choice,
+2026-12-03; it replaced a small mark in the top-left corner).
 
   WN = knight + W     FN = knight + F
   BW = bishop + W     RF = rook + F
@@ -21,8 +23,8 @@ import xml.etree.ElementTree as ET
 
 SVG = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', SVG)
-MARK_SIZE = 15.0   # of the 45 x 45 square
-MARK_AT = (0.5, 0.5)
+BASE_SIZE = 32.0   # of the 45 x 45 square, centred at the bottom
+MARK_SIZE = 22.0   # centred at the top, drawn over the base
 
 PIECES = {
     'wn': ('knight', 'wazir'),
@@ -46,6 +48,12 @@ def drawing(path, prefix):
         if not child.tag.startswith('{' + SVG + '}') or tag in ('metadata', 'title', 'desc'):
             continue
         keep.append(child)
+    # Commons' black wazir and ferz carry an Inkscape bitmap outside their page; a
+    # page of its own hides it, a composite would not.
+    for parent in [e for c in keep for e in c.iter()]:
+        for child in list(parent):
+            if child.tag.split('}')[-1] == 'image':
+                parent.remove(child)
     for el in [e for c in keep for e in c.iter()]:
         if el.get('id'):
             el.set('id', prefix + el.get('id'))
@@ -94,15 +102,11 @@ def inline_styles(root):
 
 def compose(base_path, mark_path):
     out = ET.Element('{%s}svg' % SVG, {'width': '45', 'height': '45', 'viewBox': '0 0 45 45'})
-    base, base_width = drawing(base_path, 'b-')
-    group = ET.SubElement(out, '{%s}g' % SVG)
-    if base_width != 45:
-        group.set('transform', 'scale(%g)' % (45 / base_width))
-    group.extend(base)
-    mark, mark_width = drawing(mark_path, 'm-')
-    corner = ET.SubElement(out, '{%s}g' % SVG, {
-        'transform': 'translate(%g %g) scale(%g)' % (MARK_AT[0], MARK_AT[1], MARK_SIZE / mark_width)})
-    corner.extend(mark)
+    for path, prefix, size, top in ((base_path, 'b-', BASE_SIZE, 45 - BASE_SIZE),
+                                    (mark_path, 'm-', MARK_SIZE, 0)):
+        elements, width = drawing(path, prefix)
+        ET.SubElement(out, '{%s}g' % SVG, {'transform': 'translate(%g %g) scale(%g)' % (
+            (45 - size) / 2, top, size / width)}).extend(elements)
     return inline_styles(out)
 
 

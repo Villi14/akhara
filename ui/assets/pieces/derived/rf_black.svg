@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="45" height="45" viewBox="0 0 45 45">
-  <g>
+  <g transform="translate(6.5 13) scale(0.711111)">
     <g style="opacity:1; fill:#000000; fill-opacity:1; fill-rule:evenodd; stroke:#000000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)">
       <path d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z " style="stroke-linecap:butt;" />
       <path d="M 12.5,32 L 14,29.5 L 31,29.5 L 32.5,32 L 12.5,32 z " style="stroke-linecap:butt;" />
@@ -15,7 +15,7 @@
       <path d="M 11,14 L 34,14" style="fill:none; stroke:#ffffff; stroke-width:1; stroke-linejoin:miter;" />
     </g>
   </g>
-  <g transform="translate(0.5 0.5) scale(1.25984)">
+  <g transform="translate(11.5 0) scale(1.84777)">
     <defs id="m-defs1" />
     <g id="m-layer1" transform="translate(-2.2584741,-1.4162635)">
       <g id="m-g3754" transform="matrix(0.00688683,0,0,0.00688683,1.1594857,-0.36332926)">

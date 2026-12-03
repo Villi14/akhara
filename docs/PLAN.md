@@ -235,7 +235,7 @@ assets/pieces/derived` in `ui/`). Licences and authors per file:
 | M | QN | amazon (white BY-SA 4.0, black CC0; CSS-inlined copy) |
 | W / F | W / F | wazir / ferz (CC0) |
 | Z | WFN | centaur (white BY-SA 4.0, black CC0) |
-| X Y H G U T | WN FN BW RF BWN RFN | knight / knight / bishop / rook / archbishop / chancellor with a small wazir (+) or ferz (×) in the top-left corner (owner approved, 2026-12-01) |
+| X Y H G U T | WN FN BW RF BWN RFN | knight / knight / bishop / rook / archbishop / chancellor made smaller at the foot of the square, a wazir (+) or ferz (×) in front of it at the top centre (owner's choice, 2026-12-03; was a small mark in the top-left corner, 2026-12-01) |
 
 Commons has no piece moving like WN, FN, BW, RF, BWN or RFN (its Dragon is a knight-based
 problem piece, Mann/Commoner = non-royal WF, the rest other leapers/riders), hence the

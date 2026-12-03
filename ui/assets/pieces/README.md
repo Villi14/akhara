@@ -31,8 +31,9 @@ under the BSD licence below.
 ## `derived/`: Akhara's six pieces Commons has no image for
 
 Made by `ui/tool/compose_pieces.py` from the files above, in Commons' own way of combining
-pieces (its archbishop is a knight with the bishop's base): the base piece with a small
-wazir (+, orthogonal step) or ferz (×, diagonal step) in the top-left corner.
+pieces (its archbishop is a knight with the bishop's base): the base piece, made smaller and
+standing at the foot of the square, with the wazir (+, orthogonal step) or ferz (×,
+diagonal step) standing in front of it at the top centre.
 
 | File | Akhara FEN | Betza | Made from | Licence |
 | --- | --- | --- | --- | --- |
