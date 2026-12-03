@@ -42,6 +42,39 @@ class LiveView extends StatefulWidget {
   State<LiveView> createState() => _LiveViewState();
 }
 
+/// [style], made smaller when [text] at that size takes more than [count]
+/// lines of [width] (down to 60%; past that the text is cut).
+TextStyle _fitLines(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  int count,
+  double width,
+) {
+  final full = DefaultTextStyle.of(context).style.merge(style);
+  final size = full.fontSize;
+  if (size == null || !width.isFinite) return style;
+  bool fits(double fontSize) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: full.copyWith(fontSize: fontSize),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: count,
+    )..layout(maxWidth: width);
+    final over = painter.didExceedMaxLines;
+    painter.dispose();
+    return !over;
+  }
+
+  for (var scale = 1.0; scale > 0.6; scale -= 0.05) {
+    if (fits(size * scale)) return style.copyWith(fontSize: size * scale);
+  }
+  return style.copyWith(fontSize: size * 0.6);
+}
+
 class _LiveViewState extends State<LiveView> {
   // Maharajah_ui's TournamentView sizes.
   static const double _compactPanelPadding = 12;
@@ -406,11 +439,21 @@ class _LiveViewState extends State<LiveView> {
             opacity: 0,
             child: Text(List.filled(count, ' ').join('\n'), style: style),
           ),
-          Text(
-            text,
-            style: style,
-            maxLines: count,
-            overflow: TextOverflow.ellipsis,
+          // A text longer than its lines gets smaller, not cut: "1-0 · resign
+          // adjudication: Fairy-Stockfish (Skill 0) score -1027" took three.
+          LayoutBuilder(
+            builder: (context, constraints) => Text(
+              text,
+              style: _fitLines(
+                context,
+                text,
+                style,
+                count,
+                constraints.maxWidth,
+              ),
+              maxLines: count,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       );
