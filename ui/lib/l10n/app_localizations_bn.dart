@@ -216,7 +216,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'যোগ করতে বা বাদ দিতে একটি ইঞ্জিনে ট্যাপ করুন। প্রথমটি গন্টলেটের ইঞ্জিন।';
+      'যোগ করতে বা বাদ দিতে একটি ইঞ্জিনে ট্যাপ করুন। গিয়ার এর সেটিংস খোলে; কপি বোতাম ভিন্নভাবে সাজানোর জন্য দ্বিতীয় একটি যোগ করে।';
 
   @override
   String get noEnginesForTournament =>
@@ -235,6 +235,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get gauntlet => 'গন্টলেট';
+
+  @override
+  String get roundRobinHint => 'প্রতিটি ইঞ্জিন প্রতিটির সঙ্গে খেলে।';
+
+  @override
+  String get gauntletHint =>
+      'প্রথম ইঞ্জিন বাকি প্রত্যেকের সঙ্গে খেলে; বাকিরা নিজেদের মধ্যে খেলে না।';
+
+  @override
+  String get next => 'পরবর্তী';
+
+  @override
+  String get gameSettings => 'খেলার সেটিংস';
+
+  @override
+  String get games => 'খেলা';
+
+  @override
+  String get engineSettingsHint =>
+      'এখানে সাজাতে ইঞ্জিনের গিয়ারে ট্যাপ করুন: শক্তি, NNUE, অন্যান্য অপশন।';
 
   @override
   String get rounds => 'রাউন্ড';

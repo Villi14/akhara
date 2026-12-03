@@ -211,7 +211,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playingEngines => '대국 순서의 엔진';
 
   @override
-  String get playingEnginesHint => '엔진을 눌러 추가하거나 뺍니다. 첫 번째가 건틀릿 엔진입니다.';
+  String get playingEnginesHint =>
+      '엔진을 눌러 추가하거나 뺍니다. 톱니바퀴는 설정을 열고, 복사 버튼은 다르게 설정할 두 번째 엔진을 추가합니다.';
 
   @override
   String get noEnginesForTournament => '아직 엔진이 없습니다: 엔진에서 추가하세요.';
@@ -229,6 +230,24 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gauntlet => '건틀릿';
+
+  @override
+  String get roundRobinHint => '모든 엔진이 서로 대국합니다.';
+
+  @override
+  String get gauntletHint => '첫 번째 엔진이 나머지 각 엔진과 대국하고, 나머지끼리는 대국하지 않습니다.';
+
+  @override
+  String get next => '다음';
+
+  @override
+  String get gameSettings => '대국 설정';
+
+  @override
+  String get games => '대국';
+
+  @override
+  String get engineSettingsHint => '엔진의 톱니바퀴를 눌러 여기서 설정하세요: 기력, NNUE, 기타 옵션.';
 
   @override
   String get rounds => '라운드';

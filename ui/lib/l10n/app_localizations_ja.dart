@@ -211,7 +211,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playingEngines => '対局順のエンジン';
 
   @override
-  String get playingEnginesHint => 'エンジンをタップして追加・除外します。先頭がガントレットのエンジンです。';
+  String get playingEnginesHint =>
+      'エンジンをタップして追加・除外します。歯車で設定を開き、コピーで設定の違う2つ目を追加します。';
 
   @override
   String get noEnginesForTournament => 'エンジンがまだありません：「エンジン」で追加してください。';
@@ -229,6 +230,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gauntlet => 'ガントレット';
+
+  @override
+  String get roundRobinHint => 'すべてのエンジンが互いに対戦します。';
+
+  @override
+  String get gauntletHint => '先頭のエンジンが他の各エンジンと対戦し、他のエンジン同士は対戦しません。';
+
+  @override
+  String get next => '次へ';
+
+  @override
+  String get gameSettings => '対局設定';
+
+  @override
+  String get games => '対局';
+
+  @override
+  String get engineSettingsHint =>
+      'エンジンの歯車をタップすると、ここで設定できます：強さ、NNUE、その他のオプション。';
 
   @override
   String get rounds => 'ラウンド';

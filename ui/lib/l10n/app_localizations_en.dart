@@ -214,7 +214,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Tap an engine to add it or take it out. The first one is the gauntlet\'s.';
+      'Tap an engine to add it or take it out. The gear opens its settings; the copy button adds a second one to set up differently.';
 
   @override
   String get noEnginesForTournament =>
@@ -233,6 +233,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gauntlet => 'Gauntlet';
+
+  @override
+  String get roundRobinHint => 'Every engine plays every other.';
+
+  @override
+  String get gauntletHint =>
+      'The first engine plays each of the others; the others do not play each other.';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get gameSettings => 'Game settings';
+
+  @override
+  String get games => 'Games';
+
+  @override
+  String get engineSettingsHint =>
+      'Tap the gear on an engine to set it up here: strength, NNUE, other options.';
 
   @override
   String get rounds => 'Rounds';

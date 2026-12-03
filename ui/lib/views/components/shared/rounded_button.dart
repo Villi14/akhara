@@ -222,7 +222,8 @@ class _RoundedButtonState extends State<RoundedButton> {
                           if (widget.showLabel)
                             Flexible(
                               // one line that does not fit gets smaller, not
-                              // cut (a long language, a large window's text)
+                              // cut (a long language); the label keeps its
+                              // size in a larger window (owner, 2026-12-03)
                               child: widget.maxLines == 1
                                   ? FittedBox(
                                       fit: BoxFit.scaleDown,
@@ -231,6 +232,7 @@ class _RoundedButtonState extends State<RoundedButton> {
                                         textAlign: TextAlign.center,
                                         maxLines: 1,
                                         style: labelStyle,
+                                        textScaler: TextScaler.noScaling,
                                       ),
                                     )
                                   : Text(
@@ -241,6 +243,7 @@ class _RoundedButtonState extends State<RoundedButton> {
                                           ? null
                                           : TextOverflow.ellipsis,
                                       style: labelStyle,
+                                      textScaler: TextScaler.noScaling,
                                     ),
                             ),
                           if (widget.trailing != null) ...[

@@ -329,6 +329,38 @@ class AppSettings {
     await tmp.rename(file.path);
   }
 
+  /// [base], or [base] with the first number after it that no engine has.
+  String uniqueEngineName(String base) {
+    var name = base;
+    for (var i = 2; engines.any((e) => e.name == name); ++i) {
+      name = '$base $i';
+    }
+    return name;
+  }
+
+  /// Renames [engine], in the tournament's selection too.
+  void renameEngine(EngineEntry engine, String name) {
+    final old = engine.name;
+    engine.name = name;
+    final at = tournament.selected.indexOf(old);
+    if (at >= 0) tournament.selected[at] = name;
+  }
+
+  /// A copy of [engine] under a free name, right after it in the list; when
+  /// [play], it also plays, right after [engine] if that one plays.
+  EngineEntry duplicateEngine(EngineEntry engine, {bool play = false}) {
+    final copy = engine.copy()..name = uniqueEngineName(engine.name);
+    engines.insert(engines.indexOf(engine) + 1, copy);
+    if (play) {
+      final at = tournament.selected.indexOf(engine.name);
+      tournament.selected.insert(
+        at >= 0 ? at + 1 : tournament.selected.length,
+        copy.name,
+      );
+    }
+    return copy;
+  }
+
   /// The selected engines, in the tournament's order (unknown names skipped).
   List<EngineEntry> selectedEngines() => [
     for (final name in tournament.selected)

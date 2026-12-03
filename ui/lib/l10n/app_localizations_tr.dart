@@ -214,7 +214,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Eklemek ya da çıkarmak için bir motora dokunun. İlki gauntlet motorudur.';
+      'Eklemek ya da çıkarmak için bir motora dokunun. Dişli ayarlarını açar; kopyala düğmesi farklı ayarlanacak ikinci bir tane ekler.';
 
   @override
   String get noEnginesForTournament =>
@@ -233,6 +233,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gauntlet => 'Gauntlet';
+
+  @override
+  String get roundRobinHint => 'Her motor diğer her motorla oynar.';
+
+  @override
+  String get gauntletHint =>
+      'İlk motor diğerlerinin her biriyle oynar; diğerleri kendi aralarında oynamaz.';
+
+  @override
+  String get next => 'İleri';
+
+  @override
+  String get gameSettings => 'Oyun ayarları';
+
+  @override
+  String get games => 'Oyunlar';
+
+  @override
+  String get engineSettingsHint =>
+      'Bir motoru burada ayarlamak için dişlisine dokunun: güç, NNUE, diğer seçenekler.';
 
   @override
   String get rounds => 'Turlar';

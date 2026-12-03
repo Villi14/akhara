@@ -213,7 +213,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'انقر محركًا لإضافته أو إخراجه. الأول هو محرك القفاز.';
+      'انقر محركًا لإضافته أو إخراجه. يفتح الترس إعداداته، ويضيف زر النسخ محركًا ثانيًا لضبطه بشكل مختلف.';
 
   @override
   String get noEnginesForTournament => 'لا محركات بعد: أضفها في المحركات.';
@@ -231,6 +231,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gauntlet => 'قفاز';
+
+  @override
+  String get roundRobinHint => 'كل محرك يلعب ضد كل محرك آخر.';
+
+  @override
+  String get gauntletHint =>
+      'يلعب المحرك الأول ضد كل من الآخرين، ولا يلعب الآخرون فيما بينهم.';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get gameSettings => 'إعدادات اللعب';
+
+  @override
+  String get games => 'المباريات';
+
+  @override
+  String get engineSettingsHint =>
+      'انقر الترس على محرك لضبطه هنا: القوة، NNUE، خيارات أخرى.';
 
   @override
   String get rounds => 'الجولات';

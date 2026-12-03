@@ -216,7 +216,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Dotknij silnika, aby go dodać lub wycofać. Pierwszy jest silnikiem gauntletu.';
+      'Dotknij silnika, aby go dodać lub wycofać. Zębatka otwiera jego ustawienia; przycisk kopiowania dodaje drugi, do innych ustawień.';
 
   @override
   String get noEnginesForTournament =>
@@ -235,6 +235,26 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get gauntlet => 'Gauntlet';
+
+  @override
+  String get roundRobinHint => 'Każdy silnik gra z każdym.';
+
+  @override
+  String get gauntletHint =>
+      'Pierwszy silnik gra z każdym z pozostałych; pozostałe nie grają ze sobą.';
+
+  @override
+  String get next => 'Dalej';
+
+  @override
+  String get gameSettings => 'Ustawienia partii';
+
+  @override
+  String get games => 'Partie';
+
+  @override
+  String get engineSettingsHint =>
+      'Dotknij zębatki silnika, aby ustawić go tutaj: siłę gry, NNUE, inne opcje.';
 
   @override
   String get rounds => 'Rundy';

@@ -514,7 +514,7 @@ abstract class AppLocalizations {
   /// No description provided for @playingEnginesHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap an engine to add it or take it out. The first one is the gauntlet\'s.'**
+  /// **'Tap an engine to add it or take it out. The gear opens its settings; the copy button adds a second one to set up differently.'**
   String get playingEnginesHint;
 
   /// No description provided for @noEnginesForTournament.
@@ -546,6 +546,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gauntlet'**
   String get gauntlet;
+
+  /// No description provided for @roundRobinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every engine plays every other.'**
+  String get roundRobinHint;
+
+  /// No description provided for @gauntletHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first engine plays each of the others; the others do not play each other.'**
+  String get gauntletHint;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @gameSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Game settings'**
+  String get gameSettings;
+
+  /// No description provided for @games.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get games;
+
+  /// No description provided for @engineSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the gear on an engine to set it up here: strength, NNUE, other options.'**
+  String get engineSettingsHint;
 
   /// No description provided for @rounds.
   ///

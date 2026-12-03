@@ -216,7 +216,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Tippe auf eine Engine, um sie hinzuzufügen oder herauszunehmen. Die erste ist die des Gauntlets.';
+      'Tippe auf eine Engine, um sie hinzuzufügen oder herauszunehmen. Das Zahnrad öffnet ihre Einstellungen; der Kopieren-Knopf fügt eine zweite hinzu, die du anders einstellen kannst.';
 
   @override
   String get noEnginesForTournament =>
@@ -235,6 +235,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gauntlet => 'Gauntlet';
+
+  @override
+  String get roundRobinHint => 'Jede Engine spielt gegen jede andere.';
+
+  @override
+  String get gauntletHint =>
+      'Die erste Engine spielt gegen jede der anderen; die anderen spielen nicht gegeneinander.';
+
+  @override
+  String get next => 'Weiter';
+
+  @override
+  String get gameSettings => 'Partie-Einstellungen';
+
+  @override
+  String get games => 'Partien';
+
+  @override
+  String get engineSettingsHint =>
+      'Tippe auf das Zahnrad einer Engine, um sie hier einzustellen: Spielstärke, NNUE, weitere Optionen.';
 
   @override
   String get rounds => 'Runden';

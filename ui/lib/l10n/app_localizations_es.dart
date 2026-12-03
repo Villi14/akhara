@@ -216,7 +216,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Toca un motor para añadirlo o quitarlo. El primero es el del gauntlet.';
+      'Toca un motor para añadirlo o quitarlo. El engranaje abre sus ajustes; el botón de copiar añade otro para configurarlo distinto.';
 
   @override
   String get noEnginesForTournament =>
@@ -235,6 +235,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gauntlet => 'Gauntlet';
+
+  @override
+  String get roundRobinHint => 'Cada motor juega contra todos los demás.';
+
+  @override
+  String get gauntletHint =>
+      'El primer motor juega contra cada uno de los demás; los demás no juegan entre sí.';
+
+  @override
+  String get next => 'Siguiente';
+
+  @override
+  String get gameSettings => 'Ajustes de partida';
+
+  @override
+  String get games => 'Partidas';
+
+  @override
+  String get engineSettingsHint =>
+      'Toca el engranaje de un motor para configurarlo aquí: fuerza, NNUE, otras opciones.';
 
   @override
   String get rounds => 'Rondas';

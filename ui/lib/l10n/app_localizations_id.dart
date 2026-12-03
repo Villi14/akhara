@@ -216,7 +216,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Ketuk mesin untuk menambah atau mengeluarkannya. Yang pertama adalah mesin gauntlet.';
+      'Ketuk mesin untuk menambah atau mengeluarkannya. Roda gigi membuka pengaturannya; tombol salin menambah satu lagi untuk diatur berbeda.';
 
   @override
   String get noEnginesForTournament => 'Belum ada mesin: tambahkan di Mesin.';
@@ -234,6 +234,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get gauntlet => 'Gauntlet';
+
+  @override
+  String get roundRobinHint => 'Setiap mesin melawan setiap mesin lain.';
+
+  @override
+  String get gauntletHint =>
+      'Mesin pertama melawan setiap mesin lain; mesin lain tidak saling bertanding.';
+
+  @override
+  String get next => 'Berikutnya';
+
+  @override
+  String get gameSettings => 'Pengaturan permainan';
+
+  @override
+  String get games => 'Permainan';
+
+  @override
+  String get engineSettingsHint =>
+      'Ketuk roda gigi pada mesin untuk mengaturnya di sini: kekuatan, NNUE, opsi lain.';
 
   @override
   String get rounds => 'Babak';

@@ -215,7 +215,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Натисніть рушій, щоб додати чи прибрати його. Перший — рушій гаунтлету.';
+      'Натисніть рушій, щоб додати чи прибрати його. Шестерня відкриває його налаштування, кнопка копії додає другий примірник з іншими налаштуваннями.';
 
   @override
   String get noEnginesForTournament =>
@@ -234,6 +234,26 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get gauntlet => 'Гаунтлет';
+
+  @override
+  String get roundRobinHint => 'Кожен рушій грає з кожним.';
+
+  @override
+  String get gauntletHint =>
+      'Перший рушій грає з кожним з інших; інші між собою не грають.';
+
+  @override
+  String get next => 'Далі';
+
+  @override
+  String get gameSettings => 'Параметри гри';
+
+  @override
+  String get games => 'Партії';
+
+  @override
+  String get engineSettingsHint =>
+      'Натисніть шестерню на рушії, щоб налаштувати його тут: силу гри, NNUE, інші опції.';
 
   @override
   String get rounds => 'Кола';

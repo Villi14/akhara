@@ -214,7 +214,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'जोड़ने या हटाने के लिए इंजन पर टैप करें। पहला गौंटलेट का इंजन है।';
+      'जोड़ने या हटाने के लिए इंजन पर टैप करें। गियर उसकी सेटिंग खोलता है; कॉपी बटन अलग सेटिंग के लिए दूसरा इंजन जोड़ता है।';
 
   @override
   String get noEnginesForTournament =>
@@ -233,6 +233,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get gauntlet => 'गौंटलेट';
+
+  @override
+  String get roundRobinHint => 'हर इंजन हर दूसरे इंजन से खेलता है।';
+
+  @override
+  String get gauntletHint =>
+      'पहला इंजन बाकी हर इंजन से खेलता है; बाकी आपस में नहीं खेलते।';
+
+  @override
+  String get next => 'आगे';
+
+  @override
+  String get gameSettings => 'खेल सेटिंग';
+
+  @override
+  String get games => 'बाज़ियाँ';
+
+  @override
+  String get engineSettingsHint =>
+      'इंजन को यहाँ सेट करने के लिए उसके गियर पर टैप करें: ताकत, NNUE, अन्य विकल्प।';
 
   @override
   String get rounds => 'राउंड';

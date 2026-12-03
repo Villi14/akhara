@@ -60,14 +60,23 @@ class AppController extends ChangeNotifier {
     return probeEngine(path, engine);
   }
 
-  /// A problem that keeps the tournament from starting, or null.
-  SetupProblem? checkSetup() {
+  /// A problem with the selected engines (the tournament's first step), or null.
+  SetupProblem? checkEngines() {
     final engines = settings.selectedEngines();
-    if (akhara == null) return SetupProblem.noAkhara;
     if (engines.length < 2) return SetupProblem.tooFewEngines;
     final names = engines.map((e) => e.displayName).toSet();
     if (names.length != engines.length) return SetupProblem.sameName;
-    if (settings.tournament.sprt && engines.length != 2) return SetupProblem.sprtNeedsTwo;
+    return null;
+  }
+
+  /// A problem that keeps the tournament from starting, or null.
+  SetupProblem? checkSetup() {
+    if (akhara == null) return SetupProblem.noAkhara;
+    final problem = checkEngines();
+    if (problem != null) return problem;
+    if (settings.tournament.sprt && settings.selectedEngines().length != 2) {
+      return SetupProblem.sprtNeedsTwo;
+    }
     return null;
   }
 

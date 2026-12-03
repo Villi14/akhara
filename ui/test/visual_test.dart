@@ -36,6 +36,7 @@ import 'package:akhara_ui/views/engines_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
 import 'package:akhara_ui/views/settings_view.dart';
+import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -148,10 +149,22 @@ final scenarios = <Scenario>[
   ),
   Scenario('tournament_empty', () => const TournamentView(), settings: _empty),
   Scenario('tournament', () => const TournamentView()),
-  Scenario('tournament_end', () => const TournamentView(), act: _scrollToEnd),
-  Scenario('tournament_no_akhara', () => const TournamentView(), akhara: false),
   Scenario('tournament_full', () => const TournamentView(), settings: _fullSetup),
-  Scenario('tournament_full_end', () => const TournamentView(), settings: _fullSetup, act: _scrollToEnd),
+  Scenario(
+    'tournament_engine_settings',
+    () => const TournamentView(),
+    settings: _fullSetup,
+    act: (t, _) async {
+      // the first engine plays first: no arrow, the gear comes first
+      await t.tap(find.byType(CardActionButton).first);
+      await settle(t);
+    },
+  ),
+  Scenario('tournament_game', () => const TournamentGameView()),
+  Scenario('tournament_game_end', () => const TournamentGameView(), act: _scrollToEnd),
+  Scenario('tournament_game_no_akhara', () => const TournamentGameView(), akhara: false),
+  Scenario('tournament_game_full', () => const TournamentGameView(), settings: _fullSetup),
+  Scenario('tournament_game_full_end', () => const TournamentGameView(), settings: _fullSetup, act: _scrollToEnd),
   Scenario('live_empty', () => const LiveView()),
   Scenario('live', () => const LiveView(), live: runningTournament, board: true),
   Scenario('live_end', () => const LiveView(), live: runningTournament, act: _scrollToEnd),
@@ -176,7 +189,9 @@ const _main = [
   'settings_language_dialog',
   'engines_selected',
   'tournament_full',
-  'tournament_full_end',
+  'tournament_engine_settings',
+  'tournament_game_full',
+  'tournament_game_full_end',
   'live',
   'live_finished',
 ];

@@ -214,7 +214,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'شامل کرنے یا نکالنے کے لیے انجن پر ٹیپ کریں۔ پہلا گانٹلیٹ کا انجن ہے۔';
+      'شامل کرنے یا نکالنے کے لیے انجن پر ٹیپ کریں۔ گیئر اس کی ترتیبات کھولتا ہے؛ کاپی بٹن مختلف ترتیب کے لیے دوسرا انجن شامل کرتا ہے۔';
 
   @override
   String get noEnginesForTournament =>
@@ -233,6 +233,26 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get gauntlet => 'گانٹلیٹ';
+
+  @override
+  String get roundRobinHint => 'ہر انجن ہر دوسرے انجن سے کھیلتا ہے۔';
+
+  @override
+  String get gauntletHint =>
+      'پہلا انجن باقی ہر انجن سے کھیلتا ہے؛ باقی آپس میں نہیں کھیلتے۔';
+
+  @override
+  String get next => 'آگے';
+
+  @override
+  String get gameSettings => 'کھیل کی ترتیبات';
+
+  @override
+  String get games => 'بازیاں';
+
+  @override
+  String get engineSettingsHint =>
+      'انجن کو یہاں ترتیب دینے کے لیے اس کے گیئر پر ٹیپ کریں: طاقت، NNUE، دیگر اختیارات۔';
 
   @override
   String get rounds => 'راؤنڈ';

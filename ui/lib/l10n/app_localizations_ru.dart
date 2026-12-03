@@ -216,7 +216,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get playingEnginesHint =>
-      'Нажмите на движок, чтобы добавить или убрать его. Первый — движок гаунтлета.';
+      'Нажмите на движок, чтобы добавить или убрать его. Шестерёнка открывает его настройки, кнопка копии добавляет второй экземпляр с другими настройками.';
 
   @override
   String get noEnginesForTournament =>
@@ -235,6 +235,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gauntlet => 'Гаунтлет';
+
+  @override
+  String get roundRobinHint => 'Каждый движок играет с каждым.';
+
+  @override
+  String get gauntletHint =>
+      'Первый движок играет с каждым из остальных; остальные между собой не играют.';
+
+  @override
+  String get next => 'Далее';
+
+  @override
+  String get gameSettings => 'Параметры игры';
+
+  @override
+  String get games => 'Партии';
+
+  @override
+  String get engineSettingsHint =>
+      'Нажмите шестерёнку на движке, чтобы настроить его здесь: силу игры, NNUE, другие опции.';
 
   @override
   String get rounds => 'Круги';

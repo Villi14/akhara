@@ -10,9 +10,11 @@ import 'package:akhara_ui/views/engines_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
 import 'package:akhara_ui/views/settings_view.dart';
+import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
+import 'package:akhara_ui/views/components/shared/selectable_card.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -142,6 +144,7 @@ void main() {
     ('settings', const SettingsView()),
     ('engines', const EnginesView()),
     ('tournament', const TournamentView()),
+    ('tournament_game', const TournamentGameView()),
   ]) {
     testWidgets('$name renders', (tester) async {
       await tester.runAsync(loadFonts);
@@ -158,6 +161,16 @@ void main() {
       if (name == 'engines') {
         await tester.tap(find.text('Fairy-Stockfish'));
         await settle(tester);
+      }
+      if (name == 'tournament') {
+        // the gear on Maharajah, then its copy, which plays and opens beside the list
+        await tester.tap(find.byType(CardActionButton).at(2));
+        await settle(tester);
+        expect(find.text('Maharajah (no NNUE)'), findsWidgets);
+        await tester.tap(find.byType(CardActionButton).at(3));
+        await settle(tester);
+        expect(app.settings.tournament.selected, ['Fairy-Stockfish', 'Maharajah 2']);
+        expect(app.settings.engines.map((e) => e.name), ['Fairy-Stockfish', 'Maharajah', 'Maharajah 2']);
       }
       expect(tester.takeException(), isNull);
     });

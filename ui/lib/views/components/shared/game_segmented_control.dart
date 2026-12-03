@@ -180,11 +180,15 @@ class GameSegmentedControl<T extends Object> extends StatelessWidget {
                   },
                 ),
               ),
-            _LabelHeight(
-              minHeight: _minHeight,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: row,
+            // The labels keep their size in a larger window, as buttons do
+            // (owner, 2026-12-03).
+            MediaQuery.withNoTextScaling(
+              child: _LabelHeight(
+                minHeight: _minHeight,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: row,
+                ),
               ),
             ),
           ],

@@ -98,9 +98,12 @@ Future<AppModel> openApp(
   return app;
 }
 
-/// Main menu → Tournament → Start, then the live screen.
+/// Main menu → Tournament → Next → Start, then the live screen.
 Future<void> startFromMenu(WidgetTester tester, AppLocalizations l10n) async {
   await tester.tap(find.widgetWithText(RoundedButton, l10n.tournament));
+  await tester.pumpAndSettle();
+  expect(button(tester, l10n.next).onPressed, isNotNull, reason: 'two engines are selected');
+  await tester.tap(find.widgetWithText(RoundedButton, l10n.next));
   await tester.pumpAndSettle();
   expect(button(tester, l10n.startTournament).onPressed, isNotNull, reason: 'the setup is complete');
   await tester.tap(find.widgetWithText(RoundedButton, l10n.startTournament));
