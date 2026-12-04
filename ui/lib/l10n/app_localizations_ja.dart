@@ -520,7 +520,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'エンジンとはUCIで通信するプログラムです。Akharaはそれを別プロセスで起動し、提供されるオプションを読み取り、変更したものを送り、異常があれば入れ替えます。';
+      'エンジンとはUCI または xboard で通信するプログラムです。Akharaはそれを別プロセスで起動し、提供されるオプションを読み取り、変更したものを送り、異常があれば入れ替えます。';
 
   @override
   String get guideEnginesStepsTitle => 'エンジンの追加';
@@ -604,4 +604,314 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideLiveKeysTwo => 'スペースで盤面を現在の手で止めるか、再び対局を追いかけます。';
+
+  @override
+  String get engineProtocol => 'プロトコル';
+
+  @override
+  String get engineVariant => 'バリアント';
+
+  @override
+  String get engineVariantHint => 'xboard: 毎ゲームの前に「variant NAME」として送信';
+
+  @override
+  String get onboardingTabProtocols => 'プロトコル';
+
+  @override
+  String get guideProtocolsTitle => 'Akhara とエンジンの間のコマンド。';
+
+  @override
+  String get guideProtocolsBody =>
+      '各エンジンはプロトコルの設定に従い UCI または xboard (CECP) で話します。指し手は双方向とも座標です (e2e4、e7e8q、e1g1)。両プロトコルの全コマンド: 塗りつぶしの点は Akhara が使うもの、白抜きの点は使わないものです。';
+
+  @override
+  String get protoUciToEngine => 'UCI: エンジンへ';
+
+  @override
+  String get protoUciFromEngine => 'UCI: エンジンから';
+
+  @override
+  String get protoXboardToEngine => 'xboard: エンジンへ';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: エンジンから';
+
+  @override
+  String get protoXboardFeatures => 'xboard: feature (機能)';
+
+  @override
+  String get protoUci1 => 'UCI に切り替え。エンジンは id、option、uciok で応答';
+
+  @override
+  String get protoUci2 => 'エンジンからの追加情報';
+
+  @override
+  String get protoUci3 => 'エンジンの準備完了を待つ (readyok)';
+
+  @override
+  String get protoUci4 => 'オプションを設定。Akhara は変更したものを送る';
+
+  @override
+  String get protoUci5 => 'コピー保護されたエンジンの登録';
+
+  @override
+  String get protoUci6 => '次の局面は新しいゲームのもの';
+
+  @override
+  String get protoUci7 => '局面。Akhara は fen と最初からの全指し手を送る';
+
+  @override
+  String get protoUci8 => '両者の持ち時間と加算 (ミリ秒) で探索';
+
+  @override
+  String get protoUci9 => '次の時間制限までの手数';
+
+  @override
+  String get protoUci10 => '深さ、ノード数、詰みまで探索';
+
+  @override
+  String get protoUci11 => 'ちょうどこの時間だけ探索';
+
+  @override
+  String get protoUci12 => 'stop まで探索';
+
+  @override
+  String get protoUci13 => 'これらの手だけを探索';
+
+  @override
+  String get protoUci14 => '相手の手番に考える';
+
+  @override
+  String get protoUci15 => '探索を今すぐ止める';
+
+  @override
+  String get protoUci16 => '相手が予想手を指した';
+
+  @override
+  String get protoUci17 => '終了。Akhara は 0.5 秒後にプロセスを止める';
+
+  @override
+  String get protoUci18 => 'エンジン名と作者';
+
+  @override
+  String get protoUci19 => 'ハンドシェイクの終わり';
+
+  @override
+  String get protoUci20 => 'isready への応答';
+
+  @override
+  String get protoUci21 => 'オプション: check、spin、combo、string、button';
+
+  @override
+  String get protoUci22 => '指し手。審判が検査する';
+
+  @override
+  String get protoUci23 => '予想される応手。無視';
+
+  @override
+  String get protoUci24 => '評価値。裁定には指し手直前の最後の値を使う';
+
+  @override
+  String get protoUci25 => '評価値を境界値とする印。印は無視';
+
+  @override
+  String get protoUci26 => '探索深さ';
+
+  @override
+  String get protoUci27 => '時間、ノード数、速度';
+
+  @override
+  String get protoUci28 => '最善手順 (複数可)';
+
+  @override
+  String get protoUci29 => '現在探索中の手';
+
+  @override
+  String get protoUci30 => 'ハッシュ使用率、テーブルベース参照、CPU 負荷';
+
+  @override
+  String get protoUci31 => '自由なテキスト';
+
+  @override
+  String get protoUci32 => '反駁手順と探索中の手順';
+
+  @override
+  String get protoUci33 => 'コピー保護と登録の状態';
+
+  @override
+  String get protoXb1 => 'xboard モードに切り替え';
+
+  @override
+  String get protoXb2 => 'プロトコル版。Akhara は 2 を送り feature を 2 秒待つ';
+
+  @override
+  String get protoXb3 => 'feature への応答。Akhara はすべて受け入れる';
+
+  @override
+  String get protoXb4 => '初期局面から新しいゲーム';
+
+  @override
+  String get protoXb5 => 'このバリアントで対局';
+
+  @override
+  String get protoXb6 => '与えられた手を指すだけで考えない。Akhara はエンジンをここに置く';
+
+  @override
+  String get protoXb7 => '手番側として考えて指す';
+
+  @override
+  String get protoXb8 => '反対側を受け持ち待つ';
+
+  @override
+  String get protoXb9 => 'プロトコル 1: 手番とエンジン側を設定';
+
+  @override
+  String get protoXb10 => '持ち時間。Akhara は level 0 MIN:SS INC を送る';
+
+  @override
+  String get protoXb11 => '1 手あたりの固定秒数 / 固定深さ';
+
+  @override
+  String get protoXb12 => '時間をノード数で数える';
+
+  @override
+  String get protoXb13 => '自分と相手の持ち時間 (1/100 秒)';
+
+  @override
+  String get protoXb14 => '相手の指し手。san=1 なら SAN';
+
+  @override
+  String get protoXb15 => '今すぐ指す';
+
+  @override
+  String get protoXb16 => 'pong N を待つ';
+
+  @override
+  String get protoXb17 => '相手が引き分けを提案';
+
+  @override
+  String get protoXb18 => 'ゲーム終了';
+
+  @override
+  String get protoXb19 => '局面を設定。通常の初期局面でなければ Akhara が送る';
+
+  @override
+  String get protoXb20 => 'プロトコル 1: 駒を一つずつ置いて局面を作る';
+
+  @override
+  String get protoXb21 => 'ヒント / 定跡手';
+
+  @override
+  String get protoXb22 => '1 手 / 2 手戻す';
+
+  @override
+  String get protoXb23 => '先読み オン / オフ。Akhara は easy を送る';
+
+  @override
+  String get protoXb24 => '思考出力 オン / オフ。Akhara は post を送る';
+
+  @override
+  String get protoXb25 => '解析モードとその終了';
+
+  @override
+  String get protoXb26 => '相手とチェスサーバーについて';
+
+  @override
+  String get protoXb27 => '一時停止と再開';
+
+  @override
+  String get protoXb28 => 'メモリ、スレッド、終盤データベース';
+
+  @override
+  String get protoXb29 => 'オプションを設定。Akhara は変更分を送り、チェックボックスは 1 か 0';
+
+  @override
+  String get protoXb30 => '解析と盤面ハイライトの拡張';
+
+  @override
+  String get protoXb31 => '終了';
+
+  @override
+  String get protoXb32 => 'エンジンの機能。下記参照';
+
+  @override
+  String get protoXb33 => '指し手: 座標、O-O、SAN。Akhara が変換';
+
+  @override
+  String get protoXb34 => '思考出力: 評価値はセンチポーン、100000+N は N 手詰み';
+
+  @override
+  String get protoXb35 => 'ping への応答';
+
+  @override
+  String get protoXb36 => 'エンジンが投了し負け';
+
+  @override
+  String get protoXb37 => '結果の主張。指し手の代わりなら不正な主張として負け';
+
+  @override
+  String get protoXb38 => '引き分けの提案。無視';
+
+  @override
+  String get protoXb39 => '審判が認めた手をエンジンが拒否。負け';
+
+  @override
+  String get protoXb40 => 'エンジンの知らないコマンド。無視';
+
+  @override
+  String get protoXb41 => 'hint への応答';
+
+  @override
+  String get protoXb42 => 'ユーザーへのメッセージと質問';
+
+  @override
+  String get protoXb43 => 'チェスサーバー上のメッセージ';
+
+  @override
+  String get protoXb44 => 'GUI 向けの盤面ハイライトとバリアント設定';
+
+  @override
+  String get protoXb45 => '1: エンジンは ping に応答';
+
+  @override
+  String get protoXb46 => '1: edit の代わりに setboard';
+
+  @override
+  String get protoXb47 => '1: 指し手は usermove MOVE で届く';
+
+  @override
+  String get protoXb48 => '1: 指し手は双方向とも SAN';
+
+  @override
+  String get protoXb49 => 'エンジン名';
+
+  @override
+  String get protoXb50 => 'オプション 1 つ。例: Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: ゲームごとに新しいプロセス';
+
+  @override
+  String get protoXb52 => '0: さらに待つ、1: feature 完了';
+
+  @override
+  String get protoXb53 => '0: time と otim 不要。Akhara はそれでも送る';
+
+  @override
+  String get protoXb54 => 'エンジンがこれらのどのコマンドを知っているか';
+
+  @override
+  String get protoXb55 => 'white/black、ics、name を必要とするか';
+
+  @override
+  String get protoXb56 => 'エンジンが期待するシグナル';
+
+  @override
+  String get protoXb57 => 'エンジンが指せるバリアント';
+
+  @override
+  String get protoXb58 => 'エンジンがどの設定を受け付けるか';
+
+  @override
+  String get protoXb59 => 'エンジンがこれらの拡張を知っているか';
 }

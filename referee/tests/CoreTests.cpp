@@ -436,6 +436,230 @@ TEST(core_game, kept_engine_is_replaced_after_losing_on_time) {
   EXPECT_FALSE(white.running());
 }
 
+// --- xboard ---------------------------------------------------------------------------
+
+namespace {
+
+EngineConfig fake_xboard(const std::string& name, const std::string& args = "") {
+  auto config = fake(name, args);
+  config.protocol = Protocol::xboard;
+  return config;
+}
+
+// the lines of `log` that start with one of `prefixes`, in order
+std::vector<std::string> sent_lines(const std::string& log, const std::vector<std::string>& prefixes) {
+  std::vector<std::string> out;
+  for(const auto& line : lines_of(log))
+    for(const auto& prefix : prefixes)
+      if(line.rfind(prefix, 0) == 0) {
+        out.push_back(line);
+        break;
+      }
+  return out;
+}
+
+}  // namespace
+
+TEST(core_xboard, parse_feature_line_reads_quoted_and_plain_values) {
+  const auto features = parse_feature_line("feature myname=\"Fairy Max 5\" setboard=1 option=\"Hash -spin 16 1 64\" done=0");
+  ASSERT_EQ(features.size(), 4u);
+  EXPECT_EQ(features[0], (std::pair<std::string, std::string>{ "myname", "Fairy Max 5" }));
+  EXPECT_EQ(features[1], (std::pair<std::string, std::string>{ "setboard", "1" }));
+  EXPECT_EQ(features[2], (std::pair<std::string, std::string>{ "option", "Hash -spin 16 1 64" }));
+  EXPECT_EQ(features[3], (std::pair<std::string, std::string>{ "done", "0" }));
+  EXPECT_TRUE(parse_feature_line("move e2e4").empty());
+}
+
+TEST(core_xboard, parse_xboard_option_reads_every_type) {
+  const auto spin = parse_xboard_option("Hash Size -spin 16 1 1024");
+  ASSERT_TRUE(spin);
+  EXPECT_EQ(spin->name, "Hash Size");
+  EXPECT_EQ(spin->type, "spin");
+  EXPECT_EQ(spin->default_value, "16");
+  EXPECT_EQ(spin->min, 1);
+  EXPECT_EQ(spin->max, 1024);
+  EXPECT_EQ(parse_xboard_option("Skill -slider 5 0 20")->type, "spin");
+  EXPECT_EQ(parse_xboard_option("Use NNUE -check 1")->default_value, "true");
+  EXPECT_EQ(parse_xboard_option("Ponder -check 0")->default_value, "false");
+  const auto combo = parse_xboard_option("Style -combo Solid /// *Normal /// Risky");
+  ASSERT_TRUE(combo);
+  EXPECT_EQ(combo->vars, (std::vector<std::string>{ "Solid", "Normal", "Risky" }));
+  EXPECT_EQ(combo->default_value, "Normal");
+  const auto file = parse_xboard_option("VariantPath -file ");
+  ASSERT_TRUE(file);
+  EXPECT_EQ(file->type, "string");
+  EXPECT_EQ(file->default_value, "");
+  EXPECT_EQ(parse_xboard_option("EvalFile -path my net.nnue")->default_value, "my net.nnue");
+  EXPECT_EQ(parse_xboard_option("Clear Hash -button")->type, "button");
+  EXPECT_EQ(parse_xboard_option("Save -save")->type, "button");
+  // a dash inside the name is not the type
+  EXPECT_EQ(parse_xboard_option("Multi-PV -spin 1 1 500")->name, "Multi-PV");
+  EXPECT_FALSE(parse_xboard_option("NoType"));
+}
+
+TEST(core_xboard, parse_thinking_score_reads_cp_and_mate) {
+  EXPECT_EQ(parse_thinking_score("9 -42 120 5000 e2e4 e7e5")->cp, -42);
+  EXPECT_FALSE(parse_thinking_score("9 -42 120 5000 e2e4")->mate);
+  EXPECT_EQ(parse_thinking_score("12& 31 7 900 Nf3")->cp, 31);
+  const auto win = parse_thinking_score("20 100003 50 9000 Qh5");
+  ASSERT_TRUE(win);
+  EXPECT_TRUE(win->mate);
+  EXPECT_EQ(win->cp, Score::mate_score - 3);
+  EXPECT_EQ(parse_thinking_score("20 -100002 50 9000 Kh1")->cp, -Score::mate_score + 2);
+  EXPECT_FALSE(parse_thinking_score("move e2e4"));
+  EXPECT_FALSE(parse_thinking_score("pong 1"));
+  EXPECT_FALSE(parse_thinking_score("feature done=1"));
+}
+
+TEST(core_xboard, engine_moves_are_written_as_the_referee_reads_them) {
+  const std::string start(maharajah::Fen::start_position);
+  EXPECT_EQ(xboard_move_to_uci(start, { }, "e2e4"), "e2e4");
+  EXPECT_EQ(xboard_move_to_uci(start, { }, "Nf3"), "g1f3");
+  EXPECT_EQ(xboard_move_to_uci(start, { "e2e4" }, "e5"), "e7e5");
+  const std::string castle = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+  EXPECT_EQ(xboard_move_to_uci(castle, { }, "O-O"), "e1g1");
+  EXPECT_EQ(xboard_move_to_uci(castle, { }, "0-0-0"), "e1c1");
+  EXPECT_EQ(xboard_move_to_uci(castle, { "e1g1" }, "O-O-O"), "e8c8");
+  const std::string promote = "8/4P3/8/8/8/8/k7/6K1 w - - 0 1";
+  EXPECT_EQ(xboard_move_to_uci(promote, { }, "e7e8Q"), "e7e8q");
+  EXPECT_EQ(xboard_move_to_uci(promote, { }, "e7e8=N"), "e7e8n");
+  EXPECT_EQ(xboard_move_to_uci(promote, { }, "e8=Q+"), "e7e8q");
+  // not a move of the position: kept as written, so the referee reports it
+  EXPECT_EQ(xboard_move_to_uci(start, { }, "Qh5"), "Qh5");
+  EXPECT_EQ(xboard_move_to_uci(start, { }, "a1a1"), "a1a1");
+}
+
+TEST(core_xboard, handshake_reads_features_and_sends_options) {
+  const auto log = temp_path("xboard_handshake.log");
+  auto config = fake_xboard("Alpha", "--log " + log);
+  config.options = { { "Hash", "64" }, { "Use NNUE", "false" } };
+  Engine engine(config);
+  engine.start();
+  EXPECT_EQ(engine.id_name(), "Alpha");
+  ASSERT_EQ(engine.options().size(), 4u);
+  EXPECT_EQ(engine.options()[0].name, "Hash");
+  EXPECT_EQ(engine.options()[1].type, "check");
+  EXPECT_EQ(engine.options()[2].default_value, "Normal");
+  EXPECT_EQ(engine.options()[3].default_value, "my net.nnue");
+  engine.stop();
+  EXPECT_EQ(sent_lines(log, { "xboard", "protover", "option", "ping" }),
+            (std::vector<std::string>{ "xboard", "protover 2", "option Hash=64", "option Use NNUE=0", "ping 1" }));
+  EXPECT_FALSE(sent_lines(log, { "accepted setboard" }).empty());
+}
+
+TEST(core_xboard, game_against_uci_keeps_the_engine_in_force_mode) {
+  const auto log = temp_path("xboard_game.log");
+  auto config = quick_game(3);
+  const auto record = play_game(fake_xboard("W", "--script e2e4,g1f3,f1c4 --log " + log), fake("B", "--script e7e5,b8c6,g8f6"), config);
+  EXPECT_EQ(record.termination, Termination::max_moves);
+  EXPECT_EQ(record.uci_moves, (std::vector<std::string>{ "e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6" }));
+  const auto game = sent_lines(log, { "new", "force", "level", "setboard", "usermove", "go", "time", "otim" });
+  ASSERT_GE(game.size(), 10u);
+  EXPECT_EQ(game[0], "new");
+  EXPECT_EQ(game[1], "force");
+  EXPECT_EQ(game[2], "level 0 0:05 0.05");
+  EXPECT_EQ(game[3], "force");
+  EXPECT_EQ(game[4], "time 500");
+  EXPECT_EQ(game[5], "otim 500");
+  EXPECT_EQ(game[6], "go");
+  // the engine's own move is never sent back; the opponent's goes in force mode
+  EXPECT_EQ(game[7], "force");
+  EXPECT_EQ(game[8], "usermove e7e5");
+  EXPECT_TRUE(sent_lines(log, { "setboard" }).empty());
+  EXPECT_TRUE(sent_lines(log, { "usermove e2e4", "usermove g1f3" }).empty());
+}
+
+TEST(core_xboard, black_engine_gets_its_own_clock_as_time) {
+  const auto log = temp_path("xboard_black.log");
+  auto white = fake("W");
+  white.tc = TimeControl{ 2000, 0 };
+  play_game(white, fake_xboard("B", "--log " + log), quick_game(1));
+  EXPECT_EQ(sent_lines(log, { "level" }), (std::vector<std::string>{ "level 0 0:05 0.05" }));
+  // white's 2 s less the time its first move took
+  const int otim = std::stoi(sent_lines(log, { "otim" }).front().substr(5));
+  EXPECT_LE(otim, 200);
+  EXPECT_GT(otim, 150);
+  EXPECT_EQ(sent_lines(log, { "time" }).front(), "time 500");
+}
+
+TEST(core_xboard, two_xboard_engines_play_from_a_set_position) {
+  const auto log = temp_path("xboard_setboard.log");
+  auto config = quick_game(2);
+  config.start_fen = "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1";
+  const auto record = play_game(fake_xboard("W", "--log " + log), fake_xboard("B"), config);
+  EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
+  EXPECT_EQ(record.uci_moves.size(), 4u);
+  EXPECT_EQ(sent_lines(log, { "setboard" }), (std::vector<std::string>{ "setboard " + config.start_fen }));
+}
+
+TEST(core_xboard, san_engine_gets_and_sends_san) {
+  const auto log = temp_path("xboard_san.log");
+  const auto record = play_game(fake_xboard("W", "--san --script e2e4,g1f3,f1c4 --log " + log), fake("B", "--script e7e5,b8c6,g8f6"), quick_game(3));
+  EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
+  EXPECT_EQ(record.uci_moves, (std::vector<std::string>{ "e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6" }));
+  EXPECT_EQ(sent_lines(log, { "usermove" }), (std::vector<std::string>{ "usermove e5", "usermove Nc6" }));
+}
+
+TEST(core_xboard, castling_written_as_o_o_is_the_king_move) {
+  auto config = quick_game(1);
+  config.start_fen = "r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1";
+  const auto record = play_game(fake_xboard("W", "--script e1g1 --reply O-O"), fake("B"), config);
+  ASSERT_FALSE(record.uci_moves.empty()) << record.detail;
+  EXPECT_EQ(record.uci_moves[0], "e1g1");
+  EXPECT_EQ(record.san_moves[0], "O-O");
+}
+
+TEST(core_xboard, resign_loses) {
+  const auto record = play_game(fake("W"), fake_xboard("B", "--resign-at 2"), quick_game());
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+  EXPECT_EQ(record.termination, Termination::resignation);
+  EXPECT_EQ(record.uci_moves.size(), 3u);
+  EXPECT_EQ(record.detail, "B resigns");
+}
+
+// Regression: Fairy-Stockfish over xboard claims "1/2-1/2 {Draw}" by its own rules in a
+// variant K v K the referee plays on, and then waits; that read as a time forfeit.
+TEST(core_xboard, result_claim_instead_of_a_move_loses_at_once) {
+  auto config = quick_game();
+  config.tc = { 60000, 0 };
+  const auto before = std::chrono::steady_clock::now();
+  const auto record = play_game(fake_xboard("W", "--claim-at 2"), fake("B"), config);
+  EXPECT_LT(std::chrono::steady_clock::now() - before, std::chrono::seconds(5));
+  EXPECT_EQ(record.outcome, Outcome::black_wins);
+  EXPECT_EQ(record.termination, Termination::false_claim);
+  EXPECT_EQ(record.detail, "W: 1/2-1/2 {Draw}");
+}
+
+TEST(core_xboard, illegal_move_loses) {
+  const auto record = play_game(fake_xboard("W", "--illegal-at 2"), fake("B"), quick_game());
+  EXPECT_EQ(record.termination, Termination::illegal_move);
+  EXPECT_EQ(record.detail, "a1a1");
+}
+
+TEST(core_xboard, thinking_output_feeds_adjudication) {
+  auto config = quick_game();
+  config.adjudication.resign_move_count = 2;
+  config.adjudication.resign_score = 500;
+  const auto record = play_game(fake("W", "--score 10"), fake_xboard("B", "--score -600"), config);
+  EXPECT_EQ(record.termination, Termination::adjudicated_resign);
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+}
+
+TEST(core_xboard, protocol_version_1_engine_plays_bare_moves) {
+  const auto log = temp_path("xboard_v1.log");
+  const auto record = play_game(fake_xboard("W", "--no-features --no-usermove --log " + log), fake("B", "--script e7e5"), quick_game(1));
+  EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
+  EXPECT_TRUE(sent_lines(log, { "ping", "usermove" }).empty());
+}
+
+TEST(core_xboard, kept_engine_plays_the_next_game_after_new) {
+  Engine white(fake_xboard("W")), black(fake_xboard("B"));
+  EXPECT_EQ(play_game(white, black, quick_game(2)).termination, Termination::max_moves);
+  const auto second = play_game(white, black, quick_game(2));
+  EXPECT_EQ(second.termination, Termination::max_moves) << second.detail;
+  EXPECT_EQ(second.uci_moves.size(), 4u);
+}
+
 // --- SAN and PGN ----------------------------------------------------------------------
 
 TEST(core_pgn, san_disambiguation_castling_promotion_en_passant) {
@@ -869,6 +1093,19 @@ TEST(core_cli, parses_engines_tc_adjudication_and_each) {
   EXPECT_EQ(cli.tournament.game.adjudication.resign_score, 600);
   EXPECT_EQ(cli.tournament.game.adjudication.max_moves, 200);
   EXPECT_EQ(cli.tournament.pgn_path, "out.pgn");
+}
+
+TEST(core_cli, parses_protocol_and_variant) {
+  const auto cli = parse_cli({ "--engine", "name=A", "cmd=./a", "proto=xboard", "variant=akhara17", "--engine", "name=B",
+                               "cmd=./b", "--each", "proto=xboard", "--engine", "name=C", "cmd=./c", "proto=uci" });
+  ASSERT_EQ(cli.engines.size(), 3u);
+  EXPECT_EQ(cli.engines[0].protocol, Protocol::xboard);
+  EXPECT_EQ(cli.engines[0].variant, "akhara17");
+  EXPECT_EQ(cli.engines[1].protocol, Protocol::xboard);
+  EXPECT_EQ(cli.engines[2].protocol, Protocol::uci);
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "proto=cecp", "--engine", "name=B", "cmd=./b" }),
+               std::invalid_argument);
+  EXPECT_EQ(parse_cli({ "--probe", "cmd=./a", "proto=xboard" }).probe->protocol, Protocol::xboard);
 }
 
 TEST(core_cli, rejects_bad_input_with_a_message) {

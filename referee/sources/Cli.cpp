@@ -11,20 +11,25 @@ namespace akhara {
 const char* const cli_usage = R"(usage: akhara --engine name=NAME cmd=COMMAND [dir=DIR] [option.NAME=VALUE ...]
               --engine ... [--engine ...] [options]
 
-Runs UCI engines against each other; Akhara referees every move (17-piece base rules).
+Runs UCI and xboard engines against each other; Akhara referees every move (17-piece base rules).
 
 Engines (at least two):
   --engine FIELDS     name=  display name (unique)
                       cmd=   executable and arguments, quoted as one shell word
                              ("cmd=./fsf --flag"); run without a shell, in dir=
                       dir=   working directory (a relative cmd is resolved there)
-                      option.NAME=VALUE  UCI option, sent in the order given
+                      proto=uci|xboard  the engine's protocol (default uci);
+                             xboard = CECP version 2 (or 1), moves e2e4/e7e8q
+                      option.NAME=VALUE  engine option, sent in the order given
+                             (xboard: "option NAME=VALUE")
+                      variant=NAME  xboard: "variant NAME" every game
+                             (UCI engines: option.UCI_Variant=NAME)
                       tc=S[+I]  own time control (default: --tc)
                       restart=on|off  new process for every game (default off:
                              the process is kept, and replaced after a failure)
-                      debug  echo this engine's UCI traffic to stderr
-  --each FIELDS       dir=, option.*, tc=, restart= or debug for every engine;
-                      an engine's own fields win
+                      debug  echo this engine's protocol traffic to stderr
+  --each FIELDS       dir=, proto=, variant=, option.*, tc=, restart= or debug
+                      for every engine; an engine's own fields win
 
 Tournament:
   --tournament round-robin|gauntlet   gauntlet = first engine against each other one
@@ -61,8 +66,8 @@ Output:
   --moves             print every move with score and clocks
   -h, --help          this text
 
-  akhara --probe cmd=COMMAND [dir=DIR] [option.NAME=VALUE ...] [--json]
-                      start one engine, print its id and UCI options, quit
+  akhara --probe cmd=COMMAND [dir=DIR] [proto=uci|xboard] [option.NAME=VALUE ...] [--json]
+                      start one engine, print its id and options, quit
 )";
 
 namespace {
@@ -113,6 +118,11 @@ bool apply_engine_field(EngineConfig& engine, const std::string& word, const std
   if(eq == std::string::npos) throw std::invalid_argument(option + ": expected KEY=VALUE, got '" + word + "'");
   const std::string key = word.substr(0, eq), value = word.substr(eq + 1);
   if(key == "dir") engine.directory = value;
+  else if(key == "proto") {
+    if(value != "uci" && value != "xboard") throw std::invalid_argument(option + ": proto= takes uci or xboard, got '" + value + "'");
+    engine.protocol = value == "xboard" ? Protocol::xboard : Protocol::uci;
+  }
+  else if(key == "variant") engine.variant = value;
   else if(key == "tc") engine.tc = parse_tc(value);
   else if(key == "restart") {
     if(value != "on" && value != "off") throw std::invalid_argument(option + ": restart= takes on or off, got '" + value + "'");
@@ -269,7 +279,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     EngineConfig engine;
     for(const auto& word : each)
       if(!apply_engine_field(engine, word, "--each"))
-        throw std::invalid_argument("--each: only dir=, option.*, tc=, restart= and debug");
+        throw std::invalid_argument("--each: only dir=, proto=, variant=, option.*, tc=, restart= and debug");
     for(const auto& word : fields) apply_own_field(engine, word);
     cli.engines.push_back(std::move(engine));
   }

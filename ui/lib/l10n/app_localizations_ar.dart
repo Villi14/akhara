@@ -525,7 +525,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'المحرك برنامج يتواصل عبر UCI. تشغّله Akhara في عملية مستقلة، وتقرأ الخيارات التي يقدمها، وترسل ما تغيّره، وتستبدله إن تعطّل.';
+      'المحرك برنامج يتواصل عبر UCI أو xboard. تشغّله Akhara في عملية مستقلة، وتقرأ الخيارات التي يقدمها، وترسل ما تغيّره، وتستبدله إن تعطّل.';
 
   @override
   String get guideEnginesStepsTitle => 'إضافة محرك';
@@ -616,4 +616,325 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'المسافة توقف الرقعة عند النقلة الحالية أو تعود لمتابعة المباراة.';
+
+  @override
+  String get engineProtocol => 'البروتوكول';
+
+  @override
+  String get engineVariant => 'النوع';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: يُرسل بصيغة “variant NAME” قبل كل مباراة';
+
+  @override
+  String get onboardingTabProtocols => 'البروتوكولات';
+
+  @override
+  String get guideProtocolsTitle => 'الأوامر بين Akhara والمحرّك.';
+
+  @override
+  String get guideProtocolsBody =>
+      'يتحدث كل محرّك UCI أو xboard (CECP) حسب إعداد البروتوكول، وتُكتب النقلات في الاتجاهين بالإحداثيات (e2e4، e7e8q، e1g1). كل أوامر البروتوكولين: النقطة المملوءة لما يستخدمه Akhara، والفارغة لما لا يستخدمه.';
+
+  @override
+  String get protoUciToEngine => 'UCI: إلى المحرّك';
+
+  @override
+  String get protoUciFromEngine => 'UCI: من المحرّك';
+
+  @override
+  String get protoXboardToEngine => 'xboard: إلى المحرّك';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: من المحرّك';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (الميزات)';
+
+  @override
+  String get protoUci1 => 'التحول إلى UCI؛ يجيب المحرّك بـ id وoption وuciok';
+
+  @override
+  String get protoUci2 => 'معلومات إضافية من المحرّك';
+
+  @override
+  String get protoUci3 => 'انتظار جاهزية المحرّك (readyok)';
+
+  @override
+  String get protoUci4 => 'ضبط خيار؛ يرسل Akhara ما غيّرته';
+
+  @override
+  String get protoUci5 => 'تسجيل محرّك محمي';
+
+  @override
+  String get protoUci6 => 'الوضعية التالية من مباراة جديدة';
+
+  @override
+  String get protoUci7 =>
+      'الوضعية؛ يرسل Akhara صيغة fen وكل النقلات من البداية';
+
+  @override
+  String get protoUci8 => 'البحث بالساعتين والزيادات بالمللي ثانية';
+
+  @override
+  String get protoUci9 => 'النقلات حتى التحكم الزمني التالي';
+
+  @override
+  String get protoUci10 => 'البحث حتى عمق أو عدد عقد أو كش مات';
+
+  @override
+  String get protoUci11 => 'البحث هذه المدة بالضبط';
+
+  @override
+  String get protoUci12 => 'البحث حتى stop';
+
+  @override
+  String get protoUci13 => 'البحث في هذه النقلات فقط';
+
+  @override
+  String get protoUci14 => 'التفكير في وقت الخصم';
+
+  @override
+  String get protoUci15 => 'إيقاف البحث الآن';
+
+  @override
+  String get protoUci16 => 'لعب الخصم النقلة المتوقعة';
+
+  @override
+  String get protoUci17 => 'الخروج؛ يوقف Akhara العملية بعد نصف ثانية';
+
+  @override
+  String get protoUci18 => 'اسم المحرّك ومؤلفه';
+
+  @override
+  String get protoUci19 => 'نهاية المصافحة';
+
+  @override
+  String get protoUci20 => 'الرد على isready';
+
+  @override
+  String get protoUci21 => 'خيار: check أو spin أو combo أو string أو button';
+
+  @override
+  String get protoUci22 => 'النقلة؛ ويتحقق منها الحَكَم';
+
+  @override
+  String get protoUci23 => 'الرد المتوقع؛ يُتجاهل';
+
+  @override
+  String get protoUci24 => 'التقييم؛ يُحتسب للتحكيم آخر تقييم قبل النقلة';
+
+  @override
+  String get protoUci25 => 'يَسِم التقييم كحدّ؛ تُتجاهل السمة';
+
+  @override
+  String get protoUci26 => 'عمق البحث';
+
+  @override
+  String get protoUci27 => 'الوقت والعقد والسرعة';
+
+  @override
+  String get protoUci28 => 'الخط الرئيسي (الخطوط)';
+
+  @override
+  String get protoUci29 => 'النقلة التي يُبحث فيها الآن';
+
+  @override
+  String get protoUci30 =>
+      'استخدام الهاش، وإصابات جداول النهايات، وحمل المعالج';
+
+  @override
+  String get protoUci31 => 'نص حر';
+
+  @override
+  String get protoUci32 => 'التفنيدات والخطوط قيد البحث';
+
+  @override
+  String get protoUci33 => 'حالة الحماية والتسجيل';
+
+  @override
+  String get protoXb1 => 'التحول إلى وضع xboard';
+
+  @override
+  String get protoXb2 =>
+      'إصدار البروتوكول؛ يرسل Akhara الرقم 2 وينتظر features ثانيتين';
+
+  @override
+  String get protoXb3 => 'الرد على feature؛ يقبلها Akhara كلها';
+
+  @override
+  String get protoXb4 => 'مباراة جديدة من وضعية البداية';
+
+  @override
+  String get protoXb5 => 'العب هذا النوع';
+
+  @override
+  String get protoXb6 =>
+      'نفّذ النقلات المعطاة دون تفكير؛ يُبقي Akhara المحرّك هنا';
+
+  @override
+  String get protoXb7 => 'فكّر والعب للجهة صاحبة الدور';
+
+  @override
+  String get protoXb8 => 'العب الجهة الأخرى وانتظر';
+
+  @override
+  String get protoXb9 => 'البروتوكول 1: تحديد صاحب الدور وجهة المحرّك';
+
+  @override
+  String get protoXb10 => 'التحكم الزمني؛ يرسل Akhara الأمر level 0 MIN:SS INC';
+
+  @override
+  String get protoXb11 => 'ثوانٍ ثابتة لكل نقلة / عمق ثابت';
+
+  @override
+  String get protoXb12 => 'احتساب الوقت بالعقد';
+
+  @override
+  String get protoXb13 => 'ساعته وساعة الخصم بأجزاء المئة من الثانية';
+
+  @override
+  String get protoXb14 => 'نقلة الخصم؛ بصيغة SAN بعد san=1';
+
+  @override
+  String get protoXb15 => 'العب الآن';
+
+  @override
+  String get protoXb16 => 'انتظار pong N';
+
+  @override
+  String get protoXb17 => 'الخصم يعرض التعادل';
+
+  @override
+  String get protoXb18 => 'انتهت المباراة';
+
+  @override
+  String get protoXb19 =>
+      'ضبط الوضعية؛ يرسلها Akhara إن لم تكن البداية تقليدية';
+
+  @override
+  String get protoXb20 => 'البروتوكول 1: ترتيب الوضعية قطعةً قطعة';
+
+  @override
+  String get protoXb21 => 'تلميح / نقلات الكتاب';
+
+  @override
+  String get protoXb22 => 'التراجع عن نقلة / نقلتين';
+
+  @override
+  String get protoXb23 =>
+      'التفكير في وقت الخصم تشغيل / إيقاف؛ يرسل Akhara الأمر easy';
+
+  @override
+  String get protoXb24 =>
+      'مخرجات التفكير تشغيل / إيقاف؛ يرسل Akhara الأمر post';
+
+  @override
+  String get protoXb25 => 'وضع التحليل والخروج منه';
+
+  @override
+  String get protoXb26 => 'عن الخصم وخادم الشطرنج';
+
+  @override
+  String get protoXb27 => 'إيقاف مؤقت ومتابعة';
+
+  @override
+  String get protoXb28 => 'الذاكرة والخيوط وجداول النهايات';
+
+  @override
+  String get protoXb29 =>
+      'ضبط خيار؛ يرسل Akhara ما غيّرته، ومربع الاختيار 1 أو 0';
+
+  @override
+  String get protoXb30 => 'إضافات التحليل وتمييز الرقعة';
+
+  @override
+  String get protoXb31 => 'الخروج';
+
+  @override
+  String get protoXb32 => 'ميزات المحرّك؛ انظر أدناه';
+
+  @override
+  String get protoXb33 => 'النقلة: إحداثيات أو O-O أو SAN؛ ويحوّلها Akhara';
+
+  @override
+  String get protoXb34 =>
+      'مخرجات التفكير: التقييم بالسنتي-بيدق، و100000+N كش مات في N';
+
+  @override
+  String get protoXb35 => 'الرد على ping';
+
+  @override
+  String get protoXb36 => 'يستسلم المحرّك ويخسر';
+
+  @override
+  String get protoXb37 =>
+      'ادعاء نتيجة؛ إن جاء بدل النقلة فهو خسارة كادعاء خاطئ';
+
+  @override
+  String get protoXb38 => 'يعرض التعادل؛ يُتجاهل';
+
+  @override
+  String get protoXb39 => 'يرفض المحرّك نقلة قبلها الحَكَم؛ فيخسر';
+
+  @override
+  String get protoXb40 => 'أمر لا يعرفه المحرّك؛ يُتجاهل';
+
+  @override
+  String get protoXb41 => 'الرد على hint';
+
+  @override
+  String get protoXb42 => 'رسائل وأسئلة للمستخدم';
+
+  @override
+  String get protoXb43 => 'رسائل على خادم شطرنج';
+
+  @override
+  String get protoXb44 => 'تمييز الرقعة وإعداد النوع للواجهة';
+
+  @override
+  String get protoXb45 => '1: يجيب المحرّك عن ping';
+
+  @override
+  String get protoXb46 => '1: setboard بدلًا من edit';
+
+  @override
+  String get protoXb47 => '1: تصل النقلات بصيغة usermove MOVE';
+
+  @override
+  String get protoXb48 => '1: النقلات بصيغة SAN في الاتجاهين';
+
+  @override
+  String get protoXb49 => 'اسم المحرّك';
+
+  @override
+  String get protoXb50 => 'خيار واحد، مثل Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: عملية جديدة لكل مباراة';
+
+  @override
+  String get protoXb52 => '0: انتظر أطول، 1: اكتملت features';
+
+  @override
+  String get protoXb53 => '0: دون time وotim؛ يرسلهما Akhara مع ذلك';
+
+  @override
+  String get protoXb54 => 'أيّ هذه الأوامر يعرفها المحرّك';
+
+  @override
+  String get protoXb55 => 'هل يريد white/black وics وname';
+
+  @override
+  String get protoXb56 => 'الإشارات التي يتوقعها المحرّك';
+
+  @override
+  String get protoXb57 => 'الأنواع التي يلعبها المحرّك';
+
+  @override
+  String get protoXb58 => 'أيّ هذه الإعدادات يقبلها المحرّك';
+
+  @override
+  String get protoXb59 => 'هل يعرف المحرّك هذه الإضافات';
 }

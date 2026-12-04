@@ -5,7 +5,6 @@
 #include "gtest/gtest.h"
 
 #include <array>
-#include <cstdlib>
 #include <queue>
 #include <random>
 #include <string>

@@ -532,7 +532,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'ইঞ্জিন হলো এমন প্রোগ্রাম যা UCI-তে কথা বলে। Akhara এটিকে আলাদা প্রসেসে চালায়, এর অপশন পড়ে, আপনার বদলানোগুলো পাঠায় এবং ব্যর্থ হলে এটিকে বদলে দেয়।';
+      'ইঞ্জিন হলো এমন প্রোগ্রাম যা UCI বা xboard-তে কথা বলে। Akhara এটিকে আলাদা প্রসেসে চালায়, এর অপশন পড়ে, আপনার বদলানোগুলো পাঠায় এবং ব্যর্থ হলে এটিকে বদলে দেয়।';
 
   @override
   String get guideEnginesStepsTitle => 'ইঞ্জিন যোগ করা';
@@ -622,4 +622,323 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'স্পেস বোর্ডকে বর্তমান চালে থামায়, বা আবার খেলার সাথে চলে।';
+
+  @override
+  String get engineProtocol => 'প্রোটোকল';
+
+  @override
+  String get engineVariant => 'ভ্যারিয়েন্ট';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: প্রতিটি খেলার আগে “variant NAME” হিসেবে পাঠানো হয়';
+
+  @override
+  String get onboardingTabProtocols => 'প্রোটোকল';
+
+  @override
+  String get guideProtocolsTitle => 'Akhara ও ইঞ্জিনের মধ্যে কমান্ড।';
+
+  @override
+  String get guideProtocolsBody =>
+      'প্রতিটি ইঞ্জিন তার প্রোটোকল সেটিং অনুযায়ী UCI বা xboard (CECP) বলে; চাল দুই দিকেই স্থানাঙ্কে লেখা হয় (e2e4, e7e8q, e1g1)। দুই প্রোটোকলের সব কমান্ড: ভরা বিন্দু মানে Akhara এটি ব্যবহার করে, ফাঁপা মানে করে না।';
+
+  @override
+  String get protoUciToEngine => 'UCI: ইঞ্জিনে';
+
+  @override
+  String get protoUciFromEngine => 'UCI: ইঞ্জিন থেকে';
+
+  @override
+  String get protoXboardToEngine => 'xboard: ইঞ্জিনে';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: ইঞ্জিন থেকে';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (বৈশিষ্ট্য)';
+
+  @override
+  String get protoUci1 =>
+      'UCI-তে যান; ইঞ্জিন id, option ও uciok দিয়ে উত্তর দেয়';
+
+  @override
+  String get protoUci2 => 'ইঞ্জিন থেকে অতিরিক্ত তথ্য';
+
+  @override
+  String get protoUci3 => 'ইঞ্জিন প্রস্তুত হওয়া পর্যন্ত অপেক্ষা (readyok)';
+
+  @override
+  String get protoUci4 => 'অপশন সেট করা; Akhara আপনার বদলানোগুলো পাঠায়';
+
+  @override
+  String get protoUci5 => 'সুরক্ষিত ইঞ্জিনের নিবন্ধন';
+
+  @override
+  String get protoUci6 => 'পরের অবস্থান নতুন খেলার';
+
+  @override
+  String get protoUci7 => 'অবস্থান; Akhara fen ও শুরু থেকে সব চাল পাঠায়';
+
+  @override
+  String get protoUci8 => 'দুই ঘড়ি ও ইনক্রিমেন্ট নিয়ে খোঁজ, মিলিসেকেন্ডে';
+
+  @override
+  String get protoUci9 => 'পরের সময় নিয়ন্ত্রণ পর্যন্ত চাল';
+
+  @override
+  String get protoUci10 => 'গভীরতা, নোড সংখ্যা বা মাত পর্যন্ত খোঁজ';
+
+  @override
+  String get protoUci11 => 'ঠিক এতক্ষণ খোঁজ';
+
+  @override
+  String get protoUci12 => 'stop পর্যন্ত খোঁজ';
+
+  @override
+  String get protoUci13 => 'শুধু এই চালগুলো খোঁজা';
+
+  @override
+  String get protoUci14 => 'প্রতিপক্ষের সময়ে ভাবা';
+
+  @override
+  String get protoUci15 => 'খোঁজ এখনই থামানো';
+
+  @override
+  String get protoUci16 => 'প্রতিপক্ষ প্রত্যাশিত চাল দিয়েছে';
+
+  @override
+  String get protoUci17 => 'বের হওয়া; Akhara আধা সেকেন্ড পরে প্রসেস থামায়';
+
+  @override
+  String get protoUci18 => 'ইঞ্জিনের নাম ও লেখক';
+
+  @override
+  String get protoUci19 => 'হ্যান্ডশেকের শেষ';
+
+  @override
+  String get protoUci20 => 'isready-এর উত্তর';
+
+  @override
+  String get protoUci21 => 'অপশন: check, spin, combo, string বা button';
+
+  @override
+  String get protoUci22 => 'চাল; রেফারি যাচাই করে';
+
+  @override
+  String get protoUci23 => 'প্রত্যাশিত জবাব; উপেক্ষিত';
+
+  @override
+  String get protoUci24 => 'মূল্যায়ন; নিষ্পত্তিতে চালের আগের শেষটি গণ্য';
+
+  @override
+  String get protoUci25 =>
+      'মূল্যায়নকে সীমা হিসেবে চিহ্নিত করে; চিহ্ন উপেক্ষিত';
+
+  @override
+  String get protoUci26 => 'খোঁজের গভীরতা';
+
+  @override
+  String get protoUci27 => 'সময়, নোড ও গতি';
+
+  @override
+  String get protoUci28 => 'প্রধান ভ্যারিয়েশন (এক বা একাধিক)';
+
+  @override
+  String get protoUci29 => 'এখন খোঁজা হচ্ছে যে চাল';
+
+  @override
+  String get protoUci30 => 'হ্যাশ ব্যবহার, টেবিলবেস হিট, CPU লোড';
+
+  @override
+  String get protoUci31 => 'মুক্ত লেখা';
+
+  @override
+  String get protoUci32 => 'খণ্ডন ও খোঁজা লাইন';
+
+  @override
+  String get protoUci33 => 'সুরক্ষা ও নিবন্ধনের অবস্থা';
+
+  @override
+  String get protoXb1 => 'xboard মোডে যাওয়া';
+
+  @override
+  String get protoXb2 =>
+      'প্রোটোকল সংস্করণ; Akhara 2 পাঠায় ও features-এর জন্য ২ সেকেন্ড অপেক্ষা করে';
+
+  @override
+  String get protoXb3 => 'feature-এর উত্তর; Akhara সবগুলো গ্রহণ করে';
+
+  @override
+  String get protoXb4 => 'শুরুর অবস্থান থেকে নতুন খেলা';
+
+  @override
+  String get protoXb5 => 'এই ভ্যারিয়েন্ট খেলা';
+
+  @override
+  String get protoXb6 =>
+      'দেওয়া চাল খেলা, না ভাবা; Akhara ইঞ্জিনকে এখানেই রাখে';
+
+  @override
+  String get protoXb7 => 'যার চাল তার হয়ে ভাবা ও চাল দেওয়া';
+
+  @override
+  String get protoXb8 => 'অন্য পক্ষ নিয়ে অপেক্ষা';
+
+  @override
+  String get protoXb9 => 'প্রোটোকল ১: কার চাল ও ইঞ্জিনের পক্ষ ঠিক করা';
+
+  @override
+  String get protoXb10 => 'সময় নিয়ন্ত্রণ; Akhara level 0 MIN:SS INC পাঠায়';
+
+  @override
+  String get protoXb11 => 'প্রতি চালে নির্দিষ্ট সেকেন্ড / নির্দিষ্ট গভীরতা';
+
+  @override
+  String get protoXb12 => 'সময় নোডে গণনা';
+
+  @override
+  String get protoXb13 => 'নিজের ও প্রতিপক্ষের ঘড়ি সেকেন্ডের শতাংশে';
+
+  @override
+  String get protoXb14 => 'প্রতিপক্ষের চাল; san=1-এর পরে SAN-এ';
+
+  @override
+  String get protoXb15 => 'এখনই চাল দেওয়া';
+
+  @override
+  String get protoXb16 => 'pong N-এর অপেক্ষা';
+
+  @override
+  String get protoXb17 => 'প্রতিপক্ষ ড্র প্রস্তাব করে';
+
+  @override
+  String get protoXb18 => 'খেলা শেষ';
+
+  @override
+  String get protoXb19 => 'অবস্থান ঠিক করা; শুরু প্রচলিত না হলে Akhara পাঠায়';
+
+  @override
+  String get protoXb20 => 'প্রোটোকল ১: ঘুঁটি ধরে ধরে অবস্থান সাজানো';
+
+  @override
+  String get protoXb21 => 'ইঙ্গিত / বইয়ের চাল';
+
+  @override
+  String get protoXb22 => 'এক / দুই চাল ফেরত নেওয়া';
+
+  @override
+  String get protoXb23 =>
+      'প্রতিপক্ষের সময়ে ভাবা চালু / বন্ধ; Akhara easy পাঠায়';
+
+  @override
+  String get protoXb24 => 'চিন্তার আউটপুট চালু / বন্ধ; Akhara post পাঠায়';
+
+  @override
+  String get protoXb25 => 'বিশ্লেষণ মোড ও তা থেকে বের হওয়া';
+
+  @override
+  String get protoXb26 => 'প্রতিপক্ষ ও দাবা সার্ভার সম্পর্কে';
+
+  @override
+  String get protoXb27 => 'থামানো ও আবার চালানো';
+
+  @override
+  String get protoXb28 => 'মেমরি, থ্রেড, এন্ডগেম টেবিল';
+
+  @override
+  String get protoXb29 =>
+      'অপশন সেট করা; Akhara বদলানোগুলো পাঠায়, চেকবক্স 1 বা 0';
+
+  @override
+  String get protoXb30 => 'বিশ্লেষণ ও বোর্ড হাইলাইটের বাড়তি';
+
+  @override
+  String get protoXb31 => 'বের হওয়া';
+
+  @override
+  String get protoXb32 => 'ইঞ্জিনের বৈশিষ্ট্য; নিচে দেখুন';
+
+  @override
+  String get protoXb33 => 'চাল: স্থানাঙ্ক, O-O বা SAN; Akhara তা রূপান্তর করে';
+
+  @override
+  String get protoXb34 =>
+      'চিন্তার আউটপুট: সেন্টিপনে মূল্যায়ন, 100000+N মানে N-এ মাত';
+
+  @override
+  String get protoXb35 => 'ping-এর উত্তর';
+
+  @override
+  String get protoXb36 => 'ইঞ্জিন হার মানে ও হারে';
+
+  @override
+  String get protoXb37 => 'ফলাফলের দাবি; চালের বদলে হলে মিথ্যা দাবি হিসেবে হার';
+
+  @override
+  String get protoXb38 => 'ড্র প্রস্তাব; উপেক্ষিত';
+
+  @override
+  String get protoXb39 =>
+      'রেফারির মেনে নেওয়া চাল ইঞ্জিন প্রত্যাখ্যান করে; হার';
+
+  @override
+  String get protoXb40 => 'ইঞ্জিনের অজানা কমান্ড; উপেক্ষিত';
+
+  @override
+  String get protoXb41 => 'hint-এর উত্তর';
+
+  @override
+  String get protoXb42 => 'ব্যবহারকারীর জন্য বার্তা ও প্রশ্ন';
+
+  @override
+  String get protoXb43 => 'দাবা সার্ভারে বার্তা';
+
+  @override
+  String get protoXb44 => 'GUI-র জন্য বোর্ড হাইলাইট ও ভ্যারিয়েন্ট সেটআপ';
+
+  @override
+  String get protoXb45 => '1: ইঞ্জিন ping-এর উত্তর দেয়';
+
+  @override
+  String get protoXb46 => '1: edit-এর বদলে setboard';
+
+  @override
+  String get protoXb47 => '1: চাল usermove MOVE হিসেবে আসে';
+
+  @override
+  String get protoXb48 => '1: চাল দুই দিকেই SAN-এ';
+
+  @override
+  String get protoXb49 => 'ইঞ্জিনের নাম';
+
+  @override
+  String get protoXb50 => 'একটি অপশন, যেমন Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: প্রতি খেলায় নতুন প্রসেস';
+
+  @override
+  String get protoXb52 => '0: আরও অপেক্ষা, 1: features সম্পূর্ণ';
+
+  @override
+  String get protoXb53 => '0: time ও otim নয়; Akhara তবুও পাঠায়';
+
+  @override
+  String get protoXb54 => 'ইঞ্জিন এই কমান্ডগুলোর কোনগুলো জানে';
+
+  @override
+  String get protoXb55 => 'সে white/black, ics ও name চায় কি না';
+
+  @override
+  String get protoXb56 => 'ইঞ্জিন যে সিগন্যাল আশা করে';
+
+  @override
+  String get protoXb57 => 'ইঞ্জিন যে ভ্যারিয়েন্ট খেলে';
+
+  @override
+  String get protoXb58 => 'ইঞ্জিন এই সেটিংগুলোর কোনগুলো নেয়';
+
+  @override
+  String get protoXb59 => 'ইঞ্জিন এই বাড়তিগুলো জানে কি না';
 }

@@ -1,0 +1,346 @@
+// The xboard/CECP side of Engine (protocol version 2, version 1 when the engine sends no
+// features): handshake, new game, and a move asked in force mode. The UCI side and the
+// process layer are in Engine.cpp.
+
+#include "Board.h"
+#include "Constants.h"
+#include "Engine.h"
+#include "Game.h"
+#include "MoveList.h"
+
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <cstring>
+#include <sstream>
+
+namespace akhara {
+
+using namespace maharajah;
+
+namespace {
+
+long long now_ms() {
+  using namespace std::chrono;
+  return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+bool parse_int(const std::string& text, long long& value) {
+  try {
+    size_t used = 0;
+    value = std::stoll(text, &used);
+    return used == text.size();
+  } catch(const std::exception&) {
+    return false;
+  }
+}
+
+// "10", "0.1": seconds as xboard's level takes the increment
+std::string seconds_text(const int ms) {
+  std::string text = std::to_string(ms / 1000);
+  if(ms % 1000) {
+    std::string fraction = std::to_string(1000 + ms % 1000).substr(1);
+    while(fraction.back() == '0') fraction.pop_back();
+    text += '.' + fraction;
+  }
+  return text;
+}
+
+// "level 0 BASE INC": BASE in minutes, "M:SS" when it is not whole minutes
+std::string level_command(const int base_ms, const int increment_ms) {
+  const int seconds = std::max(base_ms, 0) / 1000;
+  std::string base = std::to_string(seconds / 60);
+  if(seconds % 60) base += ':' + std::string(seconds % 60 < 10 ? "0" : "") + std::to_string(seconds % 60);
+  // a clock under a second would read as no time at all
+  if(seconds == 0) base = "0:01";
+  return "level 0 " + base + ' ' + seconds_text(std::max(increment_ms, 0));
+}
+
+// the board after `moves` from `start_fen`; false when the FEN or a move does not parse
+bool replay(Board& board, const std::string& start_fen, const std::vector<std::string>& moves) {
+  if(!board.parse_fen(start_fen)) return false;
+  for(const auto& text : moves) {
+    const int move = board.parse_move(text);
+    if(!move || !board.make_move(move, TypeMove::all_moves)) return false;
+  }
+  return true;
+}
+
+std::string strip_suffix(std::string text) {
+  while(!text.empty() && std::strchr("+#!?", text.back())) text.pop_back();
+  return text;
+}
+
+std::string move_to_uci(Board& board, const std::string& text) {
+  // coordinates: e7e8q, e7e8Q, e7e8=Q
+  std::string coordinates = strip_suffix(text);
+  std::erase(coordinates, '=');
+  if(coordinates.size() == 5) coordinates[4] = static_cast<char>(std::tolower(static_cast<unsigned char>(coordinates[4])));
+  if(board.parse_move(coordinates)) return coordinates;
+
+  // castling written 0-0, and any SAN, against the legal moves' SAN
+  std::string san = strip_suffix(text);
+  if(san == "0-0") san = "O-O";
+  else if(san == "0-0-0") san = "O-O-O";
+  MoveList list;
+  board.generate_moves(list);
+  for(const int move : list) {
+    if(!board.make_move(move, TypeMove::all_moves)) continue;
+    board.pop_state();
+    if(strip_suffix(to_san(board, move)) == san) return Board::move_to_string(move);
+  }
+  return text;
+}
+
+}  // namespace
+
+std::vector<std::pair<std::string, std::string>> parse_feature_line(const std::string& line) {
+  std::vector<std::pair<std::string, std::string>> features;
+  if(line.rfind("feature ", 0) != 0) return features;
+  size_t i = 8;
+  while(i < line.size()) {
+    while(i < line.size() && line[i] == ' ') ++i;
+    const size_t eq = line.find('=', i);
+    if(eq == std::string::npos) break;
+    std::string name = line.substr(i, eq - i);
+    std::string value;
+    i = eq + 1;
+    if(i < line.size() && line[i] == '"') {
+      const size_t close = line.find('"', i + 1);
+      value = line.substr(i + 1, close == std::string::npos ? std::string::npos : close - i - 1);
+      i = close == std::string::npos ? line.size() : close + 1;
+    } else {
+      const size_t end = std::min(line.find(' ', i), line.size());
+      value = line.substr(i, end - i);
+      i = end;
+    }
+    if(!name.empty() && name.find(' ') == std::string::npos) features.emplace_back(std::move(name), std::move(value));
+  }
+  return features;
+}
+
+std::optional<EngineOption> parse_xboard_option(const std::string& value) {
+  static constexpr const char* types[]{ "spin", "slider", "check", "string", "file", "path", "combo", "button", "save", "reset" };
+  // the first " -TYPE" that is followed by a space or the end
+  for(size_t at = value.find(" -"); at != std::string::npos; at = value.find(" -", at + 1)) {
+    const size_t start = at + 2;
+    const size_t end = std::min(value.find(' ', start), value.size());
+    const std::string type = value.substr(start, end - start);
+    if(std::find(std::begin(types), std::end(types), type) == std::end(types)) continue;
+    EngineOption option;
+    option.name = value.substr(0, at);
+    const std::string rest = end < value.size() ? value.substr(end + 1) : "";
+    if(type == "spin" || type == "slider") {
+      option.type = "spin";
+      std::istringstream in(rest);
+      std::string word;
+      long long number{ };
+      if(in >> word) option.default_value = word;
+      if(in >> word && parse_int(word, number)) option.min = number;
+      if(in >> word && parse_int(word, number)) option.max = number;
+    } else if(type == "check") {
+      option.type = "check";
+      option.default_value = rest.rfind('1', 0) == 0 ? "true" : "false";
+    } else if(type == "combo") {
+      option.type = "combo";
+      size_t from = 0;
+      while(true) {
+        const size_t sep = rest.find(" /// ", from);
+        std::string choice = rest.substr(from, sep == std::string::npos ? std::string::npos : sep - from);
+        if(!choice.empty() && choice.front() == '*') {
+          choice.erase(0, 1);
+          option.default_value = choice;
+        }
+        option.vars.push_back(choice);
+        if(sep == std::string::npos) break;
+        from = sep + 5;
+      }
+      if(option.default_value.empty() && !option.vars.empty()) option.default_value = option.vars.front();
+    } else if(type == "button" || type == "save" || type == "reset") {
+      option.type = "button";
+    } else {
+      option.type = "string";
+      option.default_value = rest;
+    }
+    if(option.name.empty()) return std::nullopt;
+    return option;
+  }
+  return std::nullopt;
+}
+
+std::optional<Score> parse_thinking_score(const std::string& line) {
+  std::istringstream in(line);
+  std::string ply, score, time, nodes;
+  if(!(in >> ply >> score >> time >> nodes)) return std::nullopt;
+  long long number{ }, value{ };
+  // WinBoard allows a non-digit after the depth ("12&")
+  const auto digits = std::find_if(ply.begin(), ply.end(), [](const char c) { return !std::isdigit(static_cast<unsigned char>(c)); });
+  if(digits == ply.begin() || !parse_int(std::string(ply.begin(), digits), number)) return std::nullopt;
+  if(!parse_int(score, value) || !parse_int(time, number) || !parse_int(nodes, number)) return std::nullopt;
+  constexpr long long mate = 100000;
+  if(value >= mate) return Score{ static_cast<int>(Score::mate_score - std::min(value - mate, mate - 1)), true };
+  if(value <= -mate) return Score{ static_cast<int>(-Score::mate_score + std::min(-value - mate, mate - 1)), true };
+  return Score{ static_cast<int>(value), false };
+}
+
+std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text) {
+  Board board;
+  if(!replay(board, start_fen, moves)) return text;
+  return move_to_uci(board, text);
+}
+
+void Engine::ping(const int timeout_ms) {
+  if(!xboard_.ping) return;
+  const std::string pong = "pong " + std::to_string(++xboard_.pings);
+  send("ping " + std::to_string(xboard_.pings));
+  const long long deadline = now_ms() + timeout_ms;
+  while(true) {
+    auto line = read_line(deadline);
+    if(!line) throw EngineError(EngineError::Kind::timed_out, config_.name + ": no " + pong + " within " + std::to_string(timeout_ms) + " ms");
+    if(*line == pong) return;
+  }
+}
+
+void Engine::start_xboard(const int timeout_ms) {
+  options_.clear();
+  xboard_ = { };
+  send("xboard");
+  send("protover 2");
+  // protocol version 2 engines answer at once; one that says done=0 may take the whole
+  // timeout, one that says nothing within 2 s speaks version 1
+  long long deadline = now_ms() + std::min(timeout_ms, 2000);
+  bool asked_for_time = false;
+  while(true) {
+    auto line = read_line(deadline);
+    if(!line) {
+      if(asked_for_time)
+        throw EngineError(EngineError::Kind::timed_out, config_.name + ": no feature done=1 within " + std::to_string(timeout_ms) + " ms");
+      break;
+    }
+    bool done = false;
+    for(const auto& [name, value] : parse_feature_line(*line)) {
+      const bool on = value == "1";
+      if(name == "done") {
+        if(on) done = true;
+        else {
+          asked_for_time = true;
+          deadline = now_ms() + timeout_ms;
+        }
+      } else if(name == "setboard") xboard_.setboard = on;
+      else if(name == "usermove") xboard_.usermove = on;
+      else if(name == "san") xboard_.san = on;
+      else if(name == "ping") xboard_.ping = on;
+      else if(name == "reuse") xboard_.reuse = value != "0";
+      else if(name == "myname") id_name_ = value;
+      else if(name == "option") {
+        if(auto option = parse_xboard_option(value)) options_.push_back(std::move(*option));
+      }
+      send("accepted " + name);
+    }
+    if(done) break;
+  }
+  for(const auto& [name, value] : config_.options) {
+    const auto advertised = std::find_if(options_.begin(), options_.end(), [&](const EngineOption& o) { return o.name == name; });
+    std::string sent = value;
+    if(advertised != options_.end() && advertised->type == "check") {
+      std::string lower = value;
+      for(char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      if(lower == "true") sent = "1";
+      else if(lower == "false") sent = "0";
+    }
+    if(advertised != options_.end() && advertised->type == "button") send("option " + name);
+    else send("option " + name + "=" + sent);
+  }
+  ping(timeout_ms);
+}
+
+void Engine::new_game_xboard(const int timeout_ms) {
+  // reuse=0: the engine wants a new process for every game
+  if(!xboard_.reuse && xboard_.games > 0) {
+    stop();
+    start(timeout_ms);
+  }
+  send("new");
+  if(!config_.variant.empty()) send("variant " + config_.variant);
+  send("force");
+  send("post");
+  send("easy");
+  ping(timeout_ms);
+  ++xboard_.games;
+  xboard_.fresh = true;
+  xboard_.start_fen.clear();
+  xboard_.moves.clear();
+}
+
+BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::string>& moves, const int white_ms,
+                           const int black_ms, const int white_increment_ms, const int black_increment_ms,
+                           const int timeout_ms) {
+  Board board;
+  if(!board.parse_fen(start_fen))
+    throw EngineError(EngineError::Kind::protocol, config_.name + ": bad start position " + start_fen);
+  const bool continues = !xboard_.fresh && xboard_.start_fen == start_fen && xboard_.moves.size() <= moves.size() &&
+                         std::equal(xboard_.moves.begin(), xboard_.moves.end(), moves.begin());
+  if(!xboard_.fresh && !continues) new_game_xboard(10000);
+
+  const bool white_to_move = (board.state.side == white) == (moves.size() % 2 == 0);
+  if(xboard_.fresh) {
+    send(white_to_move ? level_command(white_ms, white_increment_ms) : level_command(black_ms, black_increment_ms));
+    if(start_fen != Fen::start_position) {
+      if(!xboard_.setboard)
+        throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot start from a position (no setboard feature)");
+      send("setboard " + start_fen);
+    }
+    xboard_.fresh = false;
+    xboard_.start_fen = start_fen;
+  }
+
+  // the moves the engine has not seen, in force mode (after its own move it would think on
+  // the opponent's)
+  send("force");
+  for(size_t i = 0; i < moves.size(); ++i) {
+    const int move = board.parse_move(moves[i]);
+    if(!move) throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot replay " + moves[i]);
+    if(i >= xboard_.moves.size()) send((xboard_.usermove ? "usermove " : "") + (xboard_.san ? to_san(board, move) : moves[i]));
+    board.make_move(move, TypeMove::all_moves);
+  }
+  xboard_.moves = moves;
+
+  const int own_ms = white_to_move ? white_ms : black_ms, other_ms = white_to_move ? black_ms : white_ms;
+  send("time " + std::to_string(std::max(own_ms, 0) / 10));
+  send("otim " + std::to_string(std::max(other_ms, 0) / 10));
+  send("go");
+
+  BestMove result;
+  const long long deadline = now_ms() + timeout_ms;
+  while(true) {
+    auto line = read_line(deadline);
+    if(!line) {
+      // the engine is still thinking: it lost on time, and its process is of no further use
+      kill_process();
+      throw EngineError(EngineError::Kind::timed_out, config_.name + ": no move in time");
+    }
+    std::istringstream in(*line);
+    std::string word;
+    in >> word;
+    if(word == "move") {
+      std::string text;
+      if(!(in >> text)) throw EngineError(EngineError::Kind::protocol, config_.name + ": malformed '" + *line + "'");
+      result.move = move_to_uci(board, text);
+      xboard_.moves.push_back(result.move);
+      return result;
+    }
+    if(word == "resign") {
+      result.resigned = true;
+      return result;
+    }
+    if(word == "1-0" || word == "0-1" || word == "1/2-1/2") {
+      result.claim = *line;
+      return result;
+    }
+    // the engine refuses a move the referee accepted: it plays another game than Akhara
+    if(line->rfind("Illegal move", 0) == 0) throw EngineError(EngineError::Kind::protocol, config_.name + ": " + *line);
+    if(auto score = parse_thinking_score(*line)) result.score = score;
+  }
+}
+
+}  // namespace akhara

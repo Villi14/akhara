@@ -530,7 +530,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'انجن ایک پروگرام ہے جو UCI بولتا ہے۔ Akhara اسے الگ پروسیس میں چلاتا ہے، اس کے اختیارات پڑھتا ہے، آپ کے بدلے ہوئے بھیجتا ہے اور ناکام ہونے پر اسے بدل دیتا ہے۔';
+      'انجن ایک پروگرام ہے جو UCI یا xboard بولتا ہے۔ Akhara اسے الگ پروسیس میں چلاتا ہے، اس کے اختیارات پڑھتا ہے، آپ کے بدلے ہوئے بھیجتا ہے اور ناکام ہونے پر اسے بدل دیتا ہے۔';
 
   @override
   String get guideEnginesStepsTitle => 'انجن شامل کرنا';
@@ -621,4 +621,323 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'اسپیس بورڈ کو موجودہ چال پر روکتا ہے، یا دوبارہ کھیل کے ساتھ چلتا ہے۔';
+
+  @override
+  String get engineProtocol => 'پروٹوکول';
+
+  @override
+  String get engineVariant => 'ویریئنٹ';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: ہر کھیل سے پہلے “variant NAME” کے طور پر بھیجا جاتا ہے';
+
+  @override
+  String get onboardingTabProtocols => 'پروٹوکولز';
+
+  @override
+  String get guideProtocolsTitle => 'Akhara اور انجن کے درمیان کمانڈز۔';
+
+  @override
+  String get guideProtocolsBody =>
+      'ہر انجن اپنی پروٹوکول سیٹنگ کے مطابق UCI یا xboard (CECP) بولتا ہے؛ چالیں دونوں طرف کوآرڈینیٹس میں لکھی جاتی ہیں (e2e4، e7e8q، e1g1)۔ دونوں پروٹوکولز کی تمام کمانڈز: بھرا ہوا نقطہ یعنی Akhara اسے استعمال کرتا ہے، خالی یعنی نہیں۔';
+
+  @override
+  String get protoUciToEngine => 'UCI: انجن کو';
+
+  @override
+  String get protoUciFromEngine => 'UCI: انجن سے';
+
+  @override
+  String get protoXboardToEngine => 'xboard: انجن کو';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: انجن سے';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (خصوصیات)';
+
+  @override
+  String get protoUci1 =>
+      'UCI پر جائیں؛ انجن id، option اور uciok سے جواب دیتا ہے';
+
+  @override
+  String get protoUci2 => 'انجن سے اضافی معلومات';
+
+  @override
+  String get protoUci3 => 'انجن کے تیار ہونے کا انتظار (readyok)';
+
+  @override
+  String get protoUci4 => 'آپشن سیٹ کریں؛ Akhara آپ کے بدلے ہوئے بھیجتا ہے';
+
+  @override
+  String get protoUci5 => 'محفوظ انجن کی رجسٹریشن';
+
+  @override
+  String get protoUci6 => 'اگلی پوزیشن نئے کھیل کی ہے';
+
+  @override
+  String get protoUci7 => 'پوزیشن؛ Akhara fen اور شروع سے تمام چالیں بھیجتا ہے';
+
+  @override
+  String get protoUci8 => 'دونوں گھڑیوں اور اضافوں کے ساتھ تلاش، ملی سیکنڈ میں';
+
+  @override
+  String get protoUci9 => 'اگلے ٹائم کنٹرول تک چالیں';
+
+  @override
+  String get protoUci10 => 'گہرائی، نوڈز کی تعداد یا مات تک تلاش';
+
+  @override
+  String get protoUci11 => 'بالکل اتنی دیر تلاش';
+
+  @override
+  String get protoUci12 => 'stop تک تلاش';
+
+  @override
+  String get protoUci13 => 'صرف ان چالوں میں تلاش';
+
+  @override
+  String get protoUci14 => 'حریف کے وقت میں سوچنا';
+
+  @override
+  String get protoUci15 => 'تلاش ابھی روکیں';
+
+  @override
+  String get protoUci16 => 'حریف نے متوقع چال چلی';
+
+  @override
+  String get protoUci17 =>
+      'باہر نکلیں؛ Akhara آدھے سیکنڈ بعد پروسیس روک دیتا ہے';
+
+  @override
+  String get protoUci18 => 'انجن کا نام اور مصنف';
+
+  @override
+  String get protoUci19 => 'ہینڈ شیک کا اختتام';
+
+  @override
+  String get protoUci20 => 'isready کا جواب';
+
+  @override
+  String get protoUci21 => 'آپشن: check، spin، combo، string یا button';
+
+  @override
+  String get protoUci22 => 'چال؛ ریفری اسے جانچتا ہے';
+
+  @override
+  String get protoUci23 => 'متوقع جواب؛ نظرانداز';
+
+  @override
+  String get protoUci24 => 'قدر؛ فیصلے کے لیے چال سے پہلے کی آخری گنی جاتی ہے';
+
+  @override
+  String get protoUci25 => 'قدر کو حد کے طور پر نشان زد کرتا ہے؛ نشان نظرانداز';
+
+  @override
+  String get protoUci26 => 'تلاش کی گہرائی';
+
+  @override
+  String get protoUci27 => 'وقت، نوڈز اور رفتار';
+
+  @override
+  String get protoUci28 => 'بنیادی ویریئیشن (یا کئی)';
+
+  @override
+  String get protoUci29 => 'اس وقت تلاش ہونے والی چال';
+
+  @override
+  String get protoUci30 => 'ہیش کا استعمال، ٹیبل بیس ہٹس، CPU لوڈ';
+
+  @override
+  String get protoUci31 => 'آزاد متن';
+
+  @override
+  String get protoUci32 => 'تردیدیں اور زیرِ تلاش لائنیں';
+
+  @override
+  String get protoUci33 => 'تحفظ اور رجسٹریشن کی حالت';
+
+  @override
+  String get protoXb1 => 'xboard موڈ پر جائیں';
+
+  @override
+  String get protoXb2 =>
+      'پروٹوکول ورژن؛ Akhara 2 بھیجتا ہے اور features کا 2 سیکنڈ انتظار کرتا ہے';
+
+  @override
+  String get protoXb3 => 'feature کا جواب؛ Akhara سب قبول کرتا ہے';
+
+  @override
+  String get protoXb4 => 'ابتدائی پوزیشن سے نیا کھیل';
+
+  @override
+  String get protoXb5 => 'یہ ویریئنٹ کھیلیں';
+
+  @override
+  String get protoXb6 =>
+      'دی گئی چالیں چلیں، سوچیں نہیں؛ Akhara انجن کو یہیں رکھتا ہے';
+
+  @override
+  String get protoXb7 => 'باری والے فریق کے لیے سوچیں اور چلیں';
+
+  @override
+  String get protoXb8 => 'دوسرا فریق کھیلیں اور انتظار کریں';
+
+  @override
+  String get protoXb9 => 'پروٹوکول 1: باری اور انجن کا فریق طے کریں';
+
+  @override
+  String get protoXb10 => 'ٹائم کنٹرول؛ Akhara level 0 MIN:SS INC بھیجتا ہے';
+
+  @override
+  String get protoXb11 => 'فی چال مقررہ سیکنڈ / مقررہ گہرائی';
+
+  @override
+  String get protoXb12 => 'وقت کو نوڈز میں گنیں';
+
+  @override
+  String get protoXb13 => 'اپنی اور حریف کی گھڑی سیکنڈ کے سوویں حصوں میں';
+
+  @override
+  String get protoXb14 => 'حریف کی چال؛ san=1 کے بعد SAN میں';
+
+  @override
+  String get protoXb15 => 'ابھی چلیں';
+
+  @override
+  String get protoXb16 => 'pong N کا انتظار';
+
+  @override
+  String get protoXb17 => 'حریف ڈرا کی پیشکش کرتا ہے';
+
+  @override
+  String get protoXb18 => 'کھیل ختم ہو گیا';
+
+  @override
+  String get protoXb19 =>
+      'پوزیشن سیٹ کریں؛ آغاز روایتی نہ ہو تو Akhara بھیجتا ہے';
+
+  @override
+  String get protoXb20 => 'پروٹوکول 1: مہرہ بہ مہرہ پوزیشن بنائیں';
+
+  @override
+  String get protoXb21 => 'اشارہ / کتاب کی چالیں';
+
+  @override
+  String get protoXb22 => 'ایک / دو چالیں واپس لیں';
+
+  @override
+  String get protoXb23 => 'حریف کے وقت سوچنا آن / آف؛ Akhara easy بھیجتا ہے';
+
+  @override
+  String get protoXb24 => 'سوچ کا آؤٹ پٹ آن / آف؛ Akhara post بھیجتا ہے';
+
+  @override
+  String get protoXb25 => 'تجزیہ موڈ اور اس سے نکلنا';
+
+  @override
+  String get protoXb26 => 'حریف اور شطرنج سرور کے بارے میں';
+
+  @override
+  String get protoXb27 => 'روکیں اور جاری رکھیں';
+
+  @override
+  String get protoXb28 => 'میموری، تھریڈز، اینڈ گیم ٹیبلز';
+
+  @override
+  String get protoXb29 =>
+      'آپشن سیٹ کریں؛ Akhara بدلے ہوئے بھیجتا ہے، چیک باکس 1 یا 0';
+
+  @override
+  String get protoXb30 => 'تجزیے اور بورڈ ہائی لائٹ کی اضافی چیزیں';
+
+  @override
+  String get protoXb31 => 'باہر نکلیں';
+
+  @override
+  String get protoXb32 => 'انجن کی خصوصیات؛ نیچے دیکھیں';
+
+  @override
+  String get protoXb33 => 'چال: کوآرڈینیٹس، O-O یا SAN؛ Akhara اسے بدلتا ہے';
+
+  @override
+  String get protoXb34 =>
+      'سوچ کا آؤٹ پٹ: سینٹی پیادوں میں قدر، 100000+N یعنی N میں مات';
+
+  @override
+  String get protoXb35 => 'ping کا جواب';
+
+  @override
+  String get protoXb36 => 'انجن ہار مان لیتا ہے اور ہارتا ہے';
+
+  @override
+  String get protoXb37 =>
+      'نتیجے کا دعویٰ؛ چال کے بجائے ہو تو غلط دعوے کے طور پر ہار';
+
+  @override
+  String get protoXb38 => 'ڈرا کی پیشکش؛ نظرانداز';
+
+  @override
+  String get protoXb39 => 'انجن ریفری کی منظور شدہ چال رد کرتا ہے؛ ہار';
+
+  @override
+  String get protoXb40 => 'ایسی کمانڈ جو انجن نہیں جانتا؛ نظرانداز';
+
+  @override
+  String get protoXb41 => 'hint کا جواب';
+
+  @override
+  String get protoXb42 => 'صارف کے لیے پیغامات اور سوالات';
+
+  @override
+  String get protoXb43 => 'شطرنج سرور پر پیغامات';
+
+  @override
+  String get protoXb44 => 'GUI کے لیے بورڈ ہائی لائٹس اور ویریئنٹ سیٹ اپ';
+
+  @override
+  String get protoXb45 => '1: انجن ping کا جواب دیتا ہے';
+
+  @override
+  String get protoXb46 => '1: edit کی جگہ setboard';
+
+  @override
+  String get protoXb47 => '1: چالیں usermove MOVE کے طور پر آتی ہیں';
+
+  @override
+  String get protoXb48 => '1: چالیں دونوں طرف SAN میں';
+
+  @override
+  String get protoXb49 => 'انجن کا نام';
+
+  @override
+  String get protoXb50 => 'ایک آپشن، مثلاً Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: ہر کھیل کے لیے نیا پروسیس';
+
+  @override
+  String get protoXb52 => '0: مزید انتظار، 1: features مکمل';
+
+  @override
+  String get protoXb53 => '0: time اور otim نہیں؛ Akhara پھر بھی بھیجتا ہے';
+
+  @override
+  String get protoXb54 => 'انجن ان میں سے کون سی کمانڈز جانتا ہے';
+
+  @override
+  String get protoXb55 => 'کیا وہ white/black، ics اور name چاہتا ہے';
+
+  @override
+  String get protoXb56 => 'انجن کے متوقع سگنلز';
+
+  @override
+  String get protoXb57 => 'انجن کے کھیلے جانے والے ویریئنٹس';
+
+  @override
+  String get protoXb58 => 'انجن ان میں سے کون سی سیٹنگز لیتا ہے';
+
+  @override
+  String get protoXb59 => 'کیا انجن ان اضافی چیزوں کو جانتا ہے';
 }

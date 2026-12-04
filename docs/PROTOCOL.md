@@ -47,7 +47,8 @@ paused tournament. Events in order:
 
 Termination codes: `checkmate`, `stalemate`, `repetition`, `fifty_moves`,
 `insufficient_material`, `adjudicated_draw`, `adjudicated_resign`, `max_moves`,
-`illegal_move`, `time_forfeit`, `engine_failure`.
+`illegal_move`, `time_forfeit`, `engine_failure`, `resignation` and `false_claim` (xboard
+engines: "resign", or a result claimed instead of a move while the game goes on).
 
 With `--concurrency` > 1 the events of different games interleave; `game` tells them
 apart. Numbers with a fraction are written with two decimals.

@@ -4,7 +4,18 @@ class OnboardingSectionData {
   final String title;
   final List<String> bullets;
 
-  const OnboardingSectionData({required this.title, required this.bullets});
+  /// per bullet, a command shown in bold before its text (a reference list)
+  final List<String>? leads;
+
+  /// per bullet, whether Akhara uses it: a filled dot, else a hollow one
+  final List<bool>? used;
+
+  const OnboardingSectionData({
+    required this.title,
+    required this.bullets,
+    this.leads,
+    this.used,
+  });
 }
 
 class OnboardingPageData {

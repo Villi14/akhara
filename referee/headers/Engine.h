@@ -16,6 +16,10 @@ struct TimeControl {
   bool operator==(const TimeControl&) const = default;
 };
 
+// The protocol an engine speaks: UCI, or xboard/CECP (protocol version 2, version 1
+// when the engine sends no features).
+enum class Protocol { uci, xboard };
+
 // One engine as the user configured it: `command` is the executable followed by its
 // arguments (split on whitespace, double quotes group), run without a shell in
 // `directory` (empty = Akhara's own); a relative executable path is resolved there.
@@ -23,9 +27,14 @@ struct EngineConfig {
   std::string name;
   std::string command;
   std::string directory;
-  // UCI options in the order given, sent as "setoption name N value V" after uciok
+  Protocol protocol{ Protocol::uci };
+  // options in the order given: UCI "setoption name N value V" after uciok, xboard
+  // "option N=V" after the features (a check option's true/false sent as 1/0)
   std::vector<std::pair<std::string, std::string>> options;
-  // echo the UCI traffic to stderr
+  // xboard: "variant V" after every "new" (empty = none, orthodox chess); UCI engines take
+  // option.UCI_Variant instead
+  std::string variant;
+  // echo the engine traffic to stderr
   bool debug{ };
   // own time control; empty = the tournament's
   std::optional<TimeControl> tc;
@@ -64,8 +73,15 @@ struct EngineOption {
 std::optional<EngineOption> parse_option_line(const std::string& line);
 
 struct BestMove {
+  // in the referee's coordinate form (e2e4, e7e8q); an xboard engine's castling (O-O) or
+  // SAN is translated when it names a legal move, otherwise kept as the engine wrote it
   std::string move;
   std::optional<Score> score;
+  // an xboard engine sent "resign" instead of a move (`move` is empty)
+  bool resigned{ };
+  // an xboard engine claimed a result ("1/2-1/2 {Draw}") instead of moving; Akhara asks for
+  // a move only while its referee sees the game going on, so the claim is false
+  std::string claim;
 };
 
 class EngineError : public std::runtime_error {
@@ -78,7 +94,7 @@ class EngineError : public std::runtime_error {
   Kind kind_;
 };
 
-// A UCI engine running as a child process (POSIX: fork/exec and pipes; Windows:
+// An engine running as a child process (POSIX: fork/exec and pipes; Windows:
 // CreateProcess, an anonymous pipe in and an overlapped named pipe out). Every failure throws
 // EngineError; the process is killed on destruction. One Engine is used by one thread at a
 // time; different Engines may run on different threads.
@@ -89,11 +105,17 @@ class Engine {
   Engine(const Engine&) = delete;
   Engine& operator=(const Engine&) = delete;
 
-  // spawns the process and runs uci / setoption / isready
+  // spawns the process and runs uci / setoption / isready (xboard: xboard / protover 2,
+  // the features, option, ping)
   void start(int timeout_ms = 10000);
+  // ucinewgame / isready (xboard: new, variant, force, post, easy, ping)
   void new_game(int timeout_ms = 10000);
   // "position fen <start_fen> moves <moves>" + "go wtime .. btime .. winc .. binc .."; waits
-  // at most timeout_ms for "bestmove" (EngineError timed_out after that, the process killed)
+  // at most timeout_ms for "bestmove" (EngineError timed_out after that, the process killed).
+  // xboard: the engine stays in force mode; the first call of a game sends level and
+  // setboard (none for the orthodox start position), every call the moves it has not seen
+  // (usermove when the engine asked for it, SAN when it asked for san=1), time, otim and go,
+  // and waits for "move"
   BestMove go(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms,
               int black_ms, int white_increment_ms, int black_increment_ms, int timeout_ms);
   // "quit", then kills the process if it has not exited within grace_ms
@@ -114,10 +136,26 @@ class Engine {
   std::optional<std::string> read_line(long long deadline_ms);
   std::string wait_for(const std::string& token, int timeout_ms);
   void kill_process();
+  void start_xboard(int timeout_ms);
+  void new_game_xboard(int timeout_ms);
+  BestMove go_xboard(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms, int black_ms,
+                     int white_increment_ms, int black_increment_ms, int timeout_ms);
+  // "ping N", waits for "pong N" (nothing when the engine has no ping feature)
+  void ping(int timeout_ms);
 
   EngineConfig config_;
   std::string id_name_, id_author_;
   std::vector<EngineOption> options_;
+  // xboard features the engine asked for and the game as the engine knows it
+  struct Xboard {
+    bool setboard{ }, usermove{ }, san{ }, ping{ }, reuse{ true };
+    int pings{ };
+    int games{ };
+    // a game set up by new_game waits for level and setboard at its first go
+    bool fresh{ };
+    std::string start_fen;
+    std::vector<std::string> moves;
+  } xboard_;
   std::string buffer_;
 #ifdef _WIN32
   // process and pipe handles plus the pending overlapped read (Engine.cpp)
@@ -131,5 +169,23 @@ class Engine {
 
 // Parses "info ... score cp N" / "score mate N" (bounds ignored); nothing without a score.
 std::optional<Score> parse_info_score(const std::string& line);
+
+// xboard: the NAME=VALUE pairs of a "feature ..." line (VALUE unquoted); empty for any
+// other line.
+std::vector<std::pair<std::string, std::string>> parse_feature_line(const std::string& line);
+
+// xboard: the value of an option feature ("Hash -spin 64 1 1024", "Style -combo Solid ///
+// *Normal", ...) as an EngineOption: -spin/-slider spin, -check check (default true/false),
+// -string/-file/-path string, -combo combo, -button/-save/-reset button.
+std::optional<EngineOption> parse_xboard_option(const std::string& value);
+
+// xboard thinking output "PLY SCORE TIME NODES PV": the score in centipawns; 100000 + N is
+// mate in N moves (and -100000 - N being mated), folded as UCI mate scores are.
+std::optional<Score> parse_thinking_score(const std::string& line);
+
+// An xboard engine's move as the referee writes it, in the position after `moves` from
+// `start_fen`: coordinates as sent (promotion letter lowercased, "=" dropped), O-O / O-O-O
+// and SAN translated when they name a legal move; otherwise the text unchanged.
+std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text);
 
 }  // namespace akhara

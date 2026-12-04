@@ -572,6 +572,15 @@ void Engine::stop(const int grace_ms) {
 void Engine::start(const int timeout_ms) {
   if(running()) return;
   spawn();
+  if(config_.protocol == Protocol::xboard) {
+    try {
+      start_xboard(timeout_ms);
+    } catch(const EngineError& e) {
+      kill_process();
+      throw EngineError(EngineError::Kind::start_failed, e.what());
+    }
+    return;
+  }
   try {
     options_.clear();
     send("uci");
@@ -604,6 +613,7 @@ std::string Engine::wait_for(const std::string& token, const int timeout_ms) {
 }
 
 void Engine::new_game(const int timeout_ms) {
+  if(config_.protocol == Protocol::xboard) return new_game_xboard(timeout_ms);
   send("ucinewgame");
   send("isready");
   wait_for("readyok", timeout_ms);
@@ -612,6 +622,8 @@ void Engine::new_game(const int timeout_ms) {
 BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>& moves, const int white_ms,
                     const int black_ms, const int white_increment_ms, const int black_increment_ms,
                     const int timeout_ms) {
+  if(config_.protocol == Protocol::xboard)
+    return go_xboard(start_fen, moves, white_ms, black_ms, white_increment_ms, black_increment_ms, timeout_ms);
   std::string position = "position fen " + start_fen;
   if(!moves.empty()) {
     position += " moves";

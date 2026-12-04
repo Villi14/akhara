@@ -529,7 +529,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'Motor, UCI konuşan bir programdır. Akhara onu ayrı bir süreç olarak başlatır, sunduğu seçenekleri okur, değiştirdiklerinizi gönderir ve çökerse yenisiyle değiştirir.';
+      'Motor, UCI ya da xboard konuşan bir programdır. Akhara onu ayrı bir süreç olarak başlatır, sunduğu seçenekleri okur, değiştirdiklerinizi gönderir ve çökerse yenisiyle değiştirir.';
 
   @override
   String get guideEnginesStepsTitle => 'Motor ekleme';
@@ -620,4 +620,327 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'Boşluk tahtayı geçerli hamlede durdurur ya da oyunu yeniden takip eder.';
+
+  @override
+  String get engineProtocol => 'Protokol';
+
+  @override
+  String get engineVariant => 'Varyant';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: her oyundan önce “variant NAME” olarak gönderilir';
+
+  @override
+  String get onboardingTabProtocols => 'Protokoller';
+
+  @override
+  String get guideProtocolsTitle => 'Akhara ile bir motor arasındaki komutlar.';
+
+  @override
+  String get guideProtocolsBody =>
+      'Her motor, Protokol ayarına göre UCI ya da xboard (CECP) konuşur; hamleler iki yönde de koordinatla yazılır (e2e4, e7e8q, e1g1). İki protokolün tüm komutları: dolu nokta Akhara\'nın kullandığını, boş nokta kullanmadığını gösterir.';
+
+  @override
+  String get protoUciToEngine => 'UCI: motora';
+
+  @override
+  String get protoUciFromEngine => 'UCI: motordan';
+
+  @override
+  String get protoXboardToEngine => 'xboard: motora';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: motordan';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (özellikler)';
+
+  @override
+  String get protoUci1 => 'UCI\'ye geç; motor id, option ve uciok ile yanıtlar';
+
+  @override
+  String get protoUci2 => 'motordan ek bilgi';
+
+  @override
+  String get protoUci3 => 'motor hazır olana dek bekle (readyok)';
+
+  @override
+  String get protoUci4 =>
+      'bir seçeneği ayarla; Akhara değiştirdiklerinizi gönderir';
+
+  @override
+  String get protoUci5 => 'kopya korumalı motoru kaydet';
+
+  @override
+  String get protoUci6 => 'sıradaki konum yeni bir oyundan';
+
+  @override
+  String get protoUci7 => 'konum; Akhara fen ve baştan tüm hamleleri gönderir';
+
+  @override
+  String get protoUci8 => 'iki saat ve artışlarla milisaniye olarak ara';
+
+  @override
+  String get protoUci9 => 'sonraki zaman kontrolüne kadar hamle';
+
+  @override
+  String get protoUci10 => 'bir derinliğe, düğüm sayısına ya da mata kadar ara';
+
+  @override
+  String get protoUci11 => 'tam olarak bu süre ara';
+
+  @override
+  String get protoUci12 => 'stop gelene dek ara';
+
+  @override
+  String get protoUci13 => 'yalnızca bu hamleleri ara';
+
+  @override
+  String get protoUci14 => 'rakibin süresinde düşün';
+
+  @override
+  String get protoUci15 => 'aramayı şimdi durdur';
+
+  @override
+  String get protoUci16 => 'rakip beklenen hamleyi oynadı';
+
+  @override
+  String get protoUci17 => 'çık; Akhara süreci yarım saniye sonra durdurur';
+
+  @override
+  String get protoUci18 => 'motorun adı ve yazarı';
+
+  @override
+  String get protoUci19 => 'el sıkışmanın sonu';
+
+  @override
+  String get protoUci20 => 'isready yanıtı';
+
+  @override
+  String get protoUci21 =>
+      'bir seçenek: check, spin, combo, string ya da button';
+
+  @override
+  String get protoUci22 => 'hamle; hakem denetler';
+
+  @override
+  String get protoUci23 => 'beklenen yanıt; yok sayılır';
+
+  @override
+  String get protoUci24 =>
+      'değerlendirme; hakem kararı için hamleden önceki son sayılır';
+
+  @override
+  String get protoUci25 =>
+      'değerlendirmeyi sınır olarak işaretler; işaret yok sayılır';
+
+  @override
+  String get protoUci26 => 'arama derinliği';
+
+  @override
+  String get protoUci27 => 'süre, düğüm ve hız';
+
+  @override
+  String get protoUci28 => 'ana varyant(lar)';
+
+  @override
+  String get protoUci29 => 'şu an aranan hamle';
+
+  @override
+  String get protoUci30 => 'hash kullanımı, tablo isabetleri, CPU yükü';
+
+  @override
+  String get protoUci31 => 'serbest metin';
+
+  @override
+  String get protoUci32 => 'çürütmeler ve aranan hatlar';
+
+  @override
+  String get protoUci33 => 'koruma ve kayıt durumu';
+
+  @override
+  String get protoXb1 => 'xboard kipine geç';
+
+  @override
+  String get protoXb2 =>
+      'protokol sürümü; Akhara 2 gönderir ve features için 2 sn bekler';
+
+  @override
+  String get protoXb3 => 'bir feature\'a yanıt; Akhara hepsini kabul eder';
+
+  @override
+  String get protoXb4 => 'başlangıç konumundan yeni oyun';
+
+  @override
+  String get protoXb5 => 'bu varyantı oyna';
+
+  @override
+  String get protoXb6 =>
+      'verilen hamleleri yap, düşünme; Akhara motoru burada tutar';
+
+  @override
+  String get protoXb7 => 'sıra kimdeyse onun için düşün ve oyna';
+
+  @override
+  String get protoXb8 => 'diğer tarafı oyna ve bekle';
+
+  @override
+  String get protoXb9 => 'protokol 1: sırayı ve motorun tarafını ayarla';
+
+  @override
+  String get protoXb10 => 'zaman kontrolü; Akhara level 0 MIN:SS INC gönderir';
+
+  @override
+  String get protoXb11 => 'hamle başına sabit saniye / sabit derinlik';
+
+  @override
+  String get protoXb12 => 'zamanı düğümle say';
+
+  @override
+  String get protoXb13 => 'kendi ve rakibin saati salise olarak';
+
+  @override
+  String get protoXb14 => 'rakibin hamlesi; san=1 ise SAN';
+
+  @override
+  String get protoXb15 => 'hemen oyna';
+
+  @override
+  String get protoXb16 => 'pong N\'yi bekle';
+
+  @override
+  String get protoXb17 => 'rakip beraberlik önerir';
+
+  @override
+  String get protoXb18 => 'oyun bitti';
+
+  @override
+  String get protoXb19 =>
+      'konumu ayarla; başlangıç ortodoks değilse Akhara gönderir';
+
+  @override
+  String get protoXb20 => 'protokol 1: konumu taş taş kur';
+
+  @override
+  String get protoXb21 => 'ipucu / kitap hamleleri';
+
+  @override
+  String get protoXb22 => 'bir / iki hamle geri al';
+
+  @override
+  String get protoXb23 =>
+      'rakip süresinde düşünme açık / kapalı; Akhara easy gönderir';
+
+  @override
+  String get protoXb24 => 'düşünme çıktısı açık / kapalı; Akhara post gönderir';
+
+  @override
+  String get protoXb25 => 'analiz kipi ve ondan çıkış';
+
+  @override
+  String get protoXb26 => 'rakip ve satranç sunucusu hakkında';
+
+  @override
+  String get protoXb27 => 'duraklat ve sürdür';
+
+  @override
+  String get protoXb28 => 'bellek, iş parçacıkları, oyunsonu tabloları';
+
+  @override
+  String get protoXb29 =>
+      'bir seçeneği ayarla; Akhara değişenleri gönderir, onay kutusu 1 ya da 0';
+
+  @override
+  String get protoXb30 => 'analiz ve tahta vurgulama ekleri';
+
+  @override
+  String get protoXb31 => 'çık';
+
+  @override
+  String get protoXb32 => 'motorun özellikleri; aşağıya bakın';
+
+  @override
+  String get protoXb33 => 'hamle: koordinat, O-O ya da SAN; Akhara çevirir';
+
+  @override
+  String get protoXb34 =>
+      'düşünme çıktısı: santipiyon değerlendirme, 100000+N N\'de mat';
+
+  @override
+  String get protoXb35 => 'ping yanıtı';
+
+  @override
+  String get protoXb36 => 'motor terk eder ve kaybeder';
+
+  @override
+  String get protoXb37 =>
+      'sonuç iddiası; hamle yerine gelirse yanlış iddia olarak kaybeder';
+
+  @override
+  String get protoXb38 => 'beraberlik önerir; yok sayılır';
+
+  @override
+  String get protoXb39 =>
+      'motor hakemin kabul ettiği hamleyi reddeder; kaybeder';
+
+  @override
+  String get protoXb40 => 'motorun bilmediği bir komut; yok sayılır';
+
+  @override
+  String get protoXb41 => 'hint yanıtı';
+
+  @override
+  String get protoXb42 => 'kullanıcıya mesajlar ve sorular';
+
+  @override
+  String get protoXb43 => 'satranç sunucusunda mesajlar';
+
+  @override
+  String get protoXb44 => 'GUI için tahta vurguları ve varyant kurulumu';
+
+  @override
+  String get protoXb45 => '1: motor ping\'i yanıtlar';
+
+  @override
+  String get protoXb46 => '1: edit yerine setboard';
+
+  @override
+  String get protoXb47 => '1: hamleler usermove MOVE olarak gelir';
+
+  @override
+  String get protoXb48 => '1: hamleler iki yönde SAN';
+
+  @override
+  String get protoXb49 => 'motorun adı';
+
+  @override
+  String get protoXb50 => 'bir seçenek, ör. Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: her oyun için yeni süreç';
+
+  @override
+  String get protoXb52 => '0: daha uzun bekle, 1: features tamam';
+
+  @override
+  String get protoXb53 => '0: time ve otim yok; Akhara yine de gönderir';
+
+  @override
+  String get protoXb54 => 'motorun bu komutlardan hangilerini bildiği';
+
+  @override
+  String get protoXb55 => 'white/black, ics ve name isteyip istemediği';
+
+  @override
+  String get protoXb56 => 'motorun beklediği sinyaller';
+
+  @override
+  String get protoXb57 => 'motorun oynadığı varyantlar';
+
+  @override
+  String get protoXb58 => 'motorun bu ayarlardan hangilerini aldığı';
+
+  @override
+  String get protoXb59 => 'motorun bu ekleri bilip bilmediği';
 }

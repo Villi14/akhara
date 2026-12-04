@@ -190,7 +190,7 @@ void main() {
     expect(find.byType(OnboardingView), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.back), findsNothing);
     expect(find.text('Skip'), findsOneWidget);
-    for (var i = 1; i < 5; i++) {
+    for (var i = 1; i < 6; i++) {
       await tester.tap(find.byKey(ValueKey('onboarding-side-nav-$i')));
       await settle(tester);
       expect(tester.takeException(), isNull);

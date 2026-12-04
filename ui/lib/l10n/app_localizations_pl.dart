@@ -531,7 +531,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'Silnik to program mówiący protokołem UCI. Akhara uruchamia go jako osobny proces, odczytuje jego opcje, wysyła te zmienione przez ciebie i zastępuje go, gdy zawiedzie.';
+      'Silnik to program mówiący protokołem UCI albo xboard. Akhara uruchamia go jako osobny proces, odczytuje jego opcje, wysyła te zmienione przez ciebie i zastępuje go, gdy zawiedzie.';
 
   @override
   String get guideEnginesStepsTitle => 'Dodawanie silnika';
@@ -622,4 +622,328 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'Spacja zatrzymuje planszę na bieżącym ruchu albo znów śledzi partię.';
+
+  @override
+  String get engineProtocol => 'Protokół';
+
+  @override
+  String get engineVariant => 'Wariant';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: wysyłany jako „variant NAME” przed każdą partią';
+
+  @override
+  String get onboardingTabProtocols => 'Protokoły';
+
+  @override
+  String get guideProtocolsTitle => 'Polecenia między Akharą a silnikiem.';
+
+  @override
+  String get guideProtocolsBody =>
+      'Każdy silnik mówi UCI albo xboard (CECP), zgodnie z polem Protokół; ruchy w obie strony zapisuje się współrzędnymi (e2e4, e7e8q, e1g1). Wszystkie polecenia obu protokołów: pełna kropka oznacza, że Akhara ich używa, pusta — że nie.';
+
+  @override
+  String get protoUciToEngine => 'UCI: do silnika';
+
+  @override
+  String get protoUciFromEngine => 'UCI: od silnika';
+
+  @override
+  String get protoXboardToEngine => 'xboard: do silnika';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: od silnika';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (możliwości)';
+
+  @override
+  String get protoUci1 => 'przejść na UCI; silnik odpowiada id, option i uciok';
+
+  @override
+  String get protoUci2 => 'dodatkowe informacje od silnika';
+
+  @override
+  String get protoUci3 => 'poczekać, aż silnik będzie gotowy (readyok)';
+
+  @override
+  String get protoUci4 => 'ustawić opcję; Akhara wysyła zmienione przez Ciebie';
+
+  @override
+  String get protoUci5 => 'rejestracja zabezpieczonego silnika';
+
+  @override
+  String get protoUci6 => 'następna pozycja pochodzi z nowej partii';
+
+  @override
+  String get protoUci7 =>
+      'pozycja; Akhara wysyła fen i wszystkie ruchy od początku';
+
+  @override
+  String get protoUci8 => 'szukaj z oboma zegarami i dodatkami w milisekundach';
+
+  @override
+  String get protoUci9 => 'ruchów do następnej kontroli';
+
+  @override
+  String get protoUci10 => 'szukaj do głębokości, liczby węzłów lub mata';
+
+  @override
+  String get protoUci11 => 'szukaj dokładnie tak długo';
+
+  @override
+  String get protoUci12 => 'szukaj do stop';
+
+  @override
+  String get protoUci13 => 'szukaj tylko wśród tych ruchów';
+
+  @override
+  String get protoUci14 => 'myśleć w czasie przeciwnika';
+
+  @override
+  String get protoUci15 => 'zatrzymać szukanie teraz';
+
+  @override
+  String get protoUci16 => 'przeciwnik zagrał oczekiwany ruch';
+
+  @override
+  String get protoUci17 =>
+      'zakończyć; Akhara zatrzymuje proces pół sekundy później';
+
+  @override
+  String get protoUci18 => 'nazwa i autor silnika';
+
+  @override
+  String get protoUci19 => 'koniec powitania';
+
+  @override
+  String get protoUci20 => 'odpowiedź na isready';
+
+  @override
+  String get protoUci21 => 'opcja: check, spin, combo, string lub button';
+
+  @override
+  String get protoUci22 => 'ruch; sędzia go sprawdza';
+
+  @override
+  String get protoUci23 => 'oczekiwana odpowiedź; pomijana';
+
+  @override
+  String get protoUci24 =>
+      'ocena; do rozstrzygnięcia liczy się ostatnia przed ruchem';
+
+  @override
+  String get protoUci25 => 'oznacza ocenę jako granicę; znacznik pomijany';
+
+  @override
+  String get protoUci26 => 'głębokość szukania';
+
+  @override
+  String get protoUci27 => 'czas, węzły i szybkość';
+
+  @override
+  String get protoUci28 => 'główny wariant (warianty)';
+
+  @override
+  String get protoUci29 => 'ruch analizowany teraz';
+
+  @override
+  String get protoUci30 =>
+      'zapełnienie hasza, trafienia w tablice, obciążenie CPU';
+
+  @override
+  String get protoUci31 => 'dowolny tekst';
+
+  @override
+  String get protoUci32 => 'odparcia i analizowane linie';
+
+  @override
+  String get protoUci33 => 'stan zabezpieczenia i rejestracji';
+
+  @override
+  String get protoXb1 => 'przejść w tryb xboard';
+
+  @override
+  String get protoXb2 =>
+      'wersja protokołu; Akhara wysyła 2 i czeka 2 s na features';
+
+  @override
+  String get protoXb3 => 'odpowiedź na feature; Akhara przyjmuje każdą';
+
+  @override
+  String get protoXb4 => 'nowa partia z pozycji początkowej';
+
+  @override
+  String get protoXb5 => 'grać ten wariant';
+
+  @override
+  String get protoXb6 =>
+      'wykonywać otrzymane ruchy, nie myśleć; Akhara trzyma tu silnik';
+
+  @override
+  String get protoXb7 => 'myśleć i grać za stronę na posunięciu';
+
+  @override
+  String get protoXb8 => 'grać drugą stroną i czekać';
+
+  @override
+  String get protoXb9 =>
+      'protokół 1: ustalić stronę na posunięciu i stronę silnika';
+
+  @override
+  String get protoXb10 => 'tempo gry; Akhara wysyła level 0 MIN:SS INC';
+
+  @override
+  String get protoXb11 => 'stałe sekundy na ruch / stała głębokość';
+
+  @override
+  String get protoXb12 => 'liczyć czas w węzłach';
+
+  @override
+  String get protoXb13 => 'własny zegar i zegar przeciwnika w setnych sekundy';
+
+  @override
+  String get protoXb14 => 'ruch przeciwnika; w SAN po san=1';
+
+  @override
+  String get protoXb15 => 'ruszyć się natychmiast';
+
+  @override
+  String get protoXb16 => 'czekać na pong N';
+
+  @override
+  String get protoXb17 => 'przeciwnik proponuje remis';
+
+  @override
+  String get protoXb18 => 'partia zakończona';
+
+  @override
+  String get protoXb19 =>
+      'ustawić pozycję; Akhara wysyła ją, gdy start nie jest ortodoksyjny';
+
+  @override
+  String get protoXb20 => 'protokół 1: ustawić pozycję figura po figurze';
+
+  @override
+  String get protoXb21 => 'podpowiedź / ruchy z książki';
+
+  @override
+  String get protoXb22 => 'cofnąć jeden / dwa ruchy';
+
+  @override
+  String get protoXb23 =>
+      'myślenie w czasie przeciwnika wł. / wył.; Akhara wysyła easy';
+
+  @override
+  String get protoXb24 => 'wynik myślenia wł. / wył.; Akhara wysyła post';
+
+  @override
+  String get protoXb25 => 'tryb analizy i wyjście z niego';
+
+  @override
+  String get protoXb26 => 'o przeciwniku i serwerze szachowym';
+
+  @override
+  String get protoXb27 => 'wstrzymać i wznowić';
+
+  @override
+  String get protoXb28 => 'pamięć, wątki, tablice końcówek';
+
+  @override
+  String get protoXb29 =>
+      'ustawić opcję; Akhara wysyła zmienione, pole wyboru jako 1 lub 0';
+
+  @override
+  String get protoXb30 => 'dodatki do analizy i podświetlania planszy';
+
+  @override
+  String get protoXb31 => 'zakończyć';
+
+  @override
+  String get protoXb32 => 'możliwości silnika; zob. niżej';
+
+  @override
+  String get protoXb33 => 'ruch: współrzędne, O-O lub SAN; Akhara go tłumaczy';
+
+  @override
+  String get protoXb34 =>
+      'wynik myślenia: ocena w centypionach, 100000+N to mat w N';
+
+  @override
+  String get protoXb35 => 'odpowiedź na ping';
+
+  @override
+  String get protoXb36 => 'silnik się poddaje i przegrywa';
+
+  @override
+  String get protoXb37 =>
+      'zgłoszenie wyniku; zamiast ruchu przegrywa jako fałszywe';
+
+  @override
+  String get protoXb38 => 'propozycja remisu; pomijana';
+
+  @override
+  String get protoXb39 =>
+      'silnik odrzuca ruch przyjęty przez sędziego; przegrywa';
+
+  @override
+  String get protoXb40 => 'polecenie nieznane silnikowi; pomijane';
+
+  @override
+  String get protoXb41 => 'odpowiedź na hint';
+
+  @override
+  String get protoXb42 => 'komunikaty i pytania do użytkownika';
+
+  @override
+  String get protoXb43 => 'wiadomości na serwerze szachowym';
+
+  @override
+  String get protoXb44 => 'podświetlenia planszy i ustawienie wariantu dla GUI';
+
+  @override
+  String get protoXb45 => '1: silnik odpowiada na ping';
+
+  @override
+  String get protoXb46 => '1: setboard zamiast edit';
+
+  @override
+  String get protoXb47 => '1: ruchy przychodzą jako usermove MOVE';
+
+  @override
+  String get protoXb48 => '1: ruchy w SAN w obie strony';
+
+  @override
+  String get protoXb49 => 'nazwa silnika';
+
+  @override
+  String get protoXb50 => 'jedna opcja, np. Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: nowy proces na każdą partię';
+
+  @override
+  String get protoXb52 => '0: czekać dłużej, 1: features kompletne';
+
+  @override
+  String get protoXb53 => '0: bez time i otim; Akhara i tak je wysyła';
+
+  @override
+  String get protoXb54 => 'które z tych poleceń zna silnik';
+
+  @override
+  String get protoXb55 => 'czy chce white/black, ics i name';
+
+  @override
+  String get protoXb56 => 'sygnały, których oczekuje silnik';
+
+  @override
+  String get protoXb57 => 'warianty, w które gra silnik';
+
+  @override
+  String get protoXb58 => 'które z tych ustawień przyjmuje silnik';
+
+  @override
+  String get protoXb59 => 'czy silnik zna te dodatki';
 }

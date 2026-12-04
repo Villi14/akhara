@@ -127,6 +127,8 @@ const char* termination_text(const Termination termination) {
     case Termination::illegal_move: return "illegal move";
     case Termination::time_forfeit: return "time forfeit";
     case Termination::engine_failure: return "engine failure";
+    case Termination::resignation: return "resignation";
+    case Termination::false_claim: return "false result claim";
   }
   return "?";
 }
@@ -374,6 +376,9 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
     clocks[side] -= elapsed;
     if(clocks[side] + config.time_margin_ms < 0)
       return finish(loss_for(side), Termination::time_forfeit, engine.config().name + " used " + std::to_string(elapsed) + " ms");
+
+    if(best.resigned) return finish(loss_for(side), Termination::resignation, engine.config().name + " resigns");
+    if(!best.claim.empty()) return finish(loss_for(side), Termination::false_claim, engine.config().name + ": " + best.claim);
 
     const int move = board.parse_move(best.move);
     if(!move) return finish(loss_for(side), Termination::illegal_move, best.move);

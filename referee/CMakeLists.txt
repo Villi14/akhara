@@ -5,6 +5,12 @@ cmake_minimum_required(VERSION 3.25)
 # no evaluation: the referee checks the moves of the engines, it does not play.
 project(AkharaReferee VERSION 0.1.0 LANGUAGES CXX)
 
+# compile_commands.json in the build directory: clangd (see /.clangd) reads the flags and
+# include paths from it
+if(PROJECT_IS_TOP_LEVEL)
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+endif()
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -45,6 +51,7 @@ add_library(akhara_core STATIC
   sources/Game.cpp
   sources/Json.cpp
   sources/Tournament.cpp
+  sources/Xboard.cpp
 )
 target_include_directories(akhara_core PUBLIC headers)
 target_link_libraries(akhara_core PUBLIC akhara_referee)
@@ -72,7 +79,7 @@ FetchContent_MakeAvailable(googletest)
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 # scriptable UCI engine the core tests play against
 add_executable(akhara_fake_engine tests/fake_engine/FakeEngine.cpp)
-target_link_libraries(akhara_fake_engine PRIVATE akhara_referee)
+target_link_libraries(akhara_fake_engine PRIVATE akhara_core)
 
 add_executable(akhara_referee_tests ${TEST_SOURCES})
 target_link_libraries(akhara_referee_tests PRIVATE akhara_core GTest::gtest_main)

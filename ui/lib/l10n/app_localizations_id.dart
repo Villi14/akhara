@@ -531,7 +531,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'Mesin adalah program yang berbicara UCI. Akhara menjalankannya sebagai proses terpisah, membaca opsi yang ditawarkannya, mengirim yang Anda ubah, dan menggantinya jika gagal.';
+      'Mesin adalah program yang berbicara UCI atau xboard. Akhara menjalankannya sebagai proses terpisah, membaca opsi yang ditawarkannya, mengirim yang Anda ubah, dan menggantinya jika gagal.';
 
   @override
   String get guideEnginesStepsTitle => 'Menambahkan mesin';
@@ -622,4 +622,329 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'Spasi menghentikan papan di langkah saat ini, atau mengikuti permainan lagi.';
+
+  @override
+  String get engineProtocol => 'Protokol';
+
+  @override
+  String get engineVariant => 'Varian';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: dikirim sebagai “variant NAME” sebelum setiap partai';
+
+  @override
+  String get onboardingTabProtocols => 'Protokol';
+
+  @override
+  String get guideProtocolsTitle => 'Perintah antara Akhara dan mesin.';
+
+  @override
+  String get guideProtocolsBody =>
+      'Setiap mesin berbicara UCI atau xboard (CECP), sesuai Protokol-nya; langkah ke dua arah ditulis dalam koordinat (e2e4, e7e8q, e1g1). Semua perintah kedua protokol: titik penuh menandai yang dipakai Akhara, titik kosong yang tidak.';
+
+  @override
+  String get protoUciToEngine => 'UCI: ke mesin';
+
+  @override
+  String get protoUciFromEngine => 'UCI: dari mesin';
+
+  @override
+  String get protoXboardToEngine => 'xboard: ke mesin';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: dari mesin';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (fitur)';
+
+  @override
+  String get protoUci1 => 'beralih ke UCI; mesin menjawab id, option dan uciok';
+
+  @override
+  String get protoUci2 => 'informasi tambahan dari mesin';
+
+  @override
+  String get protoUci3 => 'tunggu sampai mesin siap (readyok)';
+
+  @override
+  String get protoUci4 => 'mengatur opsi; Akhara mengirim yang Anda ubah';
+
+  @override
+  String get protoUci5 => 'mendaftarkan mesin berproteksi';
+
+  @override
+  String get protoUci6 => 'posisi berikutnya dari partai baru';
+
+  @override
+  String get protoUci7 =>
+      'posisi; Akhara mengirim fen dan semua langkah dari awal';
+
+  @override
+  String get protoUci8 =>
+      'mencari dengan kedua jam dan tambahan dalam milidetik';
+
+  @override
+  String get protoUci9 => 'langkah hingga kontrol waktu berikutnya';
+
+  @override
+  String get protoUci10 => 'mencari hingga kedalaman, jumlah node, atau mat';
+
+  @override
+  String get protoUci11 => 'mencari tepat selama ini';
+
+  @override
+  String get protoUci12 => 'mencari sampai stop';
+
+  @override
+  String get protoUci13 => 'hanya mencari langkah ini';
+
+  @override
+  String get protoUci14 => 'berpikir di waktu lawan';
+
+  @override
+  String get protoUci15 => 'hentikan pencarian sekarang';
+
+  @override
+  String get protoUci16 => 'lawan memainkan langkah yang diharapkan';
+
+  @override
+  String get protoUci17 =>
+      'keluar; Akhara menghentikan proses setengah detik kemudian';
+
+  @override
+  String get protoUci18 => 'nama dan pembuat mesin';
+
+  @override
+  String get protoUci19 => 'akhir jabat tangan';
+
+  @override
+  String get protoUci20 => 'jawaban untuk isready';
+
+  @override
+  String get protoUci21 =>
+      'sebuah opsi: check, spin, combo, string, atau button';
+
+  @override
+  String get protoUci22 => 'langkahnya; wasit memeriksanya';
+
+  @override
+  String get protoUci23 => 'balasan yang diharapkan; diabaikan';
+
+  @override
+  String get protoUci24 =>
+      'nilai; yang terakhir sebelum langkah dihitung untuk adjudikasi';
+
+  @override
+  String get protoUci25 => 'menandai nilai sebagai batas; tanda diabaikan';
+
+  @override
+  String get protoUci26 => 'kedalaman pencarian';
+
+  @override
+  String get protoUci27 => 'waktu, node, dan kecepatan';
+
+  @override
+  String get protoUci28 => 'variasi utama';
+
+  @override
+  String get protoUci29 => 'langkah yang sedang dicari';
+
+  @override
+  String get protoUci30 => 'pemakaian hash, hit tablebase, beban CPU';
+
+  @override
+  String get protoUci31 => 'teks bebas';
+
+  @override
+  String get protoUci32 => 'sanggahan dan jalur yang sedang dicari';
+
+  @override
+  String get protoUci33 => 'status proteksi dan pendaftaran';
+
+  @override
+  String get protoXb1 => 'beralih ke mode xboard';
+
+  @override
+  String get protoXb2 =>
+      'versi protokol; Akhara mengirim 2 dan menunggu features 2 dtk';
+
+  @override
+  String get protoXb3 => 'jawaban atas feature; Akhara menerima semuanya';
+
+  @override
+  String get protoXb4 => 'partai baru dari posisi awal';
+
+  @override
+  String get protoXb5 => 'mainkan varian ini';
+
+  @override
+  String get protoXb6 =>
+      'jalankan langkah yang diberikan, jangan berpikir; Akhara menahan mesin di sini';
+
+  @override
+  String get protoXb7 => 'berpikir dan melangkah untuk pihak yang giliran';
+
+  @override
+  String get protoXb8 => 'mainkan pihak lain dan tunggu';
+
+  @override
+  String get protoXb9 => 'protokol 1: atur giliran dan pihak mesin';
+
+  @override
+  String get protoXb10 => 'kontrol waktu; Akhara mengirim level 0 MIN:SS INC';
+
+  @override
+  String get protoXb11 => 'detik tetap per langkah / kedalaman tetap';
+
+  @override
+  String get protoXb12 => 'hitung waktu dalam node';
+
+  @override
+  String get protoXb13 => 'jam sendiri dan lawan dalam perseratus detik';
+
+  @override
+  String get protoXb14 => 'langkah lawan; SAN setelah san=1';
+
+  @override
+  String get protoXb15 => 'melangkah sekarang';
+
+  @override
+  String get protoXb16 => 'tunggu pong N';
+
+  @override
+  String get protoXb17 => 'lawan menawarkan remis';
+
+  @override
+  String get protoXb18 => 'partai selesai';
+
+  @override
+  String get protoXb19 =>
+      'mengatur posisi; Akhara mengirimnya bila awal tidak ortodoks';
+
+  @override
+  String get protoXb20 => 'protokol 1: menyusun posisi bidak demi bidak';
+
+  @override
+  String get protoXb21 => 'petunjuk / langkah buku';
+
+  @override
+  String get protoXb22 => 'membatalkan satu / dua langkah';
+
+  @override
+  String get protoXb23 =>
+      'berpikir di waktu lawan aktif / nonaktif; Akhara mengirim easy';
+
+  @override
+  String get protoXb24 =>
+      'keluaran berpikir aktif / nonaktif; Akhara mengirim post';
+
+  @override
+  String get protoXb25 => 'mode analisis dan keluar darinya';
+
+  @override
+  String get protoXb26 => 'tentang lawan dan server catur';
+
+  @override
+  String get protoXb27 => 'jeda dan lanjutkan';
+
+  @override
+  String get protoXb28 => 'memori, thread, tabel akhir permainan';
+
+  @override
+  String get protoXb29 =>
+      'mengatur opsi; Akhara mengirim yang diubah, kotak centang 1 atau 0';
+
+  @override
+  String get protoXb30 => 'tambahan analisis dan sorotan papan';
+
+  @override
+  String get protoXb31 => 'keluar';
+
+  @override
+  String get protoXb32 => 'fitur mesin; lihat di bawah';
+
+  @override
+  String get protoXb33 =>
+      'langkah: koordinat, O-O, atau SAN; Akhara menerjemahkannya';
+
+  @override
+  String get protoXb34 =>
+      'keluaran berpikir: nilai dalam centipawn, 100000+N mat dalam N';
+
+  @override
+  String get protoXb35 => 'jawaban untuk ping';
+
+  @override
+  String get protoXb36 => 'mesin menyerah dan kalah';
+
+  @override
+  String get protoXb37 =>
+      'klaim hasil; bila menggantikan langkah, kalah sebagai klaim palsu';
+
+  @override
+  String get protoXb38 => 'menawarkan remis; diabaikan';
+
+  @override
+  String get protoXb39 => 'mesin menolak langkah yang diterima wasit; kalah';
+
+  @override
+  String get protoXb40 => 'perintah yang tidak dikenal mesin; diabaikan';
+
+  @override
+  String get protoXb41 => 'jawaban untuk hint';
+
+  @override
+  String get protoXb42 => 'pesan dan pertanyaan untuk pengguna';
+
+  @override
+  String get protoXb43 => 'pesan di server catur';
+
+  @override
+  String get protoXb44 => 'sorotan papan dan penyiapan varian untuk GUI';
+
+  @override
+  String get protoXb45 => '1: mesin menjawab ping';
+
+  @override
+  String get protoXb46 => '1: setboard sebagai ganti edit';
+
+  @override
+  String get protoXb47 => '1: langkah datang sebagai usermove MOVE';
+
+  @override
+  String get protoXb48 => '1: langkah dalam SAN dua arah';
+
+  @override
+  String get protoXb49 => 'nama mesin';
+
+  @override
+  String get protoXb50 => 'satu opsi, mis. Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: proses baru untuk setiap partai';
+
+  @override
+  String get protoXb52 => '0: tunggu lebih lama, 1: features lengkap';
+
+  @override
+  String get protoXb53 => '0: tanpa time dan otim; Akhara tetap mengirimnya';
+
+  @override
+  String get protoXb54 => 'perintah mana yang dikenal mesin';
+
+  @override
+  String get protoXb55 => 'apakah ia ingin white/black, ics, dan name';
+
+  @override
+  String get protoXb56 => 'sinyal yang diharapkan mesin';
+
+  @override
+  String get protoXb57 => 'varian yang dimainkan mesin';
+
+  @override
+  String get protoXb58 => 'pengaturan mana yang diterima mesin';
+
+  @override
+  String get protoXb59 => 'apakah mesin mengenal tambahan ini';
 }

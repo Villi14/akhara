@@ -1,5 +1,5 @@
-// A scriptable UCI engine for Akhara's tests; it plays through the referee's move
-// generator, so it never needs a search.
+// A scriptable UCI or xboard engine for Akhara's tests; it plays through the referee's
+// move generator, so it never needs a search. It speaks xboard once it reads "xboard".
 //
 //   --script e2e4,g1f3,...  play these moves in turn, then fall back to --mode
 //   --mode first|random     first legal move in generation order / seeded random (first)
@@ -14,9 +14,17 @@
 //   --sleep MS              think MS milliseconds per move
 //   --no-uciok              never answer "uci"
 //   --log FILE              append every received command to FILE
-//   --name NAME             "id name" (default FakeEngine)
+//   --name NAME             "id name" / myname (default FakeEngine)
+//   xboard only:
+//   --san                   feature san=1: moves in and out in SAN
+//   --no-usermove           feature usermove=0 (moves arrive bare)
+//   --no-features           answer protover with nothing (a protocol version 1 engine)
+//   --resign-at N           answer the Nth go with "resign"
+//   --claim-at N            answer the Nth go with "1/2-1/2 {Draw}"
+//   --reply TEXT            write the first move as TEXT instead (e.g. O-O, e7e8Q)
 
 #include "Board.h"
+#include "Game.h"
 #include "MoveList.h"
 
 #include <chrono>
@@ -37,6 +45,9 @@ int main(int argc, char** argv) {
   unsigned seed = 1;
   int illegal_at = 0, crash_at = 0, hang_at = 0, sleep_ms = 0;
   bool report_score = false, report_mate = false, no_uciok = false;
+  bool san = false, usermove = true, features = true;
+  int resign_at = 0, claim_at = 0;
+  std::string reply;
   int score = 0;
 
   for(int i = 1; i < argc; ++i) {
@@ -57,6 +68,12 @@ int main(int argc, char** argv) {
     else if(arg == "--no-uciok") no_uciok = true;
     else if(arg == "--log") log_path = next();
     else if(arg == "--name") name = next();
+    else if(arg == "--san") san = true;
+    else if(arg == "--no-usermove") usermove = false;
+    else if(arg == "--no-features") features = false;
+    else if(arg == "--resign-at") resign_at = std::stoi(next());
+    else if(arg == "--claim-at") claim_at = std::stoi(next());
+    else if(arg == "--reply") reply = next();
     else { std::cerr << "fake engine: unknown argument " << arg << '\n'; return 2; }
   }
 
@@ -67,13 +84,118 @@ int main(int argc, char** argv) {
   size_t script_index = 0;
   int go_count = 0;
 
+  // the next move of a search: script, then --mode; empty after --crash-* (the caller
+  // exits) is never returned, the process ends inside
+  const auto choose = [&]() -> std::string {
+    ++go_count;
+    if(go_count == crash_at) std::exit(1);
+    if(!crash_once.empty() && !std::ifstream(crash_once)) {
+      std::ofstream(crash_once) << "crashed\n";
+      std::exit(1);
+    }
+    if(go_count == hang_at) {
+      while(true) std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+    if(sleep_ms) std::this_thread::sleep_for(std::chrono::milliseconds(sleep_ms));
+    if(go_count == illegal_at) return "a1a1";
+    if(script_index < script.size()) return script[script_index++];
+    MoveList list;
+    board.generate_moves(list);
+    std::vector<int> legal;
+    for(const int move : list)
+      if(board.make_move(move, TypeMove::all_moves)) { board.pop_state(); legal.push_back(move); }
+    if(legal.empty()) return "0000";
+    if(mode == "random") return Board::move_to_string(legal[random() % legal.size()]);
+    return Board::move_to_string(legal.front());
+  };
+
+  // xboard state: force mode, and whether the engine has the move it is asked for
+  bool xboard = false, force = false;
+  const auto apply = [&](const std::string& text) {
+    int move = board.parse_move(text);
+    if(!move && san) {
+      MoveList list;
+      board.generate_moves(list);
+      for(const int candidate : list) {
+        if(!board.make_move(candidate, TypeMove::all_moves)) continue;
+        board.pop_state();
+        if(akhara::to_san(board, candidate) == text) move = candidate;
+      }
+    }
+    if(!move || !board.make_move(move, TypeMove::all_moves)) return false;
+    return true;
+  };
+  // xboard: think on the side to move and answer "move" (or resign)
+  const auto play = [&] {
+    if(go_count + 1 == resign_at) {
+      ++go_count;
+      std::cout << "resign" << std::endl;
+      force = true;
+      return;
+    }
+    if(go_count + 1 == claim_at) {
+      ++go_count;
+      std::cout << "1/2-1/2 {Draw}" << std::endl;
+      return;
+    }
+    const std::string answer = choose();
+    if(report_score) std::cout << "1 " << score << " 0 1 " << answer << std::endl;
+    if(report_mate) std::cout << "1 " << (score > 0 ? 100000 + score : -100000 + score) << " 0 1 " << answer << std::endl;
+    std::string written = answer;
+    const int move = board.parse_move(answer);
+    if(san && move) written = akhara::to_san(board, move);
+    if(!reply.empty()) {
+      written = reply;
+      reply.clear();
+    }
+    std::cout << "move " << written << std::endl;
+    if(move) board.make_move(move, TypeMove::all_moves);
+  };
+
   std::string line;
   while(std::getline(std::cin, line)) {
     if(log) log << line << std::endl;
     std::istringstream in(line);
     std::string command;
     in >> command;
-    if(command == "uci") {
+    if(command == "xboard") xboard = true;
+    else if(xboard) {
+      if(command == "protover") {
+        if(!features) continue;
+        std::cout << "feature myname=\"" << name << "\" setboard=1 usermove=" << usermove << " san=" << san
+                  << " ping=1 option=\"Hash -spin 16 1 1024\" option=\"Use NNUE -check 1\""
+                  << " option=\"Style -combo Solid /// *Normal\" option=\"EvalFile -file my net.nnue\"" << std::endl;
+        std::cout << "feature done=1" << std::endl;
+      } else if(command == "ping") {
+        std::string n;
+        in >> n;
+        std::cout << "pong " << n << std::endl;
+      } else if(command == "new") {
+        board.parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        script_index = 0;
+        go_count = 0;
+        force = false;
+      } else if(command == "force") force = true;
+      else if(command == "setboard") {
+        std::string fen, word;
+        while(in >> word) fen += (fen.empty() ? "" : " ") + word;
+        if(!board.parse_fen(fen)) { std::cout << "tellusererror Illegal position" << std::endl; }
+      } else if(command == "go") {
+        force = false;
+        play();
+      } else if(command == "quit") return 0;
+      else if(command == "usermove" || !usermove) {
+        // without usermove=1 a move arrives bare; any other command is ignored
+        std::string text = command;
+        if(command == "usermove") in >> text;
+        if(!apply(text)) {
+          if(command == "usermove") std::cout << "Illegal move: " << text << std::endl;
+          continue;
+        }
+        // not in force mode: the engine answers at once, as a real one does
+        if(!force) play();
+      }
+    } else if(command == "uci") {
       if(no_uciok) continue;
       std::cout << "id name " << name << "\nid author Akhara tests\noption name Hash type spin default 16 min 1 max 1024\n"
                 << "option name Use NNUE type check default true\noption name Style type combo default Normal var Solid var Normal\n"
@@ -92,29 +214,7 @@ int main(int argc, char** argv) {
         if(!move || !board.make_move(move, TypeMove::all_moves)) { std::cerr << "fake engine: bad move " << word << '\n'; return 3; }
       }
     } else if(command == "go") {
-      ++go_count;
-      if(go_count == crash_at) return 1;
-      if(!crash_once.empty() && !std::ifstream(crash_once)) {
-        std::ofstream(crash_once) << "crashed\n";
-        return 1;
-      }
-      if(go_count == hang_at) {
-        while(true) std::this_thread::sleep_for(std::chrono::seconds(1));
-      }
-      if(sleep_ms) std::this_thread::sleep_for(std::chrono::milliseconds(sleep_ms));
-      std::string answer;
-      if(go_count == illegal_at) answer = "a1a1";
-      else if(script_index < script.size()) answer = script[script_index++];
-      else {
-        MoveList list;
-        board.generate_moves(list);
-        std::vector<int> legal;
-        for(const int move : list)
-          if(board.make_move(move, TypeMove::all_moves)) { board.pop_state(); legal.push_back(move); }
-        if(legal.empty()) answer = "0000";
-        else if(mode == "random") answer = Board::move_to_string(legal[random() % legal.size()]);
-        else answer = Board::move_to_string(legal.front());
-      }
+      const std::string answer = choose();
       if(report_score) std::cout << "info depth 1 score cp " << score << " nodes 1 pv " << answer << std::endl;
       if(report_mate) std::cout << "info depth 1 score mate " << score << " pv " << answer << std::endl;
       std::cout << "bestmove " << answer << std::endl;

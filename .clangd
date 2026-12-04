@@ -1,0 +1,6 @@
+# clangd (VS Code and other editors): the referee's compile commands, written by
+#   cd referee && cmake -S . -B build
+CompileFlags:
+  CompilationDatabase: referee/build
+Diagnostics:
+  UnusedIncludes: Strict

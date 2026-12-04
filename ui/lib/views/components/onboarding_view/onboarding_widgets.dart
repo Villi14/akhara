@@ -48,10 +48,26 @@ class OnboardingPoint extends StatelessWidget {
   final String text;
   final AppTheme theme;
 
-  const OnboardingPoint({super.key, required this.text, required this.theme});
+  /// shown in bold before the text (a command of a reference list)
+  final String? lead;
+
+  /// a ring instead of a filled dot
+  final bool hollow;
+
+  const OnboardingPoint({
+    super.key,
+    required this.text,
+    required this.theme,
+    this.lead,
+    this.hollow = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final style = TextStyle(color: theme.foreground, fontSize: 14, height: 1.3);
+    // a reference list's dot says something (used or not): in the text colour, which
+    // every theme keeps readable; plain bullets keep the accent
+    final mark = lead == null ? theme.accent : theme.foreground;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,20 +76,27 @@ class OnboardingPoint extends StatelessWidget {
           width: 10,
           height: 10,
           decoration: BoxDecoration(
-            color: theme.accent,
+            color: hollow ? null : mark,
+            border: hollow ? Border.all(color: mark, width: 2) : null,
             shape: BoxShape.circle,
           ),
         ),
         const SizedBox(width: AppConstants.sectionGapM),
         Expanded(
-          child: Text(
-            text,
-            style: TextStyle(
-              color: theme.foreground,
-              fontSize: 14,
-              height: 1.3,
-            ),
-          ),
+          child: lead == null
+              ? Text(text, style: style)
+              : Text.rich(
+                  TextSpan(
+                    style: style,
+                    children: [
+                      TextSpan(
+                        text: lead,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      TextSpan(text: ' — $text'),
+                    ],
+                  ),
+                ),
         ),
       ],
     );

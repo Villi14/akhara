@@ -532,7 +532,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      'Рушій — це програма, що працює за протоколом UCI. Akhara запускає її окремим процесом, читає опції, які вона пропонує, надсилає змінені вами й замінює її, якщо вона збоїть.';
+      'Рушій — це програма, що працює за протоколом UCI або xboard. Akhara запускає її окремим процесом, читає опції, які вона пропонує, надсилає змінені вами й замінює її, якщо вона збоїть.';
 
   @override
   String get guideEnginesStepsTitle => 'Як додати рушій';
@@ -623,4 +623,328 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get guideLiveKeysTwo =>
       'Пробіл зупиняє дошку на поточному ході або знову стежить за партією.';
+
+  @override
+  String get engineProtocol => 'Протокол';
+
+  @override
+  String get engineVariant => 'Варіант';
+
+  @override
+  String get engineVariantHint =>
+      'xboard: надсилається як «variant NAME» перед кожною партією';
+
+  @override
+  String get onboardingTabProtocols => 'Протоколи';
+
+  @override
+  String get guideProtocolsTitle => 'Команди між Akhara і рушієм.';
+
+  @override
+  String get guideProtocolsBody =>
+      'Кожен рушій говорить UCI або xboard (CECP) — як задано в полі «Протокол»; ходи в обидва боки пишуться координатами (e2e4, e7e8q, e1g1). Усі команди обох протоколів: заповнена крапка — Akhara її використовує, порожня — ні.';
+
+  @override
+  String get protoUciToEngine => 'UCI: до рушія';
+
+  @override
+  String get protoUciFromEngine => 'UCI: від рушія';
+
+  @override
+  String get protoXboardToEngine => 'xboard: до рушія';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: від рушія';
+
+  @override
+  String get protoXboardFeatures => 'xboard: features (можливості)';
+
+  @override
+  String get protoUci1 => 'перейти на UCI; рушій відповідає id, option і uciok';
+
+  @override
+  String get protoUci2 => 'додаткові відомості від рушія';
+
+  @override
+  String get protoUci3 => 'дочекатися готовності рушія (readyok)';
+
+  @override
+  String get protoUci4 => 'задати опцію; Akhara надсилає змінені вами';
+
+  @override
+  String get protoUci5 => 'реєстрація захищеного рушія';
+
+  @override
+  String get protoUci6 => 'наступна позиція — з нової партії';
+
+  @override
+  String get protoUci7 => 'позиція; Akhara надсилає fen і всі ходи від початку';
+
+  @override
+  String get protoUci8 =>
+      'пошук з обома годинниками й приростами в мілісекундах';
+
+  @override
+  String get protoUci9 => 'ходів до наступного контролю';
+
+  @override
+  String get protoUci10 => 'пошук до глибини, кількості вузлів або мату';
+
+  @override
+  String get protoUci11 => 'шукати рівно стільки часу';
+
+  @override
+  String get protoUci12 => 'шукати до stop';
+
+  @override
+  String get protoUci13 => 'шукати лише серед цих ходів';
+
+  @override
+  String get protoUci14 => 'думати на часі суперника';
+
+  @override
+  String get protoUci15 => 'зупинити пошук зараз';
+
+  @override
+  String get protoUci16 => 'суперник зіграв очікуваний хід';
+
+  @override
+  String get protoUci17 => 'вийти; Akhara зупиняє процес через пів секунди';
+
+  @override
+  String get protoUci18 => 'назва й автор рушія';
+
+  @override
+  String get protoUci19 => 'кінець рукостискання';
+
+  @override
+  String get protoUci20 => 'відповідь на isready';
+
+  @override
+  String get protoUci21 => 'опція: check, spin, combo, string або button';
+
+  @override
+  String get protoUci22 => 'хід; рефері його перевіряє';
+
+  @override
+  String get protoUci23 => 'очікувана відповідь; ігнорується';
+
+  @override
+  String get protoUci24 =>
+      'оцінка; для присудження враховується остання перед ходом';
+
+  @override
+  String get protoUci25 => 'позначає оцінку як межу; позначка ігнорується';
+
+  @override
+  String get protoUci26 => 'глибина пошуку';
+
+  @override
+  String get protoUci27 => 'час, вузли та швидкість';
+
+  @override
+  String get protoUci28 => 'головний варіант (варіанти)';
+
+  @override
+  String get protoUci29 => 'хід, що аналізується зараз';
+
+  @override
+  String get protoUci30 =>
+      'заповнення хешу, звернення до таблиць, навантаження CPU';
+
+  @override
+  String get protoUci31 => 'довільний текст';
+
+  @override
+  String get protoUci32 => 'спростування й лінії, що аналізуються';
+
+  @override
+  String get protoUci33 => 'стан захисту й реєстрації';
+
+  @override
+  String get protoXb1 => 'перейти в режим xboard';
+
+  @override
+  String get protoXb2 =>
+      'версія протоколу; Akhara надсилає 2 і чекає features 2 с';
+
+  @override
+  String get protoXb3 => 'відповідь на feature; Akhara приймає кожну';
+
+  @override
+  String get protoXb4 => 'нова партія з початкової позиції';
+
+  @override
+  String get protoXb5 => 'грати цей варіант';
+
+  @override
+  String get protoXb6 =>
+      'виконувати отримані ходи, не думати; Akhara тримає рушій тут';
+
+  @override
+  String get protoXb7 => 'думати й ходити за сторону, що ходить';
+
+  @override
+  String get protoXb8 => 'грати за іншу сторону й чекати';
+
+  @override
+  String get protoXb9 => 'протокол 1: задати, хто ходить, і сторону рушія';
+
+  @override
+  String get protoXb10 => 'контроль часу; Akhara надсилає level 0 MIN:SS INC';
+
+  @override
+  String get protoXb11 => 'фіксовані секунди на хід / фіксована глибина';
+
+  @override
+  String get protoXb12 => 'рахувати час у вузлах';
+
+  @override
+  String get protoXb13 =>
+      'власний годинник і годинник суперника в сотих секунди';
+
+  @override
+  String get protoXb14 => 'хід суперника; у SAN після san=1';
+
+  @override
+  String get protoXb15 => 'ходити негайно';
+
+  @override
+  String get protoXb16 => 'дочекатися pong N';
+
+  @override
+  String get protoXb17 => 'суперник пропонує нічию';
+
+  @override
+  String get protoXb18 => 'партію завершено';
+
+  @override
+  String get protoXb19 =>
+      'задати позицію; Akhara надсилає її, коли старт не ортодоксальний';
+
+  @override
+  String get protoXb20 => 'протокол 1: розставити позицію по фігурі';
+
+  @override
+  String get protoXb21 => 'підказка / ходи з книги';
+
+  @override
+  String get protoXb22 => 'забрати один / два ходи';
+
+  @override
+  String get protoXb23 =>
+      'роздуми на часі суперника увімк. / вимк.; Akhara надсилає easy';
+
+  @override
+  String get protoXb24 =>
+      'вивід міркувань увімк. / вимк.; Akhara надсилає post';
+
+  @override
+  String get protoXb25 => 'режим аналізу та вихід з нього';
+
+  @override
+  String get protoXb26 => 'про суперника й шаховий сервер';
+
+  @override
+  String get protoXb27 => 'призупинити й продовжити';
+
+  @override
+  String get protoXb28 => 'пам\'ять, потоки, ендшпільні таблиці';
+
+  @override
+  String get protoXb29 =>
+      'задати опцію; Akhara надсилає змінені, прапорець як 1 або 0';
+
+  @override
+  String get protoXb30 => 'додатки для аналізу й підсвічування дошки';
+
+  @override
+  String get protoXb31 => 'вийти';
+
+  @override
+  String get protoXb32 => 'можливості рушія; див. нижче';
+
+  @override
+  String get protoXb33 =>
+      'хід: координати, O-O або SAN; Akhara його перекладає';
+
+  @override
+  String get protoXb34 =>
+      'вивід міркувань: оцінка в сантипішаках, 100000+N — мат за N';
+
+  @override
+  String get protoXb35 => 'відповідь на ping';
+
+  @override
+  String get protoXb36 => 'рушій здається й програє';
+
+  @override
+  String get protoXb37 =>
+      'заява про результат; замість ходу — поразка за хибну заяву';
+
+  @override
+  String get protoXb38 => 'пропозиція нічиєї; ігнорується';
+
+  @override
+  String get protoXb39 => 'рушій відкидає хід, який прийняв рефері; поразка';
+
+  @override
+  String get protoXb40 => 'команда, якої рушій не знає; ігнорується';
+
+  @override
+  String get protoXb41 => 'відповідь на hint';
+
+  @override
+  String get protoXb42 => 'повідомлення й запитання користувачеві';
+
+  @override
+  String get protoXb43 => 'повідомлення на шаховому сервері';
+
+  @override
+  String get protoXb44 => 'підсвічування дошки й налаштування варіанта для GUI';
+
+  @override
+  String get protoXb45 => '1: рушій відповідає на ping';
+
+  @override
+  String get protoXb46 => '1: setboard замість edit';
+
+  @override
+  String get protoXb47 => '1: ходи надходять як usermove MOVE';
+
+  @override
+  String get protoXb48 => '1: ходи в SAN в обидва боки';
+
+  @override
+  String get protoXb49 => 'назва рушія';
+
+  @override
+  String get protoXb50 => 'одна опція, напр. Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: новий процес на кожну партію';
+
+  @override
+  String get protoXb52 => '0: чекати довше, 1: features завершено';
+
+  @override
+  String get protoXb53 => '0: без time і otim; Akhara однаково їх надсилає';
+
+  @override
+  String get protoXb54 => 'які з цих команд знає рушій';
+
+  @override
+  String get protoXb55 => 'чи хоче він white/black, ics і name';
+
+  @override
+  String get protoXb56 => 'сигнали, яких очікує рушій';
+
+  @override
+  String get protoXb57 => 'варіанти, які грає рушій';
+
+  @override
+  String get protoXb58 => 'які з цих налаштувань приймає рушій';
+
+  @override
+  String get protoXb59 => 'чи знає рушій ці додатки';
 }

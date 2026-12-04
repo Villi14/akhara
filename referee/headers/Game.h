@@ -92,6 +92,10 @@ enum class Termination {
   illegal_move,
   time_forfeit,
   engine_failure,
+  // an xboard engine sent "resign"
+  resignation,
+  // an xboard engine claimed a result the referee does not see, instead of moving
+  false_claim,
 };
 
 [[nodiscard]] const char* termination_text(Termination termination);

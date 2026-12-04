@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdio>
 #include <ostream>
-#include <sstream>
 
 namespace akhara {
 
@@ -30,6 +29,8 @@ const char* termination_code(const Termination termination) {
     case Termination::illegal_move: return "illegal_move";
     case Termination::time_forfeit: return "time_forfeit";
     case Termination::engine_failure: return "engine_failure";
+    case Termination::resignation: return "resignation";
+    case Termination::false_claim: return "false_claim";
   }
   return "unknown";
 }

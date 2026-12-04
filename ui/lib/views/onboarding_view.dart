@@ -19,6 +19,7 @@ import 'components/onboarding_view/move_diagram.dart';
 import 'components/onboarding_view/onboarding_layout_components.dart';
 import 'components/onboarding_view/onboarding_models.dart';
 import 'components/onboarding_view/onboarding_widgets.dart';
+import 'components/onboarding_view/protocol_reference.dart';
 import 'components/shared/app_theme_of.dart';
 import 'components/shared/background_glows.dart';
 import 'components/shared/compact_layout.dart';
@@ -334,6 +335,13 @@ class _OnboardingViewState extends State<OnboardingView> {
             bullets: [l10n.guideLiveKeysOne, l10n.guideLiveKeysTwo],
           ),
         ],
+      ),
+      OnboardingPageData(
+        navLabel: l10n.onboardingTabProtocols,
+        title: l10n.guideProtocolsTitle,
+        description: l10n.guideProtocolsBody,
+        fullWidthSections: true,
+        sections: protocolReference(l10n),
       ),
     ];
   }

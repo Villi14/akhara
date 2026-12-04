@@ -15,7 +15,13 @@ class EngineEntry {
   /// working directory; empty = akhara's own
   String directory;
 
-  /// UCI options set by the user (name -> value), sent in this order
+  /// the engine's protocol: `uci` or `xboard` (CECP)
+  String protocol;
+
+  /// xboard: "variant NAME" every game (`variant=`); empty = none
+  String variant;
+
+  /// options set by the user (name -> value), sent in this order
   Map<String, String> options;
 
   /// own time control "S[+I]"; empty = the tournament's
@@ -29,6 +35,8 @@ class EngineEntry {
     required this.name,
     required this.command,
     this.directory = '',
+    this.protocol = 'uci',
+    this.variant = '',
     Map<String, String>? options,
     this.tc = '',
     this.restart = false,
@@ -37,6 +45,8 @@ class EngineEntry {
        advertised = advertised ?? [];
 
   /// NNUE switched off for an engine that has the option.
+  bool get xboard => protocol == 'xboard';
+
   bool get nnueOff => options['Use NNUE']?.toLowerCase() == 'false';
 
   /// The name in standings and PGN: says when NNUE is off, so the same engine can play
@@ -48,6 +58,8 @@ class EngineEntry {
     name: name,
     command: command,
     directory: directory,
+    protocol: protocol,
+    variant: variant,
     options: Map.of(options),
     tc: tc,
     restart: restart,
@@ -58,6 +70,8 @@ class EngineEntry {
     name: j['name'] as String? ?? '',
     command: j['command'] as String? ?? '',
     directory: j['directory'] as String? ?? '',
+    protocol: j['protocol'] == 'xboard' ? 'xboard' : 'uci',
+    variant: j['variant'] as String? ?? '',
     options: {
       for (final e in ((j['options'] as Map?) ?? {}).entries)
         e.key as String: e.value as String,
@@ -74,6 +88,8 @@ class EngineEntry {
     'name': name,
     'command': command,
     'directory': directory,
+    'protocol': protocol,
+    'variant': variant,
     'options': options,
     'tc': tc,
     'restart': restart,
@@ -85,6 +101,8 @@ class EngineEntry {
     if (withName) 'name=$displayName',
     'cmd=$command',
     if (directory.isNotEmpty) 'dir=$directory',
+    if (xboard) 'proto=xboard',
+    if (xboard && variant.isNotEmpty) 'variant=$variant',
     for (final e in options.entries) 'option.${e.key}=${e.value}',
     if (tc.isNotEmpty) 'tc=$tc',
     if (restart) 'restart=on',

@@ -26,7 +26,8 @@ browser cannot start engine processes.
 
 ## Tournament core and CLI
 
-`referee/` also builds `akhara_core` and the `akhara` CLI: UCI engines as child processes,
+`referee/` also builds `akhara_core` and the `akhara` CLI: UCI and xboard (CECP, `proto=xboard`)
+engines as child processes,
 every move checked by the referee, clocks (per engine if wanted), adjudication, round
 robin and gauntlet, opening files (in order or shuffled by seed), games in parallel,
 SPRT, PGN in SAN, live standings with Elo ± error. Engine processes are kept between

@@ -519,7 +519,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideEnginesBody =>
-      '엔진은 UCI로 통신하는 프로그램입니다. Akhara는 엔진을 별도 프로세스로 실행하고, 제공하는 옵션을 읽고, 바꾼 옵션을 보내며, 오류가 나면 새로 띄웁니다.';
+      '엔진은 UCI 또는 xboard로 통신하는 프로그램입니다. Akhara는 엔진을 별도 프로세스로 실행하고, 제공하는 옵션을 읽고, 바꾼 옵션을 보내며, 오류가 나면 새로 띄웁니다.';
 
   @override
   String get guideEnginesStepsTitle => '엔진 추가하기';
@@ -604,4 +604,314 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideLiveKeysTwo => '스페이스는 보드를 현재 수에서 멈추거나 다시 대국을 따라갑니다.';
+
+  @override
+  String get engineProtocol => '프로토콜';
+
+  @override
+  String get engineVariant => '변형';
+
+  @override
+  String get engineVariantHint => 'xboard: 매 게임 전에 “variant NAME”으로 전송';
+
+  @override
+  String get onboardingTabProtocols => '프로토콜';
+
+  @override
+  String get guideProtocolsTitle => 'Akhara와 엔진 사이의 명령.';
+
+  @override
+  String get guideProtocolsBody =>
+      '각 엔진은 프로토콜 설정에 따라 UCI 또는 xboard(CECP)로 통신하며, 수는 양방향 모두 좌표로 씁니다(e2e4, e7e8q, e1g1). 두 프로토콜의 모든 명령: 채워진 점은 Akhara가 쓰는 것, 빈 점은 쓰지 않는 것입니다.';
+
+  @override
+  String get protoUciToEngine => 'UCI: 엔진으로';
+
+  @override
+  String get protoUciFromEngine => 'UCI: 엔진에서';
+
+  @override
+  String get protoXboardToEngine => 'xboard: 엔진으로';
+
+  @override
+  String get protoXboardFromEngine => 'xboard: 엔진에서';
+
+  @override
+  String get protoXboardFeatures => 'xboard: feature(기능)';
+
+  @override
+  String get protoUci1 => 'UCI로 전환; 엔진은 id, option, uciok로 응답';
+
+  @override
+  String get protoUci2 => '엔진의 추가 정보';
+
+  @override
+  String get protoUci3 => '엔진이 준비될 때까지 대기(readyok)';
+
+  @override
+  String get protoUci4 => '옵션 설정; Akhara는 바꾼 옵션을 보냄';
+
+  @override
+  String get protoUci5 => '복사 방지 엔진 등록';
+
+  @override
+  String get protoUci6 => '다음 국면은 새 게임의 것';
+
+  @override
+  String get protoUci7 => '국면; Akhara는 fen과 처음부터의 모든 수를 보냄';
+
+  @override
+  String get protoUci8 => '양쪽 시계와 증가 시간(밀리초)으로 탐색';
+
+  @override
+  String get protoUci9 => '다음 시간 제한까지의 수';
+
+  @override
+  String get protoUci10 => '깊이, 노드 수 또는 메이트까지 탐색';
+
+  @override
+  String get protoUci11 => '정확히 이 시간 동안 탐색';
+
+  @override
+  String get protoUci12 => 'stop까지 탐색';
+
+  @override
+  String get protoUci13 => '이 수들만 탐색';
+
+  @override
+  String get protoUci14 => '상대 시간에 생각';
+
+  @override
+  String get protoUci15 => '탐색을 지금 중지';
+
+  @override
+  String get protoUci16 => '상대가 예상한 수를 둠';
+
+  @override
+  String get protoUci17 => '종료; Akhara는 0.5초 뒤 프로세스를 중지';
+
+  @override
+  String get protoUci18 => '엔진 이름과 제작자';
+
+  @override
+  String get protoUci19 => '핸드셰이크 끝';
+
+  @override
+  String get protoUci20 => 'isready에 대한 응답';
+
+  @override
+  String get protoUci21 => '옵션: check, spin, combo, string, button';
+
+  @override
+  String get protoUci22 => '수; 심판이 검사';
+
+  @override
+  String get protoUci23 => '예상 응수; 무시됨';
+
+  @override
+  String get protoUci24 => '평가; 판정에는 수 직전의 마지막 값이 쓰임';
+
+  @override
+  String get protoUci25 => '평가를 경계값으로 표시; 표시는 무시됨';
+
+  @override
+  String get protoUci26 => '탐색 깊이';
+
+  @override
+  String get protoUci27 => '시간, 노드, 속도';
+
+  @override
+  String get protoUci28 => '주 변화(들)';
+
+  @override
+  String get protoUci29 => '지금 탐색 중인 수';
+
+  @override
+  String get protoUci30 => '해시 사용률, 테이블베이스 적중, CPU 부하';
+
+  @override
+  String get protoUci31 => '자유 텍스트';
+
+  @override
+  String get protoUci32 => '반박 수순과 탐색 중인 수순';
+
+  @override
+  String get protoUci33 => '복사 방지와 등록 상태';
+
+  @override
+  String get protoXb1 => 'xboard 모드로 전환';
+
+  @override
+  String get protoXb2 => '프로토콜 버전; Akhara는 2를 보내고 feature를 2초 기다림';
+
+  @override
+  String get protoXb3 => 'feature에 대한 응답; Akhara는 모두 수락';
+
+  @override
+  String get protoXb4 => '시작 국면에서 새 게임';
+
+  @override
+  String get protoXb5 => '이 변형으로 대국';
+
+  @override
+  String get protoXb6 => '받은 수만 두고 생각하지 않음; Akhara는 엔진을 여기 둠';
+
+  @override
+  String get protoXb7 => '둘 차례인 쪽으로 생각하고 둠';
+
+  @override
+  String get protoXb8 => '반대편을 맡고 대기';
+
+  @override
+  String get protoXb9 => '프로토콜 1: 차례와 엔진 쪽 설정';
+
+  @override
+  String get protoXb10 => '시간 제한; Akhara는 level 0 MIN:SS INC를 보냄';
+
+  @override
+  String get protoXb11 => '수당 고정 초 / 고정 깊이';
+
+  @override
+  String get protoXb12 => '시간을 노드로 계산';
+
+  @override
+  String get protoXb13 => '자기와 상대 시계(1/100초)';
+
+  @override
+  String get protoXb14 => '상대의 수; san=1이면 SAN';
+
+  @override
+  String get protoXb15 => '지금 둠';
+
+  @override
+  String get protoXb16 => 'pong N을 기다림';
+
+  @override
+  String get protoXb17 => '상대가 무승부 제안';
+
+  @override
+  String get protoXb18 => '게임 종료';
+
+  @override
+  String get protoXb19 => '국면 설정; 정통 시작이 아니면 Akhara가 보냄';
+
+  @override
+  String get protoXb20 => '프로토콜 1: 기물을 하나씩 놓아 국면 구성';
+
+  @override
+  String get protoXb21 => '힌트 / 정석 수';
+
+  @override
+  String get protoXb22 => '한 수 / 두 수 무르기';
+
+  @override
+  String get protoXb23 => '상대 시간 생각 켜기 / 끄기; Akhara는 easy를 보냄';
+
+  @override
+  String get protoXb24 => '생각 출력 켜기 / 끄기; Akhara는 post를 보냄';
+
+  @override
+  String get protoXb25 => '분석 모드와 종료';
+
+  @override
+  String get protoXb26 => '상대와 체스 서버에 관한 것';
+
+  @override
+  String get protoXb27 => '일시 정지와 재개';
+
+  @override
+  String get protoXb28 => '메모리, 스레드, 엔드게임 테이블';
+
+  @override
+  String get protoXb29 => '옵션 설정; Akhara는 바꾼 것을 보내며 체크박스는 1 또는 0';
+
+  @override
+  String get protoXb30 => '분석과 보드 강조 확장';
+
+  @override
+  String get protoXb31 => '종료';
+
+  @override
+  String get protoXb32 => '엔진의 기능; 아래 참고';
+
+  @override
+  String get protoXb33 => '수: 좌표, O-O 또는 SAN; Akhara가 변환';
+
+  @override
+  String get protoXb34 => '생각 출력: 센티폰 평가, 100000+N은 N수 메이트';
+
+  @override
+  String get protoXb35 => 'ping에 대한 응답';
+
+  @override
+  String get protoXb36 => '엔진이 기권하고 패배';
+
+  @override
+  String get protoXb37 => '결과 주장; 수 대신이면 거짓 주장으로 패배';
+
+  @override
+  String get protoXb38 => '무승부 제안; 무시됨';
+
+  @override
+  String get protoXb39 => '심판이 인정한 수를 엔진이 거부; 패배';
+
+  @override
+  String get protoXb40 => '엔진이 모르는 명령; 무시됨';
+
+  @override
+  String get protoXb41 => 'hint에 대한 응답';
+
+  @override
+  String get protoXb42 => '사용자에게 보내는 메시지와 질문';
+
+  @override
+  String get protoXb43 => '체스 서버의 메시지';
+
+  @override
+  String get protoXb44 => 'GUI용 보드 강조와 변형 설정';
+
+  @override
+  String get protoXb45 => '1: 엔진이 ping에 응답';
+
+  @override
+  String get protoXb46 => '1: edit 대신 setboard';
+
+  @override
+  String get protoXb47 => '1: 수가 usermove MOVE로 옴';
+
+  @override
+  String get protoXb48 => '1: 수를 양방향 SAN으로';
+
+  @override
+  String get protoXb49 => '엔진 이름';
+
+  @override
+  String get protoXb50 => '옵션 하나, 예: Hash -spin 16 1 1024';
+
+  @override
+  String get protoXb51 => '0: 게임마다 새 프로세스';
+
+  @override
+  String get protoXb52 => '0: 더 기다림, 1: feature 완료';
+
+  @override
+  String get protoXb53 => '0: time과 otim 없음; Akhara는 그래도 보냄';
+
+  @override
+  String get protoXb54 => '엔진이 이 명령 중 무엇을 아는지';
+
+  @override
+  String get protoXb55 => 'white/black, ics, name을 원하는지';
+
+  @override
+  String get protoXb56 => '엔진이 기대하는 신호';
+
+  @override
+  String get protoXb57 => '엔진이 두는 변형';
+
+  @override
+  String get protoXb58 => '엔진이 어떤 설정을 받는지';
+
+  @override
+  String get protoXb59 => '엔진이 이 확장을 아는지';
 }

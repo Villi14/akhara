@@ -1084,7 +1084,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideEnginesBody.
   ///
   /// In en, this message translates to:
-  /// **'An engine is a program that speaks UCI. Akhara starts it as a separate process, reads the options it offers, sends the ones you change and replaces it if it fails.'**
+  /// **'An engine is a program that speaks UCI or xboard. Akhara starts it as a separate process, reads the options it offers, sends the ones you change and replaces it if it fails.'**
   String get guideEnginesBody;
 
   /// No description provided for @guideEnginesStepsTitle.
@@ -1230,6 +1230,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Space stops the board on the current move, or follows the game again.'**
   String get guideLiveKeysTwo;
+
+  /// No description provided for @engineProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol'**
+  String get engineProtocol;
+
+  /// No description provided for @engineVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant'**
+  String get engineVariant;
+
+  /// No description provided for @engineVariantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'xboard: sent as “variant NAME” before every game'**
+  String get engineVariantHint;
+
+  /// No description provided for @onboardingTabProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocols'**
+  String get onboardingTabProtocols;
+
+  /// No description provided for @guideProtocolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The commands between Akhara and an engine.'**
+  String get guideProtocolsTitle;
+
+  /// No description provided for @guideProtocolsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each engine speaks UCI or xboard (CECP), as set in its Protocol; moves go both ways in coordinates (e2e4, e7e8q, e1g1). Every command of both protocols: a filled dot marks what Akhara uses, a hollow one what it does not.'**
+  String get guideProtocolsBody;
+
+  /// No description provided for @protoUciToEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'UCI: to the engine'**
+  String get protoUciToEngine;
+
+  /// No description provided for @protoUciFromEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'UCI: from the engine'**
+  String get protoUciFromEngine;
+
+  /// No description provided for @protoXboardToEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'xboard: to the engine'**
+  String get protoXboardToEngine;
+
+  /// No description provided for @protoXboardFromEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'xboard: from the engine'**
+  String get protoXboardFromEngine;
+
+  /// No description provided for @protoXboardFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'xboard: features'**
+  String get protoXboardFeatures;
+
+  /// No description provided for @protoUci1.
+  ///
+  /// In en, this message translates to:
+  /// **'switch to UCI; the engine answers id, option and uciok'**
+  String get protoUci1;
+
+  /// No description provided for @protoUci2.
+  ///
+  /// In en, this message translates to:
+  /// **'extra information from the engine'**
+  String get protoUci2;
+
+  /// No description provided for @protoUci3.
+  ///
+  /// In en, this message translates to:
+  /// **'wait until the engine is ready (readyok)'**
+  String get protoUci3;
+
+  /// No description provided for @protoUci4.
+  ///
+  /// In en, this message translates to:
+  /// **'set an option; Akhara sends the ones you changed'**
+  String get protoUci4;
+
+  /// No description provided for @protoUci5.
+  ///
+  /// In en, this message translates to:
+  /// **'register a copy-protected engine'**
+  String get protoUci5;
+
+  /// No description provided for @protoUci6.
+  ///
+  /// In en, this message translates to:
+  /// **'the next position is from a new game'**
+  String get protoUci6;
+
+  /// No description provided for @protoUci7.
+  ///
+  /// In en, this message translates to:
+  /// **'the position; Akhara sends fen and every move from the start'**
+  String get protoUci7;
+
+  /// No description provided for @protoUci8.
+  ///
+  /// In en, this message translates to:
+  /// **'search with both clocks and increments in milliseconds'**
+  String get protoUci8;
+
+  /// No description provided for @protoUci9.
+  ///
+  /// In en, this message translates to:
+  /// **'moves until the next time control'**
+  String get protoUci9;
+
+  /// No description provided for @protoUci10.
+  ///
+  /// In en, this message translates to:
+  /// **'search to a depth, a number of nodes or a mate'**
+  String get protoUci10;
+
+  /// No description provided for @protoUci11.
+  ///
+  /// In en, this message translates to:
+  /// **'search exactly this long'**
+  String get protoUci11;
+
+  /// No description provided for @protoUci12.
+  ///
+  /// In en, this message translates to:
+  /// **'search until stop'**
+  String get protoUci12;
+
+  /// No description provided for @protoUci13.
+  ///
+  /// In en, this message translates to:
+  /// **'search only these moves'**
+  String get protoUci13;
+
+  /// No description provided for @protoUci14.
+  ///
+  /// In en, this message translates to:
+  /// **'think on the opponent\'s time'**
+  String get protoUci14;
+
+  /// No description provided for @protoUci15.
+  ///
+  /// In en, this message translates to:
+  /// **'stop the search now'**
+  String get protoUci15;
+
+  /// No description provided for @protoUci16.
+  ///
+  /// In en, this message translates to:
+  /// **'the opponent played the expected move'**
+  String get protoUci16;
+
+  /// No description provided for @protoUci17.
+  ///
+  /// In en, this message translates to:
+  /// **'exit; Akhara stops the process half a second later'**
+  String get protoUci17;
+
+  /// No description provided for @protoUci18.
+  ///
+  /// In en, this message translates to:
+  /// **'the engine\'s name and author'**
+  String get protoUci18;
+
+  /// No description provided for @protoUci19.
+  ///
+  /// In en, this message translates to:
+  /// **'end of the handshake'**
+  String get protoUci19;
+
+  /// No description provided for @protoUci20.
+  ///
+  /// In en, this message translates to:
+  /// **'answer to isready'**
+  String get protoUci20;
+
+  /// No description provided for @protoUci21.
+  ///
+  /// In en, this message translates to:
+  /// **'an option: check, spin, combo, string or button'**
+  String get protoUci21;
+
+  /// No description provided for @protoUci22.
+  ///
+  /// In en, this message translates to:
+  /// **'the move; the referee checks it'**
+  String get protoUci22;
+
+  /// No description provided for @protoUci23.
+  ///
+  /// In en, this message translates to:
+  /// **'the expected reply; ignored'**
+  String get protoUci23;
+
+  /// No description provided for @protoUci24.
+  ///
+  /// In en, this message translates to:
+  /// **'the evaluation; the last one before the move counts for adjudication'**
+  String get protoUci24;
+
+  /// No description provided for @protoUci25.
+  ///
+  /// In en, this message translates to:
+  /// **'marks the score as a bound; the mark is ignored'**
+  String get protoUci25;
+
+  /// No description provided for @protoUci26.
+  ///
+  /// In en, this message translates to:
+  /// **'search depth'**
+  String get protoUci26;
+
+  /// No description provided for @protoUci27.
+  ///
+  /// In en, this message translates to:
+  /// **'time, nodes and speed'**
+  String get protoUci27;
+
+  /// No description provided for @protoUci28.
+  ///
+  /// In en, this message translates to:
+  /// **'the principal variation(s)'**
+  String get protoUci28;
+
+  /// No description provided for @protoUci29.
+  ///
+  /// In en, this message translates to:
+  /// **'the move searched now'**
+  String get protoUci29;
+
+  /// No description provided for @protoUci30.
+  ///
+  /// In en, this message translates to:
+  /// **'hash use, tablebase hits, CPU load'**
+  String get protoUci30;
+
+  /// No description provided for @protoUci31.
+  ///
+  /// In en, this message translates to:
+  /// **'free text'**
+  String get protoUci31;
+
+  /// No description provided for @protoUci32.
+  ///
+  /// In en, this message translates to:
+  /// **'refutations and the lines being searched'**
+  String get protoUci32;
+
+  /// No description provided for @protoUci33.
+  ///
+  /// In en, this message translates to:
+  /// **'copy protection and registration status'**
+  String get protoUci33;
+
+  /// No description provided for @protoXb1.
+  ///
+  /// In en, this message translates to:
+  /// **'switch to xboard mode'**
+  String get protoXb1;
+
+  /// No description provided for @protoXb2.
+  ///
+  /// In en, this message translates to:
+  /// **'protocol version; Akhara sends 2 and waits 2 s for features'**
+  String get protoXb2;
+
+  /// No description provided for @protoXb3.
+  ///
+  /// In en, this message translates to:
+  /// **'answer to a feature; Akhara accepts every one'**
+  String get protoXb3;
+
+  /// No description provided for @protoXb4.
+  ///
+  /// In en, this message translates to:
+  /// **'new game from the start position'**
+  String get protoXb4;
+
+  /// No description provided for @protoXb5.
+  ///
+  /// In en, this message translates to:
+  /// **'play this variant'**
+  String get protoXb5;
+
+  /// No description provided for @protoXb6.
+  ///
+  /// In en, this message translates to:
+  /// **'make the moves given, do not think; Akhara keeps the engine here'**
+  String get protoXb6;
+
+  /// No description provided for @protoXb7.
+  ///
+  /// In en, this message translates to:
+  /// **'think and move for the side to move'**
+  String get protoXb7;
+
+  /// No description provided for @protoXb8.
+  ///
+  /// In en, this message translates to:
+  /// **'play the other side and wait'**
+  String get protoXb8;
+
+  /// No description provided for @protoXb9.
+  ///
+  /// In en, this message translates to:
+  /// **'protocol 1: set the side to move and the engine\'s side'**
+  String get protoXb9;
+
+  /// No description provided for @protoXb10.
+  ///
+  /// In en, this message translates to:
+  /// **'time control; Akhara sends level 0 MIN:SS INC'**
+  String get protoXb10;
+
+  /// No description provided for @protoXb11.
+  ///
+  /// In en, this message translates to:
+  /// **'fixed seconds per move / fixed depth'**
+  String get protoXb11;
+
+  /// No description provided for @protoXb12.
+  ///
+  /// In en, this message translates to:
+  /// **'count time in nodes'**
+  String get protoXb12;
+
+  /// No description provided for @protoXb13.
+  ///
+  /// In en, this message translates to:
+  /// **'own and opponent\'s clock in centiseconds'**
+  String get protoXb13;
+
+  /// No description provided for @protoXb14.
+  ///
+  /// In en, this message translates to:
+  /// **'the opponent\'s move; SAN after san=1'**
+  String get protoXb14;
+
+  /// No description provided for @protoXb15.
+  ///
+  /// In en, this message translates to:
+  /// **'move now'**
+  String get protoXb15;
+
+  /// No description provided for @protoXb16.
+  ///
+  /// In en, this message translates to:
+  /// **'wait for pong N'**
+  String get protoXb16;
+
+  /// No description provided for @protoXb17.
+  ///
+  /// In en, this message translates to:
+  /// **'the opponent offers a draw'**
+  String get protoXb17;
+
+  /// No description provided for @protoXb18.
+  ///
+  /// In en, this message translates to:
+  /// **'the game is over'**
+  String get protoXb18;
+
+  /// No description provided for @protoXb19.
+  ///
+  /// In en, this message translates to:
+  /// **'set the position; Akhara sends it when the start is not orthodox'**
+  String get protoXb19;
+
+  /// No description provided for @protoXb20.
+  ///
+  /// In en, this message translates to:
+  /// **'protocol 1: set up a position piece by piece'**
+  String get protoXb20;
+
+  /// No description provided for @protoXb21.
+  ///
+  /// In en, this message translates to:
+  /// **'a hint / the book moves'**
+  String get protoXb21;
+
+  /// No description provided for @protoXb22.
+  ///
+  /// In en, this message translates to:
+  /// **'take back one / two moves'**
+  String get protoXb22;
+
+  /// No description provided for @protoXb23.
+  ///
+  /// In en, this message translates to:
+  /// **'pondering on / off; Akhara sends easy'**
+  String get protoXb23;
+
+  /// No description provided for @protoXb24.
+  ///
+  /// In en, this message translates to:
+  /// **'thinking output on / off; Akhara sends post'**
+  String get protoXb24;
+
+  /// No description provided for @protoXb25.
+  ///
+  /// In en, this message translates to:
+  /// **'analysis mode and leaving it'**
+  String get protoXb25;
+
+  /// No description provided for @protoXb26.
+  ///
+  /// In en, this message translates to:
+  /// **'about the opponent and the chess server'**
+  String get protoXb26;
+
+  /// No description provided for @protoXb27.
+  ///
+  /// In en, this message translates to:
+  /// **'halt and continue'**
+  String get protoXb27;
+
+  /// No description provided for @protoXb28.
+  ///
+  /// In en, this message translates to:
+  /// **'memory, threads, endgame tables'**
+  String get protoXb28;
+
+  /// No description provided for @protoXb29.
+  ///
+  /// In en, this message translates to:
+  /// **'set an option; Akhara sends the ones you changed, a check box as 1 or 0'**
+  String get protoXb29;
+
+  /// No description provided for @protoXb30.
+  ///
+  /// In en, this message translates to:
+  /// **'analysis and board-highlight extras'**
+  String get protoXb30;
+
+  /// No description provided for @protoXb31.
+  ///
+  /// In en, this message translates to:
+  /// **'exit'**
+  String get protoXb31;
+
+  /// No description provided for @protoXb32.
+  ///
+  /// In en, this message translates to:
+  /// **'the engine\'s features; see below'**
+  String get protoXb32;
+
+  /// No description provided for @protoXb33.
+  ///
+  /// In en, this message translates to:
+  /// **'the move: coordinates, O-O or SAN; Akhara translates it'**
+  String get protoXb33;
+
+  /// No description provided for @protoXb34.
+  ///
+  /// In en, this message translates to:
+  /// **'thinking output: score in centipawns, 100000+N is mate in N'**
+  String get protoXb34;
+
+  /// No description provided for @protoXb35.
+  ///
+  /// In en, this message translates to:
+  /// **'answer to ping'**
+  String get protoXb35;
+
+  /// No description provided for @protoXb36.
+  ///
+  /// In en, this message translates to:
+  /// **'the engine resigns and loses'**
+  String get protoXb36;
+
+  /// No description provided for @protoXb37.
+  ///
+  /// In en, this message translates to:
+  /// **'a result claim; instead of a move it loses as a false claim'**
+  String get protoXb37;
+
+  /// No description provided for @protoXb38.
+  ///
+  /// In en, this message translates to:
+  /// **'offers a draw; ignored'**
+  String get protoXb38;
+
+  /// No description provided for @protoXb39.
+  ///
+  /// In en, this message translates to:
+  /// **'the engine refuses a move the referee accepted; it loses'**
+  String get protoXb39;
+
+  /// No description provided for @protoXb40.
+  ///
+  /// In en, this message translates to:
+  /// **'a command the engine does not know; ignored'**
+  String get protoXb40;
+
+  /// No description provided for @protoXb41.
+  ///
+  /// In en, this message translates to:
+  /// **'answer to hint'**
+  String get protoXb41;
+
+  /// No description provided for @protoXb42.
+  ///
+  /// In en, this message translates to:
+  /// **'messages and questions to the user'**
+  String get protoXb42;
+
+  /// No description provided for @protoXb43.
+  ///
+  /// In en, this message translates to:
+  /// **'messages on a chess server'**
+  String get protoXb43;
+
+  /// No description provided for @protoXb44.
+  ///
+  /// In en, this message translates to:
+  /// **'board highlights and a variant\'s setup for the GUI'**
+  String get protoXb44;
+
+  /// No description provided for @protoXb45.
+  ///
+  /// In en, this message translates to:
+  /// **'1: the engine answers ping'**
+  String get protoXb45;
+
+  /// No description provided for @protoXb46.
+  ///
+  /// In en, this message translates to:
+  /// **'1: setboard instead of edit'**
+  String get protoXb46;
+
+  /// No description provided for @protoXb47.
+  ///
+  /// In en, this message translates to:
+  /// **'1: moves arrive as usermove MOVE'**
+  String get protoXb47;
+
+  /// No description provided for @protoXb48.
+  ///
+  /// In en, this message translates to:
+  /// **'1: moves in SAN both ways'**
+  String get protoXb48;
+
+  /// No description provided for @protoXb49.
+  ///
+  /// In en, this message translates to:
+  /// **'the engine\'s name'**
+  String get protoXb49;
+
+  /// No description provided for @protoXb50.
+  ///
+  /// In en, this message translates to:
+  /// **'one option, e.g. Hash -spin 16 1 1024'**
+  String get protoXb50;
+
+  /// No description provided for @protoXb51.
+  ///
+  /// In en, this message translates to:
+  /// **'0: a new process for every game'**
+  String get protoXb51;
+
+  /// No description provided for @protoXb52.
+  ///
+  /// In en, this message translates to:
+  /// **'0: wait longer, 1: the features are complete'**
+  String get protoXb52;
+
+  /// No description provided for @protoXb53.
+  ///
+  /// In en, this message translates to:
+  /// **'0: no time and otim; Akhara sends them anyway'**
+  String get protoXb53;
+
+  /// No description provided for @protoXb54.
+  ///
+  /// In en, this message translates to:
+  /// **'which of these commands the engine knows'**
+  String get protoXb54;
+
+  /// No description provided for @protoXb55.
+  ///
+  /// In en, this message translates to:
+  /// **'whether it wants white/black, ics and name'**
+  String get protoXb55;
+
+  /// No description provided for @protoXb56.
+  ///
+  /// In en, this message translates to:
+  /// **'signals the engine expects'**
+  String get protoXb56;
+
+  /// No description provided for @protoXb57.
+  ///
+  /// In en, this message translates to:
+  /// **'the variants the engine plays'**
+  String get protoXb57;
+
+  /// No description provided for @protoXb58.
+  ///
+  /// In en, this message translates to:
+  /// **'which of these settings the engine takes'**
+  String get protoXb58;
+
+  /// No description provided for @protoXb59.
+  ///
+  /// In en, this message translates to:
+  /// **'whether the engine knows these extras'**
+  String get protoXb59;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 // One engine's settings in Settings-style panels: name, command, directory, own
-// time control, restart, NNUE on/off, the UCI options read from the engine
+// time control, restart, NNUE on/off, protocol (UCI or xboard) and xboard variant, the
+// options read from the engine
 // (akhara --probe). On the Engines screen and beside the tournament's engines.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -117,6 +118,32 @@ class _EngineEditorState extends State<EngineEditor> {
                   _app.save();
                 },
               ),
+              ChoiceRow(
+                label: l10n.engineProtocol,
+                value: engine.xboard ? 'xboard' : 'UCI',
+                choices: const ['UCI', 'xboard'],
+                onChanged: (v) {
+                  final protocol = v == 'xboard' ? 'xboard' : 'uci';
+                  if (protocol == engine.protocol) return;
+                  // the other protocol advertises other options: read them again
+                  setState(() {
+                    engine.protocol = protocol;
+                    engine.advertised = [];
+                  });
+                  _app.save();
+                },
+              ),
+              if (engine.xboard)
+                TextFieldRow(
+                  label: l10n.engineVariant,
+                  subtitle: l10n.engineVariantHint,
+                  value: engine.variant,
+                  placeholder: 'akhara17',
+                  onChanged: (v) {
+                    engine.variant = v.trim();
+                    _app.save();
+                  },
+                ),
               TextFieldRow(
                 label: l10n.engineOwnTimeControl,
                 subtitle: l10n.engineOwnTimeControlHint,
@@ -182,7 +209,7 @@ class _EngineEditorState extends State<EngineEditor> {
         if (uci.isNotEmpty) ...[
           const SizedBox(height: AppConstants.sectionGapL),
           SettingsSection(
-            title: l10n.uciOptions,
+            title: engine.xboard ? l10n.options : l10n.uciOptions,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

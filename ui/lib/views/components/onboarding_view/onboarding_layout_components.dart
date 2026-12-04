@@ -272,6 +272,8 @@ class DocPageContent extends StatelessWidget {
                       child: InfoPanel(
                         title: section.title,
                         bullets: section.bullets,
+                        leads: section.leads,
+                        used: section.used,
                         theme: theme,
                       ),
                     ),
@@ -324,12 +326,16 @@ class IntroBlock extends StatelessWidget {
 class InfoPanel extends StatelessWidget {
   final String title;
   final List<String> bullets;
+  final List<String>? leads;
+  final List<bool>? used;
   final AppTheme theme;
 
   const InfoPanel({
     super.key,
     required this.title,
     required this.bullets,
+    this.leads,
+    this.used,
     required this.theme,
   });
 
@@ -355,7 +361,12 @@ class InfoPanel extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.sectionGapM),
           for (var i = 0; i < bullets.length; i++) ...[
-            OnboardingPoint(text: bullets[i], theme: theme),
+            OnboardingPoint(
+              text: bullets[i],
+              theme: theme,
+              lead: leads?[i],
+              hollow: used != null && !used![i],
+            ),
             if (i != bullets.length - 1)
               const SizedBox(height: AppConstants.sectionGapS),
           ],

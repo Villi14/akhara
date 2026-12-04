@@ -51,7 +51,7 @@ Key facts for later steps:
 
 - Engine process layer: spawn, UCI handshake (`uci`/`isready`/`ucinewgame`/`position fen …
   moves …`/`go wtime btime winc binc`/`stop`/`quit`), timeouts, crash = loss, engine
-  options (`option.Name=value`). xboard/CECP later (after Muller answers, see below).
+  options (`option.Name=value`). xboard/CECP: done 2026-12-04 (below).
 - Game loop: referee checks every move (illegal move = loss), clocks, results: mate,
   stalemate, repetition, 50-move (orthodox only), insufficient material; adjudication
   (draw after N moves within ±X cp, resign at −Y cp for M moves, max moves).
@@ -290,7 +290,16 @@ Next in (c):
 
 ### (d) Later
 
-- xboard (CECP) support in the core.
+- xboard (CECP) — DONE 2026-12-04 (`sources/Xboard.cpp`, `proto=xboard`, `variant=`; the
+  app's engine editor has Protocol and Variant, the docs a Protocols chapter listing both
+  protocols' commands). Protocol 2 (1 when no features in 2 s); the engine stays in force
+  mode: `new`/`variant`/`force`/`post`/`easy`, at its first move `level` + `setboard` (not for
+  the orthodox start), then `force`, the unseen moves (`usermove`, SAN after `san=1`),
+  `time`/`otim` (centiseconds), `go`; waits for `move` (coordinates, O-O, SAN translated).
+  `resign` = `resignation`; a result claimed instead of a move = `false_claim` (FSF claims
+  draws in variant K v K that the referee plays on). Checked: FSF over xboard vs FSF over
+  UCI, 40 games of armies.fen at 3+0, even. FSF reads `level`'s increment as an integer, so
+  0.05 s increments reach it as 0 (it then plays faster than over UCI).
 - Letter to H.G. Muller (chessvariants.com, maintains XBoard/WinBoard) once Akhara can be
   shown: XBetza for the variant pawn, his letters for the nine pieces, KingSlayer/Fairy-Max
   in Akhara. Owner writes it; no claims beyond what the owner knows.
