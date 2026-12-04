@@ -29,6 +29,12 @@ endif()
 # (the app starts it from bin\, where the DLLs beside Akhara.exe are not searched)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
+# Built inside the Flutter app (ui/windows/CMakeLists.txt), the referee would inherit its
+# add_definitions(-DUNICODE -D_UNICODE), and Fairy-Stockfish calls the Windows API with
+# narrow strings (GetModuleHandle, CreateFile): built as on its own, without them. Akhara's
+# own code calls the W functions by name.
+remove_definitions(-DUNICODE -D_UNICODE)
+
 if(MSVC)
   add_compile_options(/W4)
 else()
