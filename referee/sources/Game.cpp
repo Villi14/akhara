@@ -150,6 +150,7 @@ const char* termination_text(const Termination termination) {
     case Termination::engine_failure: return "engine failure";
     case Termination::resignation: return "resignation";
     case Termination::false_claim: return "false result claim";
+    case Termination::variant_rule: return "variant rule";
   }
   return "?";
 }
@@ -214,8 +215,14 @@ std::string to_san(Board& board, const int move) {
 }
 
 std::string to_pgn(const GameRecord& record) {
-  Board board;
-  if(!board.parse_fen(record.start_fen)) throw std::invalid_argument("invalid FEN in game record");
+  std::string variant_tag;
+  if(record.variant.empty()) {
+    Board board;
+    if(!board.parse_fen(record.start_fen)) throw std::invalid_argument("invalid FEN in game record");
+    if(!orthodox(board.state)) variant_tag = "akhara17";
+  } else if(record.variant != "chess") {
+    variant_tag = record.variant;
+  }
   const bool standard_start = record.start_fen == Fen::start_position;
 
   std::ostringstream out;
@@ -234,7 +241,7 @@ std::string to_pgn(const GameRecord& record) {
   tag("White", record.white);
   tag("Black", record.black);
   tag("Result", result_text(record.outcome));
-  if(!orthodox(board.state)) tag("Variant", "akhara17");
+  if(!variant_tag.empty()) tag("Variant", variant_tag);
   if(!standard_start) {
     tag("SetUp", "1");
     tag("FEN", record.start_fen);
@@ -259,9 +266,11 @@ std::string to_pgn(const GameRecord& record) {
   std::istringstream fields(record.start_fen);
   std::string field;
   int move_number = 1;
-  for(int i = 0; i < 6 && fields >> field; ++i)
+  bool white_to_move = true;
+  for(int i = 0; i < 6 && fields >> field; ++i) {
+    if(i == 1) white_to_move = field != "b";
     if(i == 5) move_number = std::max(1, std::atoi(field.c_str()));
-  bool white_to_move = board.state.side == white;
+  }
 
   std::vector<std::string> tokens;
   for(size_t i = 0; i < record.san_moves.size(); ++i) {
@@ -302,9 +311,10 @@ GameRecord play_game(const EngineConfig& white_config, const EngineConfig& black
 }
 
 GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfig& config, GameObserver* observer) {
-  Board board;
-  if(const auto parsed = board.parse_fen(config.start_fen); !parsed)
-    throw std::invalid_argument(std::string(parsed.error()) + ": " + config.start_fen);
+  const auto rules = make_rules(config.variant);
+  if(const auto error = rules->set_fen(config.start_fen)) throw std::invalid_argument(*error + ": " + config.start_fen);
+  white_engine.set_rules(config.variant);
+  black_engine.set_rules(config.variant);
 
   Engine* const engines[2]{ &white_engine, &black_engine };
   const TimeControl tcs[2]{ white_engine.config().tc.value_or(config.tc), black_engine.config().tc.value_or(config.tc) };
@@ -312,6 +322,7 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
   GameRecord record;
   record.white = white_engine.config().name;
   record.black = black_engine.config().name;
+  record.variant = config.variant;
   record.start_fen = config.start_fen;
   record.white_tc = tcs[white];
   record.black_tc = tcs[black];
@@ -356,22 +367,16 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
       if(i == 5) number = std::max(1, std::atoi(field.c_str()));
     return number;
   }();
-  const bool black_starts = board.state.side == black;
+  const bool black_starts = !rules->white_to_move();
 
   while(true) {
     // the position as the rules see it, before the side to move is asked
-    if(!board.has_legal_move()) {
-      if(board.in_check()) return finish(loss_for(board.state.side), Termination::checkmate);
-      return finish(Outcome::draw, Termination::stalemate);
-    }
-    if(board.repetition_count() >= 3) return finish(Outcome::draw, Termination::repetition);
-    if(board.state.standard_rules && board.state.halfmove >= 100) return finish(Outcome::draw, Termination::fifty_moves);
-    if(board.is_insufficient_material()) return finish(Outcome::draw, Termination::insufficient_material);
+    if(const auto end = rules->game_end()) return finish(end->outcome, end->termination, end->detail);
 
     const int plies = static_cast<int>(record.uci_moves.size());
     // full moves completed by both sides since the start position
     const int full_moves = (plies + (black_starts ? 1 : 0)) / 2;
-    if(adj.max_moves > 0 && full_moves >= adj.max_moves && board.state.side == (black_starts ? black : white))
+    if(adj.max_moves > 0 && full_moves >= adj.max_moves && rules->white_to_move() != black_starts)
       return finish(Outcome::draw, Termination::max_moves);
 
     // the time a game waits here is on nobody's clock: it runs only around engine.go
@@ -384,7 +389,7 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
       if(observer) observer->game_cancelled(record);
       throw GameCancelled();
     }
-    const Colors side = board.state.side;
+    const Colors side = rules->white_to_move() ? white : black;
     Engine& engine = *engines[side];
     const long long before = now_ms();
     BestMove best;
@@ -402,14 +407,8 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
     if(best.resigned) return finish(loss_for(side), Termination::resignation, engine.config().name + " resigns");
     if(!best.claim.empty()) return finish(loss_for(side), Termination::false_claim, engine.config().name + ": " + best.claim);
 
-    const int move = board.parse_move(best.move);
-    if(!move) return finish(loss_for(side), Termination::illegal_move, best.move);
-    const std::string san = to_san(board, move);
-    board.remember_position();
-    if(!board.make_move(move, TypeMove::all_moves)) {
-      board.forget_position();
-      return finish(loss_for(side), Termination::illegal_move, best.move);
-    }
+    const std::string san = rules->san(best.move);
+    if(san.empty() || !rules->play(best.move)) return finish(loss_for(side), Termination::illegal_move, best.move);
     clocks[side] = std::max(clocks[side], 0) + tcs[side].increment_ms;
     record.uci_moves.push_back(best.move);
     record.san_moves.push_back(san);
@@ -420,7 +419,7 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
       event.ply = plies + 1;
       event.uci = best.move;
       event.san = san;
-      event.fen = board.to_fen(first_move_number + (plies + 1 + (black_starts ? 1 : 0)) / 2);
+      event.fen = rules->fen();
       event.score = best.score;
       event.time_ms = elapsed;
       event.white_clock_ms = clocks[white];

@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       # clang 19: the Flutter Linux build compiles the referee with clang, and clang 18
       # (Ubuntu 24.04's) does not see libstdc++'s std::expected
       - name: Install toolchain
@@ -61,6 +63,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       # MSVC for the Ninja build (vcvars64 into the job's environment; no action on Node 20)
       - name: MSVC environment
         shell: pwsh
@@ -108,6 +112,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       - name: Referee and core (build + tests)
         working-directory: referee
         run: |

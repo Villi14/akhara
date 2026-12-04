@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "Akhara" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "akhara" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2024-2026 Oleksandr Velykotskyi. MIT License." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2024-2026 Oleksandr Velykotskyi. GNU GPL v3 or later." "\0"
             VALUE "OriginalFilename", "Akhara.exe" "\0"
             VALUE "ProductName", "Akhara" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

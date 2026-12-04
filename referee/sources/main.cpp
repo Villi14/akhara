@@ -1,4 +1,5 @@
 #include "Cli.h"
+#include "Rules.h"
 #include "Json.h"
 #include "Tournament.h"
 
@@ -121,10 +122,13 @@ int main(int argc, char** argv) {
       std::cout << akhara::cli_usage;
       return 0;
     }
+    if(!cli.variant_file.empty()) (void)akhara::load_variant_file(cli.variant_file);
+    // an unknown variant stops here, before any engine starts
+    if(!cli.tournament.game.variant.empty()) (void)akhara::make_rules(cli.tournament.game.variant);
     if(!cli.openings_path.empty()) {
       std::ifstream in(cli.openings_path);
       if(!in) throw std::invalid_argument("cannot read " + cli.openings_path);
-      cli.tournament.openings = akhara::read_openings(in, cli.openings_path);
+      cli.tournament.openings = akhara::read_openings(in, cli.openings_path, cli.tournament.game.variant);
       if(cli.tournament.openings.empty()) throw std::invalid_argument(cli.openings_path + ": no positions");
     }
   } catch(const std::exception& e) {

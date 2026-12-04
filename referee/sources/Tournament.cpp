@@ -1,6 +1,6 @@
 #include "Tournament.h"
 
-#include "Board.h"
+#include "Rules.h"
 #include "Constants.h"
 
 #include <algorithm>
@@ -20,8 +20,9 @@ namespace akhara {
 
 using namespace maharajah;
 
-std::vector<std::string> read_openings(std::istream& in, const std::string& source_name) {
+std::vector<std::string> read_openings(std::istream& in, const std::string& source_name, const std::string& variant) {
   std::vector<std::string> fens;
+  const auto rules = make_rules(variant);
   std::string line;
   for(int number = 1; std::getline(in, line); ++number) {
     if(!line.empty() && line.back() == '\r') line.pop_back();
@@ -32,15 +33,14 @@ std::vector<std::string> read_openings(std::istream& in, const std::string& sour
     std::vector<std::string> fields;
     for(std::string word; words >> word;) fields.push_back(word);
 
-    Board board;
     std::string fen = line.substr(first);
     while(!fen.empty() && (fen.back() == ' ' || fen.back() == '\t')) fen.pop_back();
-    if(!board.parse_fen(fen)) {
+    if(rules->set_fen(fen)) {
       // EPD: placement, side, castling, en passant, then opcodes
       if(fields.size() < 4) throw std::invalid_argument(source_name + ":" + std::to_string(number) + ": not a FEN or EPD line");
       fen = fields[0] + ' ' + fields[1] + ' ' + fields[2] + ' ' + fields[3] + " 0 1";
-      if(const auto parsed = board.parse_fen(fen); !parsed)
-        throw std::invalid_argument(source_name + ":" + std::to_string(number) + ": " + std::string(parsed.error()));
+      if(const auto error = rules->set_fen(fen))
+        throw std::invalid_argument(source_name + ":" + std::to_string(number) + ": " + *error);
     }
     fens.push_back(fen);
   }
@@ -239,12 +239,15 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
     if(engines.size() != 2) throw std::invalid_argument("SPRT needs exactly two engines");
     sprt_status(*config.sprt, Standing{ });  // validates the bounds
   }
-  const auto openings = config.random_openings ? shuffle_openings(config.openings, config.seed) : config.openings;
-  const auto schedule = make_schedule(config.format, static_cast<int>(engines.size()), config.rounds, openings);
-  for(const auto& fen : openings) {
-    Board board;
-    if(const auto parsed = board.parse_fen(fen); !parsed) throw std::invalid_argument(std::string(parsed.error()) + ": " + fen);
+  // no openings: the variant's start position (Akhara's: the orthodox one, make_schedule's default)
+  auto openings = config.random_openings ? shuffle_openings(config.openings, config.seed) : config.openings;
+  {
+    const auto rules = make_rules(config.game.variant);
+    if(openings.empty() && !config.game.variant.empty()) openings.push_back(rules->start_fen());
+    for(const auto& fen : openings)
+      if(const auto error = rules->set_fen(fen)) throw std::invalid_argument(*error + ": " + fen);
   }
+  const auto schedule = make_schedule(config.format, static_cast<int>(engines.size()), config.rounds, openings);
 
   // an engine that cannot start at all would lose every game: stop before the first one.
   // The first worker keeps these processes unless the engine restarts every game.

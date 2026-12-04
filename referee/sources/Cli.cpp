@@ -11,7 +11,8 @@ namespace akhara {
 const char* const cli_usage = R"(usage: akhara --engine name=NAME cmd=COMMAND [dir=DIR] [option.NAME=VALUE ...]
               --engine ... [--engine ...] [options]
 
-Runs UCI and xboard engines against each other; Akhara referees every move (17-piece base rules).
+Runs UCI and xboard engines against each other; Akhara referees every move: by the
+17-piece base rules, or with --variant by Fairy-Stockfish's rules of that variant.
 
 Engines (at least two):
   --engine FIELDS     name=  display name (unique)
@@ -32,6 +33,13 @@ Engines (at least two):
   --each FIELDS       dir=, proto=, variant=, option.*, tc=, restart= or debug
                       for every engine; an engine's own fields win
 
+Game:
+  --variant NAME      the game, judged by Fairy-Stockfish's rules: a built-in variant
+                      (capablanca, shogi, xiangqi, ...) or one of --variant-file;
+                      start position its own. The engines are not told: give them
+                      option.UCI_Variant=NAME (UCI) or variant=NAME (xboard)
+  --variant-file FILE variants.ini whose variants --variant may name
+
 Tournament:
   --tournament round-robin|gauntlet   gauntlet = first engine against each other one
                                       (default round-robin)
@@ -41,7 +49,8 @@ Tournament:
                       start positions, one FEN or EPD per line, taken in file
                       order or shuffled once (with --seed)
   --seed N            seed for order=random (default: random, printed)
-  --fen FEN           a single start position (default: the orthodox start)
+  --fen FEN           a single start position (default: the orthodox start, or the
+                      variant's)
   --tc S[+I]          base seconds + increment seconds per engine (default 10+0.1)
   --timemargin MS     time an engine may overstep its clock (default 0)
   --concurrency N     games played at the same time (default 1)
@@ -230,6 +239,8 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
       }
       cli.tournament.sprt = sprt;
     }
+    else if(option == "--variant") cli.tournament.game.variant = value();
+    else if(option == "--variant-file") cli.variant_file = value();
     else if(option == "--fen") {
       cli.tournament.game.start_fen = value();
       have_fen = true;
@@ -290,6 +301,8 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
   if(cli.tournament.random_openings && !cli.seed_given) cli.tournament.seed = std::random_device{ }() * 0x100000000ull + std::random_device{ }();
   if(have_fen && !cli.openings_path.empty()) throw std::invalid_argument("--fen and --openings exclude each other");
   if(have_fen) cli.tournament.openings = { cli.tournament.game.start_fen };
+  if(!cli.variant_file.empty() && cli.tournament.game.variant.empty())
+    throw std::invalid_argument("--variant-file needs --variant");
   return cli;
 }
 

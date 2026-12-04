@@ -52,7 +52,7 @@ the licence that of the original.
 The CC BY-SA files (archbishop, chancellor, the white amazon and centaur, `bwn`, `rfn`)
 stay under their licence (<https://creativecommons.org/licenses/by-sa/3.0/>,
 <https://creativecommons.org/licenses/by-sa/4.0/>); changes to them must be shared
-alike. The rest of Akhara is MIT.
+alike. The rest of Akhara is GPL-3.
 
 ## 3-clause BSD licence of the Cburnett pieces
 

@@ -2,7 +2,7 @@
 // taken for one that does not speak xboard): handshake, new game, and a move asked in force mode. The UCI side and the
 // process layer are in Engine.cpp.
 
-#include "Board.h"
+#include "Rules.h"
 #include "Constants.h"
 #include "Engine.h"
 #include "Game.h"
@@ -56,40 +56,14 @@ std::string level_command(const int base_ms, const int increment_ms) {
   return "level 0 " + base + ' ' + seconds_text(std::max(increment_ms, 0));
 }
 
-// the board after `moves` from `start_fen`; false when the FEN or a move does not parse
-bool replay(Board& board, const std::string& start_fen, const std::vector<std::string>& moves) {
-  if(!board.parse_fen(start_fen)) return false;
-  for(const auto& text : moves) {
-    const int move = board.parse_move(text);
-    if(!move || !board.make_move(move, TypeMove::all_moves)) return false;
-  }
-  return true;
-}
-
-std::string strip_suffix(std::string text) {
-  while(!text.empty() && std::strchr("+#!?", text.back())) text.pop_back();
-  return text;
-}
-
-std::string move_to_uci(Board& board, const std::string& text) {
-  // coordinates: e7e8q, e7e8Q, e7e8=Q
-  std::string coordinates = strip_suffix(text);
-  std::erase(coordinates, '=');
-  if(coordinates.size() == 5) coordinates[4] = static_cast<char>(std::tolower(static_cast<unsigned char>(coordinates[4])));
-  if(board.parse_move(coordinates)) return coordinates;
-
-  // castling written 0-0, and any SAN, against the legal moves' SAN
-  std::string san = strip_suffix(text);
-  if(san == "0-0") san = "O-O";
-  else if(san == "0-0-0") san = "O-O-O";
-  MoveList list;
-  board.generate_moves(list);
-  for(const int move : list) {
-    if(!board.make_move(move, TypeMove::all_moves)) continue;
-    board.pop_state();
-    if(strip_suffix(to_san(board, move)) == san) return Board::move_to_string(move);
-  }
-  return text;
+// the rules after `moves` from `start_fen`; nothing when the FEN or a move does not parse
+std::unique_ptr<Rules> replay(const std::string& variant, const std::string& start_fen,
+                              const std::vector<std::string>& moves) {
+  auto rules = make_rules(variant);
+  if(rules->set_fen(start_fen)) return nullptr;
+  for(const auto& move : moves)
+    if(!rules->play(move)) return nullptr;
+  return rules;
 }
 
 }  // namespace
@@ -184,10 +158,12 @@ std::optional<Score> parse_thinking_score(const std::string& line) {
   return Score{ static_cast<int>(value), false, plies };
 }
 
-std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text) {
-  Board board;
-  if(!replay(board, start_fen, moves)) return text;
-  return move_to_uci(board, text);
+std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text,
+                               const std::string& variant) {
+  const auto rules = replay(variant, start_fen, moves);
+  if(!rules) return text;
+  const std::string uci = rules->to_uci(text);
+  return uci.empty() ? text : uci;
 }
 
 void Engine::ping(const int timeout_ms) {
@@ -285,17 +261,17 @@ void Engine::new_game_xboard(const int timeout_ms) {
 BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::string>& moves, const int white_ms,
                            const int black_ms, const int white_increment_ms, const int black_increment_ms,
                            const int timeout_ms) {
-  Board board;
-  if(!board.parse_fen(start_fen))
+  const auto rules = make_rules(rules_variant_);
+  if(rules->set_fen(start_fen))
     throw EngineError(EngineError::Kind::protocol, config_.name + ": bad start position " + start_fen);
   const bool continues = !xboard_.fresh && xboard_.start_fen == start_fen && xboard_.moves.size() <= moves.size() &&
                          std::equal(xboard_.moves.begin(), xboard_.moves.end(), moves.begin());
   if(!xboard_.fresh && !continues) new_game_xboard(10000);
 
-  const bool white_to_move = (board.state.side == white) == (moves.size() % 2 == 0);
+  const bool white_to_move = rules->white_to_move() == (moves.size() % 2 == 0);
   if(xboard_.fresh) {
     send(white_to_move ? level_command(white_ms, white_increment_ms) : level_command(black_ms, black_increment_ms));
-    if(start_fen != Fen::start_position) {
+    if(start_fen != rules->start_fen()) {
       if(!xboard_.setboard)
         throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot start from a position (no setboard feature)");
       send("setboard " + start_fen);
@@ -308,10 +284,10 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
   // the opponent's)
   send("force");
   for(size_t i = 0; i < moves.size(); ++i) {
-    const int move = board.parse_move(moves[i]);
-    if(!move) throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot replay " + moves[i]);
-    if(i >= xboard_.moves.size()) send((xboard_.usermove ? "usermove " : "") + (xboard_.san ? to_san(board, move) : moves[i]));
-    board.make_move(move, TypeMove::all_moves);
+    const std::string san = rules->san(moves[i]);
+    if(san.empty()) throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot replay " + moves[i]);
+    if(i >= xboard_.moves.size()) send((xboard_.usermove ? "usermove " : "") + (xboard_.san ? san : moves[i]));
+    rules->play(moves[i]);
   }
   xboard_.moves = moves;
 
@@ -335,7 +311,8 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
     if(word == "move") {
       std::string text;
       if(!(in >> text)) throw EngineError(EngineError::Kind::protocol, config_.name + ": malformed '" + *line + "'");
-      result.move = move_to_uci(board, text);
+      const std::string uci = rules->to_uci(text);
+      result.move = uci.empty() ? text : uci;
       xboard_.moves.push_back(result.move);
       return result;
     }

@@ -15,7 +15,9 @@ namespace akhara {
 // Start positions, one per line: a FEN (Akhara's fields 7 and 8 allowed), or an EPD
 // line (four fields, opcodes after them ignored, "0 1" supplied). Blank lines and lines
 // starting with '#' are skipped. Throws std::invalid_argument naming the bad line.
-std::vector<std::string> read_openings(std::istream& in, const std::string& source_name = "openings");
+// `variant` is the referee that reads them (make_rules; empty = Akhara's own).
+std::vector<std::string> read_openings(std::istream& in, const std::string& source_name = "openings",
+                                       const std::string& variant = {});
 
 enum class Format { round_robin, gauntlet };
 

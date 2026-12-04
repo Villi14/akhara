@@ -44,17 +44,41 @@ add_library(akhara_referee STATIC
 )
 target_include_directories(akhara_referee PUBLIC headers)
 
+# Fairy-Stockfish (git submodule, GPL-3) as the referee of any variants.ini game: its
+# position code linked in, as pyffish and ffish do; the search is compiled but never runs.
+set(FSF_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/fairy-stockfish/src")
+if(NOT EXISTS "${FSF_DIR}/position.cpp")
+  message(FATAL_ERROR "Fairy-Stockfish is missing: git submodule update --init")
+endif()
+file(GLOB FSF_SOURCES CONFIGURE_DEPENDS
+  "${FSF_DIR}/*.cpp" "${FSF_DIR}/syzygy/*.cpp" "${FSF_DIR}/nnue/*.cpp" "${FSF_DIR}/nnue/features/*.cpp")
+list(REMOVE_ITEM FSF_SOURCES "${FSF_DIR}/main.cpp" "${FSF_DIR}/pyffish.cpp" "${FSF_DIR}/ffishjs.cpp")
+add_library(fairy_stockfish STATIC ${FSF_SOURCES})
+target_include_directories(fairy_stockfish PUBLIC "${FSF_DIR}")
+# pyffish's flags: 12x10 boards, magics from tables, no network inside the library
+target_compile_definitions(fairy_stockfish PUBLIC LARGEBOARDS PRECOMPUTED_MAGICS NNUE_EMBEDDING_OFF IS_64BIT)
+set_target_properties(fairy_stockfish PROPERTIES CXX_STANDARD 17)
+if(MSVC)
+  target_compile_options(fairy_stockfish PRIVATE /W0)
+else()
+  target_compile_options(fairy_stockfish PRIVATE -w)
+endif()
+find_package(Threads REQUIRED)
+target_link_libraries(fairy_stockfish PUBLIC Threads::Threads)
+
 # Tournament core (engine processes, games, tournaments, PGN) and the akhara CLI.
 add_library(akhara_core STATIC
   sources/Cli.cpp
   sources/Engine.cpp
+  sources/FsfRules.cpp
   sources/Game.cpp
   sources/Json.cpp
+  sources/Rules.cpp
   sources/Tournament.cpp
   sources/Xboard.cpp
 )
 target_include_directories(akhara_core PUBLIC headers)
-target_link_libraries(akhara_core PUBLIC akhara_referee)
+target_link_libraries(akhara_core PUBLIC akhara_referee PRIVATE fairy_stockfish)
 
 # target akhara_cli, file akhara: the Linux app's own target is "akhara" when the UI
 # builds this directory in (ui/linux/CMakeLists.txt)

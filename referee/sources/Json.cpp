@@ -31,6 +31,7 @@ const char* termination_code(const Termination termination) {
     case Termination::engine_failure: return "engine_failure";
     case Termination::resignation: return "resignation";
     case Termination::false_claim: return "false_claim";
+    case Termination::variant_rule: return "variant_rule";
   }
   return "unknown";
 }

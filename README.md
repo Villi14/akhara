@@ -45,6 +45,21 @@ cmake -S . -B build && cmake --build build
   --pgnout games.pgn
 ```
 
+Any Fairy-Stockfish variant, judged by Fairy-Stockfish's own rules (linked into `akhara`
+from the submodule `referee/third_party/fairy-stockfish`; clone with `--recursive` or run
+`git submodule update --init`):
+
+```sh
+./build/akhara --variant shogi \
+  --engine name=A cmd=/path/to/fairy-stockfish option.UCI_Variant=shogi \
+  --engine name=B cmd=/path/to/fairy-stockfish option.UCI_Variant=shogi --rounds 4 --tc 2+0.05
+```
+
+`--variant-file my.ini --variant myvariant` takes a variant from a variants.ini. The engines
+are not told the variant: give them `option.UCI_Variant=` (and `option.VariantPath=`), or
+`variant=` for xboard. The engine needs a large-board build (`largeboards=yes`) for games
+wider or taller than 8.
+
 `--json` prints events as JSON lines (the UI's protocol); `--probe cmd=… --json` lists an
 engine's UCI options. `--tc` is seconds + increment (`tc=` on an engine overrides it). `--sprt elo0=0 elo1=5`
 with two engines stops once the test decides. `--help` lists every option. Opening lines are FENs (with
@@ -110,5 +125,13 @@ images from Wikimedia Commons ([ui/assets/pieces/README.md](ui/assets/pieces/REA
 
 ## Licence
 
-MIT (`LICENSE`). The referee derives from MaharajahCXX (MIT). Piece images: see
-`ui/assets/pieces/README.md` (BSD / CC0); Montserrat font: SIL OFL (`ui/assets/fonts/OFL.txt`).
+Copyright (C) 2024-2026 Oleksandr Velykotskyi.
+
+Akhara is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License, version 3 or (at your option) any later version (`LICENSE`).
+It comes with no warranty. GPL-3, so that Fairy-Stockfish (GPL-3) can be built into the
+referee as the rules authority for any `variants.ini` game.
+
+The referee derives from MaharajahCXX (MIT, same author; GPL-3 here). Piece images: see
+`ui/assets/pieces/README.md` (BSD / CC0 / CC BY-SA); Montserrat font: SIL OFL
+(`ui/assets/fonts/OFL.txt`).

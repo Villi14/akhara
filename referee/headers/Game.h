@@ -3,6 +3,7 @@
 #include "Board.h"
 #include "Constants.h"
 #include "Engine.h"
+#include "Rules.h"
 
 #include <atomic>
 #include <condition_variable>
@@ -55,6 +56,9 @@ class PauseGate {
 };
 
 struct GameConfig {
+  // the referee: empty = Akhara's own (the 17-piece base), otherwise a Fairy-Stockfish
+  // variant (see make_rules); the engines are told the variant by their own options
+  std::string variant;
   std::string start_fen{ maharajah::Fen::start_position };
   // for an engine without its own EngineConfig::tc
   TimeControl tc;
@@ -78,31 +82,13 @@ class GameCancelled : public std::runtime_error {
   GameCancelled() : std::runtime_error("game cancelled") {}
 };
 
-enum class Outcome { white_wins, black_wins, draw };
-
-enum class Termination {
-  checkmate,
-  stalemate,
-  repetition,
-  fifty_moves,
-  insufficient_material,
-  adjudicated_draw,
-  adjudicated_resign,
-  max_moves,
-  illegal_move,
-  time_forfeit,
-  engine_failure,
-  // an xboard engine sent "resign"
-  resignation,
-  // an xboard engine claimed a result the referee does not see, instead of moving
-  false_claim,
-};
-
 [[nodiscard]] const char* termination_text(Termination termination);
 [[nodiscard]] const char* result_text(Outcome outcome);
 
 struct GameRecord {
   std::string white, black;
+  // GameConfig::variant
+  std::string variant;
   std::string start_fen;
   TimeControl white_tc, black_tc;
   std::string event, round, date;
@@ -127,7 +113,7 @@ struct GameRecord {
 struct MoveEvent {
   int ply{ };
   std::string uci, san;
-  // the position after the move (Akhara FEN, fields 7/8 included)
+  // the position after the move (Akhara FEN, fields 7/8 included; the variant's FEN)
   std::string fen;
   std::optional<Score> score;
   int time_ms{ };
@@ -149,7 +135,8 @@ class GameObserver {
 };
 
 // Plays one game; every engine failure ends the game as a loss for that engine
-// (a failure to start included). Throws std::invalid_argument on a bad start FEN and
+// (a failure to start included). Throws std::invalid_argument on an unknown variant or a
+// bad start FEN and
 // GameCancelled once GameConfig::cancel is set (checked before each move, so a cancel
 // waits for the engine on move at most).
 GameRecord play_game(const EngineConfig& white, const EngineConfig& black, const GameConfig& config,
@@ -164,7 +151,8 @@ GameRecord play_game(Engine& white, Engine& black, const GameConfig& config, Gam
 std::string to_san(maharajah::Board& board, int move);
 
 // The game as PGN: FEN/SetUp tags unless it starts from the orthodox position, a Variant
-// tag when the start position is not orthodox chess, TimeControl (White/BlackTimeControl
+// tag for a Fairy-Stockfish variant (but chess) and for an Akhara start position that is
+// not orthodox chess (akhara17), TimeControl (White/BlackTimeControl
 // when the sides differ), SAN movetext wrapped at 80 columns.
 std::string to_pgn(const GameRecord& record);
 

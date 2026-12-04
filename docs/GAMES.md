@@ -22,8 +22,9 @@ here is implemented yet except where marked.
   come from it.
 - **Maharajah's rules stay as they are**, the pawn double step included; Fairy-Stockfish
   is adapted to them, not the game to it (see "The double step and Fairy-Stockfish").
-- **Akhara stays MIT.** Fairy-Stockfish (GPL-3.0) is used only as a separate program over
-  UCI, never linked or copied (see "Fairy-Stockfish and the licence").
+- **Akhara is GPL-3 (owner, 2026-12-04; was MIT).** So Fairy-Stockfish (GPL-3.0) can be
+  linked into the referee as the rules authority for any `variants.ini` game (see
+  "Fairy-Stockfish and the licence").
 
 ## The games
 
@@ -86,7 +87,7 @@ Maharajah's rule anyway, without changing it:
    move; the error stays a small inaccuracy deep in its search, in rare positions.
 4. **Later, for full accuracy:** propose to the Fairy-Stockfish authors a double-step right
    per pawn. FSF already keeps rights per square (Seirawan's gating), so it fits. That would
-   be a change in their repository; Akhara stays MIT.
+   be a change in their repository (or first in our fork under `referee/third_party/`).
 
 Nothing changes in Maharajah: rules, engine, app, server, site, texts and network stay.
 
@@ -216,22 +217,32 @@ never used. The letters are frozen (owner, 2026-12-01).
 ## Fairy-Stockfish and the licence
 
 Fairy-Stockfish is GPL-3.0; a program that contains its code must, when distributed, be
-GPL-3.0 too. Akhara is MIT. The line (not legal advice):
+GPL-3.0 too. Until 2026-12-04 Akhara was MIT and kept FSF behind a process boundary. The
+owner then chose GPL-3 for Akhara (2026-12-04): a variant arena is worth more with FSF's
+rules built in than with a permissive licence. The cost, accepted: no closed forks of
+Akhara, and stores that refuse GPL (Mac App Store) are harder; Akhara ships as GitHub
+releases anyway.
 
-| Allowed, Akhara stays MIT | Would make Akhara GPL |
-| --- | --- |
-| run FSF as a separate process over UCI (as cutechess and fastchess run Stockfish) | link the FSF library (`ffish`, its C++ code) into `akhara` |
-| write our own variant files in the `variants.ini` format | port FSF code into the referee, even rewritten line by line (the Betza parser, the piece value formula of `psqt.cpp`) |
-| name FSF's built-in variants over UCI (`shatranj`, `makruk`, …) | copy the comment texts of `variants.ini` into our docs (describe the options in our own words instead) |
-| cross-check the referee with `go perft`; record numbers FSF computed | |
-| ship the FSF binary with Akhara, with its GPL text and a link to its source | |
+What this allows:
 
-**FSF as the rules authority.** For games our referee does not know, akhara asks a separate
-FSF process over the same UCI channel: `go perft 1` lists the legal moves, `d` shows the
-position and the checkers. All of FSF's games are then available and no FSF code enters
-Akhara. The limit: in those games FSF judges itself, so a bug in its rules goes unnoticed.
-The tournament records the referee (`akhara` or `fsf`). Games of the base keep our own
-referee, cross-checked with FSF by perft.
+- link Fairy-Stockfish's code into `akhara` (a fork, as a git submodule under
+  `referee/third_party/`), as pyffish and ffish do, and use it as the referee;
+- patch the fork for Maharajah's per-side rules and offer the patches upstream;
+- ship FSF binaries with Akhara, with the GPL text and a link to their source.
+
+Still required: every release carries `LICENSE` and the complete source (the submodule's
+commit included). The referee's code copied from MaharajahCXX is the same author's and is
+GPL-3 here; MaharajahCXX itself stays MIT in its own repository.
+
+**FSF as the rules authority (CLI done 2026-12-04).** For games our referee does not know,
+akhara links Fairy-Stockfish's position code (no search; `referee/sources/FsfRules.cpp`
+behind `Rules.h`) and loads any `variants.ini` (`--variant`, `--variant-file`): legal
+moves, check, game end, SAN and FEN come from it. FSF's piece tables are global, so one
+FSF variant at a time per process. Checked: FSF vs FSF, 8 games each of capablanca, shogi
+(drops) and xiangqi (stalemate lost) at 2+0.05, every game played to its end. All of FSF's
+games are then available, also when the engines are not FSF. The limit: in those games a
+bug in FSF's rules goes unnoticed. The tournament records the referee (`akhara` or `fsf`).
+Games of the base keep our own referee, cross-checked with FSF by perft.
 
 ## The game description format
 

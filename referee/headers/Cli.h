@@ -12,6 +12,9 @@ struct CliOptions {
   std::vector<EngineConfig> engines;
   TournamentConfig tournament;
   std::string openings_path;
+  // --variant-file: a variants.ini the caller loads (load_variant_file) before the game
+  // starts; --variant itself is tournament.game.variant
+  std::string variant_file;
   // --seed given (otherwise a random one, which the CLI prints when it matters)
   bool seed_given{ };
   // print every move

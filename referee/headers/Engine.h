@@ -123,6 +123,9 @@ class Engine {
   // and waits for "move"
   BestMove go(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms,
               int black_ms, int white_increment_ms, int black_increment_ms, int timeout_ms);
+  // The referee of the games to come (GameConfig::variant): xboard engines get their moves
+  // in its notation and may answer in SAN
+  void set_rules(std::string variant) { rules_variant_ = std::move(variant); }
   // "quit", then kills the process if it has not exited within grace_ms
   void stop(int grace_ms = 500);
   [[nodiscard]] bool running() const;
@@ -149,6 +152,7 @@ class Engine {
   void ping(int timeout_ms);
 
   EngineConfig config_;
+  std::string rules_variant_;
   std::string id_name_, id_author_;
   std::vector<EngineOption> options_;
   // xboard features the engine asked for and the game as the engine knows it
@@ -191,6 +195,8 @@ std::optional<Score> parse_thinking_score(const std::string& line);
 // An xboard engine's move as the referee writes it, in the position after `moves` from
 // `start_fen`: coordinates as sent (promotion letter lowercased, "=" dropped), O-O / O-O-O
 // and SAN translated when they name a legal move; otherwise the text unchanged.
-std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text);
+// `variant` is the referee (make_rules).
+std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text,
+                               const std::string& variant = {});
 
 }  // namespace akhara

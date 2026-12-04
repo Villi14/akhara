@@ -8,7 +8,7 @@ Akhara.** Origin: `docs/ideas/engine_arena_17_pieces_2026-12-01.md` in the Mahar
 
 ## Decisions (owner, 2026-12-01)
 
-- One public repo `Villi14/akhara`, MIT. Desktop only (Windows, macOS, Linux): engines are
+- One public repo `Villi14/akhara`, GPL-3 (MIT until 2026-12-04, see GAMES.md). Desktop only (Windows, macOS, Linux): engines are
   child processes, impossible on iOS/Android and blocked by the Mac App Store sandbox.
   Distribution = GitHub releases (Windows zip/installer, macOS dmg signed + notarized,
   Linux AppImage).

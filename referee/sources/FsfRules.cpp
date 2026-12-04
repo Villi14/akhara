@@ -1,0 +1,211 @@
+// Fairy-Stockfish's rules as Akhara's referee (third_party/fairy-stockfish, GPL-3): its
+// position, move generation and game ends, no search. This file alone includes FSF's
+// headers; its names (Color, WHITE, Move, ...) never meet the referee's.
+#include "Rules.h"
+
+#include "apiutil.h"
+#include "bitboard.h"
+#include "movegen.h"
+#include "piece.h"
+#include "position.h"
+#include "psqt.h"
+#include "search.h"
+#include "thread.h"
+#include "uci.h"
+#include "variant.h"
+
+#include <deque>
+#include <fstream>
+#include <mutex>
+#include <sstream>
+#include <stdexcept>
+
+namespace akhara {
+
+std::unique_ptr<Rules> make_akhara_rules();
+
+namespace {
+
+namespace sf = Stockfish;
+
+// FSF keeps its variants, piece tables and options in globals: everything here runs
+// under this lock, and the piece tables belong to one variant at a time.
+std::mutex fsf_mutex;
+const sf::Variant* active_variant{ };
+int active_rules{ };
+
+void init_fsf() {
+  static std::once_flag once;
+  std::call_once(once, [] {
+    sf::pieceMap.init();
+    sf::variants.init();
+    sf::UCI::init(sf::Options);
+    sf::PSQT::init(sf::variants.find(sf::Options["UCI_Variant"])->second);
+    sf::Bitboards::init();
+    sf::Position::init();
+    sf::Bitbases::init();
+    sf::Search::init();
+    sf::Threads.set(1);
+  });
+}
+
+class FsfRules final : public Rules {
+ public:
+  FsfRules(std::string name, const sf::Variant* variant) : name_(std::move(name)), variant_(variant) {
+    (void)set_fen(variant_->startFen);
+  }
+
+  ~FsfRules() override {
+    std::lock_guard lock(fsf_mutex);
+    if(--active_rules == 0) active_variant = nullptr;
+  }
+
+  std::optional<std::string> set_fen(const std::string& fen) override {
+    std::lock_guard lock(fsf_mutex);
+    if(const auto valid = sf::FEN::validate_fen(fen, variant_, variant_->chess960); valid != sf::FEN::FEN_OK)
+      return "invalid fen for " + name_ + " (" + std::to_string(static_cast<int>(valid)) + ")";
+    states_ = std::make_unique<std::deque<sf::StateInfo>>(1);
+    position_.set(variant_, fen, variant_->chess960, &states_->back(), sf::Threads.main());
+    return std::nullopt;
+  }
+
+  std::string fen() const override {
+    std::lock_guard lock(fsf_mutex);
+    return position_.fen();
+  }
+
+  bool white_to_move() const override { return position_.side_to_move() == sf::WHITE; }
+  std::string start_fen() const override { return variant_->startFen; }
+  std::string variant_tag() const override { return name_ == "chess" ? std::string() : name_; }
+
+  std::vector<std::string> legal_moves() override {
+    std::lock_guard lock(fsf_mutex);
+    std::vector<std::string> moves;
+    for(const auto& move : sf::MoveList<sf::LEGAL>(position_)) moves.push_back(sf::UCI::move(position_, move));
+    return moves;
+  }
+
+  std::string san(const std::string& uci) override {
+    std::lock_guard lock(fsf_mutex);
+    const sf::Move move = legal(uci);
+    if(move == sf::MOVE_NONE) return { };
+    return sf::SAN::move_to_san(position_, move, sf::default_notation(variant_));
+  }
+
+  bool play(const std::string& uci) override {
+    std::lock_guard lock(fsf_mutex);
+    const sf::Move move = legal(uci);
+    if(move == sf::MOVE_NONE) return false;
+    states_->emplace_back();
+    position_.do_move(move, states_->back());
+    return true;
+  }
+
+  std::optional<GameEnd> game_end() override {
+    std::lock_guard lock(fsf_mutex);
+    const bool white_moves = position_.side_to_move() == sf::WHITE;
+    // a value from the side to move's view: > 0 it wins, < 0 it loses
+    const auto outcome = [&](const sf::Value value) {
+      if(value == sf::VALUE_DRAW) return Outcome::draw;
+      return (value > sf::VALUE_DRAW) == white_moves ? Outcome::white_wins : Outcome::black_wins;
+    };
+    sf::Value value;
+    if(position_.is_immediate_game_end(value)) return GameEnd{ outcome(value), Termination::variant_rule, "game end" };
+    if(sf::MoveList<sf::LEGAL>(position_).size() == 0) {
+      if(position_.checkers()) {
+        value = position_.checkmate_value();
+        return GameEnd{ outcome(value), Termination::checkmate, { } };
+      }
+      value = position_.stalemate_value();
+      // a stalemate that is not a draw (xiangqi, shogi) is a rule of the variant
+      if(value == sf::VALUE_DRAW) return GameEnd{ Outcome::draw, Termination::stalemate, { } };
+      return GameEnd{ outcome(value), Termination::variant_rule, "no legal move" };
+    }
+    if(position_.is_optional_game_end(value)) {
+      if(position_.n_move_rule() && position_.rule50_count() > 2 * position_.n_move_rule() - 1)
+        return GameEnd{ outcome(value), value == sf::VALUE_DRAW ? Termination::fifty_moves : Termination::variant_rule,
+                        value == sf::VALUE_DRAW ? std::string() : "move counting" };
+      if(value == sf::VALUE_DRAW) return GameEnd{ Outcome::draw, Termination::repetition, { } };
+      return GameEnd{ outcome(value), Termination::variant_rule, "repetition (perpetual check or chase)" };
+    }
+    if(sf::has_insufficient_material(sf::WHITE, position_) && sf::has_insufficient_material(sf::BLACK, position_))
+      return GameEnd{ Outcome::draw, Termination::insufficient_material, { } };
+    return std::nullopt;
+  }
+
+ private:
+  // the legal move `uci` names, or MOVE_NONE; under the lock
+  sf::Move legal(const std::string& uci) {
+    std::string text = uci;
+    const sf::Move move = sf::UCI::to_move(position_, text);
+    if(move == sf::MOVE_NONE) return move;
+    for(const auto& legal_move : sf::MoveList<sf::LEGAL>(position_))
+      if(legal_move == move) return move;
+    return sf::MOVE_NONE;
+  }
+
+  std::string name_;
+  const sf::Variant* variant_;
+  std::unique_ptr<std::deque<sf::StateInfo>> states_;
+  sf::Position position_;
+};
+
+}  // namespace
+
+std::unique_ptr<Rules> make_rules(const std::string& variant) {
+  if(variant.empty()) return make_akhara_rules();
+  init_fsf();
+  const sf::Variant* v;
+  {
+    std::lock_guard lock(fsf_mutex);
+    const auto found = sf::variants.find(variant);
+    if(found == sf::variants.end()) throw std::invalid_argument("unknown variant '" + variant + "'");
+    v = found->second;
+    if(active_variant && active_variant != v)
+      throw std::invalid_argument("variant '" + variant + "' while another Fairy-Stockfish variant is in use");
+    sf::UCI::init_variant(v);
+    active_variant = v;
+    ++active_rules;
+  }
+  return std::make_unique<FsfRules>(variant, v);
+}
+
+std::vector<std::string> load_variant_file(const std::string& path) {
+  init_fsf();
+  std::ifstream in(path);
+  if(!in) throw std::invalid_argument("cannot read variant file " + path);
+  std::stringstream text;
+  text << in.rdbuf();
+  std::lock_guard lock(fsf_mutex);
+  if(active_variant) throw std::invalid_argument("cannot load " + path + " while a Fairy-Stockfish variant is in use");
+  // the section names of the file, to tell its variants from the built-in ones
+  std::vector<std::string> names;
+  {
+    std::istringstream lines(text.str());
+    for(std::string line; std::getline(lines, line);) {
+      if(!line.empty() && line.back() == '\r') line.pop_back();
+      if(line.size() > 2 && line.front() == '[' && line.back() == ']') {
+        std::string name = line.substr(1, line.size() - 2);
+        if(const auto colon = name.find(':'); colon != std::string::npos) name.resize(colon);
+        names.push_back(name);
+      }
+    }
+  }
+  std::istringstream parse_text(text.str());
+  sf::variants.parse_istream<false>(parse_text);
+  sf::UCI::reset_variant_cache();
+  sf::Options["UCI_Variant"].set_combo(sf::variants.get_keys());
+  std::vector<std::string> loaded;
+  for(const auto& name : names)
+    if(sf::variants.count(name)) loaded.push_back(name);
+  if(loaded.empty()) throw std::invalid_argument(path + " defines no variant");
+  return loaded;
+}
+
+std::vector<std::string> fsf_variants() {
+  init_fsf();
+  std::lock_guard lock(fsf_mutex);
+  return sf::variants.get_keys();
+}
+
+}  // namespace akhara
