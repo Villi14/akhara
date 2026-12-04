@@ -424,4 +424,200 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startTournament => 'Başlat';
+
+  @override
+  String get skipOnboarding => 'Geç';
+
+  @override
+  String get onboardingTabOverview => 'Genel Bakış';
+
+  @override
+  String get onboardingTabPieces => 'Taşlar';
+
+  @override
+  String get onboardingSectionsLabel => 'Bölümler';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => 'Seni neler bekliyor';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'At sıçrayışları';
+
+  @override
+  String get rulesAtAGlance => 'Kısaca Kurallar';
+
+  @override
+  String get learnAkhara => 'Akhara\'yı tanıyın';
+
+  @override
+  String get guideFeaturePieces => '17 taş';
+
+  @override
+  String get guideFeatureEngines => 'UCI motorları';
+
+  @override
+  String get guideFeatureLive => 'Canlı puan durumu';
+
+  @override
+  String get guideOverviewTitle =>
+      'Satranç motorlarının birbirleriyle oynadığı bir arena.';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara, 17 taşlık temel üzerinde UCI motorları arasında maçlar ve turnuvalar düzenler; kendisi oynamaz. Hakem her hamleyi denetler; siz oyunları canlı izler ve PGN olarak saklarsınız.';
+
+  @override
+  String get guideHighlightOne =>
+      'Bir motoru Motorlar bölümüne bir kez ekleyin: Akhara UCI seçeneklerini okur ve ayarlarınızı saklar.';
+
+  @override
+  String get guideHighlightTwo =>
+      'Turnuva bölümünde herkes herkese ya da gauntlet kurun ve Başlat’a basın.';
+
+  @override
+  String get guideHighlightThree =>
+      'Her oyunu Canlı oyunlar bölümünde izleyin: tahta, saatler, Elo’lu puan durumu ve kaydedilecek PGN.';
+
+  @override
+  String get guidePiecesTitle => 'Üç basit parçadan on yedi taş.';
+
+  @override
+  String get guidePiecesBody =>
+      'Bir taş düz yönde hiç gitmez, bir kare (W) ya da istediği kadar (R) gider; çaprazda hiç, bir kare (F) ya da istediği kadar (B); ve at gibi sıçrar (N) ya da sıçramaz. 3 × 3 × 2 − 1 = 17: şah, vezir, kale, fil ve at ile on iki taş daha.';
+
+  @override
+  String get guidePieceOrthStep => 'Düz yönde bir kare (W)';
+
+  @override
+  String get guidePieceOrthSlide => 'Düz yönde istediği kadar (R)';
+
+  @override
+  String get guidePieceDiagStep => 'Çaprazda bir kare (F)';
+
+  @override
+  String get guidePieceDiagSlide => 'Çaprazda istediği kadar (B)';
+
+  @override
+  String get guidePieceKnight => 'At gibi sıçrar (N)';
+
+  @override
+  String get guidePieceRoyal => 'Kraliyet taşı: asla şahta bırakılamaz';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'FEN harfi $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => 'Adımlar ve kaymalar';
+
+  @override
+  String get guideRuleOne =>
+      'Bunun dışında satranç kuralları geçerlidir: şah, mat, pat ve tekrar her zamanki gibi.';
+
+  @override
+  String get guideRuleTwo =>
+      'Ortodoks orduyla başlamayan taraf varyant kurallarıyla oynar: rok yok, piyonlar A, C ve M’ye de terfi eder ve her piyon herhangi bir yataydan bir kez iki kare ilerleyebilir.';
+
+  @override
+  String get guideRuleThree =>
+      'Piyonlar dokuz yeni taşa asla terfi etmez; bunlar tahtadayken elli hamle ve yetersiz materyal kuralları geçerli değildir.';
+
+  @override
+  String get guideEnginesTitle =>
+      'Motoru bir kez ekleyin, her turnuvada kullanın.';
+
+  @override
+  String get guideEnginesBody =>
+      'Motor, UCI konuşan bir programdır. Akhara onu ayrı bir süreç olarak başlatır, sunduğu seçenekleri okur, değiştirdiklerinizi gönderir ve çökerse yenisiyle değiştirir.';
+
+  @override
+  String get guideEnginesStepsTitle => 'Motor ekleme';
+
+  @override
+  String get guideEnginesStepOne =>
+      'Motor ekle’ye basın ve adı ile komutu girin: çalıştırılabilir dosya ve argümanları, gerekiyorsa bir çalışma klasörü.';
+
+  @override
+  String get guideEnginesStepTwo =>
+      'Seçenekleri motordan oku’ya basın: UCI seçenekleri aşağıda görünür, değiştirdikleriniz * ile işaretlenir.';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17 yapın ve seçenekleri yeniden okuyun.';
+
+  @override
+  String get guideEnginesStepFour =>
+      'Bir motorun kendi süre kontrolü olabilir, her oyunda yeniden başlatılabilir ya da NNUE kapalı olarak kendi adıyla oynayabilir.';
+
+  @override
+  String get guideTournamentTitle => 'İki adımda bir turnuva.';
+
+  @override
+  String get guideTournamentBody =>
+      'Önce format ve oynayacak motorlar, sonra oyun ayarları. Her şey hazır olunca Başlat altın rengine döner.';
+
+  @override
+  String get guideTournamentEnginesTitle => 'Format ve motorlar';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      'Herkes herkese: her motor diğer her motorla oynar. Gauntlet: ilk motor diğerlerinin her biriyle oynar.';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'Bir motoru eklemek ya da çıkarmak için ona dokunun. Dişli, ayarlarını listenin yanında açar; kopya düğmesi başka ayarlarla, örneğin NNUE olmadan, ikinci bir kopya ekler.';
+
+  @override
+  String get guideTournamentGamesOne =>
+      'Tur sayısı ve aynı anda kaç oyun oynanacağı.';
+
+  @override
+  String get guideTournamentGamesTwo =>
+      'Saniye + artış olarak süre kontrolü, örn. 10+0.1.';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'Açılışlar bir FEN ya da EPD dosyasından, sırayla ya da tohuma göre karıştırılarak; boş = ortodoks başlangıç.';
+
+  @override
+  String get guideTournamentGamesFour =>
+      'Hakem kararı belli olan oyunları erken bitirir: değerlendirmeler birkaç hamle boyunca uyuşunca beraberlik ya da terk.';
+
+  @override
+  String get guideTournamentGamesFive =>
+      'İki motorlu SPRT, test karar verir vermez maçı durdurur.';
+
+  @override
+  String get guideLiveTitle => 'Her oyunu oynanırken izleyin.';
+
+  @override
+  String get guideLiveBody =>
+      'Canlı oyunlar süren turnuvayı gösterir: seçtiğiniz oyunun tahtası, iki saat, hamleler ve değiştikçe puan durumu.';
+
+  @override
+  String get guideLiveResultsTitle => 'Puan durumu ve sonuçlar';
+
+  @override
+  String get guideLiveResultsOne =>
+      'Puan durumu puanları, galibiyet-beraberlik-mağlubiyeti ve hata payıyla Elo’yu verir; SPRT’de bir çubuk testin ne kadar ilerlediğini gösterir.';
+
+  @override
+  String get guideLiveResultsTwo =>
+      'Biten oyunlar bir tabloda toplanır; tahtada yeniden izlemek için birine dokunun.';
+
+  @override
+  String get guideLiveResultsThree =>
+      'Duraklat turnuvayı bekletir, Durdur bitirir; PGN kaydet biten oyunları saklar.';
+
+  @override
+  String get guideLiveKeysTitle => 'Klavye';
+
+  @override
+  String get guideLiveKeysOne =>
+      '← ve → hamleler arasında gezinir; Home ve End başa ve son hamleye atlar.';
+
+  @override
+  String get guideLiveKeysTwo =>
+      'Boşluk tahtayı geçerli hamlede durdurur ya da oyunu yeniden takip eder.';
 }

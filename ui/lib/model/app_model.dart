@@ -57,6 +57,14 @@ class AppModel extends AppController {
     await save();
   }
 
+  /// Maharajah_ui's first-run flag: until it is set the app opens on the docs.
+  bool get hasSeenOnboarding => settings.hasSeenOnboarding;
+
+  Future<void> setHasSeenOnboarding(bool seen) async {
+    settings.hasSeenOnboarding = seen;
+    await save();
+  }
+
   /// Theme, board and language back to Maharajah_ui's defaults; engines, the
   /// tournament setup and the akhara path stay.
   Future<void> resetSettingsToDefaults() async {

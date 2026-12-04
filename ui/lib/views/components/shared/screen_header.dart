@@ -39,7 +39,7 @@ class ScreenHeader extends StatelessWidget {
     this.mobileBackOffsetX,
     this.mobileTitleMaxLines = 1,
     this.mobileHeaderHeight,
-    this.showDocs = false,
+    this.showDocs = true,
     this.showSettings = true,
   });
 

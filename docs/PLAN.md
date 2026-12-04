@@ -169,7 +169,7 @@ TSan clean):
   `lib/` (diff against it to see Akhara's changes): `model/` app_colors (+2 logo
   colours), app_themes, game_palette, app_constants, app_languages, board_themes;
   `views/components/shared/` (buttons, header, glows, ornaments, panels, dialogs,
-  segmented control, status overlay, selectable card …; Docs action off by default),
+  segmented control, status overlay, selectable card …; the header's Docs opens the docs),
   `settings_view/` pickers + language picker, `settings_view.dart` (Pieces tab dropped:
   one piece set; Options = language + akhara binary), `main_menu_view` (Tournament gold,
   Engines, Live games where About is; stats = engines, games; logo.png = Maharajah's
@@ -179,6 +179,13 @@ TSan clean):
   provider `AppModel`). `model/app_model.dart` = `AppController` + the names the copied
   components read (theme, boardTheme, languageCode, setters, reset); theme / board /
   language are saved in Akhara's settings.json, not shared_preferences.
+- Docs = Maharajah_ui's onboarding (2026-12-04): `views/onboarding_view.dart` and
+  `components/onboarding_view/` copied (phone carousel, tablet tabs, desktop side
+  navigation; first-run rules: shown at start until every page was seen and Back pressed,
+  then `hasSeenOnboarding` in settings.json; Skip enters the app for this launch only; the
+  header's Docs opens it later). Pages: Overview, Pieces (Maharajah's MoveDiagram for the
+  17, moves worked out from the three parts), Engines, Tournament, Live games. Strings:
+  Maharajah's onboarding keys where they fit, Akhara's `learnAkhara` / `guide*` in all 16.
 - Akhara screens made of those parts: `engines_view.dart` (saved-game cards + Settings
   panels; probe, UCI option editors: check = switch, combo = the language picker's
   dialog, spin/string = the FEN dialog's text field), `tournament_view.dart` (setup;
@@ -216,7 +223,7 @@ TSan clean):
   Store anyway).
 - Tests `ui/test/`: protocol, arguments, settings round trip, AppModel, l10n completeness,
   board helpers, live state, the real binary + fake engine when `referee/build` exists;
-  `render_test.dart` pumps all five screens (with `--update-goldens` it writes
+  `render_test.dart` pumps all six screens (and the docs' first run) (with `--update-goldens` it writes
   `test/goldens/*.png` to look at; not committed). In the goldens Cupertino icons and
   text inside CupertinoButton (language row, reset) show as boxes: the test loads only
   Montserrat.

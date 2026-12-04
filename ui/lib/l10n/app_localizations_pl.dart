@@ -426,4 +426,200 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startTournament => 'Rozpocznij';
+
+  @override
+  String get skipOnboarding => 'Pomiń';
+
+  @override
+  String get onboardingTabOverview => 'Przegląd';
+
+  @override
+  String get onboardingTabPieces => 'Figury';
+
+  @override
+  String get onboardingSectionsLabel => 'Sekcje';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => 'Czego się spodziewać';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'Skoki skoczka';
+
+  @override
+  String get rulesAtAGlance => 'Zasady w skrócie';
+
+  @override
+  String get learnAkhara => 'Poznaj Akhara';
+
+  @override
+  String get guideFeaturePieces => '17 figur';
+
+  @override
+  String get guideFeatureEngines => 'Silniki UCI';
+
+  @override
+  String get guideFeatureLive => 'Tabela na żywo';
+
+  @override
+  String get guideOverviewTitle =>
+      'Arena, w której silniki szachowe grają między sobą.';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara rozgrywa mecze i turnieje między silnikami UCI na bazie 17 figur; sama nie gra. Sędzia sprawdza każdy ruch, a ty oglądasz partie na żywo i zapisujesz je w PGN.';
+
+  @override
+  String get guideHighlightOne =>
+      'Dodaj silnik raz w sekcji Silniki: Akhara odczyta jego opcje UCI i zapamięta twoje ustawienia.';
+
+  @override
+  String get guideHighlightTwo =>
+      'Przygotuj turniej kołowy lub gauntlet w sekcji Turniej i naciśnij Rozpocznij.';
+
+  @override
+  String get guideHighlightThree =>
+      'Śledź każdą partię w sekcji Partie na żywo: plansza, zegary, tabela z Elo i PGN do zapisania.';
+
+  @override
+  String get guidePiecesTitle => 'Siedemnaście figur z trzech prostych części.';
+
+  @override
+  String get guidePiecesBody =>
+      'Ortogonalnie figura nie rusza się wcale, idzie o jedno pole (W) albo dowolnie daleko (R); po przekątnej wcale, o jedno pole (F) albo dowolnie daleko (B); i skacze jak skoczek (N) albo nie. 3 × 3 × 2 − 1 = 17: król, hetman, wieża, goniec i skoczek oraz dwanaście innych.';
+
+  @override
+  String get guidePieceOrthStep => 'O jedno pole ortogonalnie (W)';
+
+  @override
+  String get guidePieceOrthSlide => 'Dowolnie daleko ortogonalnie (R)';
+
+  @override
+  String get guidePieceDiagStep => 'O jedno pole po przekątnej (F)';
+
+  @override
+  String get guidePieceDiagSlide => 'Dowolnie daleko po przekątnej (B)';
+
+  @override
+  String get guidePieceKnight => 'Skacze jak skoczek (N)';
+
+  @override
+  String get guidePieceRoyal => 'Królewska: nie wolno jej zostawić w szachu';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'Litera FEN $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => 'Kroki i ruchy po linii';
+
+  @override
+  String get guideRuleOne =>
+      'Poza tym zasady szachów: szach, mat, pat i powtórzenie działają jak zwykle.';
+
+  @override
+  String get guideRuleTwo =>
+      'Strona, która nie zaczyna ortodoksyjną armią, gra według zasad wariantu: bez roszady, piony promują także na A, C i M, a każdy pion może raz ruszyć o dwa pola z dowolnej linii.';
+
+  @override
+  String get guideRuleThree =>
+      'Piony nigdy nie promują na dziewięć nowych figur; gdy są one na planszy, zasady pięćdziesięciu ruchów i niewystarczającego materiału nie obowiązują.';
+
+  @override
+  String get guideEnginesTitle =>
+      'Dodaj silnik raz i używaj go w każdym turnieju.';
+
+  @override
+  String get guideEnginesBody =>
+      'Silnik to program mówiący protokołem UCI. Akhara uruchamia go jako osobny proces, odczytuje jego opcje, wysyła te zmienione przez ciebie i zastępuje go, gdy zawiedzie.';
+
+  @override
+  String get guideEnginesStepsTitle => 'Dodawanie silnika';
+
+  @override
+  String get guideEnginesStepOne =>
+      'Naciśnij Dodaj silnik i wpisz nazwę oraz polecenie: plik wykonywalny i jego argumenty, a w razie potrzeby katalog roboczy.';
+
+  @override
+  String get guideEnginesStepTwo =>
+      'Naciśnij Odczytaj opcje silnika: jego opcje UCI pojawią się niżej, a zmienione przez ciebie są oznaczone *.';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish poznaje 17 figur z pliku wariantu: ustaw VariantPath na akhara17.ini i UCI_Variant na akhara17, a potem odczytaj opcje ponownie.';
+
+  @override
+  String get guideEnginesStepFour =>
+      'Silnik może mieć własne tempo, startować od nowa w każdej partii albo grać z wyłączonym NNUE pod własną nazwą.';
+
+  @override
+  String get guideTournamentTitle => 'Turniej w dwóch krokach.';
+
+  @override
+  String get guideTournamentBody =>
+      'Najpierw format i grające silniki, potem ustawienia partii. Rozpocznij robi się złoty, gdy wszystko jest gotowe.';
+
+  @override
+  String get guideTournamentEnginesTitle => 'Format i silniki';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      'Kołowy: każdy silnik gra z każdym. Gauntlet: pierwszy silnik gra z każdym z pozostałych.';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'Dotknij silnika, aby go dodać lub usunąć. Zębatka otwiera jego ustawienia obok listy; przycisk kopii dodaje drugi egzemplarz z innymi ustawieniami, np. bez NNUE.';
+
+  @override
+  String get guideTournamentGamesOne =>
+      'Liczba rund i ile partii toczy się jednocześnie.';
+
+  @override
+  String get guideTournamentGamesTwo =>
+      'Tempo w sekundach + dodatek, np. 10+0.1.';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'Otwarcia z pliku FEN lub EPD, po kolei albo pomieszane według ziarna; puste to pozycja ortodoksyjna.';
+
+  @override
+  String get guideTournamentGamesFour =>
+      'Rozstrzyganie kończy jasne partie wcześniej: remis lub poddanie, gdy oceny zgadzają się przez kilka ruchów.';
+
+  @override
+  String get guideTournamentGamesFive =>
+      'SPRT dla dwóch silników kończy mecz, gdy tylko test rozstrzygnie.';
+
+  @override
+  String get guideLiveTitle => 'Oglądaj każdą partię na bieżąco.';
+
+  @override
+  String get guideLiveBody =>
+      'Partie na żywo pokazują trwający turniej: planszę wybranej partii, oba zegary, ruchy i tabelę na bieżąco.';
+
+  @override
+  String get guideLiveResultsTitle => 'Tabela i wyniki';
+
+  @override
+  String get guideLiveResultsOne =>
+      'Tabela podaje punkty, wygrane-remisy-porażki i Elo z błędem; przy SPRT pasek pokazuje, jak daleko jest test.';
+
+  @override
+  String get guideLiveResultsTwo =>
+      'Zakończone partie trafiają do tabeli; dotknij partii, aby odtworzyć ją na planszy.';
+
+  @override
+  String get guideLiveResultsThree =>
+      'Pauza wstrzymuje turniej, a Zatrzymaj go kończy; Zapisz PGN zachowuje zakończone partie.';
+
+  @override
+  String get guideLiveKeysTitle => 'Klawiatura';
+
+  @override
+  String get guideLiveKeysOne =>
+      '← i → przechodzą po ruchach; Home i End skaczą na początek i do ostatniego ruchu.';
+
+  @override
+  String get guideLiveKeysTwo =>
+      'Spacja zatrzymuje planszę na bieżącym ruchu albo znów śledzi partię.';
 }

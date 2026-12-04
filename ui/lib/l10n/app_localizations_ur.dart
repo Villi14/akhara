@@ -425,4 +425,200 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get startTournament => 'شروع کریں';
+
+  @override
+  String get skipOnboarding => 'چھوڑیں';
+
+  @override
+  String get onboardingTabOverview => 'جائزہ';
+
+  @override
+  String get onboardingTabPieces => 'مہرے';
+
+  @override
+  String get onboardingSectionsLabel => 'حصے';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => 'کیا توقع رکھیں';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'گھوڑے کی جست';
+
+  @override
+  String get rulesAtAGlance => 'ایک نظر میں قواعد';
+
+  @override
+  String get learnAkhara => 'Akhara کو جانیں';
+
+  @override
+  String get guideFeaturePieces => '17 مہرے';
+
+  @override
+  String get guideFeatureEngines => 'UCI انجن';
+
+  @override
+  String get guideFeatureLive => 'براہِ راست درجہ بندی';
+
+  @override
+  String get guideOverviewTitle =>
+      'ایک اکھاڑا جہاں شطرنج انجن آپس میں کھیلتے ہیں۔';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara سترہ مہروں کی بنیاد پر UCI انجنوں کے درمیان مقابلے اور ٹورنامنٹ چلاتا ہے؛ خود نہیں کھیلتا۔ ریفری ہر چال جانچتا ہے، اور آپ کھیل براہِ راست دیکھتے اور انہیں PGN میں محفوظ کرتے ہیں۔';
+
+  @override
+  String get guideHighlightOne =>
+      'انجن میں کسی انجن کو ایک بار شامل کریں: Akhara اس کے UCI اختیارات پڑھتا ہے اور آپ کی ترتیبات یاد رکھتا ہے۔';
+
+  @override
+  String get guideHighlightTwo =>
+      'ٹورنامنٹ میں راؤنڈ رابن یا گانٹلیٹ ترتیب دیں اور شروع کریں دبائیں۔';
+
+  @override
+  String get guideHighlightThree =>
+      'براہِ راست کھیل میں ہر کھیل دیکھیں: بورڈ، گھڑیاں، Elo کے ساتھ درجہ بندی، اور محفوظ کرنے کے لیے PGN۔';
+
+  @override
+  String get guidePiecesTitle => 'تین سادہ حصوں سے سترہ مہرے۔';
+
+  @override
+  String get guidePiecesBody =>
+      'سیدھی سمت میں مہرہ بالکل نہیں چلتا، ایک خانہ (W) یا جتنا چاہے (R) چلتا ہے؛ ترچھا بالکل نہیں، ایک خانہ (F) یا جتنا چاہے (B)؛ اور گھوڑے کی طرح کودتا ہے (N) یا نہیں۔ 3 × 3 × 2 − 1 = 17: بادشاہ، وزیر، رخ، فیل اور گھوڑا، اور بارہ مزید۔';
+
+  @override
+  String get guidePieceOrthStep => 'سیدھی سمت میں ایک خانہ (W)';
+
+  @override
+  String get guidePieceOrthSlide => 'سیدھی سمت میں جتنا چاہے (R)';
+
+  @override
+  String get guidePieceDiagStep => 'ترچھا ایک خانہ (F)';
+
+  @override
+  String get guidePieceDiagSlide => 'ترچھا جتنا چاہے (B)';
+
+  @override
+  String get guidePieceKnight => 'گھوڑے کی طرح کودتا ہے (N)';
+
+  @override
+  String get guidePieceRoyal => 'شاہی: اسے کبھی شہ میں نہیں چھوڑا جا سکتا';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'FEN حرف $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => 'ایک خانہ اور لمبی چالیں';
+
+  @override
+  String get guideRuleOne =>
+      'باقی شطرنج کے قواعد: شہ، مات، پات اور تکرار حسبِ معمول۔';
+
+  @override
+  String get guideRuleTwo =>
+      'جو فریق روایتی فوج سے شروع نہیں کرتا وہ ویریئنٹ قواعد سے کھیلتا ہے: کیسلنگ نہیں، پیادے A، C اور M میں بھی بدل سکتے ہیں، اور ہر پیادہ کسی بھی صف سے ایک بار دو خانے چل سکتا ہے۔';
+
+  @override
+  String get guideRuleThree =>
+      'پیادے کبھی نو نئے مہروں میں نہیں بدلتے؛ جب وہ بورڈ پر ہوں تو پچاس چالوں اور ناکافی مواد کے قواعد لاگو نہیں ہوتے۔';
+
+  @override
+  String get guideEnginesTitle =>
+      'انجن ایک بار شامل کریں، ہر ٹورنامنٹ میں استعمال کریں۔';
+
+  @override
+  String get guideEnginesBody =>
+      'انجن ایک پروگرام ہے جو UCI بولتا ہے۔ Akhara اسے الگ پروسیس میں چلاتا ہے، اس کے اختیارات پڑھتا ہے، آپ کے بدلے ہوئے بھیجتا ہے اور ناکام ہونے پر اسے بدل دیتا ہے۔';
+
+  @override
+  String get guideEnginesStepsTitle => 'انجن شامل کرنا';
+
+  @override
+  String get guideEnginesStepOne =>
+      'انجن شامل کریں دبائیں اور نام اور کمانڈ لکھیں: پروگرام اور اس کے دلائل، اور ضرورت ہو تو کام کا فولڈر۔';
+
+  @override
+  String get guideEnginesStepTwo =>
+      'انجن سے اختیارات پڑھیں دبائیں: اس کے UCI اختیارات نیچے آتے ہیں، اور آپ کے بدلے ہوئے * سے نشان زد ہوتے ہیں۔';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish سترہ مہرے ایک ویریئنٹ فائل سے سیکھتا ہے: VariantPath میں akhara17.ini اور UCI_Variant میں akhara17 رکھیں، پھر اختیارات دوبارہ پڑھیں۔';
+
+  @override
+  String get guideEnginesStepFour =>
+      'انجن کا اپنا وقت کنٹرول ہو سکتا ہے، وہ ہر کھیل میں نئے سرے سے شروع ہو سکتا ہے، یا NNUE بند کر کے اپنے نام سے کھیل سکتا ہے۔';
+
+  @override
+  String get guideTournamentTitle => 'دو مراحل میں ٹورنامنٹ۔';
+
+  @override
+  String get guideTournamentBody =>
+      'پہلے فارمیٹ اور کھیلنے والے انجن، پھر کھیل کی ترتیبات۔ سب تیار ہوتے ہی شروع کریں سنہرا ہو جاتا ہے۔';
+
+  @override
+  String get guideTournamentEnginesTitle => 'فارمیٹ اور انجن';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      'راؤنڈ رابن: ہر انجن ہر دوسرے سے کھیلتا ہے۔ گانٹلیٹ: پہلا انجن باقی ہر ایک سے کھیلتا ہے۔';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'کسی انجن کو شامل کرنے یا نکالنے کے لیے اسے ٹیپ کریں۔ گیئر فہرست کے ساتھ اس کی ترتیبات کھولتا ہے؛ کاپی بٹن دوسری ترتیبات کے ساتھ، مثلاً بغیر NNUE، دوسرا انجن شامل کرتا ہے۔';
+
+  @override
+  String get guideTournamentGamesOne =>
+      'راؤنڈ، اور ایک وقت میں کتنے کھیل چلیں۔';
+
+  @override
+  String get guideTournamentGamesTwo =>
+      'وقت کنٹرول سیکنڈ + اضافہ میں، مثلاً 10+0.1۔';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'اوپننگ FEN یا EPD فائل سے، ترتیب سے یا سیڈ سے ملا کر؛ خالی ہو تو روایتی آغاز۔';
+
+  @override
+  String get guideTournamentGamesFour =>
+      'فیصلہ واضح کھیلوں کو جلد ختم کرتا ہے: کچھ چالوں تک جائزے ملیں تو برابری یا ہار ماننا۔';
+
+  @override
+  String get guideTournamentGamesFive =>
+      'دو انجنوں کے ساتھ SPRT ٹیسٹ کا فیصلہ ہوتے ہی مقابلہ روک دیتا ہے۔';
+
+  @override
+  String get guideLiveTitle => 'ہر کھیل کو چلتے ہوئے دیکھیں۔';
+
+  @override
+  String get guideLiveBody =>
+      'براہِ راست کھیل جاری ٹورنامنٹ دکھاتا ہے: منتخب کھیل کا بورڈ، دونوں گھڑیاں، چالیں، اور بدلتی درجہ بندی۔';
+
+  @override
+  String get guideLiveResultsTitle => 'درجہ بندی اور نتائج';
+
+  @override
+  String get guideLiveResultsOne =>
+      'درجہ بندی پوائنٹس، جیت-برابری-ہار اور غلطی کے ساتھ Elo دیتی ہے؛ SPRT میں ایک پٹی دکھاتی ہے کہ ٹیسٹ کتنا آگے بڑھا۔';
+
+  @override
+  String get guideLiveResultsTwo =>
+      'ختم شدہ کھیل ایک جدول میں جمع ہوتے ہیں؛ بورڈ پر دوبارہ دیکھنے کے لیے کسی کو ٹیپ کریں۔';
+
+  @override
+  String get guideLiveResultsThree =>
+      'وقفہ ٹورنامنٹ روکتا ہے اور روکیں اسے ختم کرتا ہے؛ PGN محفوظ کریں ختم شدہ کھیل رکھتا ہے۔';
+
+  @override
+  String get guideLiveKeysTitle => 'کی بورڈ';
+
+  @override
+  String get guideLiveKeysOne =>
+      '← اور → سے چالیں آگے پیچھے کریں؛ Home اور End شروع اور آخری چال پر لے جاتے ہیں۔';
+
+  @override
+  String get guideLiveKeysTwo =>
+      'اسپیس بورڈ کو موجودہ چال پر روکتا ہے، یا دوبارہ کھیل کے ساتھ چلتا ہے۔';
 }

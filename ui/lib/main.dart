@@ -18,6 +18,7 @@ import 'model/app_model.dart';
 import 'model/app_themes.dart';
 import 'views/components/shared/compact_layout.dart';
 import 'views/main_menu_view.dart';
+import 'views/onboarding_view.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -39,7 +40,8 @@ class AppProviders extends StatefulWidget {
 
   final AppModel appModel;
 
-  /// The first screen; null is the main menu (tests pass another).
+  /// The first screen; null is the docs on the first run, else the main menu
+  /// (tests pass another).
   final Widget? home;
 
   @override
@@ -59,7 +61,11 @@ class _AppProvidersState extends State<AppProviders> {
       value: widget.appModel,
       child: Consumer<AppModel>(
         builder: (context, appModel, child) => Akhara(
-          home: widget.home ?? const MainMenuView(),
+          home:
+              widget.home ??
+              (appModel.hasSeenOnboarding
+                  ? const MainMenuView()
+                  : const OnboardingView()),
           locale: appModel.locale,
           theme: appModel.theme,
         ),

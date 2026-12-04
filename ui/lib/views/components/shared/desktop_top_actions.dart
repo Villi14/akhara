@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../model/app_constants.dart';
 import '../../../model/app_themes.dart';
+import '../../onboarding_view.dart';
 import '../../settings_view.dart';
 import 'app_icons.dart';
 import 'compact_layout.dart';
@@ -17,7 +18,7 @@ class DesktopTopActions extends StatelessWidget {
   const DesktopTopActions({
     super.key,
     required this.theme,
-    this.showDocs = false,
+    this.showDocs = true,
     this.showSettings = true,
   });
 
@@ -68,9 +69,14 @@ class DesktopTopActions extends StatelessWidget {
                           strokeScale: 1.35,
                         )
                       : AppIcons.styledDocs(size: 30, iconSize: 18),
-                  // Akhara has no docs screen of its own: a caller that shows
-                  // the action passes none (showDocs stays false).
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (context) => const OnboardingView(),
+                      ),
+                    );
+                  },
                 ),
               ),
             if (showDocs && showSettings) SizedBox(width: gap),

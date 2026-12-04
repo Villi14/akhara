@@ -417,4 +417,191 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startTournament => '시작';
+
+  @override
+  String get skipOnboarding => '건너뛰기';
+
+  @override
+  String get onboardingTabOverview => '개요';
+
+  @override
+  String get onboardingTabPieces => '기물';
+
+  @override
+  String get onboardingSectionsLabel => '섹션';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => '이런 걸 즐길 수 있어요';
+
+  @override
+  String get onboardingPieceKnightLeaps => '나이트의 도약';
+
+  @override
+  String get rulesAtAGlance => '규칙 한눈에 보기';
+
+  @override
+  String get learnAkhara => 'Akhara 알아보기';
+
+  @override
+  String get guideFeaturePieces => '17가지 기물';
+
+  @override
+  String get guideFeatureEngines => 'UCI 엔진';
+
+  @override
+  String get guideFeatureLive => '실시간 순위';
+
+  @override
+  String get guideOverviewTitle => '체스 엔진끼리 대국하는 경기장.';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara는 17가지 기물을 바탕으로 UCI 엔진 간의 대결과 토너먼트를 진행하며, 직접 두지는 않습니다. 심판이 모든 수를 검사하고, 여러분은 대국을 실시간으로 보고 PGN으로 저장합니다.';
+
+  @override
+  String get guideHighlightOne =>
+      '엔진은 엔진 화면에서 한 번만 추가하세요. Akhara가 UCI 옵션을 읽고 설정을 기억합니다.';
+
+  @override
+  String get guideHighlightTwo => '토너먼트에서 리그전이나 건틀릿을 설정하고 시작을 누르세요.';
+
+  @override
+  String get guideHighlightThree =>
+      '실시간 대국에서 모든 대국을 지켜보세요. 보드, 시계, Elo가 포함된 순위표, 저장할 PGN.';
+
+  @override
+  String get guidePiecesTitle => '세 가지 간단한 요소로 된 17가지 기물.';
+
+  @override
+  String get guidePiecesBody =>
+      '기물은 가로세로로 움직이지 않거나, 한 칸(W) 또는 얼마든지(R) 움직이고, 대각선으로 움직이지 않거나, 한 칸(F) 또는 얼마든지(B) 움직이며, 나이트처럼 뛰거나(N) 뛰지 않습니다. 3 × 3 × 2 − 1 = 17: 킹, 퀸, 룩, 비숍, 나이트와 12가지 더.';
+
+  @override
+  String get guidePieceOrthStep => '가로세로로 한 칸(W)';
+
+  @override
+  String get guidePieceOrthSlide => '가로세로로 얼마든지(R)';
+
+  @override
+  String get guidePieceDiagStep => '대각선으로 한 칸(F)';
+
+  @override
+  String get guidePieceDiagSlide => '대각선으로 얼마든지(B)';
+
+  @override
+  String get guidePieceKnight => '나이트처럼 뜀(N)';
+
+  @override
+  String get guidePieceRoyal => '로열: 체크 상태로 둘 수 없음';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'FEN 문자 $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => '한 칸 이동과 직선 이동';
+
+  @override
+  String get guideRuleOne =>
+      '그 밖에는 체스 규칙 그대로입니다. 체크, 체크메이트, 스테일메이트, 반복은 평소와 같습니다.';
+
+  @override
+  String get guideRuleTwo =>
+      '정통 진영으로 시작하지 않는 쪽은 변형 규칙을 따릅니다. 캐슬링이 없고, 폰은 A, C, M으로도 승진하며, 각 폰은 어느 랭크에서든 한 번 두 칸 전진할 수 있습니다.';
+
+  @override
+  String get guideRuleThree =>
+      '폰은 새 기물 9가지로는 절대 승진하지 않습니다. 그 기물이 보드에 있으면 50수 규칙과 기물 부족 규칙은 적용되지 않습니다.';
+
+  @override
+  String get guideEnginesTitle => '엔진은 한 번 추가하면 모든 토너먼트에서 쓸 수 있습니다.';
+
+  @override
+  String get guideEnginesBody =>
+      '엔진은 UCI로 통신하는 프로그램입니다. Akhara는 엔진을 별도 프로세스로 실행하고, 제공하는 옵션을 읽고, 바꾼 옵션을 보내며, 오류가 나면 새로 띄웁니다.';
+
+  @override
+  String get guideEnginesStepsTitle => '엔진 추가하기';
+
+  @override
+  String get guideEnginesStepOne =>
+      '엔진 추가를 누르고 이름과 명령(실행 파일과 인수)을 입력하세요. 필요하면 작업 폴더도 지정합니다.';
+
+  @override
+  String get guideEnginesStepTwo =>
+      '엔진에서 옵션 읽기를 누르면 UCI 옵션이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다.';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17로 설정한 뒤 옵션을 다시 읽으세요.';
+
+  @override
+  String get guideEnginesStepFour =>
+      '엔진마다 자체 시간 제한을 두거나, 대국마다 새로 시작하거나, NNUE를 끄고 별도 이름으로 둘 수 있습니다.';
+
+  @override
+  String get guideTournamentTitle => '두 단계로 만드는 토너먼트.';
+
+  @override
+  String get guideTournamentBody =>
+      '먼저 방식과 참가 엔진, 그다음 대국 설정입니다. 준비가 끝나면 시작 버튼이 금색이 됩니다.';
+
+  @override
+  String get guideTournamentEnginesTitle => '방식과 엔진';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      '리그전: 모든 엔진이 서로 대국합니다. 건틀릿: 첫 번째 엔진이 나머지 엔진과 각각 대국합니다.';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      '엔진을 탭하면 참가시키거나 뺍니다. 톱니바퀴는 목록 옆에 설정을 열고, 복사 버튼은 다른 설정(예: NNUE 없음)으로 두 번째 엔진을 추가합니다.';
+
+  @override
+  String get guideTournamentGamesOne => '라운드 수와 동시에 진행할 대국 수.';
+
+  @override
+  String get guideTournamentGamesTwo => '시간 제한은 초 + 증가분, 예: 10+0.1.';
+
+  @override
+  String get guideTournamentGamesThree =>
+      '오프닝은 FEN 또는 EPD 파일에서, 순서대로 또는 시드로 섞어서. 비우면 정통 시작 위치.';
+
+  @override
+  String get guideTournamentGamesFour =>
+      '판정은 결과가 뻔한 대국을 일찍 끝냅니다. 평가가 몇 수 동안 일치하면 무승부 또는 기권.';
+
+  @override
+  String get guideTournamentGamesFive => '두 엔진의 SPRT는 검정이 결론을 내리는 즉시 대결을 멈춥니다.';
+
+  @override
+  String get guideLiveTitle => '모든 대국을 진행 중에 지켜보세요.';
+
+  @override
+  String get guideLiveBody =>
+      '실시간 대국은 진행 중인 토너먼트를 보여 줍니다. 고른 대국의 보드, 양쪽 시계, 수순, 그리고 바뀌는 순위표.';
+
+  @override
+  String get guideLiveResultsTitle => '순위와 결과';
+
+  @override
+  String get guideLiveResultsOne =>
+      '순위표에는 승점, 승-무-패, 오차가 포함된 Elo가 나옵니다. SPRT에서는 막대가 검정이 얼마나 진행됐는지 보여 줍니다.';
+
+  @override
+  String get guideLiveResultsTwo => '끝난 대국은 표에 모입니다. 하나를 탭하면 보드에서 다시 볼 수 있습니다.';
+
+  @override
+  String get guideLiveResultsThree =>
+      '일시정지는 토너먼트를 멈추고, 중지는 끝냅니다. PGN 저장은 끝난 대국을 보관합니다.';
+
+  @override
+  String get guideLiveKeysTitle => '키보드';
+
+  @override
+  String get guideLiveKeysOne => '←와 →로 수를 넘기고, Home과 End로 처음과 마지막 수로 이동합니다.';
+
+  @override
+  String get guideLiveKeysTwo => '스페이스는 보드를 현재 수에서 멈추거나 다시 대국을 따라갑니다.';
 }

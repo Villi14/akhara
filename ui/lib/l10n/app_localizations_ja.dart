@@ -418,4 +418,190 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startTournament => '開始';
+
+  @override
+  String get skipOnboarding => 'スキップ';
+
+  @override
+  String get onboardingTabOverview => '概要';
+
+  @override
+  String get onboardingTabPieces => '駒';
+
+  @override
+  String get onboardingSectionsLabel => 'セクション';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => '特徴';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'ナイトの跳び';
+
+  @override
+  String get rulesAtAGlance => 'ルールの概要';
+
+  @override
+  String get learnAkhara => 'Akharaを知る';
+
+  @override
+  String get guideFeaturePieces => '17種の駒';
+
+  @override
+  String get guideFeatureEngines => 'UCIエンジン';
+
+  @override
+  String get guideFeatureLive => 'ライブ順位表';
+
+  @override
+  String get guideOverviewTitle => 'チェスエンジン同士が対局するアリーナ。';
+
+  @override
+  String get guideOverviewBody =>
+      'Akharaは17種の駒を基にUCIエンジン同士の対戦やトーナメントを行います。自分では指しません。審判がすべての手を確認し、あなたは対局をライブで観戦してPGNとして保存できます。';
+
+  @override
+  String get guideHighlightOne =>
+      'エンジンは「エンジン」で一度追加するだけ。AkharaがUCIオプションを読み取り、設定を保存します。';
+
+  @override
+  String get guideHighlightTwo => '「トーナメント」で総当たりかガントレットを設定し、開始を押します。';
+
+  @override
+  String get guideHighlightThree =>
+      '「ライブ対局」ですべての対局を追えます。盤面、時計、Elo付きの順位表、保存用のPGN。';
+
+  @override
+  String get guidePiecesTitle => '3つの単純な要素からなる17種の駒。';
+
+  @override
+  String get guidePiecesBody =>
+      '駒は縦横に、動かない・1マス(W)・どこまでも(R)のいずれか、斜めに、動かない・1マス(F)・どこまでも(B)のいずれかで動き、ナイトのように跳ぶ(N)か跳ばないかです。3 × 3 × 2 − 1 = 17:キング、クイーン、ルーク、ビショップ、ナイトと、さらに12種。';
+
+  @override
+  String get guidePieceOrthStep => '縦横に1マス(W)';
+
+  @override
+  String get guidePieceOrthSlide => '縦横にどこまでも(R)';
+
+  @override
+  String get guidePieceDiagStep => '斜めに1マス(F)';
+
+  @override
+  String get guidePieceDiagSlide => '斜めにどこまでも(B)';
+
+  @override
+  String get guidePieceKnight => 'ナイトのように跳ぶ(N)';
+
+  @override
+  String get guidePieceRoyal => 'ロイヤル:チェックされたままにはできない';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'FENの文字 $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => '1マスと直線の動き';
+
+  @override
+  String get guideRuleOne =>
+      'それ以外はチェスのルール通りです。チェック、チェックメイト、ステイルメイト、繰り返しはいつも通り。';
+
+  @override
+  String get guideRuleTwo =>
+      '標準の陣形で始めない側はバリアントのルールで指します。キャスリングなし、ポーンはA・C・Mにも昇格でき、各ポーンはどの段からでも一度だけ2マス進めます。';
+
+  @override
+  String get guideRuleThree =>
+      'ポーンが9種の新しい駒に昇格することはありません。それらが盤上にある間は、50手ルールと戦力不足のルールは適用されません。';
+
+  @override
+  String get guideEnginesTitle => 'エンジンは一度追加すれば、どのトーナメントでも使えます。';
+
+  @override
+  String get guideEnginesBody =>
+      'エンジンとはUCIで通信するプログラムです。Akharaはそれを別プロセスで起動し、提供されるオプションを読み取り、変更したものを送り、異常があれば入れ替えます。';
+
+  @override
+  String get guideEnginesStepsTitle => 'エンジンの追加';
+
+  @override
+  String get guideEnginesStepOne =>
+      '「エンジンを追加」を押し、名前とコマンド(実行ファイルと引数)を入力します。必要なら作業フォルダーも。';
+
+  @override
+  String get guideEnginesStepTwo =>
+      '「エンジンからオプションを読む」を押すと、UCIオプションが下に表示されます。変更したものには*が付きます。';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfishはバリアントファイルから17種の駒を学びます。VariantPathをakhara17.ini、UCI_Variantをakhara17にして、オプションを読み直してください。';
+
+  @override
+  String get guideEnginesStepFour =>
+      'エンジンごとに持ち時間を設定したり、対局ごとに起動し直したり、NNUEを切って別名で対局させたりできます。';
+
+  @override
+  String get guideTournamentTitle => '2ステップでトーナメント。';
+
+  @override
+  String get guideTournamentBody => 'まず形式と参加エンジン、次に対局設定。準備が整うと開始ボタンが金色になります。';
+
+  @override
+  String get guideTournamentEnginesTitle => '形式とエンジン';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      '総当たり:全エンジンが互いに対戦。ガントレット:最初のエンジンが他の各エンジンと対戦。';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'エンジンをタップすると参加・除外を切り替えます。歯車でリストの横に設定が開き、コピーボタンで別設定(例:NNUEなし)の2台目を追加できます。';
+
+  @override
+  String get guideTournamentGamesOne => 'ラウンド数と、同時に進める対局数。';
+
+  @override
+  String get guideTournamentGamesTwo => '持ち時間は秒+加算で、例:10+0.1。';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'オープニングはFENかEPDファイルから、順番どおりかシードで並べ替え。空なら標準の初期配置。';
+
+  @override
+  String get guideTournamentGamesFour =>
+      '裁定で勝負の見えた対局を早めに終えます。評価値が一定手数一致したら引き分けか投了。';
+
+  @override
+  String get guideTournamentGamesFive => '2つのエンジンでのSPRTは、検定の結論が出た時点で対戦を止めます。';
+
+  @override
+  String get guideLiveTitle => 'すべての対局を進行中に観戦。';
+
+  @override
+  String get guideLiveBody =>
+      '「ライブ対局」は進行中のトーナメントを表示します。選んだ対局の盤面、両者の時計、指し手、そして変わっていく順位表。';
+
+  @override
+  String get guideLiveResultsTitle => '順位表と結果';
+
+  @override
+  String get guideLiveResultsOne =>
+      '順位表には勝ち点、勝ち-引き分け-負け、誤差付きのEloが表示されます。SPRTではバーが検定の進み具合を示します。';
+
+  @override
+  String get guideLiveResultsTwo => '終わった対局は表にまとまります。タップすると盤面で再生できます。';
+
+  @override
+  String get guideLiveResultsThree =>
+      '一時停止でトーナメントを止め、停止で終了します。PGNを保存で終わった対局を保存します。';
+
+  @override
+  String get guideLiveKeysTitle => 'キーボード';
+
+  @override
+  String get guideLiveKeysOne => '←と→で指し手を移動し、HomeとEndで最初と最新の手へ移ります。';
+
+  @override
+  String get guideLiveKeysTwo => 'スペースで盤面を現在の手で止めるか、再び対局を追いかけます。';
 }

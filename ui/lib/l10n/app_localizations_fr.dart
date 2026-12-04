@@ -429,4 +429,204 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startTournament => 'Lancer';
+
+  @override
+  String get skipOnboarding => 'Passer';
+
+  @override
+  String get onboardingTabOverview => 'Aperçu';
+
+  @override
+  String get onboardingTabPieces => 'Pièces';
+
+  @override
+  String get onboardingSectionsLabel => 'Sections';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => 'À quoi s\'attendre';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'Sauts de cavalier';
+
+  @override
+  String get rulesAtAGlance => 'Les règles en bref';
+
+  @override
+  String get learnAkhara => 'Découvrir Akhara';
+
+  @override
+  String get guideFeaturePieces => '17 pièces';
+
+  @override
+  String get guideFeatureEngines => 'Moteurs UCI';
+
+  @override
+  String get guideFeatureLive => 'Classement en direct';
+
+  @override
+  String get guideOverviewTitle =>
+      'Une arène où les moteurs d\'échecs s\'affrontent.';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara organise des matchs et des tournois entre moteurs UCI sur la base de 17 pièces ; il ne joue pas lui-même. L\'arbitre vérifie chaque coup, vous suivez les parties en direct et les gardez en PGN.';
+
+  @override
+  String get guideHighlightOne =>
+      'Ajoutez un moteur une fois dans Moteurs : Akhara lit ses options UCI et garde vos réglages.';
+
+  @override
+  String get guideHighlightTwo =>
+      'Préparez un tournoi toutes rondes ou un gauntlet dans Tournoi, puis appuyez sur Lancer.';
+
+  @override
+  String get guideHighlightThree =>
+      'Suivez chaque partie dans Parties en direct : échiquier, pendules, classement avec Elo et le PGN à enregistrer.';
+
+  @override
+  String get guidePiecesTitle =>
+      'Dix-sept pièces faites de trois éléments simples.';
+
+  @override
+  String get guidePiecesBody =>
+      'Orthogonalement, une pièce ne bouge pas, avance d\'une case (W) ou d\'autant qu\'elle veut (R) ; en diagonale, pas du tout, d\'une case (F) ou d\'autant qu\'elle veut (B) ; et elle saute comme un cavalier (N) ou non. 3 × 3 × 2 − 1 = 17 : le roi, la dame, la tour, le fou et le cavalier, et douze autres.';
+
+  @override
+  String get guidePieceOrthStep => 'D\'une case orthogonalement (W)';
+
+  @override
+  String get guidePieceOrthSlide =>
+      'D\'autant de cases qu\'elle veut orthogonalement (R)';
+
+  @override
+  String get guidePieceDiagStep => 'D\'une case en diagonale (F)';
+
+  @override
+  String get guidePieceDiagSlide =>
+      'D\'autant de cases qu\'elle veut en diagonale (B)';
+
+  @override
+  String get guidePieceKnight => 'Saute comme un cavalier (N)';
+
+  @override
+  String get guidePieceRoyal => 'Royale : ne doit jamais rester en échec';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'Lettre FEN $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => 'Pas et glissements';
+
+  @override
+  String get guideRuleOne =>
+      'Pour le reste, les règles des échecs : échec, mat, pat et répétition comme d’habitude.';
+
+  @override
+  String get guideRuleTwo =>
+      'Un camp qui ne commence pas avec l\'armée orthodoxe joue selon les règles de variante : pas de roque, les pions se promeuvent aussi en A, C et M, et chaque pion peut avancer une fois de deux cases depuis n\'importe quelle rangée.';
+
+  @override
+  String get guideRuleThree =>
+      'Les pions ne se promeuvent jamais en l\'une des neuf nouvelles pièces ; quand elles sont sur l\'échiquier, les règles des cinquante coups et du matériel insuffisant ne s\'appliquent pas.';
+
+  @override
+  String get guideEnginesTitle =>
+      'Ajoutez un moteur une fois, utilisez-le dans chaque tournoi.';
+
+  @override
+  String get guideEnginesBody =>
+      'Un moteur est un programme qui parle UCI. Akhara le lance dans un processus à part, lit les options qu\'il propose, envoie celles que vous modifiez et le remplace s\'il tombe en panne.';
+
+  @override
+  String get guideEnginesStepsTitle => 'Ajouter un moteur';
+
+  @override
+  String get guideEnginesStepOne =>
+      'Appuyez sur Ajouter un moteur et indiquez le nom et la commande : l\'exécutable et ses arguments, plus un dossier de travail s\'il en faut un.';
+
+  @override
+  String get guideEnginesStepTwo =>
+      'Appuyez sur Lire les options du moteur : ses options UCI apparaissent en dessous, et celles que vous modifiez sont marquées d’un *.';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish apprend les 17 pièces dans un fichier de variante : mettez VariantPath sur akhara17.ini et UCI_Variant sur akhara17, puis relisez les options.';
+
+  @override
+  String get guideEnginesStepFour =>
+      'Un moteur peut avoir sa propre cadence, repartir de zéro à chaque partie ou jouer sans NNUE sous son propre nom.';
+
+  @override
+  String get guideTournamentTitle => 'Un tournoi en deux étapes.';
+
+  @override
+  String get guideTournamentBody =>
+      'D\'abord le format et les moteurs qui jouent, puis les réglages des parties. Lancer devient doré dès que tout est prêt.';
+
+  @override
+  String get guideTournamentEnginesTitle => 'Format et moteurs';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      'Toutes rondes : chaque moteur joue contre tous les autres. Gauntlet : le premier moteur joue contre chacun des autres.';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'Touchez un moteur pour l\'ajouter ou le retirer. L\'engrenage ouvre ses réglages à côté de la liste ; le bouton de copie en ajoute un second avec d\'autres réglages, par exemple sans NNUE.';
+
+  @override
+  String get guideTournamentGamesOne =>
+      'Les rondes, et combien de parties se jouent en même temps.';
+
+  @override
+  String get guideTournamentGamesTwo =>
+      'Cadence en secondes + incrément, p. ex. 10+0.1.';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'Ouvertures depuis un fichier FEN ou EPD, dans l\'ordre ou mélangées selon la graine ; vide = la position orthodoxe.';
+
+  @override
+  String get guideTournamentGamesFour =>
+      'L\'arbitrage termine tôt les parties claires : nulle ou abandon une fois que les évaluations concordent pendant un certain nombre de coups.';
+
+  @override
+  String get guideTournamentGamesFive =>
+      'Le SPRT à deux moteurs arrête le match dès que le test a tranché.';
+
+  @override
+  String get guideLiveTitle =>
+      'Regardez chaque partie pendant qu’elle se joue.';
+
+  @override
+  String get guideLiveBody =>
+      'Parties en direct montre le tournoi en cours : l\'échiquier de la partie choisie, les deux pendules, les coups et le classement à mesure qu\'il change.';
+
+  @override
+  String get guideLiveResultsTitle => 'Classement et résultats';
+
+  @override
+  String get guideLiveResultsOne =>
+      'Le classement donne les points, victoires-nulles-défaites et l\'Elo avec sa marge d\'erreur ; avec le SPRT, une barre montre où en est le test.';
+
+  @override
+  String get guideLiveResultsTwo =>
+      'Les parties terminées s\'ajoutent à un tableau ; touchez-en une pour la rejouer sur l\'échiquier.';
+
+  @override
+  String get guideLiveResultsThree =>
+      'Pause suspend le tournoi et Arrêter le termine ; Enregistrer le PGN garde les parties terminées.';
+
+  @override
+  String get guideLiveKeysTitle => 'Clavier';
+
+  @override
+  String get guideLiveKeysOne =>
+      '← et → parcourent les coups ; Début et Fin vont au départ et au dernier coup.';
+
+  @override
+  String get guideLiveKeysTwo =>
+      'Espace fige l\'échiquier sur le coup actuel, ou suit de nouveau la partie.';
 }

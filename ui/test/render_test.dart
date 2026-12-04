@@ -1,5 +1,5 @@
 // Renders every screen (main menu, settings, engines, tournament, live games with two
-// running games) to catch layout and asset errors, and plays the live page's controls.
+// running games, the docs) to catch layout and asset errors, and plays the live page's controls.
 // What the screens look like is visual_test.dart's.
 
 import 'package:akhara_ui/core/live_tournament.dart';
@@ -9,11 +9,13 @@ import 'package:akhara_ui/main.dart';
 import 'package:akhara_ui/views/engines_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
+import 'package:akhara_ui/views/onboarding_view.dart';
 import 'package:akhara_ui/views/settings_view.dart';
 import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
+import 'package:akhara_ui/views/components/onboarding_view/move_diagram.dart';
 import 'package:akhara_ui/views/components/shared/selectable_card.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
@@ -145,6 +147,7 @@ void main() {
     ('engines', const EnginesView()),
     ('tournament', const TournamentView()),
     ('tournament_game', const TournamentGameView()),
+    ('onboarding', const OnboardingView()),
   ]) {
     testWidgets('$name renders', (tester) async {
       await tester.runAsync(loadFonts);
@@ -175,4 +178,85 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the first run opens the docs; Back once every page was seen leads to the main menu', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 900);
+    tester.view.devicePixelRatio = 1;
+    final app = TestModel();
+    expect(app.hasSeenOnboarding, isFalse);
+    await tester.pumpWidget(AppProviders(app));
+    await settle(tester);
+    expect(find.byType(OnboardingView), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.back), findsNothing);
+    expect(find.text('Skip'), findsOneWidget);
+    for (var i = 1; i < 5; i++) {
+      await tester.tap(find.byKey(ValueKey('onboarding-side-nav-$i')));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+    }
+    expect(find.text('Skip'), findsNothing);
+    await tester.tap(find.byIcon(CupertinoIcons.back));
+    await settle(tester);
+    expect(app.hasSeenOnboarding, isTrue);
+    expect(find.byType(MainMenuView), findsOneWidget);
+    // the header's Docs opens them again, now with Back from the start
+    await tester.tap(find.byKey(const ValueKey('desktop-top-docs-action')));
+    await settle(tester);
+    expect(find.byType(OnboardingView), findsOneWidget);
+    await tester.tap(find.byIcon(CupertinoIcons.back));
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 1)); // the route's way out
+    expect(find.byType(OnboardingView), findsNothing);
+  });
+
+  testWidgets('Skip enters the app but the docs open again next time', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 900);
+    tester.view.devicePixelRatio = 1;
+    final app = TestModel();
+    await tester.pumpWidget(AppProviders(app));
+    await settle(tester);
+    await tester.tap(find.text('Skip'));
+    await settle(tester);
+    expect(find.byType(MainMenuView), findsOneWidget);
+    expect(app.hasSeenOnboarding, isFalse);
+  });
+
+  testWidgets('the Pieces page shows each of the 17', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 900);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(AppProviders(TestModel(), home: const OnboardingView()));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('onboarding-side-nav-1')));
+    await settle(tester);
+    for (final piece in basePieces) {
+      await tester.tap(find.byKey(ValueKey('onboarding-piece-${piece.betza}')));
+      await tester.pump();
+      expect(find.textContaining('FEN letter ${piece.letter}'), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  test('a piece reaches what its three parts give', () {
+    int count(String betza) {
+      final m = pieceMoves(basePieces.firstWhere((p) => p.betza == betza), 3, 4);
+      return m.lines.length + m.leaps.length;
+    }
+
+    // from e5 on an empty board
+    expect(count('K'), 8);
+    expect(count('N'), 8);
+    expect(count('R'), 14);
+    expect(count('B'), 13);
+    expect(count('Q'), 27);
+    expect(count('W'), 4);
+    expect(count('F'), 4);
+    expect(count('BW'), 13 + 4);
+    expect(count('RF'), 14 + 4);
+    expect(count('RFN'), 14 + 4 + 8);
+    expect(count('QN'), 27 + 8);
+    expect(basePieces.map((p) => p.letter).toSet(), hasLength(17));
+  });
 }

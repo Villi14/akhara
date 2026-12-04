@@ -424,4 +424,200 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startTournament => 'Start';
+
+  @override
+  String get skipOnboarding => 'Skip';
+
+  @override
+  String get onboardingTabOverview => 'Overview';
+
+  @override
+  String get onboardingTabPieces => 'Pieces';
+
+  @override
+  String get onboardingSectionsLabel => 'Sections';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => 'What to expect';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'Knight leaps';
+
+  @override
+  String get rulesAtAGlance => 'Rules At A Glance';
+
+  @override
+  String get learnAkhara => 'Learn Akhara';
+
+  @override
+  String get guideFeaturePieces => '17 pieces';
+
+  @override
+  String get guideFeatureEngines => 'UCI engines';
+
+  @override
+  String get guideFeatureLive => 'Live standings';
+
+  @override
+  String get guideOverviewTitle =>
+      'An arena where chess engines play each other.';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara runs matches and tournaments between UCI engines on the 17-piece base; it does not play itself. The referee checks every move, and you watch the games live and keep them as PGN.';
+
+  @override
+  String get guideHighlightOne =>
+      'Add an engine once under Engines: Akhara reads its UCI options and keeps your settings.';
+
+  @override
+  String get guideHighlightTwo =>
+      'Set up a round robin or a gauntlet under Tournament and press Start.';
+
+  @override
+  String get guideHighlightThree =>
+      'Follow every game under Live games: board, clocks, standings with Elo, and the PGN to save.';
+
+  @override
+  String get guidePiecesTitle => 'Seventeen pieces from three simple parts.';
+
+  @override
+  String get guidePiecesBody =>
+      'Orthogonally a piece moves not at all, one step (W) or any distance (R); diagonally not at all, one step (F) or any distance (B); and it leaps like a knight (N) or not. 3 × 3 × 2 − 1 = 17: the king, queen, rook, bishop and knight, and twelve more.';
+
+  @override
+  String get guidePieceOrthStep => 'One step orthogonally (W)';
+
+  @override
+  String get guidePieceOrthSlide => 'Any distance orthogonally (R)';
+
+  @override
+  String get guidePieceDiagStep => 'One step diagonally (F)';
+
+  @override
+  String get guidePieceDiagSlide => 'Any distance diagonally (B)';
+
+  @override
+  String get guidePieceKnight => 'Leaps like a knight (N)';
+
+  @override
+  String get guidePieceRoyal => 'Royal: must never be left in check';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'FEN letter $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => 'Steps and slides';
+
+  @override
+  String get guideRuleOne =>
+      'Otherwise the rules of chess: check, checkmate, stalemate and repetition work as usual.';
+
+  @override
+  String get guideRuleTwo =>
+      'A side that does not start with the orthodox army plays variant rules: no castling, pawns also promote to A, C and M, and each pawn may make one double step from any rank.';
+
+  @override
+  String get guideRuleThree =>
+      'Pawns never promote to the nine new pieces; with them on the board the fifty-move and insufficient-material rules are off.';
+
+  @override
+  String get guideEnginesTitle =>
+      'Add an engine once, use it in every tournament.';
+
+  @override
+  String get guideEnginesBody =>
+      'An engine is a program that speaks UCI. Akhara starts it as a separate process, reads the options it offers, sends the ones you change and replaces it if it fails.';
+
+  @override
+  String get guideEnginesStepsTitle => 'Adding an engine';
+
+  @override
+  String get guideEnginesStepOne =>
+      'Press Add engine and fill in the name and the command: the executable and its arguments, plus a working directory if it needs one.';
+
+  @override
+  String get guideEnginesStepTwo =>
+      'Press Read options from the engine: its UCI options appear below, and those you change are marked with *.';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish learns the 17 pieces from a variant file: set VariantPath to akhara17.ini and UCI_Variant to akhara17, then read the options again.';
+
+  @override
+  String get guideEnginesStepFour =>
+      'An engine can have its own time control, start afresh for every game, or play with NNUE off under its own name.';
+
+  @override
+  String get guideTournamentTitle => 'A tournament in two steps.';
+
+  @override
+  String get guideTournamentBody =>
+      'First the format and the engines that play, then the settings of the games. Start turns gold once the setup is ready.';
+
+  @override
+  String get guideTournamentEnginesTitle => 'Format and engines';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      'Round robin: every engine plays every other. Gauntlet: the first engine plays each of the others.';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'Tap an engine to bring it in or take it out. The gear opens its settings beside the list; the copy button adds a second one with other settings, for example without NNUE.';
+
+  @override
+  String get guideTournamentGamesOne =>
+      'Rounds, and how many games run at once.';
+
+  @override
+  String get guideTournamentGamesTwo =>
+      'Time control in seconds + increment, e.g. 10+0.1.';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'Openings from a FEN or EPD file, in order or shuffled by the seed; empty is the orthodox start.';
+
+  @override
+  String get guideTournamentGamesFour =>
+      'Adjudication ends clear games early: a draw or a resignation once the scores agree for a number of moves.';
+
+  @override
+  String get guideTournamentGamesFive =>
+      'SPRT with two engines stops the match as soon as the test decides.';
+
+  @override
+  String get guideLiveTitle => 'Watch every game as it is played.';
+
+  @override
+  String get guideLiveBody =>
+      'Live games shows the running tournament: the board of the game you pick, both clocks, the moves, and the standings as they change.';
+
+  @override
+  String get guideLiveResultsTitle => 'Standings and results';
+
+  @override
+  String get guideLiveResultsOne =>
+      'Standings give points, wins-draws-losses and Elo with its error; with SPRT a bar shows how far the test has come.';
+
+  @override
+  String get guideLiveResultsTwo =>
+      'Finished games collect in a table; tap one to replay it on the board.';
+
+  @override
+  String get guideLiveResultsThree =>
+      'Pause holds the tournament and Stop ends it; Save PGN keeps the finished games.';
+
+  @override
+  String get guideLiveKeysTitle => 'Keyboard';
+
+  @override
+  String get guideLiveKeysOne =>
+      '← and → step through the moves; Home and End jump to the start and to the last move.';
+
+  @override
+  String get guideLiveKeysTwo =>
+      'Space stops the board on the current move, or follows the game again.';
 }

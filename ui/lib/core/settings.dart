@@ -270,6 +270,9 @@ class AppSettings {
 
   /// the language picked in Settings, or empty to follow the system
   String languageCode;
+
+  /// the docs were read through (or closed) once: they open first until then
+  bool hasSeenOnboarding;
   List<EngineEntry> engines;
   TournamentSetup tournament;
 
@@ -278,6 +281,7 @@ class AppSettings {
     this.themeName = defaultThemeName,
     this.boardTheme = defaultBoardThemeName,
     this.languageCode = '',
+    this.hasSeenOnboarding = false,
     List<EngineEntry>? engines,
     TournamentSetup? tournament,
   }) : engines = engines ?? [],
@@ -288,6 +292,7 @@ class AppSettings {
     themeName: j['themeName'] as String? ?? defaultThemeName,
     boardTheme: j['boardTheme'] as String? ?? defaultBoardThemeName,
     languageCode: j['languageCode'] as String? ?? '',
+    hasSeenOnboarding: j['hasSeenOnboarding'] == true,
     engines: [
       for (final e in (j['engines'] as List?) ?? const [])
         EngineEntry.fromJson(e as Map<String, dynamic>),
@@ -302,6 +307,7 @@ class AppSettings {
     'themeName': themeName,
     'boardTheme': boardTheme,
     'languageCode': languageCode,
+    'hasSeenOnboarding': hasSeenOnboarding,
     'engines': [for (final e in engines) e.toJson()],
     'tournament': tournament.toJson(),
   };

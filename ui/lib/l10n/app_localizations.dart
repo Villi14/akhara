@@ -900,6 +900,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start'**
   String get startTournament;
+
+  /// No description provided for @skipOnboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipOnboarding;
+
+  /// No description provided for @onboardingTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get onboardingTabOverview;
+
+  /// No description provided for @onboardingTabPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get onboardingTabPieces;
+
+  /// No description provided for @onboardingSectionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections'**
+  String get onboardingSectionsLabel;
+
+  /// No description provided for @onboardingOverviewHighlightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What to expect'**
+  String get onboardingOverviewHighlightsTitle;
+
+  /// No description provided for @onboardingPieceKnightLeaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Knight leaps'**
+  String get onboardingPieceKnightLeaps;
+
+  /// No description provided for @rulesAtAGlance.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules At A Glance'**
+  String get rulesAtAGlance;
+
+  /// No description provided for @learnAkhara.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn Akhara'**
+  String get learnAkhara;
+
+  /// No description provided for @guideFeaturePieces.
+  ///
+  /// In en, this message translates to:
+  /// **'17 pieces'**
+  String get guideFeaturePieces;
+
+  /// No description provided for @guideFeatureEngines.
+  ///
+  /// In en, this message translates to:
+  /// **'UCI engines'**
+  String get guideFeatureEngines;
+
+  /// No description provided for @guideFeatureLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live standings'**
+  String get guideFeatureLive;
+
+  /// No description provided for @guideOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An arena where chess engines play each other.'**
+  String get guideOverviewTitle;
+
+  /// No description provided for @guideOverviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Akhara runs matches and tournaments between UCI engines on the 17-piece base; it does not play itself. The referee checks every move, and you watch the games live and keep them as PGN.'**
+  String get guideOverviewBody;
+
+  /// No description provided for @guideHighlightOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an engine once under Engines: Akhara reads its UCI options and keeps your settings.'**
+  String get guideHighlightOne;
+
+  /// No description provided for @guideHighlightTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a round robin or a gauntlet under Tournament and press Start.'**
+  String get guideHighlightTwo;
+
+  /// No description provided for @guideHighlightThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow every game under Live games: board, clocks, standings with Elo, and the PGN to save.'**
+  String get guideHighlightThree;
+
+  /// No description provided for @guidePiecesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seventeen pieces from three simple parts.'**
+  String get guidePiecesTitle;
+
+  /// No description provided for @guidePiecesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orthogonally a piece moves not at all, one step (W) or any distance (R); diagonally not at all, one step (F) or any distance (B); and it leaps like a knight (N) or not. 3 × 3 × 2 − 1 = 17: the king, queen, rook, bishop and knight, and twelve more.'**
+  String get guidePiecesBody;
+
+  /// No description provided for @guidePieceOrthStep.
+  ///
+  /// In en, this message translates to:
+  /// **'One step orthogonally (W)'**
+  String get guidePieceOrthStep;
+
+  /// No description provided for @guidePieceOrthSlide.
+  ///
+  /// In en, this message translates to:
+  /// **'Any distance orthogonally (R)'**
+  String get guidePieceOrthSlide;
+
+  /// No description provided for @guidePieceDiagStep.
+  ///
+  /// In en, this message translates to:
+  /// **'One step diagonally (F)'**
+  String get guidePieceDiagStep;
+
+  /// No description provided for @guidePieceDiagSlide.
+  ///
+  /// In en, this message translates to:
+  /// **'Any distance diagonally (B)'**
+  String get guidePieceDiagSlide;
+
+  /// No description provided for @guidePieceKnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaps like a knight (N)'**
+  String get guidePieceKnight;
+
+  /// No description provided for @guidePieceRoyal.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal: must never be left in check'**
+  String get guidePieceRoyal;
+
+  /// No description provided for @guidePieceLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'FEN letter {letter}'**
+  String guidePieceLetter(String letter);
+
+  /// No description provided for @guideStepsAndSlides.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps and slides'**
+  String get guideStepsAndSlides;
+
+  /// No description provided for @guideRuleOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise the rules of chess: check, checkmate, stalemate and repetition work as usual.'**
+  String get guideRuleOne;
+
+  /// No description provided for @guideRuleTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'A side that does not start with the orthodox army plays variant rules: no castling, pawns also promote to A, C and M, and each pawn may make one double step from any rank.'**
+  String get guideRuleTwo;
+
+  /// No description provided for @guideRuleThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Pawns never promote to the nine new pieces; with them on the board the fifty-move and insufficient-material rules are off.'**
+  String get guideRuleThree;
+
+  /// No description provided for @guideEnginesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an engine once, use it in every tournament.'**
+  String get guideEnginesTitle;
+
+  /// No description provided for @guideEnginesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An engine is a program that speaks UCI. Akhara starts it as a separate process, reads the options it offers, sends the ones you change and replaces it if it fails.'**
+  String get guideEnginesBody;
+
+  /// No description provided for @guideEnginesStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding an engine'**
+  String get guideEnginesStepsTitle;
+
+  /// No description provided for @guideEnginesStepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Add engine and fill in the name and the command: the executable and its arguments, plus a working directory if it needs one.'**
+  String get guideEnginesStepOne;
+
+  /// No description provided for @guideEnginesStepTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Read options from the engine: its UCI options appear below, and those you change are marked with *.'**
+  String get guideEnginesStepTwo;
+
+  /// No description provided for @guideEnginesStepThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairy-Stockfish learns the 17 pieces from a variant file: set VariantPath to akhara17.ini and UCI_Variant to akhara17, then read the options again.'**
+  String get guideEnginesStepThree;
+
+  /// No description provided for @guideEnginesStepFour.
+  ///
+  /// In en, this message translates to:
+  /// **'An engine can have its own time control, start afresh for every game, or play with NNUE off under its own name.'**
+  String get guideEnginesStepFour;
+
+  /// No description provided for @guideTournamentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A tournament in two steps.'**
+  String get guideTournamentTitle;
+
+  /// No description provided for @guideTournamentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'First the format and the engines that play, then the settings of the games. Start turns gold once the setup is ready.'**
+  String get guideTournamentBody;
+
+  /// No description provided for @guideTournamentEnginesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Format and engines'**
+  String get guideTournamentEnginesTitle;
+
+  /// No description provided for @guideTournamentEnginesOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Round robin: every engine plays every other. Gauntlet: the first engine plays each of the others.'**
+  String get guideTournamentEnginesOne;
+
+  /// No description provided for @guideTournamentEnginesTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an engine to bring it in or take it out. The gear opens its settings beside the list; the copy button adds a second one with other settings, for example without NNUE.'**
+  String get guideTournamentEnginesTwo;
+
+  /// No description provided for @guideTournamentGamesOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds, and how many games run at once.'**
+  String get guideTournamentGamesOne;
+
+  /// No description provided for @guideTournamentGamesTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Time control in seconds + increment, e.g. 10+0.1.'**
+  String get guideTournamentGamesTwo;
+
+  /// No description provided for @guideTournamentGamesThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Openings from a FEN or EPD file, in order or shuffled by the seed; empty is the orthodox start.'**
+  String get guideTournamentGamesThree;
+
+  /// No description provided for @guideTournamentGamesFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjudication ends clear games early: a draw or a resignation once the scores agree for a number of moves.'**
+  String get guideTournamentGamesFour;
+
+  /// No description provided for @guideTournamentGamesFive.
+  ///
+  /// In en, this message translates to:
+  /// **'SPRT with two engines stops the match as soon as the test decides.'**
+  String get guideTournamentGamesFive;
+
+  /// No description provided for @guideLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch every game as it is played.'**
+  String get guideLiveTitle;
+
+  /// No description provided for @guideLiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Live games shows the running tournament: the board of the game you pick, both clocks, the moves, and the standings as they change.'**
+  String get guideLiveBody;
+
+  /// No description provided for @guideLiveResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standings and results'**
+  String get guideLiveResultsTitle;
+
+  /// No description provided for @guideLiveResultsOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Standings give points, wins-draws-losses and Elo with its error; with SPRT a bar shows how far the test has come.'**
+  String get guideLiveResultsOne;
+
+  /// No description provided for @guideLiveResultsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished games collect in a table; tap one to replay it on the board.'**
+  String get guideLiveResultsTwo;
+
+  /// No description provided for @guideLiveResultsThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause holds the tournament and Stop ends it; Save PGN keeps the finished games.'**
+  String get guideLiveResultsThree;
+
+  /// No description provided for @guideLiveKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard'**
+  String get guideLiveKeysTitle;
+
+  /// No description provided for @guideLiveKeysOne.
+  ///
+  /// In en, this message translates to:
+  /// **'← and → step through the moves; Home and End jump to the start and to the last move.'**
+  String get guideLiveKeysOne;
+
+  /// No description provided for @guideLiveKeysTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Space stops the board on the current move, or follows the game again.'**
+  String get guideLiveKeysTwo;
 }
 
 class _AppLocalizationsDelegate

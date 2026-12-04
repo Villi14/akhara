@@ -427,4 +427,202 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startTournament => 'Начать';
+
+  @override
+  String get skipOnboarding => 'Пропустить';
+
+  @override
+  String get onboardingTabOverview => 'Обзор';
+
+  @override
+  String get onboardingTabPieces => 'Фигуры';
+
+  @override
+  String get onboardingSectionsLabel => 'Разделы';
+
+  @override
+  String get onboardingOverviewHighlightsTitle => 'Чего ожидать';
+
+  @override
+  String get onboardingPieceKnightLeaps => 'Прыжки коня';
+
+  @override
+  String get rulesAtAGlance => 'Правила вкратце';
+
+  @override
+  String get learnAkhara => 'Знакомство с Akhara';
+
+  @override
+  String get guideFeaturePieces => '17 фигур';
+
+  @override
+  String get guideFeatureEngines => 'UCI-движки';
+
+  @override
+  String get guideFeatureLive => 'Таблица вживую';
+
+  @override
+  String get guideOverviewTitle =>
+      'Арена, где шахматные движки играют друг с другом.';
+
+  @override
+  String get guideOverviewBody =>
+      'Akhara проводит матчи и турниры между UCI-движками на базе из 17 фигур; сама она не играет. Арбитр проверяет каждый ход, а вы смотрите партии вживую и сохраняете их в PGN.';
+
+  @override
+  String get guideHighlightOne =>
+      'Добавьте движок один раз в разделе «Движки»: Akhara прочитает его UCI-параметры и запомнит ваши настройки.';
+
+  @override
+  String get guideHighlightTwo =>
+      'Настройте круговой турнир или гаунтлет в разделе «Турнир» и нажмите «Начать».';
+
+  @override
+  String get guideHighlightThree =>
+      'Следите за каждой партией в разделе «Партии вживую»: доска, часы, таблица с Elo и PGN для сохранения.';
+
+  @override
+  String get guidePiecesTitle => 'Семнадцать фигур из трёх простых частей.';
+
+  @override
+  String get guidePiecesBody =>
+      'По вертикали и горизонтали фигура не ходит, ходит на одно поле (W) или на любое расстояние (R); по диагонали — так же: нет, на одно поле (F) или на любое расстояние (B); и прыгает как конь (N) или нет. 3 × 3 × 2 − 1 = 17: король, ферзь, ладья, слон и конь и ещё двенадцать.';
+
+  @override
+  String get guidePieceOrthStep =>
+      'На одно поле по вертикали и горизонтали (W)';
+
+  @override
+  String get guidePieceOrthSlide =>
+      'На любое расстояние по вертикали и горизонтали (R)';
+
+  @override
+  String get guidePieceDiagStep => 'На одно поле по диагонали (F)';
+
+  @override
+  String get guidePieceDiagSlide => 'На любое расстояние по диагонали (B)';
+
+  @override
+  String get guidePieceKnight => 'Прыгает как конь (N)';
+
+  @override
+  String get guidePieceRoyal => 'Королевская: её нельзя оставлять под шахом';
+
+  @override
+  String guidePieceLetter(String letter) {
+    return 'Буква в FEN: $letter';
+  }
+
+  @override
+  String get guideStepsAndSlides => 'Шаги и ходы на расстояние';
+
+  @override
+  String get guideRuleOne =>
+      'В остальном — шахматные правила: шах, мат, пат и повторение работают как обычно.';
+
+  @override
+  String get guideRuleTwo =>
+      'Сторона, начинающая не с классической армией, играет по вариантным правилам: без рокировки, пешки превращаются также в A, C и M, а каждая пешка может один раз пойти на два поля с любой горизонтали.';
+
+  @override
+  String get guideRuleThree =>
+      'Пешки никогда не превращаются в девять новых фигур; когда они на доске, правила пятидесяти ходов и недостаточного материала отключены.';
+
+  @override
+  String get guideEnginesTitle =>
+      'Добавьте движок один раз — и он есть в каждом турнире.';
+
+  @override
+  String get guideEnginesBody =>
+      'Движок — это программа, работающая по протоколу UCI. Akhara запускает её отдельным процессом, читает предлагаемые параметры, отправляет изменённые вами и заменяет её при сбое.';
+
+  @override
+  String get guideEnginesStepsTitle => 'Как добавить движок';
+
+  @override
+  String get guideEnginesStepOne =>
+      'Нажмите «Добавить движок» и заполните имя и команду: исполняемый файл и его аргументы, а также рабочую папку, если она нужна.';
+
+  @override
+  String get guideEnginesStepTwo =>
+      'Нажмите «Прочитать параметры движка»: его UCI-параметры появятся ниже, а изменённые вами отмечаются *.';
+
+  @override
+  String get guideEnginesStepThree =>
+      'Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17, и прочитайте параметры ещё раз.';
+
+  @override
+  String get guideEnginesStepFour =>
+      'Движок может иметь свой контроль времени, запускаться заново на каждую партию или играть с выключенным NNUE под отдельным именем.';
+
+  @override
+  String get guideTournamentTitle => 'Турнир в два шага.';
+
+  @override
+  String get guideTournamentBody =>
+      'Сначала формат и играющие движки, потом параметры партий. Кнопка «Начать» становится золотой, как только всё готово.';
+
+  @override
+  String get guideTournamentEnginesTitle => 'Формат и движки';
+
+  @override
+  String get guideTournamentEnginesOne =>
+      'Круговой: каждый движок играет с каждым. Гаунтлет: первый движок играет с каждым из остальных.';
+
+  @override
+  String get guideTournamentEnginesTwo =>
+      'Нажмите на движок, чтобы добавить или убрать его. Шестерёнка открывает его настройки рядом со списком; кнопка копии добавляет второй экземпляр с другими настройками, например без NNUE.';
+
+  @override
+  String get guideTournamentGamesOne =>
+      'Количество кругов и сколько партий идёт одновременно.';
+
+  @override
+  String get guideTournamentGamesTwo =>
+      'Контроль времени в секундах + добавка, например 10+0.1.';
+
+  @override
+  String get guideTournamentGamesThree =>
+      'Дебюты из файла FEN или EPD, по порядку или перемешанные по зерну; пусто — классическая начальная позиция.';
+
+  @override
+  String get guideTournamentGamesFour =>
+      'Присуждение завершает ясные партии раньше: ничья или сдача, когда оценки совпадают в течение нескольких ходов.';
+
+  @override
+  String get guideTournamentGamesFive =>
+      'SPRT для двух движков останавливает матч, как только тест примет решение.';
+
+  @override
+  String get guideLiveTitle => 'Смотрите каждую партию, пока она идёт.';
+
+  @override
+  String get guideLiveBody =>
+      '«Партии вживую» показывают текущий турнир: доску выбранной партии, оба часов, ходы и таблицу по мере изменений.';
+
+  @override
+  String get guideLiveResultsTitle => 'Таблица и результаты';
+
+  @override
+  String get guideLiveResultsOne =>
+      'Таблица показывает очки, победы-ничьи-поражения и Elo с погрешностью; для SPRT полоса показывает, как далеко продвинулся тест.';
+
+  @override
+  String get guideLiveResultsTwo =>
+      'Завершённые партии собираются в таблице; нажмите на партию, чтобы просмотреть её на доске.';
+
+  @override
+  String get guideLiveResultsThree =>
+      '«Пауза» приостанавливает турнир, «Остановить» завершает его; «Сохранить PGN» сохраняет завершённые партии.';
+
+  @override
+  String get guideLiveKeysTitle => 'Клавиатура';
+
+  @override
+  String get guideLiveKeysOne =>
+      '← и → листают ходы; Home и End переходят в начало и к последнему ходу.';
+
+  @override
+  String get guideLiveKeysTwo =>
+      'Пробел останавливает доску на текущем ходе или снова следует за партией.';
 }

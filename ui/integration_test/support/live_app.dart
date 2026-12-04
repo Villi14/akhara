@@ -93,6 +93,7 @@ Future<AppModel> openApp(
   );
   // akhara must be stopped before the next test's app starts
   addTearDown(() => app.stop());
+  app.settings.hasSeenOnboarding = true; // the main menu, not the docs
   await tester.pumpWidget(AppProviders(app));
   await tester.pumpAndSettle();
   return app;
