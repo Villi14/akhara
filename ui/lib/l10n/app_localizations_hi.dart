@@ -946,4 +946,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get protoXb59 => 'क्या इंजन ये अतिरिक्त जानता है';
+
+  @override
+  String get evalWhiteBetter => 'सफ़ेद बेहतर';
+
+  @override
+  String get evalBlackBetter => 'काला बेहतर';
+
+  @override
+  String get evalLevel => 'बराबर';
+
+  @override
+  String evalDepth(int depth) {
+    return 'गहराई $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds से';
+  }
+
+  @override
+  String get evalLegend =>
+      'मूल्यांकन सफ़ेद की ओर से: + सफ़ेद बेहतर, − काला बेहतर। हर चाल के नीचे: मूल्यांकन · गहराई · सोचने का समय।';
 }

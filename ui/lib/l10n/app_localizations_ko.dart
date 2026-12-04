@@ -918,4 +918,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get protoXb59 => '엔진이 이 확장을 아는지';
+
+  @override
+  String get evalWhiteBetter => '백 우세';
+
+  @override
+  String get evalBlackBetter => '흑 우세';
+
+  @override
+  String get evalLevel => '균형';
+
+  @override
+  String evalDepth(int depth) {
+    return '깊이 $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get evalLegend => '평가는 백 기준: + 백 우세, − 흑 우세. 각 수 아래: 평가 · 깊이 · 생각 시간.';
 }

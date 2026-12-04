@@ -8,6 +8,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <ctime>
 #include <sstream>
 #include <stdexcept>
@@ -57,6 +58,26 @@ std::string seconds_text(const int ms) {
 // a start position that orthodox chess tools can read: no fairy pieces, no variant sides
 bool orthodox(const BoardState& state) {
   return !state.has_fairy_pieces() && !state.side_variant[white] && !state.side_variant[black];
+}
+
+// cutechess's comment after a move: "+0.34/18 4.45s" - the score in pawns from the
+// mover's side ("+M3" / "-M3" for a mate in moves), the depth, the think time; without a
+// score the time alone.
+std::string move_comment(const GameRecord::MoveNote& note) {
+  char time[32];
+  std::snprintf(time, sizeof time, "%.2fs", note.time_ms / 1000.0);
+  if(!note.score) return time;
+  const Score& score = *note.score;
+  char text[64];
+  if(score.mate) {
+    const int moves = Score::mate_score - std::abs(score.cp);
+    std::snprintf(text, sizeof text, "%sM%d", score.cp > 0 ? "+" : "-", moves);
+  } else {
+    std::snprintf(text, sizeof text, "%+.2f", score.cp / 100.0);
+  }
+  std::string comment = text;
+  if(score.depth > 0) comment += "/" + std::to_string(score.depth);
+  return comment + " " + time;
 }
 
 }  // namespace
@@ -247,6 +268,7 @@ std::string to_pgn(const GameRecord& record) {
     if(white_to_move) tokens.push_back(std::to_string(move_number) + ".");
     else if(i == 0) tokens.push_back(std::to_string(move_number) + "...");
     tokens.push_back(record.san_moves[i]);
+    if(i < record.notes.size()) tokens.push_back("{" + move_comment(record.notes[i]) + "}");
     if(!white_to_move) ++move_number;
     white_to_move = !white_to_move;
   }
@@ -391,6 +413,7 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
     clocks[side] = std::max(clocks[side], 0) + tcs[side].increment_ms;
     record.uci_moves.push_back(best.move);
     record.san_moves.push_back(san);
+    record.notes.push_back({ best.score, elapsed });
 
     if(observer) {
       MoveEvent event;

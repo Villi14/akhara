@@ -76,7 +76,13 @@ void main() {
     expect(find.text('Game 1 · round 1'), findsOneWidget);
     // the header's back button, and the move list with the board on e4
     expect(find.byIcon(CupertinoIcons.back), findsOneWidget);
-    expect(find.text('1. e4'), findsOneWidget);
+    expect(find.text('1.'), findsOneWidget);
+    expect(find.text('e4'), findsOneWidget);
+    // under the move: evaluation from White's side · think time (no depth
+    // given); under White's clock the same, with who it favours
+    expect(find.text('+0.31 · 0.81 s'), findsOneWidget);
+    expect(find.text('+0.31'), findsOneWidget);
+    expect(find.text('White is better'), findsOneWidget);
     FenBoard board() => tester.widget<FenBoard>(find.byType(FenBoard));
     expect(board().lastMove, 'e2e4');
     // a move back: the start, nothing marked; pause shows play
@@ -106,6 +112,12 @@ void main() {
     await tester.tap(tiles.at(4));
     await settle(tester);
     expect(board().lastMove, 'e7e5');
+    // a tap on a move shows the position after it
+    await tester.tap(find.text('e4'));
+    await settle(tester);
+    expect(board().lastMove, 'e2e4');
+    await tester.tap(tiles.at(4));
+    await settle(tester);
     expect(find.text('#2'), findsOneWidget);
     await tester.tap(find.text('#2'));
     await settle(tester);

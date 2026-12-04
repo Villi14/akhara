@@ -287,5 +287,11 @@
   "protoXb56": "signaux attendus par le moteur",
   "protoXb57": "les variantes que joue le moteur",
   "protoXb58": "lesquels de ces réglages le moteur accepte",
-  "protoXb59": "si le moteur connaît ces extras"
+  "protoXb59": "si le moteur connaît ces extras",
+  "evalWhiteBetter": "Les Blancs sont mieux",
+  "evalBlackBetter": "Les Noirs sont mieux",
+  "evalLevel": "Égalité",
+  "evalDepth": "profondeur {depth}",
+  "evalSeconds": "{seconds} s",
+  "evalLegend": "Évaluation du point de vue des Blancs : + les Blancs sont mieux, − les Noirs sont mieux. Sous chaque coup : évaluation · profondeur · temps de réflexion."
 }

@@ -1,8 +1,10 @@
-// The running (or last) tournament in Maharajah_ui's TournamentView layout
-// (tournament_view.dart): the board on the left, the side panel on the right -
-// summary (status, which game is shown), standings, SPRT, finished games, the
-// playback bar (TournamentPlaybackBar), the clocks (Timers / TimerWidget), the
-// move history (MoveList), Stop and Save PGN.
+// The running (or last) tournament in Maharajah_ui's TournamentView panels
+// (tournament_view.dart). Left of the board the tournament: status,
+// standings, SPRT, Stop and Save PGN. Right of it the game on the board: which
+// game, the clocks (Timers / TimerWidget), the playback bar
+// (TournamentPlaybackBar), the move history (MoveList, its evaluation graph
+// over the moves). Along the bottom every game, running and finished: a tap
+// shows one on the board.
 
 import 'dart:io';
 import 'dart:math';
@@ -33,7 +35,6 @@ import 'components/shared/panel_shadow.dart';
 import 'components/shared/rounded_button.dart';
 import 'components/shared/screen_header.dart';
 import 'components/shared/status_overlay.dart';
-import 'components/tournament_view/tournament_widgets.dart';
 
 class LiveView extends StatefulWidget {
   const LiveView({super.key});
@@ -304,7 +305,6 @@ class _LiveViewState extends State<LiveView> {
               (constraints.maxWidth - boardSize) / 2 - gap,
             );
             final width = boardSize + 2 * (side + gap);
-            final narrow = side < 320;
 
             Widget column(List<Widget> children) => SizedBox(
               width: side,
@@ -345,11 +345,7 @@ class _LiveViewState extends State<LiveView> {
                                 ),
                               ),
                               const SizedBox(height: AppConstants.sectionGapM),
-                              _LiveButtons(
-                                appModel: appModel,
-                                live: live,
-                                stacked: narrow,
-                              ),
+                              _LiveButtons(appModel: appModel, live: live),
                             ]),
                             SizedBox(width: gap),
                             SizedBox(
@@ -420,13 +416,10 @@ class _LiveViewState extends State<LiveView> {
       color: theme.mutedText,
       fontSize: _compactBodySize,
     );
-    final pickedFinished =
-        _shownFinished && shown != null && !boards.contains(shown);
     // On the wide page the panel keeps one height while the tournament runs,
     // so the clocks, the playback bar and the moves under it stay in place:
-    // the game picker keeps its room while hidden, every text keeps its lines.
+    // every text keeps its lines.
     final steady = useWideLayout(context);
-    final showPicker = boards.length > 1 || pickedFinished;
     final finishedText = finished == null
         ? null
         : '${finished.result} · ${finished.reason}'
@@ -485,27 +478,8 @@ class _LiveViewState extends State<LiveView> {
             else if (steady)
               lines('', bodyStyle, 1),
           ],
-          if (game && shown != null && (showPicker || steady)) ...[
-            if (status) const SizedBox(height: AppConstants.sectionGapS),
-            Visibility(
-              visible: showPicker,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: TournamentSegmentedControl<int>(
-                groupValue: pickedFinished ? null : shown.number,
-                options: showPicker
-                    ? [for (final g in boards) g.number]
-                    : [shown.number],
-                labelBuilder: (n) => '#$n',
-                fontSize: _compactBodySize,
-                onValueChanged: (n) => _pick(n, finished: false),
-              ),
-            ),
-          ],
           if (game && shown != null) ...[
-            if (status || showPicker || steady)
-              const SizedBox(height: AppConstants.sectionGapS),
+            if (status) const SizedBox(height: AppConstants.sectionGapS),
             lines(
               l10n.gameAndRound(shown.number, shown.round),
               TextStyle(
@@ -644,7 +618,8 @@ class _Parts {
       const SizedBox(height: AppConstants.sectionGapM),
       _SprtCard(sprt: sprt, titleSize: _titleSize, bodySize: _bodySize),
     ],
-    if (withFinished && live.finished.isNotEmpty) ...[
+    if (withFinished &&
+        (live.finished.isNotEmpty || live.running.isNotEmpty)) ...[
       const SizedBox(height: AppConstants.sectionGapM),
       _finished(grid: false),
     ],
@@ -652,10 +627,10 @@ class _Parts {
 
   Widget _finished({required bool grid}) => _FinishedGamesCard(
     live: live,
-    shown: shown?.finished != null ? shown!.number : null,
+    shown: shown?.number,
     titleSize: _titleSize,
     grid: grid,
-    onPick: (n) => state._pick(n, finished: true),
+    onPick: (g) => state._pick(g.number, finished: g.finished != null),
   );
 
   /// The finished games along the bottom of the wide page, filling its height
@@ -671,10 +646,14 @@ class _Parts {
       game: game,
       position: state._position(game),
       browsing: state._browsing(game),
+      onPositionChanged: (ply) => state._showPly(
+        game,
+        game.finished == null && ply == game.moves.length ? null : ply,
+      ),
     );
     return [
       const SizedBox(height: AppConstants.sectionGapM),
-      _Clocks(game: game, clock: live.clock),
+      _Clocks(game: game, clock: live.clock, position: state._position(game)),
       const SizedBox(height: AppConstants.sectionGapM),
       state._playbackBar(game),
       const SizedBox(height: AppConstants.sectionGapM),
@@ -712,8 +691,8 @@ class _Parts {
   ];
 }
 
-/// The finished games, newest first: a tap shows one on the board, and the one
-/// shown is marked. One under the other in a column, or with [grid] as a table
+/// The games being played, then the finished ones newest first: a tap shows
+/// one on the board, and the one shown is marked. One under the other in a column, or with [grid] as a table
 /// scrolling inside the card (the wide page's bottom panel).
 class _FinishedGamesCard extends StatelessWidget {
   const _FinishedGamesCard({
@@ -727,13 +706,18 @@ class _FinishedGamesCard extends StatelessWidget {
   final LiveTournament live;
   final int? shown;
   final double titleSize;
-  final ValueChanged<int> onPick;
+  final ValueChanged<LiveGame> onPick;
   final bool grid;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
+    final games = [
+      ...live.running.values.toList()
+        ..sort((a, b) => a.number.compareTo(b.number)),
+      ...live.finished.reversed,
+    ];
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -750,7 +734,7 @@ class _FinishedGamesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.finishedGames,
+            l10n.games,
             style: TextStyle(
               fontSize: titleSize,
               fontWeight: FontWeight.w700,
@@ -763,16 +747,14 @@ class _FinishedGamesCard extends StatelessWidget {
             Expanded(
               child: ListView.separated(
                 padding: EdgeInsets.zero,
-                itemCount: live.finished.length,
+                itemCount: games.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 4),
-                itemBuilder: (context, i) => _tableRow(
-                  theme,
-                  live.finished[live.finished.length - 1 - i],
-                ),
+                itemBuilder: (context, i) =>
+                    _tableRow(context, theme, games[i]),
               ),
             )
           else
-            for (final (i, g) in live.finished.reversed.indexed) ...[
+            for (final (i, g) in games.indexed) ...[
               if (i > 0) const SizedBox(height: 4),
               _row(theme, g),
             ],
@@ -787,7 +769,7 @@ class _FinishedGamesCard extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onPick(g.number),
+        onTap: () => onPick(g),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
@@ -819,8 +801,8 @@ class _FinishedGamesCard extends StatelessWidget {
 
   /// A line of the bottom table: number, White, result, Black, how it ended;
   /// a long cell gets smaller, not cut.
-  Widget _tableRow(AppTheme theme, LiveGame g) {
-    final finished = g.finished!;
+  Widget _tableRow(BuildContext context, AppTheme theme, LiveGame g) {
+    final finished = g.finished;
     final style = _style(theme, g);
     final strong = _style(theme, g, strong: true);
     Widget cell(
@@ -832,9 +814,7 @@ class _FinishedGamesCard extends StatelessWidget {
       alignment: alignment,
       child: Text(text, maxLines: 1, style: style),
     );
-    final how = finished.detail.isEmpty
-        ? finished.reason
-        : '${finished.reason}: ${finished.detail}';
+    final how = _how(context, g);
     return _tappable(
       theme,
       g,
@@ -854,7 +834,7 @@ class _FinishedGamesCard extends StatelessWidget {
             SizedBox(
               width: 76,
               child: cell(
-                finished.result,
+                finished?.result ?? '*',
                 strong,
                 alignment: AlignmentDirectional.center,
               ),
@@ -868,6 +848,21 @@ class _FinishedGamesCard extends StatelessWidget {
     );
   }
 
+  /// How a finished game ended; where a running one stands.
+  static String _how(BuildContext context, LiveGame g) {
+    final finished = g.finished;
+    if (finished != null) {
+      return finished.detail.isEmpty
+          ? finished.reason
+          : '${finished.reason}: ${finished.detail}';
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final last = g.moves.lastOrNull;
+    return last == null
+        ? l10n.startPosition
+        : l10n.moveInfo((g.moves.length + 1) ~/ 2, last.san, last.timeMs);
+  }
+
   Widget _row(AppTheme theme, LiveGame g) {
     final style = _style(theme, g);
     return _tappable(
@@ -877,7 +872,10 @@ class _FinishedGamesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(width: 28, child: Text('#${g.number}', style: style)),
-          SizedBox(width: 52, child: Text(g.finished!.result, style: style)),
+          SizedBox(
+            width: 52,
+            child: Text(g.finished?.result ?? '*', style: style),
+          ),
           Expanded(child: Text('${g.white} – ${g.black}', style: style)),
         ],
       ),
@@ -889,45 +887,51 @@ class _FinishedGamesCard extends StatelessWidget {
 Color _tournamentSurface(AppTheme theme, Color base) =>
     Color.alphaBlend(theme.surfaceShade, base);
 
-/// The two players: names and last scores over Maharajah_ui's Timers (one
-/// TimerWidget per side, white first), the side to move's clock running.
+/// The two players over Maharajah_ui's Timers (one TimerWidget per side, white
+/// first), the side to move's clock running; under each clock what that
+/// engine said about its last move up to the position on the board: the
+/// evaluation from White's side with who it favours, then the depth and how
+/// long it thought.
 class _Clocks extends StatelessWidget {
-  const _Clocks({required this.game, required this.clock});
+  const _Clocks({
+    required this.game,
+    required this.clock,
+    required this.position,
+  });
 
   final LiveGame game;
 
   /// The tournament's clock (a fixed one in the tests).
   final DateTime Function() clock;
 
+  /// How many moves the board shows.
+  final int position;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
+    final lineHeight = MediaQuery.textScalerOf(context).scale(18);
     return Ticking(
       builder: (context) {
         final (whiteMs, blackMs) = game.clocksAt(clock());
         Widget side(bool white) {
           final toMove = game.finished == null && game.whiteToMove == white;
-          final score = game.lastScore(white: white);
+          final last = game.lastMoveOf(white: white, count: position);
+          final score = last == null ? null : game.whiteScore(last);
+          final depth = score?.depth;
           return Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // a fixed height: the bold name of the side to move (scaled
-                // down when long) and the score coming and going would
+                // fixed heights: the bold name of the side to move (scaled
+                // down when long) and the lines under the clock would
                 // otherwise move everything below on every move
                 SizedBox(
-                  height: MediaQuery.textScalerOf(context).scale(18),
+                  height: lineHeight,
                   child: Row(
                     children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: white ? AppColors.white : AppColors.black,
-                          border: Border.all(color: theme.panelBorder),
-                        ),
-                      ),
+                      _sideDot(theme, white),
                       const SizedBox(width: 6),
                       Expanded(
                         // a long name gets smaller, not cut
@@ -949,14 +953,6 @@ class _Clocks extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (score != null)
-                        Text(
-                          score.format(),
-                          style: TextStyle(
-                            color: theme.mutedText,
-                            fontSize: 12,
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -989,6 +985,51 @@ class _Clocks extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: lineHeight,
+                  child: score == null
+                      ? const SizedBox.shrink()
+                      : Row(
+                          children: [
+                            Text(
+                              score.format(),
+                              style: TextStyle(
+                                color: theme.foreground,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(child: _Verdict(score: score)),
+                          ],
+                        ),
+                ),
+                SizedBox(
+                  height: lineHeight,
+                  child: last == null
+                      ? const SizedBox.shrink()
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            [
+                              if (depth != null) l10n.evalDepth(depth),
+                              l10n.evalSeconds(
+                                formatSeconds(game.moves[last].timeMs),
+                              ),
+                            ].join(' · '),
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: theme.mutedText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                ),
               ],
             ),
           );
@@ -1002,6 +1043,59 @@ class _Clocks extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+Widget _sideDot(AppTheme theme, bool white) => Container(
+  width: 10,
+  height: 10,
+  decoration: BoxDecoration(
+    shape: BoxShape.circle,
+    color: white ? AppColors.white : AppColors.black,
+    border: Border.all(color: theme.panelBorder),
+  ),
+);
+
+/// "4.45" for a think time; whole tenths past ten seconds.
+String formatSeconds(int ms) => (ms / 1000).toStringAsFixed(ms < 10000 ? 2 : 1);
+
+/// Who a score from White's side favours, as a small chip in that side's
+/// colour: "White is better", "Black is better" or "Equal".
+class _Verdict extends StatelessWidget {
+  const _Verdict({required this.score});
+
+  final Score score;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = context.select((AppModel model) => model.theme);
+    final sign = score.sign;
+    final (text, face, ink) = switch (sign) {
+      > 0 => (l10n.evalWhiteBetter, AppColors.white, AppColors.black),
+      < 0 => (l10n.evalBlackBetter, AppColors.black, AppColors.white),
+      _ => (l10n.evalLevel, theme.surfaceShade, theme.foreground),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: face,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: theme.panelBorder),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(
+            color: ink,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1200,18 +1294,13 @@ class _SprtCard extends StatelessWidget {
 
 /// TournamentView's Restart / Exit row as Pause / Stop / Save PGN: Stop on a
 /// red face like every destructive button; Pause turns into Resume on a green
-/// face while the tournament is held. [stacked] puts one under the other (a
-/// narrow column, where side by side their labels would not fit).
+/// face while the tournament is held. One under the other at every size, so
+/// every label fits on one line (owner, 2026-12-04).
 class _LiveButtons extends StatelessWidget {
-  const _LiveButtons({
-    required this.appModel,
-    required this.live,
-    this.stacked = false,
-  });
+  const _LiveButtons({required this.appModel, required this.live});
 
   final AppModel appModel;
   final LiveTournament live;
-  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
@@ -1280,44 +1369,39 @@ class _LiveButtons extends StatelessWidget {
               },
       ),
     );
-    if (stacked) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          hold,
-          const SizedBox(height: AppConstants.sectionGapS),
-          stop,
-          const SizedBox(height: AppConstants.sectionGapS),
-          save,
-        ],
-      );
-    }
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: hold),
-        const SizedBox(width: AppConstants.sectionGapS),
-        Expanded(child: stop),
-        const SizedBox(width: AppConstants.sectionGapS),
-        Expanded(child: save),
+        hold,
+        const SizedBox(height: AppConstants.sectionGapS),
+        stop,
+        const SizedBox(height: AppConstants.sectionGapS),
+        save,
       ],
     );
   }
 }
 
-/// Maharajah_ui's MoveList (move_list.dart) for the game on the board: its
-/// panel, the moves numbered as its entries are, the result after a finished
-/// game. While a position is looked back at, its move is marked and the moves
-/// after it are faded, as in a browsed finished game there.
+/// The moves of the game on the board as a table, one full move a row:
+/// number, White's move, Black's move. Under each move, on its own line, what
+/// the engine that played it said: the evaluation from White's side, the
+/// depth and how long it thought. A legend over the table says so. A tap on a
+/// move shows the position after it; while the board looks back, the move it
+/// stands on is marked and the later ones are dimmed.
 class _LiveMoveList extends StatefulWidget {
   const _LiveMoveList({
     required this.game,
     required this.position,
     required this.browsing,
+    required this.onPositionChanged,
   });
 
   final LiveGame game;
   final int position;
   final bool browsing;
+
+  /// A tap on a move: the number of moves to show.
+  final ValueChanged<int> onPositionChanged;
 
   @override
   State<_LiveMoveList> createState() => _LiveMoveListState();
@@ -1331,24 +1415,6 @@ class _LiveMoveListState extends State<_LiveMoveList> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  /// "12. Nf3" for White's moves, the move alone for Black's, as Maharajah_ui
-  /// lists them; a game whose start has Black to move opens with "1... e5".
-  List<String> _entries() {
-    final game = widget.game;
-    final fields = game.startFen.split(' ');
-    final blackStarts = fields.elementAtOrNull(1) == 'b';
-    final firstNumber = int.tryParse(fields.elementAtOrNull(5) ?? '') ?? 1;
-    return [
-      for (final (i, move) in game.moves.indexed)
-        if ((i + (blackStarts ? 1 : 0)).isEven)
-          '${firstNumber + (i + (blackStarts ? 1 : 0)) ~/ 2}. ${move.san}'
-        else if (i == 0)
-          '$firstNumber... ${move.san}'
-        else
-          move.san,
-    ];
   }
 
   void _scroll() {
@@ -1368,46 +1434,139 @@ class _LiveMoveListState extends State<_LiveMoveList> {
     _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
   }
 
+  /// One move: its SAN, then evaluation · depth · time on the line under it.
+  Widget _cell(AppTheme theme, AppLocalizations l10n, int index) {
+    final game = widget.game;
+    final move = game.moves[index];
+    final current = widget.browsing && index == widget.position - 1;
+    final later = index >= widget.position;
+    final score = game.whiteScore(index);
+    final depth = score?.depth;
+    final info = [
+      if (score != null) score.format(),
+      if (depth != null) '$depth',
+      l10n.evalSeconds(formatSeconds(move.timeMs)),
+    ].join(' · ');
+    Widget content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          move.san,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontSize: AppConstants.gameMoveListFontSize,
+            fontFamily: 'Montserrat',
+            fontWeight: current ? FontWeight.w700 : FontWeight.w600,
+            color: theme.foregroundStrong,
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            info,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 11,
+              color: theme.mutedText,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
+    );
+    if (later) content = Opacity(opacity: 0.45, child: content);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.onPositionChanged(index + 1),
+        child: Container(
+          key: current ? _currentKey : null,
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          decoration: current
+              ? BoxDecoration(
+                  color: kPlaybackPauseAccent.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: kPlaybackPauseAccent.withValues(alpha: 0.5),
+                  ),
+                )
+              : null,
+          child: content,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scroll());
-    final style = TextStyle(
+    final game = widget.game;
+    final fields = game.startFen.split(' ');
+    final blackStarts = fields.elementAtOrNull(1) == 'b';
+    final firstNumber = int.tryParse(fields.elementAtOrNull(5) ?? '') ?? 1;
+    final count = game.moves.length;
+    final result = game.finished?.result;
+    final numberStyle = TextStyle(
       fontSize: AppConstants.gameMoveListFontSize,
       fontFamily: 'Montserrat',
-      color: theme.foregroundStrong,
+      color: theme.mutedText,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final entries = _entries();
-    final result = widget.game.finished?.result;
-    final widgets = <Widget>[
-      for (final (index, entry) in entries.indexed)
-        if (widget.browsing && index == widget.position - 1)
-          Container(
-            key: _currentKey,
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-            decoration: BoxDecoration(
-              color: kPlaybackPauseAccent.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(
-                color: kPlaybackPauseAccent.withValues(alpha: 0.5),
+
+    // the rows: a game whose start has Black to move opens with "1. … e5"
+    final rows = <Widget>[];
+    for (var i = blackStarts ? -1 : 0; i < count; i += 2) {
+      final number = firstNumber + (i + (blackStarts ? 1 : 0)) ~/ 2;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 34,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text('$number.', style: numberStyle),
+                ),
               ),
+              Expanded(
+                child: i < 0
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(5, 3, 0, 0),
+                        child: Text('…', style: numberStyle),
+                      )
+                    : _cell(theme, l10n, i),
+              ),
+              Expanded(
+                child: i + 1 < count
+                    ? _cell(theme, l10n, i + 1)
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (result != null) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            result,
+            style: numberStyle.copyWith(
+              color: theme.foregroundStrong,
+              fontWeight: FontWeight.w700,
             ),
-            child: Text(
-              entry,
-              softWrap: false,
-              style: style.copyWith(fontWeight: FontWeight.w700),
-            ),
-          )
-        else if (index >= widget.position)
-          Opacity(
-            opacity: 0.45,
-            child: Text(entry, softWrap: false, style: style),
-          )
-        else
-          Text(entry, softWrap: false, style: style),
-      if (result != null) Text(result, style: style),
-    ];
+          ),
+        ),
+      );
+    }
 
     return Container(
       width: double.infinity,
@@ -1427,43 +1586,58 @@ class _LiveMoveListState extends State<_LiveMoveList> {
           width: AppConstants.adaptivePanelBorderWidth(context),
         ),
       ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          SingleChildScrollView(
-            controller: _scrollController,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.gameMoveListPaddingHorizontal,
-              vertical: AppConstants.gameMoveListPaddingVertical,
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: Wrap(spacing: 10, runSpacing: 6, children: widgets),
-            ),
-          ),
-          if (entries.isEmpty && result == null)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      l10n.moveListEmpty,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: AppConstants.gameMoveListFontSize - 1,
-                        fontFamily: 'Montserrat',
-                        color: theme.mutedText.withValues(alpha: 0.7),
-                      ),
-                    ),
+      child: count == 0 && result == null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  l10n.moveListEmpty,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppConstants.gameMoveListFontSize - 1,
+                    fontFamily: 'Montserrat',
+                    color: theme.mutedText.withValues(alpha: 0.7),
                   ),
                 ),
               ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.gameMoveListPaddingHorizontal,
+                    AppConstants.gameMoveListPaddingVertical,
+                    AppConstants.gameMoveListPaddingHorizontal,
+                    6,
+                  ),
+                  child: Text(
+                    l10n.evalLegend,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: theme.mutedText,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                Container(height: 1, color: theme.panelBorder),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppConstants.gameMoveListPaddingHorizontal,
+                      vertical: AppConstants.gameMoveListPaddingVertical,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: rows,
+                    ),
+                  ),
+                ),
+              ],
             ),
-        ],
-      ),
     );
   }
 }

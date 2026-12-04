@@ -945,4 +945,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get protoXb59 => 'ইঞ্জিন এই বাড়তিগুলো জানে কি না';
+
+  @override
+  String get evalWhiteBetter => 'সাদা ভালো';
+
+  @override
+  String get evalBlackBetter => 'কালো ভালো';
+
+  @override
+  String get evalLevel => 'সমান';
+
+  @override
+  String evalDepth(int depth) {
+    return 'গভীরতা $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds সে';
+  }
+
+  @override
+  String get evalLegend =>
+      'মূল্যায়ন সাদার দিক থেকে: + সাদা ভালো, − কালো ভালো। প্রতিটি চালের নিচে: মূল্যায়ন · গভীরতা · ভাবার সময়।';
 }

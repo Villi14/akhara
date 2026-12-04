@@ -951,4 +951,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get protoXb59 => 'apakah mesin mengenal tambahan ini';
+
+  @override
+  String get evalWhiteBetter => 'Putih lebih baik';
+
+  @override
+  String get evalBlackBetter => 'Hitam lebih baik';
+
+  @override
+  String get evalLevel => 'Seimbang';
+
+  @override
+  String evalDepth(int depth) {
+    return 'kedalaman $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds dtk';
+  }
+
+  @override
+  String get evalLegend =>
+      'Evaluasi dari sisi Putih: + Putih lebih baik, − Hitam lebih baik. Di bawah setiap langkah: evaluasi · kedalaman · waktu berpikir.';
 }

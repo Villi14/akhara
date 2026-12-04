@@ -287,5 +287,11 @@
   "protoXb56": "sinyal yang diharapkan mesin",
   "protoXb57": "varian yang dimainkan mesin",
   "protoXb58": "pengaturan mana yang diterima mesin",
-  "protoXb59": "apakah mesin mengenal tambahan ini"
+  "protoXb59": "apakah mesin mengenal tambahan ini",
+  "evalWhiteBetter": "Putih lebih baik",
+  "evalBlackBetter": "Hitam lebih baik",
+  "evalLevel": "Seimbang",
+  "evalDepth": "kedalaman {depth}",
+  "evalSeconds": "{seconds} dtk",
+  "evalLegend": "Evaluasi dari sisi Putih: + Putih lebih baik, − Hitam lebih baik. Di bawah setiap langkah: evaluasi · kedalaman · waktu berpikir."
 }

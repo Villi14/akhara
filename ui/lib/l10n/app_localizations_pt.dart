@@ -955,4 +955,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get protoXb59 => 'se o motor conhece estes extras';
+
+  @override
+  String get evalWhiteBetter => 'Brancas melhor';
+
+  @override
+  String get evalBlackBetter => 'Pretas melhor';
+
+  @override
+  String get evalLevel => 'Igual';
+
+  @override
+  String evalDepth(int depth) {
+    return 'profundidade $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get evalLegend =>
+      'Avaliação do lado das brancas: + brancas melhor, − pretas melhor. Sob cada lance: avaliação · profundidade · tempo de reflexão.';
 }

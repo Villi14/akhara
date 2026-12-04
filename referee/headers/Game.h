@@ -109,6 +109,14 @@ struct GameRecord {
   int game_number{ };
   std::vector<std::string> uci_moves;
   std::vector<std::string> san_moves;
+  // per move, what the engine that played it reported: its last score (from its own side)
+  // and how long it thought; the PGN writes them as {+0.34/18 4.45s} after the move
+  // (cutechess's comments). May be shorter than san_moves: a move without one gets none.
+  struct MoveNote {
+    std::optional<Score> score;
+    int time_ms{ };
+  };
+  std::vector<MoveNote> notes;
   Outcome outcome{ Outcome::draw };
   Termination termination{ Termination::max_moves };
   // human-readable detail: the illegal move, the engine's error, ...

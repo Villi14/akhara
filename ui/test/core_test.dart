@@ -281,8 +281,15 @@ void main() {
       expect(live.running[1]!.fenAt(1), startsWith('rnbqkbnr/pppppppp/8/8/4P3/'));
       expect(live.running[1]!.moves.single.givesCheck, isFalse);
       expect(const LiveMove('Qxf7#', 'h5f7', '', null, 0).givesCheck, isTrue);
-      expect(live.running[1]!.lastScore(white: true)!.cp, 30);
-      expect(live.running[1]!.lastScore(white: false), isNull);
+      expect(live.running[1]!.lastMoveOf(white: true), 0);
+      expect(live.running[1]!.lastMoveOf(white: false), isNull);
+      expect(live.running[1]!.whiteScore(0)!.cp, 30);
+      // Black's own score reads from White's side the other way round
+      expect(const Score(cp: 30, depth: 9).flipped.cp, -30);
+      expect(const Score(mate: 2).flipped.mate, -2);
+      expect(Score.fromJson({'cp': 34, 'depth': 18})!.depth, 18);
+      expect(const Score(cp: 25).sign, 0);
+      expect(const Score(cp: -140).sign, -1);
       // a paused game's clocks stand still, and run on from the resume
       live.apply(
         const MovePlayed(

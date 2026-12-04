@@ -172,15 +172,16 @@ std::optional<Score> parse_thinking_score(const std::string& line) {
   std::istringstream in(line);
   std::string ply, score, time, nodes;
   if(!(in >> ply >> score >> time >> nodes)) return std::nullopt;
-  long long number{ }, value{ };
+  long long number{ }, value{ }, depth{ };
   // WinBoard allows a non-digit after the depth ("12&")
   const auto digits = std::find_if(ply.begin(), ply.end(), [](const char c) { return !std::isdigit(static_cast<unsigned char>(c)); });
-  if(digits == ply.begin() || !parse_int(std::string(ply.begin(), digits), number)) return std::nullopt;
+  if(digits == ply.begin() || !parse_int(std::string(ply.begin(), digits), depth)) return std::nullopt;
   if(!parse_int(score, value) || !parse_int(time, number) || !parse_int(nodes, number)) return std::nullopt;
+  const int plies = static_cast<int>(std::clamp(depth, 0LL, 10000LL));
   constexpr long long mate = 100000;
-  if(value >= mate) return Score{ static_cast<int>(Score::mate_score - std::min(value - mate, mate - 1)), true };
-  if(value <= -mate) return Score{ static_cast<int>(-Score::mate_score + std::min(-value - mate, mate - 1)), true };
-  return Score{ static_cast<int>(value), false };
+  if(value >= mate) return Score{ static_cast<int>(Score::mate_score - std::min(value - mate, mate - 1)), true, plies };
+  if(value <= -mate) return Score{ static_cast<int>(-Score::mate_score + std::min(-value - mate, mate - 1)), true, plies };
+  return Score{ static_cast<int>(value), false, plies };
 }
 
 std::string xboard_move_to_uci(const std::string& start_fen, const std::vector<std::string>& moves, const std::string& text) {

@@ -159,14 +159,35 @@ class GameStarted extends AkharaEvent {
 /// (negative = being mated).
 class Score {
   final int? cp, mate;
-  const Score({this.cp, this.mate});
+
+  /// The search depth the engine reported with it; null when it gave none.
+  final int? depth;
+  const Score({this.cp, this.mate, this.depth});
   static Score? fromJson(Object? j) {
     if (j is! Map<String, dynamic>) return null;
     return Score(
       cp: (j['cp'] as num?)?.toInt(),
       mate: (j['mate'] as num?)?.toInt(),
+      depth: (j['depth'] as num?)?.toInt(),
     );
   }
+
+  /// The same evaluation from the other side.
+  Score get flipped => Score(
+    cp: cp == null ? null : -cp!,
+    mate: mate == null ? null : -mate!,
+    depth: depth,
+  );
+
+  /// Above 0 when it favours the side it is from, below when it is against.
+  int get sign => mate != null
+      ? mate!.sign
+      : (cp ?? 0).abs() <= drawishCp
+      ? 0
+      : (cp ?? 0).sign;
+
+  /// Up to this many centipawns either way reads as level.
+  static const drawishCp = 30;
 
   /// "+0.25", "-1.40", "#3", "#-2"
   String format() {

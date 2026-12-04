@@ -287,5 +287,11 @@
   "protoXb56": "Signale, die die Engine erwartet",
   "protoXb57": "die Varianten, die die Engine spielt",
   "protoXb58": "welche dieser Einstellungen die Engine annimmt",
-  "protoXb59": "ob die Engine diese Extras kennt"
+  "protoXb59": "ob die Engine diese Extras kennt",
+  "evalWhiteBetter": "Weiß steht besser",
+  "evalBlackBetter": "Schwarz steht besser",
+  "evalLevel": "Ausgeglichen",
+  "evalDepth": "Tiefe {depth}",
+  "evalSeconds": "{seconds} s",
+  "evalLegend": "Bewertung aus Sicht von Weiß: + Weiß steht besser, − Schwarz steht besser. Unter jedem Zug: Bewertung · Tiefe · Bedenkzeit."
 }

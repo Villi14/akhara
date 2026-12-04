@@ -287,5 +287,11 @@
   "protoXb56": "엔진이 기대하는 신호",
   "protoXb57": "엔진이 두는 변형",
   "protoXb58": "엔진이 어떤 설정을 받는지",
-  "protoXb59": "엔진이 이 확장을 아는지"
+  "protoXb59": "엔진이 이 확장을 아는지",
+  "evalWhiteBetter": "백 우세",
+  "evalBlackBetter": "흑 우세",
+  "evalLevel": "균형",
+  "evalDepth": "깊이 {depth}",
+  "evalSeconds": "{seconds}초",
+  "evalLegend": "평가는 백 기준: + 백 우세, − 흑 우세. 각 수 아래: 평가 · 깊이 · 생각 시간."
 }

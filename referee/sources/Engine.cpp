@@ -69,20 +69,28 @@ std::optional<Score> parse_info_score(const std::string& line) {
   std::istringstream in(line);
   std::string token;
   if(!(in >> token) || token != "info") return std::nullopt;
+  std::optional<Score> score;
+  int depth{ };
   while(in >> token) {
-    if(token != "score") continue;
+    if(token == "depth") {
+      if(!(in >> depth)) depth = 0;
+      continue;
+    }
+    // the principal variation runs to the end of the line
+    if(token == "pv") break;
+    if(token != "score" || score) continue;
     std::string kind;
     int value{ };
     if(!(in >> kind >> value)) return std::nullopt;
-    if(kind == "cp") return Score{ value, false };
-    if(kind == "mate") {
+    if(kind == "cp") score = Score{ value, false };
+    else if(kind == "mate") {
       // "mate 0" (already mated) and negative values are losses for the side to move
       const int cp = value > 0 ? Score::mate_score - value : -Score::mate_score - value;
-      return Score{ cp, true };
-    }
-    return std::nullopt;
+      score = Score{ cp, true };
+    } else return std::nullopt;
   }
-  return std::nullopt;
+  if(score) score->depth = depth;
+  return score;
 }
 
 std::optional<EngineOption> parse_option_line(const std::string& line) {

@@ -369,5 +369,25 @@
   "protoXb56": "signals the engine expects",
   "protoXb57": "the variants the engine plays",
   "protoXb58": "which of these settings the engine takes",
-  "protoXb59": "whether the engine knows these extras"
+  "protoXb59": "whether the engine knows these extras",
+  "evalWhiteBetter": "White is better",
+  "evalBlackBetter": "Black is better",
+  "evalLevel": "Equal",
+  "evalDepth": "depth {depth}",
+  "evalSeconds": "{seconds} s",
+  "evalLegend": "Evaluation from White's side: + White is better, − Black is better. Under each move: evaluation · depth · think time.",
+  "@evalDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "@evalSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  }
 }

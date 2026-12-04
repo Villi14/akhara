@@ -947,4 +947,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get protoXb59 => 'motorun bu ekleri bilip bilmediği';
+
+  @override
+  String get evalWhiteBetter => 'Beyaz daha iyi';
+
+  @override
+  String get evalBlackBetter => 'Siyah daha iyi';
+
+  @override
+  String get evalLevel => 'Eşit';
+
+  @override
+  String evalDepth(int depth) {
+    return 'derinlik $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get evalLegend =>
+      'Beyazın tarafından değerlendirme: + beyaz daha iyi, − siyah daha iyi. Her hamlenin altında: değerlendirme · derinlik · düşünme süresi.';
 }

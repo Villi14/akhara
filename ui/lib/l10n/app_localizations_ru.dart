@@ -954,4 +954,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get protoXb59 => 'знает ли движок эти дополнения';
+
+  @override
+  String get evalWhiteBetter => 'Лучше белым';
+
+  @override
+  String get evalBlackBetter => 'Лучше чёрным';
+
+  @override
+  String get evalLevel => 'Равно';
+
+  @override
+  String evalDepth(int depth) {
+    return 'глубина $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get evalLegend =>
+      'Оценка со стороны белых: + лучше белым, − лучше чёрным. Под каждым ходом: оценка · глубина · время на ход.';
 }

@@ -944,4 +944,27 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get protoXb59 => 'کیا انجن ان اضافی چیزوں کو جانتا ہے';
+
+  @override
+  String get evalWhiteBetter => 'سفید بہتر';
+
+  @override
+  String get evalBlackBetter => 'سیاہ بہتر';
+
+  @override
+  String get evalLevel => 'برابر';
+
+  @override
+  String evalDepth(int depth) {
+    return 'گہرائی $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds سیکنڈ';
+  }
+
+  @override
+  String get evalLegend =>
+      'جائزہ سفید کی طرف سے: + سفید بہتر، − سیاہ بہتر۔ ہر چال کے نیچے: جائزہ · گہرائی · سوچنے کا وقت۔';
 }

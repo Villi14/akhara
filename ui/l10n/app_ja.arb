@@ -287,5 +287,11 @@
   "protoXb56": "エンジンが期待するシグナル",
   "protoXb57": "エンジンが指せるバリアント",
   "protoXb58": "エンジンがどの設定を受け付けるか",
-  "protoXb59": "エンジンがこれらの拡張を知っているか"
+  "protoXb59": "エンジンがこれらの拡張を知っているか",
+  "evalWhiteBetter": "白が優勢",
+  "evalBlackBetter": "黒が優勢",
+  "evalLevel": "互角",
+  "evalDepth": "深さ {depth}",
+  "evalSeconds": "{seconds} 秒",
+  "evalLegend": "評価は白から見た値です：＋は白が優勢、−は黒が優勢。各手の下：評価 · 深さ · 思考時間。"
 }

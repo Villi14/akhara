@@ -59,12 +59,22 @@ class LiveGame {
         : (whiteClockMs, blackClockMs - running);
   }
 
-  /// The last score reported by each side.
-  Score? lastScore({required bool white}) {
-    final whiteStarts = startFen.split(' ').elementAtOrNull(1) != 'b';
-    for (var i = moves.length - 1; i >= 0; --i) {
-      final byWhite = (i % 2 == 0) == whiteStarts;
-      if (byWhite == white && moves[i].score != null) return moves[i].score;
+  bool get _whiteStarts => startFen.split(' ').elementAtOrNull(1) != 'b';
+
+  /// Whether the move at [index] was White's.
+  bool playedByWhite(int index) => (index % 2 == 0) == _whiteStarts;
+
+  /// The score of move [index] from White's side (engines report their own).
+  Score? whiteScore(int index) {
+    final score = moves[index].score;
+    if (score == null) return null;
+    return playedByWhite(index) ? score : score.flipped;
+  }
+
+  /// The index of each side's last move among the first [count] moves.
+  int? lastMoveOf({required bool white, int? count}) {
+    for (var i = (count ?? moves.length) - 1; i >= 0; --i) {
+      if (playedByWhite(i) == white) return i;
     }
     return null;
   }

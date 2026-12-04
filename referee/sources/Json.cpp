@@ -37,11 +37,12 @@ const char* termination_code(const Termination termination) {
 
 std::string score_json(const std::optional<Score>& score) {
   if(!score) return "null";
+  const std::string depth = score->depth > 0 ? ",\"depth\":" + std::to_string(score->depth) : "";
   if(score->mate) {
     const int moves = Score::mate_score - std::abs(score->cp);
-    return "{\"mate\":" + std::to_string(score->cp > 0 ? moves : -moves) + "}";
+    return "{\"mate\":" + std::to_string(score->cp > 0 ? moves : -moves) + depth + "}";
   }
-  return "{\"cp\":" + std::to_string(score->cp) + "}";
+  return "{\"cp\":" + std::to_string(score->cp) + depth + "}";
 }
 
 std::string standings_json(const std::vector<Standing>& standings) {

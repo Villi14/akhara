@@ -951,4 +951,27 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get protoXb59 => 'чи знає рушій ці додатки';
+
+  @override
+  String get evalWhiteBetter => 'Краще білим';
+
+  @override
+  String get evalBlackBetter => 'Краще чорним';
+
+  @override
+  String get evalLevel => 'Рівно';
+
+  @override
+  String evalDepth(int depth) {
+    return 'глибина $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get evalLegend =>
+      'Оцінка з боку білих: + краще білим, − краще чорним. Під кожним ходом: оцінка · глибина · час на хід.';
 }

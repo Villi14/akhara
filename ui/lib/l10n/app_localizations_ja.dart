@@ -918,4 +918,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get protoXb59 => 'エンジンがこれらの拡張を知っているか';
+
+  @override
+  String get evalWhiteBetter => '白が優勢';
+
+  @override
+  String get evalBlackBetter => '黒が優勢';
+
+  @override
+  String get evalLevel => '互角';
+
+  @override
+  String evalDepth(int depth) {
+    return '深さ $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get evalLegend => '評価は白から見た値です：＋は白が優勢、−は黒が優勢。各手の下：評価 · 深さ · 思考時間。';
 }

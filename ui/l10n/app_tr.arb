@@ -287,5 +287,11 @@
   "protoXb56": "motorun beklediği sinyaller",
   "protoXb57": "motorun oynadığı varyantlar",
   "protoXb58": "motorun bu ayarlardan hangilerini aldığı",
-  "protoXb59": "motorun bu ekleri bilip bilmediği"
+  "protoXb59": "motorun bu ekleri bilip bilmediği",
+  "evalWhiteBetter": "Beyaz daha iyi",
+  "evalBlackBetter": "Siyah daha iyi",
+  "evalLevel": "Eşit",
+  "evalDepth": "derinlik {depth}",
+  "evalSeconds": "{seconds} sn",
+  "evalLegend": "Beyazın tarafından değerlendirme: + beyaz daha iyi, − siyah daha iyi. Her hamlenin altında: değerlendirme · derinlik · düşünme süresi."
 }

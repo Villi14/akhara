@@ -79,6 +79,10 @@ TEST(core_engine, parse_info_score_reads_cp_and_mate) {
   EXPECT_EQ(parse_info_score("info score mate -2")->cp, -Score::mate_score + 2);
   EXPECT_FALSE(parse_info_score("info depth 3 nodes 5").has_value());
   EXPECT_FALSE(parse_info_score("bestmove e2e4").has_value());
+  EXPECT_EQ(parse_info_score("info depth 18 seldepth 25 score cp 34 nodes 9 pv e2e4")->depth, 18);
+  EXPECT_EQ(parse_info_score("info score cp 34")->depth, 0);
+  // a "depth" inside the principal variation is a move, not the depth
+  EXPECT_EQ(parse_info_score("info depth 7 score cp 1 pv e2e4 depth")->depth, 7);
 }
 
 TEST(core_engine, handshake_sends_options_in_order_and_reads_id_name) {
@@ -501,6 +505,7 @@ TEST(core_xboard, parse_thinking_score_reads_cp_and_mate) {
   EXPECT_EQ(parse_thinking_score("9 -42 120 5000 e2e4 e7e5")->cp, -42);
   EXPECT_FALSE(parse_thinking_score("9 -42 120 5000 e2e4")->mate);
   EXPECT_EQ(parse_thinking_score("12& 31 7 900 Nf3")->cp, 31);
+  EXPECT_EQ(parse_thinking_score("12& 31 7 900 Nf3")->depth, 12);
   const auto win = parse_thinking_score("20 100003 50 9000 Qh5");
   ASSERT_TRUE(win);
   EXPECT_TRUE(win->mate);
@@ -773,6 +778,25 @@ TEST(core_pgn, pgn_from_a_fairy_position_with_black_to_move) {
   EXPECT_NE(pgn.find("[SetUp \"1\"]"), std::string::npos) << pgn;
   EXPECT_NE(pgn.find("[Termination \"adjudication\"]"), std::string::npos) << pgn;
   EXPECT_NE(pgn.find("12... Kd7 13. Ab3 {move limit} 1/2-1/2"), std::string::npos) << pgn;
+}
+
+TEST(core_pgn, moves_carry_the_engines_score_depth_and_time) {
+  GameRecord record;
+  record.start_fen = maharajah::Fen::start_position;
+  record.san_moves = { "e4", "e5", "Qh5", "Nc6" };
+  record.notes = { { Score{ 34, false, 18 }, 4450 },
+                   { Score{ -20, false, 0 }, 1200 },
+                   { Score{ Score::mate_score - 3, true, 9 }, 50 },
+                   { std::nullopt, 7 } };
+  record.outcome = Outcome::draw;
+  record.termination = Termination::max_moves;
+  const auto pgn = to_pgn(record);
+  std::string movetext;
+  std::istringstream in(pgn.substr(pgn.find("\n\n") + 2));
+  for(std::string line; std::getline(in, line);) movetext += (movetext.empty() || line.empty() ? "" : " ") + line;
+  EXPECT_NE(movetext.find("1. e4 {+0.34/18 4.45s} e5 {-0.20 1.20s} 2. Qh5 {+M3/9 0.05s} Nc6 {0.01s}"),
+            std::string::npos)
+    << pgn;
 }
 
 TEST(core_pgn, movetext_lines_stay_within_80_columns) {
@@ -1115,8 +1139,8 @@ TEST(core_json, tournament_events_one_per_line) {
   EXPECT_EQ(lines[0].rfind("{\"event\":\"tournament_started\",\"schedule\":[{\"game\":1,\"round\":1,\"white\":0,\"black\":1,", 0), 0u);
   EXPECT_EQ(lines[1].rfind("{\"event\":\"game_started\",\"game\":1,\"round\":\"1\",\"white\":\"A\",\"black\":\"B\",", 0), 0u);
   EXPECT_NE(lines[2].find("\"ply\":1,\"uci\":\"a2a3\",\"san\":\"a3\",\"fen\":\"rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1"), std::string::npos) << lines[2];
-  EXPECT_NE(lines[2].find("\"score\":{\"cp\":30}"), std::string::npos) << lines[2];
-  EXPECT_NE(lines[3].find("\"score\":{\"mate\":-2}"), std::string::npos) << lines[3];
+  EXPECT_NE(lines[2].find("\"score\":{\"cp\":30,\"depth\":1}"), std::string::npos) << lines[2];
+  EXPECT_NE(lines[3].find("\"score\":{\"mate\":-2,\"depth\":1}"), std::string::npos) << lines[3];
   EXPECT_EQ(lines[4].rfind("{\"event\":\"game_finished\",\"game\":1,\"result\":\"1/2-1/2\",\"termination\":\"max_moves\",\"reason\":\"move limit\",\"detail\":\"\",\"pgn\":\"[Event ", 0), 0u) << lines[4];
   EXPECT_EQ(lines[5], "{\"event\":\"standings\",\"after_game\":1,\"standings\":[{\"name\":\"A\",\"wins\":0,\"draws\":1,\"losses\":0,"
                       "\"points\":0.50,\"elo\":0.00,\"margin\":0.00,\"los\":0.50},{\"name\":\"B\",\"wins\":0,\"draws\":1,"

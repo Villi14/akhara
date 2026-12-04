@@ -956,4 +956,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get protoXb59 => 'ob die Engine diese Extras kennt';
+
+  @override
+  String get evalWhiteBetter => 'Weiß steht besser';
+
+  @override
+  String get evalBlackBetter => 'Schwarz steht besser';
+
+  @override
+  String get evalLevel => 'Ausgeglichen';
+
+  @override
+  String evalDepth(int depth) {
+    return 'Tiefe $depth';
+  }
+
+  @override
+  String evalSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get evalLegend =>
+      'Bewertung aus Sicht von Weiß: + Weiß steht besser, − Schwarz steht besser. Unter jedem Zug: Bewertung · Tiefe · Bedenkzeit.';
 }

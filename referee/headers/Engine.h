@@ -53,10 +53,12 @@ std::vector<std::string> split_command(const std::string& command);
 
 // The engine's evaluation from the side to move's point of view, from its last
 // "info ... score" line of a search. Mate scores are folded into centipawns as
-// ±(mate_score - plies to mate), so a faster mate is a bigger number.
+// ±(mate_score - plies to mate), so a faster mate is a bigger number. `depth` is the
+// search depth on that line (0 when the engine gave none).
 struct Score {
   int cp{ };
   bool mate{ };
+  int depth{ };
   static constexpr int mate_score{ 100000 };
 };
 

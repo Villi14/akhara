@@ -1854,6 +1854,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'whether the engine knows these extras'**
   String get protoXb59;
+
+  /// No description provided for @evalWhiteBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'White is better'**
+  String get evalWhiteBetter;
+
+  /// No description provided for @evalBlackBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Black is better'**
+  String get evalBlackBetter;
+
+  /// No description provided for @evalLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal'**
+  String get evalLevel;
+
+  /// No description provided for @evalDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'depth {depth}'**
+  String evalDepth(int depth);
+
+  /// No description provided for @evalSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String evalSeconds(String seconds);
+
+  /// No description provided for @evalLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation from White\'s side: + White is better, − Black is better. Under each move: evaluation · depth · think time.'**
+  String get evalLegend;
 }
 
 class _AppLocalizationsDelegate
