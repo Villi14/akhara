@@ -285,6 +285,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openingsFileHint => 'Boş = olağan başlangıç konumu';
 
   @override
+  String get gameVariant => 'Oyun';
+
+  @override
+  String get akharaGame => 'Akhara: 17 taş';
+
+  @override
+  String get variantHint =>
+      'Başka bir oyunu Fairy-Stockfish kuralları yönetir; UCI motorları UCI_Variant (ve VariantPath) alır';
+
+  @override
+  String get variantFile => 'Varyant dosyası';
+
+  @override
+  String get variantFileHint => 'Bir variants.ini; oyunları listeye eklenir';
+
+  @override
   String get randomOrder => 'Rastgele sıra';
 
   @override

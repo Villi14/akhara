@@ -287,6 +287,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get openingsFileHint => 'Puste = zwykła pozycja początkowa';
 
   @override
+  String get gameVariant => 'Gra';
+
+  @override
+  String get akharaGame => 'Akhara: 17 bierek';
+
+  @override
+  String get variantHint =>
+      'Inną grę sędziują zasady Fairy-Stockfisha; silniki UCI dostają UCI_Variant (i VariantPath)';
+
+  @override
+  String get variantFile => 'Plik wariantów';
+
+  @override
+  String get variantFileHint =>
+      'Plik variants.ini; jego gry dołączają do listy';
+
+  @override
   String get randomOrder => 'Losowa kolejność';
 
   @override

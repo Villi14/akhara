@@ -287,6 +287,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openingsFileHint => 'Vide = la position initiale orthodoxe';
 
   @override
+  String get gameVariant => 'Jeu';
+
+  @override
+  String get akharaGame => 'Akhara : les 17 pièces';
+
+  @override
+  String get variantHint =>
+      'Un autre jeu est arbitré par les règles de Fairy-Stockfish ; les moteurs UCI reçoivent UCI_Variant (et VariantPath)';
+
+  @override
+  String get variantFile => 'Fichier de variantes';
+
+  @override
+  String get variantFileHint =>
+      'Un variants.ini ; ses jeux s’ajoutent à la liste';
+
+  @override
   String get randomOrder => 'Ordre aléatoire';
 
   @override

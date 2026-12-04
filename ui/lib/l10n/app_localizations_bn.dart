@@ -287,6 +287,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get openingsFileHint => 'ফাঁকা = সাধারণ প্রারম্ভিক অবস্থান';
 
   @override
+  String get gameVariant => 'খেলা';
+
+  @override
+  String get akharaGame => 'Akhara: ১৭টি ঘুঁটি';
+
+  @override
+  String get variantHint =>
+      'অন্য খেলার বিচার করে Fairy-Stockfish-এর নিয়ম; UCI ইঞ্জিন পায় UCI_Variant (এবং VariantPath)';
+
+  @override
+  String get variantFile => 'ভ্যারিয়েন্ট ফাইল';
+
+  @override
+  String get variantFileHint =>
+      'একটি variants.ini; এর খেলাগুলো তালিকায় যোগ হয়';
+
+  @override
   String get randomOrder => 'এলোমেলো ক্রম';
 
   @override

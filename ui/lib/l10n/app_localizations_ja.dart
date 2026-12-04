@@ -281,6 +281,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openingsFileHint => '空欄 = 通常の初期配置';
 
   @override
+  String get gameVariant => 'ゲーム';
+
+  @override
+  String get akharaGame => 'Akhara：17種の駒';
+
+  @override
+  String get variantHint =>
+      '他のゲームは Fairy-Stockfish のルールで判定します。UCI エンジンには UCI_Variant（と VariantPath）を渡します';
+
+  @override
+  String get variantFile => 'バリアントファイル';
+
+  @override
+  String get variantFileHint => 'variants.ini。そのゲームが一覧に加わります';
+
+  @override
   String get randomOrder => 'ランダムな順序';
 
   @override

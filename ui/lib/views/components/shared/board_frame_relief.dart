@@ -4,23 +4,26 @@ import 'package:flutter/widgets.dart';
 
 import '../../../model/app_constants.dart';
 
-/// The raised frame laid over a board of [size]: every board in the app
-/// (game, mistake puzzles, position editor) wears the same relief.
+/// The raised frame laid over a board of [size] (square, or [height] high):
+/// every board in the app (game, mistake puzzles, position editor) wears the
+/// same relief.
 class BoardFrameRelief extends StatelessWidget {
   const BoardFrameRelief({
     super.key,
     required this.size,
     required this.frameWidth,
+    this.height,
   });
 
   final double size;
   final double frameWidth;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: CustomPaint(
-        size: Size.square(size),
+        size: Size(size, height ?? size),
         painter: _FrameReliefPainter(frameWidth: frameWidth),
       ),
     );

@@ -21,6 +21,18 @@ the end of the line). `min`/`max` only for spin, `vars` only for combo. Options 
 `option.` are set before `isready` (needed when e.g. `VariantPath` changes the
 `UCI_Variant` list). On failure: `{"event":"error","message":"..."}`, exit 1.
 
+## List the variants
+
+`akhara --variants [--variant-file FILE] --json` → one line, exit 0:
+
+```json
+{"event":"variants","variants":["3check","...","xiangqi"],"file":["maharajah"]}
+```
+
+`variants`: every Fairy-Stockfish variant `--variant` takes (built in, and the file's);
+`file`: the ones the file defines (empty without `--variant-file`). A file that cannot be
+read: `error`, exit 2.
+
 ## Tournament
 
 `akhara --json --engine ... [any tournament option]`. Stdin: a line `stop`, or stdin
@@ -32,10 +44,11 @@ paused tournament. Events in order:
 
 | event | fields |
 | --- | --- |
-| `seed` | `seed` (only with `order=random`, before anything else) |
+| `game` | first: `variant` (`""` = Akhara's own referee, the 17-piece base), `files`, `ranks` (up to 12 × 10), `hands` (captured pieces go to a hand, written `[...]` after the placement in the FEN), `start_fen`, `pieces`: `[{letter, name, betza}]` (`letter` uppercase = White, its lowercase = Black; FEN may also write a promoted piece as `+` and the letter) |
+| `seed` | `seed` (only with `order=random`, before the schedule) |
 | `tournament_started` | `schedule`: `[{game, round, white, black, fen}]` (`white`/`black` index the `--engine` list) |
 | `game_started` | `game`, `round` (string), `white`, `black` (names), `fen`, `white_tc`, `black_tc` (`"10+0.1"`), `white_clock_ms`, `black_clock_ms` |
-| `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move, Akhara FEN), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
+| `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move: Akhara FEN, or the variant's), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
 | `game_finished` | `game`, `result` (`1-0`, `0-1`, `1/2-1/2`), `termination` (code below), `reason` (text), `detail`, `pgn` (the game as written to `--pgnout`) |
 | `game_cancelled` | `game` |
 | `game_paused` | `game` (it waits for `resume`; the side to move's clock stands still) |
@@ -47,8 +60,13 @@ paused tournament. Events in order:
 
 Termination codes: `checkmate`, `stalemate`, `repetition`, `fifty_moves`,
 `insufficient_material`, `adjudicated_draw`, `adjudicated_resign`, `max_moves`,
-`illegal_move`, `time_forfeit`, `engine_failure`, `resignation` and `false_claim` (xboard
-engines: "resign", or a result claimed instead of a move while the game goes on).
+`illegal_move`, `time_forfeit`, `engine_failure`, `resignation`, `false_claim` (xboard
+engines: "resign", or a result claimed instead of a move while the game goes on) and
+`variant_rule` (a Fairy-Stockfish variant's own end: xiangqi stalemate, perpetual check,
+extinction, ...; `detail` names it).
+
+Moves (`uci`) are as the engines write them: `a10a9` on boards with ten ranks, `P@e5` for a
+drop, `e7e8m` promotes to the piece of letter `m`. `fen` is the variant's own FEN.
 
 With `--concurrency` > 1 the events of different games interleave; `game` tells them
 apart. Numbers with a fraction are written with two decimals.

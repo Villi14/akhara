@@ -121,7 +121,11 @@ needs clang 19+ (the referee's `std::expected`); `tool/build_appimage.sh` makes 
 AppImage. CI (`.github/workflows/ci.yml`) builds and tests all three and uploads the apps.
 
 Engines (options read from the engine, NNUE on/off), tournament setup, live boards with
-clocks, standings, SPRT, PGN. Board, themes, font and icon follow the Maharajah app; piece
+clocks, standings, SPRT, PGN. The game is Akhara's 17-piece base or any Fairy-Stockfish
+variant (built in, or from a variants.ini): the engines get `UCI_Variant`/`VariantPath`, the
+board takes the variant's size (up to 12 × 10) and hands, its pieces drawn by what they
+are (name and Betza), others by their letter. Check in the app window:
+`integration_test/fsf_variants_test.dart` (xiangqi, shogi, capablanca, Maharajah). Board, themes, font and icon follow the Maharajah app; piece
 images from Wikimedia Commons ([ui/assets/pieces/README.md](ui/assets/pieces/README.md)).
 
 ## Licence

@@ -285,6 +285,23 @@ class AppLocalizationsUr extends AppLocalizations {
   String get openingsFileHint => 'خالی = معمول کی ابتدائی پوزیشن';
 
   @override
+  String get gameVariant => 'کھیل';
+
+  @override
+  String get akharaGame => 'Akhara: 17 مہرے';
+
+  @override
+  String get variantHint =>
+      'کسی دوسرے کھیل کا فیصلہ Fairy-Stockfish کے قواعد کرتے ہیں؛ UCI انجنوں کو UCI_Variant (اور VariantPath) ملتا ہے';
+
+  @override
+  String get variantFile => 'ویریئنٹ فائل';
+
+  @override
+  String get variantFileHint =>
+      'ایک variants.ini؛ اس کے کھیل فہرست میں شامل ہوتے ہیں';
+
+  @override
   String get randomOrder => 'بے ترتیب ترتیب';
 
   @override

@@ -283,6 +283,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openingsFileHint => 'فارغ = وضعية البداية المعتادة';
 
   @override
+  String get gameVariant => 'اللعبة';
+
+  @override
+  String get akharaGame => 'Akhara: القطع السبع عشرة';
+
+  @override
+  String get variantHint =>
+      'تحكم قواعد Fairy-Stockfish أي لعبة أخرى؛ تتلقى محركات UCI الخيار UCI_Variant (و VariantPath)';
+
+  @override
+  String get variantFile => 'ملف المتغيرات';
+
+  @override
+  String get variantFileHint => 'ملف variants.ini؛ تُضاف ألعابه إلى القائمة';
+
+  @override
   String get randomOrder => 'ترتيب عشوائي';
 
   @override

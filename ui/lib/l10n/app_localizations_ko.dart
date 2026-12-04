@@ -280,6 +280,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get openingsFileHint => '비우면 표준 시작 위치';
 
   @override
+  String get gameVariant => '게임';
+
+  @override
+  String get akharaGame => 'Akhara: 17가지 기물';
+
+  @override
+  String get variantHint =>
+      '다른 게임은 Fairy-Stockfish 규칙으로 판정합니다. UCI 엔진은 UCI_Variant(와 VariantPath)를 받습니다';
+
+  @override
+  String get variantFile => '변형 파일';
+
+  @override
+  String get variantFileHint => 'variants.ini 파일. 그 게임들이 목록에 추가됩니다';
+
+  @override
   String get randomOrder => '무작위 순서';
 
   @override

@@ -287,6 +287,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get openingsFileHint => 'Пусто = обычная начальная позиция';
 
   @override
+  String get gameVariant => 'Игра';
+
+  @override
+  String get akharaGame => 'Akhara: 17 фигур';
+
+  @override
+  String get variantHint =>
+      'Другую игру судят правила Fairy-Stockfish; UCI-движки получают UCI_Variant (и VariantPath)';
+
+  @override
+  String get variantFile => 'Файл вариантов';
+
+  @override
+  String get variantFileHint =>
+      'Файл variants.ini; его игры добавляются в список';
+
+  @override
   String get randomOrder => 'Случайный порядок';
 
   @override

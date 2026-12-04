@@ -128,6 +128,11 @@ class TournamentSetup {
   String seed; // empty = random
   String event;
   String pgnPath; // empty = none
+
+  /// the game: empty = Akhara's own (the 17-piece base), otherwise a Fairy-Stockfish
+  /// variant (`--variant`), built in or from [variantFile] (`--variant-file`)
+  String variant;
+  String variantFile;
   // adjudication; 0 = off
   int drawMoveNumber, drawMoveCount, drawScore;
   int resignMoveCount, resignScore;
@@ -150,6 +155,8 @@ class TournamentSetup {
     this.seed = '',
     this.event = 'Akhara',
     this.pgnPath = '',
+    this.variant = '',
+    this.variantFile = '',
     this.drawMoveNumber = 0,
     this.drawMoveCount = 0,
     this.drawScore = 0,
@@ -181,6 +188,8 @@ class TournamentSetup {
       seed: s('seed', ''),
       event: s('event', 'Akhara'),
       pgnPath: s('pgnPath', ''),
+      variant: s('variant', ''),
+      variantFile: s('variantFile', ''),
       drawMoveNumber: i('drawMoveNumber', 0),
       drawMoveCount: i('drawMoveCount', 0),
       drawScore: i('drawScore', 0),
@@ -209,6 +218,8 @@ class TournamentSetup {
     'seed': seed,
     'event': event,
     'pgnPath': pgnPath,
+    'variant': variant,
+    'variantFile': variantFile,
     'drawMoveNumber': drawMoveNumber,
     'drawMoveCount': drawMoveCount,
     'drawScore': drawScore,
@@ -223,13 +234,45 @@ class TournamentSetup {
     'selected': selected,
   };
 
+  /// An engine's `--engine` fields with the game told to it, unless the user set it
+  /// already: a UCI engine gets VariantPath (before) and UCI_Variant (after its own
+  /// options), an xboard engine `variant=`.
+  List<String> engineFields(EngineEntry engine) {
+    final fields = engine.engineFields();
+    if (variant.isEmpty) return fields;
+    if (engine.xboard) {
+      return [
+        ...fields,
+        if (engine.variant.isEmpty) 'variant=$variant',
+      ];
+    }
+    final firstOption = fields.indexWhere((f) => f.startsWith('option.'));
+    final at = firstOption < 0
+        ? fields.indexWhere((f) => f.startsWith('tc=') || f == 'restart=on')
+        : firstOption;
+    final insert = at < 0 ? fields.length : at;
+    return [
+      ...fields.sublist(0, insert),
+      if (variantFile.isNotEmpty && !engine.options.containsKey('VariantPath'))
+        'option.VariantPath=$variantFile',
+      ...fields.sublist(insert),
+      if (!engine.options.containsKey('UCI_Variant'))
+        'option.UCI_Variant=$variant',
+    ];
+  }
+
   /// akhara's arguments for these engines (in this order), --json included.
   List<String> arguments(List<EngineEntry> engines) {
     String n(double v) =>
         v == v.roundToDouble() ? v.toInt().toString() : v.toString();
     return [
       '--json',
-      for (final e in engines) ...['--engine', ...e.engineFields()],
+      for (final e in engines) ...['--engine', ...engineFields(e)],
+      if (variant.isNotEmpty) ...['--variant', variant],
+      if (variant.isNotEmpty && variantFile.isNotEmpty) ...[
+        '--variant-file',
+        variantFile,
+      ],
       '--tournament',
       format == TournamentFormat.gauntlet ? 'gauntlet' : 'round-robin',
       '--rounds',

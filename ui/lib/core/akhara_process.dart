@@ -99,6 +99,39 @@ Future<EngineInfo> probeEngine(
   );
 }
 
+/// `akhara --variants --json`: the variants --variant takes, those of [variantFile] too.
+Future<VariantsList> listVariants(
+  String akhara, {
+  String variantFile = '',
+  Duration timeout = const Duration(seconds: 20),
+}) async {
+  final ProcessResult result;
+  try {
+    result = await Process.run(akhara, [
+      '--variants',
+      if (variantFile.isNotEmpty) ...['--variant-file', variantFile],
+      '--json',
+    ], stdoutEncoding: utf8, stderrEncoding: utf8).timeout(timeout);
+  } on ProcessException catch (e) {
+    throw AkharaException('cannot run $akhara: ${e.message}');
+  } on TimeoutException {
+    throw AkharaException('akhara did not answer within ${timeout.inSeconds} s');
+  }
+  for (final line in const LineSplitter().convert(result.stdout as String)) {
+    switch (AkharaEvent.parse(line)) {
+      case VariantsList list:
+        return list;
+      case ErrorEvent error:
+        throw AkharaException(error.message);
+      default:
+    }
+  }
+  final stderr = (result.stderr as String).trim();
+  throw AkharaException(
+    stderr.isNotEmpty ? stderr : 'akhara exited with code ${result.exitCode}',
+  );
+}
+
 /// A running `akhara --json` tournament. [events] ends after the process exits; a
 /// non-zero exit without an error event becomes an ErrorEvent.
 class TournamentRun {

@@ -83,6 +83,9 @@ class LiveGame {
 class LiveTournament extends ChangeNotifier {
   final List<String> engineNames;
   List<ScheduledGame> schedule = [];
+
+  /// The game every board of this tournament shows.
+  GameInfo game = GameInfo.akhara;
   final Map<int, LiveGame> running = {};
   final List<LiveGame> finished = [];
   List<Standing> standings;
@@ -109,6 +112,8 @@ class LiveTournament extends ChangeNotifier {
   void apply(AkharaEvent event) {
     final now = clock();
     switch (event) {
+      case GameInfo e:
+        game = e;
       case SeedEvent e:
         seed = e.seed;
       case TournamentStarted e:
@@ -150,7 +155,7 @@ class LiveTournament extends ChangeNotifier {
         running.clear();
       case ErrorEvent e:
         error = e.message;
-      case EngineInfo() || UnknownEvent():
+      case EngineInfo() || VariantsList() || UnknownEvent():
         return;
     }
     notifyListeners();

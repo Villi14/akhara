@@ -107,6 +107,28 @@ std::string engine_json(const Engine& engine) {
   return out + "]}";
 }
 
+std::string game_json(const GameDescription& game) {
+  std::string out = "{\"event\":\"game\",\"variant\":" + json_string(game.variant) + ",\"files\":" +
+                    std::to_string(game.files) + ",\"ranks\":" + std::to_string(game.ranks) +
+                    ",\"hands\":" + (game.hands ? "true" : "false") + ",\"start_fen\":" + json_string(game.start_fen) +
+                    ",\"pieces\":[";
+  for(size_t i = 0; i < game.pieces.size(); ++i) {
+    const auto& piece = game.pieces[i];
+    out += std::string(i ? "," : "") + "{\"letter\":" + json_string(std::string(1, piece.letter)) +
+           ",\"name\":" + json_string(piece.name) + ",\"betza\":" + json_string(piece.betza) + "}";
+  }
+  return out + "]}";
+}
+
+std::string variants_json(const std::vector<std::string>& variants, const std::vector<std::string>& file) {
+  const auto list = [](const std::vector<std::string>& names) {
+    std::string out = "[";
+    for(size_t i = 0; i < names.size(); ++i) out += (i ? "," : "") + json_string(names[i]);
+    return out + "]";
+  };
+  return "{\"event\":\"variants\",\"variants\":" + list(variants) + ",\"file\":" + list(file) + "}";
+}
+
 void JsonObserver::line(const std::string& json) { out_ << json << '\n' << std::flush; }
 
 void JsonObserver::tournament_started(const std::vector<Pairing>& schedule) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Engine.h"
+#include "Rules.h"
 #include "Tournament.h"
 
 #include <iosfwd>
@@ -15,6 +16,13 @@ namespace akhara {
 // `text` as a JSON string literal, quotes included (UTF-8 passed through, control
 // characters escaped).
 std::string json_string(const std::string& text);
+
+// {"event":"game", "variant", "files", "ranks", "hands", "start_fen",
+//  "pieces":[{"letter","name","betza"}]}: the game the tournament plays.
+std::string game_json(const GameDescription& game);
+
+// {"event":"variants", "variants":[names], "file":[the names --variant-file defines]}
+std::string variants_json(const std::vector<std::string>& variants, const std::vector<std::string>& file);
 
 // {"event":"engine", "name", "author", "options":[...]} for a started engine.
 std::string engine_json(const Engine& engine);

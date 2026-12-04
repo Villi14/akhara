@@ -4,6 +4,7 @@
 #include "../headers/Board.h"
 #include "../headers/Engine.h"
 #include "../headers/Game.h"
+#include "../headers/Json.h"
 #include "../headers/Rules.h"
 #include "gtest/gtest.h"
 
@@ -142,6 +143,26 @@ TEST(rules, variant_file_adds_its_variants) {
 TEST(rules, xboard_san_in_a_fsf_variant) {
   const auto start = make_rules("capablanca")->start_fen();
   EXPECT_EQ(xboard_move_to_uci(start, { }, "Nh3", "capablanca"), "i1h3");
+}
+
+TEST(rules, games_describe_their_board_and_pieces) {
+  const auto own = make_rules()->describe();
+  EXPECT_EQ(own.variant, "");
+  EXPECT_EQ(own.files, 8);
+  EXPECT_EQ(own.pieces.size(), 18u);
+  const auto xiangqi = make_rules("xiangqi")->describe();
+  EXPECT_EQ(xiangqi.files, 9);
+  EXPECT_EQ(xiangqi.ranks, 10);
+  EXPECT_FALSE(xiangqi.hands);
+  const auto advisor = std::ranges::find_if(xiangqi.pieces, [](const auto& p) { return p.letter == 'A'; });
+  ASSERT_NE(advisor, xiangqi.pieces.end());
+  EXPECT_EQ(advisor->betza, "F");
+  const auto shogi = make_rules("shogi")->describe();
+  EXPECT_TRUE(shogi.hands);
+  const std::string json = game_json(shogi);
+  EXPECT_EQ(json.rfind("{\"event\":\"game\",\"variant\":\"shogi\",\"files\":9,\"ranks\":9,\"hands\":true,", 0), 0u) << json;
+  EXPECT_NE(json.find("{\"letter\":\"G\",\"name\":\"gold\",\"betza\":\"WfF\"}"), std::string::npos) << json;
+  EXPECT_EQ(variants_json({ "a", "b" }, { "b" }), "{\"event\":\"variants\",\"variants\":[\"a\",\"b\"],\"file\":[\"b\"]}");
 }
 
 TEST(rules, pgn_names_the_fsf_variant) {

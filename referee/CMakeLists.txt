@@ -79,6 +79,10 @@ add_library(akhara_core STATIC
 )
 target_include_directories(akhara_core PUBLIC headers)
 target_link_libraries(akhara_core PUBLIC akhara_referee PRIVATE fairy_stockfish)
+# FSF's C++17 headers in a C++23 file: their enum arithmetic is deprecated there
+if(NOT MSVC)
+  set_source_files_properties(sources/FsfRules.cpp PROPERTIES COMPILE_OPTIONS "-Wno-deprecated-enum-enum-conversion")
+endif()
 
 # target akhara_cli, file akhara: the Linux app's own target is "akhara" when the UI
 # builds this directory in (ui/linux/CMakeLists.txt)

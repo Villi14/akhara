@@ -122,7 +122,15 @@ int main(int argc, char** argv) {
       std::cout << akhara::cli_usage;
       return 0;
     }
-    if(!cli.variant_file.empty()) (void)akhara::load_variant_file(cli.variant_file);
+    std::vector<std::string> file_variants;
+    if(!cli.variant_file.empty()) file_variants = akhara::load_variant_file(cli.variant_file);
+    if(cli.list_variants) {
+      const auto all = akhara::fsf_variants();
+      if(json) json_out.line(akhara::variants_json(all, file_variants));
+      else
+        for(const auto& name : all) std::cout << name << '\n';
+      return 0;
+    }
     // an unknown variant stops here, before any engine starts
     if(!cli.tournament.game.variant.empty()) (void)akhara::make_rules(cli.tournament.game.variant);
     if(!cli.openings_path.empty()) {
@@ -157,6 +165,7 @@ int main(int argc, char** argv) {
         cancel = true;
         pause.wake();
       }).detach();
+      json_out.line(akhara::game_json(akhara::make_rules(cli.tournament.game.variant)->describe()));
       if(cli.tournament.random_openings) json_out.line("{\"event\":\"seed\",\"seed\":" + std::to_string(cli.tournament.seed) + "}");
       const auto standings = akhara::run_tournament(cli.engines, cli.tournament, &json_out);
       json_out.tournament_finished(standings, cancel.load());

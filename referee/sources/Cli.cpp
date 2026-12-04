@@ -78,6 +78,8 @@ Output:
 
   akhara --probe cmd=COMMAND [dir=DIR] [proto=uci|xboard] [option.NAME=VALUE ...] [--json]
                       start one engine, print its id and options, quit
+  akhara --variants [--variant-file FILE] [--json]
+                      list the variants --variant takes (the file's ones too), quit
 )";
 
 namespace {
@@ -271,6 +273,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     else if(option == "--event") cli.tournament.game.event = value();
     else if(option == "--moves") cli.moves = true;
     else if(option == "--json") cli.json = true;
+    else if(option == "--variants") cli.list_variants = true;
     else if(option == "--probe") {
       EngineConfig engine;
       engine.name = "engine";
@@ -281,7 +284,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     else throw std::invalid_argument("unknown option '" + option + "' (see --help)");
   }
 
-  if(cli.help) return cli;
+  if(cli.help || cli.list_variants) return cli;
   if(cli.probe) {
     if(!engine_fields.empty()) throw std::invalid_argument("--probe and --engine exclude each other");
     return cli;

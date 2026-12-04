@@ -286,6 +286,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get openingsFileHint => 'Kosong = posisi awal ortodoks';
 
   @override
+  String get gameVariant => 'Permainan';
+
+  @override
+  String get akharaGame => 'Akhara: 17 bidak';
+
+  @override
+  String get variantHint =>
+      'Permainan lain diwasiti aturan Fairy-Stockfish; mesin UCI menerima UCI_Variant (dan VariantPath)';
+
+  @override
+  String get variantFile => 'Berkas varian';
+
+  @override
+  String get variantFileHint =>
+      'Sebuah variants.ini; permainannya masuk ke daftar';
+
+  @override
   String get randomOrder => 'Urutan acak';
 
   @override

@@ -3,8 +3,9 @@
 // headers; its names (Color, WHITE, Move, ...) never meet the referee's.
 #include "Rules.h"
 
+// (bitboard.h comes with position.h: included by name it would be the referee's
+// Bitboard.h on a case-insensitive disk)
 #include "apiutil.h"
-#include "bitboard.h"
 #include "movegen.h"
 #include "piece.h"
 #include "position.h"
@@ -77,6 +78,24 @@ class FsfRules final : public Rules {
   bool white_to_move() const override { return position_.side_to_move() == sf::WHITE; }
   std::string start_fen() const override { return variant_->startFen; }
   std::string variant_tag() const override { return name_ == "chess" ? std::string() : name_; }
+
+  GameDescription describe() const override {
+    std::lock_guard lock(fsf_mutex);
+    GameDescription game;
+    game.variant = name_;
+    game.files = static_cast<int>(variant_->maxFile) + 1;
+    game.ranks = static_cast<int>(variant_->maxRank) + 1;
+    game.hands = variant_->pieceDrops || variant_->capturesToHand;
+    game.start_fen = variant_->startFen;
+    for(sf::PieceSet set = variant_->pieceTypes; set;) {
+      const sf::PieceType type = sf::pop_lsb(set);
+      const char letter = variant_->pieceToChar[sf::make_piece(sf::WHITE, type)];
+      if(letter == ' ') continue;
+      const auto info = sf::pieceMap.find(type);
+      game.pieces.push_back({ letter, sf::piece_name(type), info != sf::pieceMap.end() ? info->second->betza : std::string() });
+    }
+    return game;
+  }
 
   std::vector<std::string> legal_moves() override {
     std::lock_guard lock(fsf_mutex);

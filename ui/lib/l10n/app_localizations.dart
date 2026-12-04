@@ -643,6 +643,36 @@ abstract class AppLocalizations {
   /// **'Empty = the orthodox start'**
   String get openingsFileHint;
 
+  /// No description provided for @gameVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get gameVariant;
+
+  /// No description provided for @akharaGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Akhara: the 17 pieces'**
+  String get akharaGame;
+
+  /// No description provided for @variantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Another game is judged by Fairy-Stockfish\'s rules; UCI engines get UCI_Variant (and VariantPath)'**
+  String get variantHint;
+
+  /// No description provided for @variantFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Variants file'**
+  String get variantFile;
+
+  /// No description provided for @variantFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A variants.ini; its games join the list'**
+  String get variantFileHint;
+
   /// No description provided for @randomOrder.
   ///
   /// In en, this message translates to:

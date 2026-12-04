@@ -53,6 +53,28 @@ class AppController extends ChangeNotifier {
     return next;
   }
 
+  /// The variants the tournament's Game may name, as akhara lists them for the current
+  /// variants file (loaded by [loadVariants]); null until then.
+  VariantsList? variants;
+  String? variantsError;
+  String? _variantsFile;
+
+  /// Asks akhara for its variants once per variants file.
+  Future<void> loadVariants() async {
+    final path = akhara;
+    final file = settings.tournament.variantFile;
+    if (path == null || (variants != null && _variantsFile == file)) return;
+    _variantsFile = file;
+    try {
+      variants = await listVariants(path, variantFile: file);
+      variantsError = null;
+    } on AkharaException catch (e) {
+      variants = null;
+      variantsError = e.message;
+    }
+    notifyListeners();
+  }
+
   Future<EngineInfo> probe(EngineEntry engine) {
     final path = akhara;
     if (path == null) {

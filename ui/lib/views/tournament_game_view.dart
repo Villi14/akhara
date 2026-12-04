@@ -34,6 +34,64 @@ class _TournamentGameViewState extends State<TournamentGameView> {
     _app.save();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _app.loadVariants();
+  }
+
+  /// The Game section: Akhara's own game or a Fairy-Stockfish variant, and the
+  /// variants.ini whose games join the list.
+  Widget _gameSection(AppLocalizations l10n, AppModel appModel) {
+    final akharaGame = l10n.akharaGame;
+    final list = appModel.variants;
+    final file = list?.file ?? const <String>[];
+    final choices = [
+      akharaGame,
+      ...file,
+      for (final v in list?.variants ?? const <String>[])
+        if (!file.contains(v)) v,
+    ];
+    return SettingsSection(
+      title: l10n.gameVariant,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChoiceRow(
+            label: l10n.gameVariant,
+            value: _t.variant.isEmpty ? akharaGame : _t.variant,
+            choices: choices,
+            onChanged: (v) =>
+                _changed(() => _t.variant = v == akharaGame ? '' : v),
+          ),
+          SettingsRowFrame(
+            child: SettingsRowLabel(
+              appModel.variantsError ?? l10n.variantHint,
+              dimmed: true,
+            ),
+          ),
+          TextFieldRow(
+            label: l10n.variantFile,
+            subtitle: l10n.variantFileHint,
+            value: _t.variantFile,
+            showDivider: false,
+            onChanged: (v) {
+              _changed(() => _t.variantFile = v.trim());
+              _app.loadVariants();
+            },
+            actionLabel: l10n.choose,
+            onAction: () async {
+              final picked = await openFile();
+              if (picked == null) return;
+              _changed(() => _t.variantFile = picked.path);
+              _app.loadVariants();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _start(BuildContext buttonContext) async {
     try {
       await _app.start();
@@ -138,6 +196,8 @@ class _TournamentGameViewState extends State<TournamentGameView> {
               ],
             ),
           ),
+          const SizedBox(height: AppConstants.sectionGapL),
+          _gameSection(l10n, appModel),
           const SizedBox(height: AppConstants.sectionGapL),
           SettingsSection(
             title: l10n.time,

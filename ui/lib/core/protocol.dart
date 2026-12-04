@@ -20,6 +20,11 @@ sealed class AkharaEvent {
     if (event is! String) return null;
     return switch (event) {
       'engine' => EngineInfo.fromJson(j),
+      'game' => GameInfo.fromJson(j),
+      'variants' => VariantsList(
+        [for (final v in (j['variants'] as List?) ?? const []) v as String],
+        [for (final v in (j['file'] as List?) ?? const []) v as String],
+      ),
       'seed' => SeedEvent(_int(j['seed'])),
       'tournament_started' => TournamentStarted([
         for (final p in j['schedule'] as List)
@@ -102,6 +107,55 @@ class EngineInfo extends AkharaEvent {
         for (final o in j['options'] as List)
           EngineOption.fromJson(o as Map<String, dynamic>),
       ]);
+}
+
+/// One piece of the game: its FEN letter (uppercase = White), name and moves (Betza).
+class PieceInfo {
+  final String letter, name, betza;
+  const PieceInfo(this.letter, this.name, this.betza);
+}
+
+/// The game a tournament plays (`game`, the first event): the board's size, whether
+/// captured pieces go to a hand, and its pieces. [variant] empty = Akhara's own game.
+class GameInfo extends AkharaEvent {
+  final String variant;
+  final int files, ranks;
+  final bool hands;
+  final String startFen;
+  final List<PieceInfo> pieces;
+  const GameInfo({
+    this.variant = '',
+    this.files = 8,
+    this.ranks = 8,
+    this.hands = false,
+    this.startFen = '',
+    this.pieces = const [],
+  });
+
+  factory GameInfo.fromJson(Map<String, dynamic> j) => GameInfo(
+    variant: j['variant'] as String? ?? '',
+    files: (j['files'] as num?)?.toInt() ?? 8,
+    ranks: (j['ranks'] as num?)?.toInt() ?? 8,
+    hands: j['hands'] == true,
+    startFen: j['start_fen'] as String? ?? '',
+    pieces: [
+      for (final p in (j['pieces'] as List?) ?? const [])
+        PieceInfo(
+          (p as Map<String, dynamic>)['letter'] as String? ?? '',
+          p['name'] as String? ?? '',
+          p['betza'] as String? ?? '',
+        ),
+    ],
+  );
+
+  /// Akhara's own game, as an older core that sends no `game` event plays it.
+  static const akhara = GameInfo();
+}
+
+/// `akhara --variants`: every variant --variant takes, and the ones of --variant-file.
+class VariantsList extends AkharaEvent {
+  final List<String> variants, file;
+  const VariantsList(this.variants, this.file);
 }
 
 class SeedEvent extends AkharaEvent {

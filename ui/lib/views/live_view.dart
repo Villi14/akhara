@@ -230,6 +230,7 @@ class _LiveViewState extends State<LiveView> {
         ? const SizedBox.shrink()
         : FenBoard(
             fen: shown.fenAt(position),
+            game: live.game,
             lastMove: lastPlayed?.uci,
             inCheck: lastPlayed?.givesCheck ?? false,
             theme: appModel.boardTheme,

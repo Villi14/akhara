@@ -48,6 +48,22 @@ class AkharaRules final : public Rules {
     return orthodox ? std::string() : "akhara17";
   }
 
+  GameDescription describe() const override {
+    GameDescription game;
+    game.start_fen = start_fen();
+    // FEN letters as in Constants.h (Fen::piece_chars), the moves as in the README table
+    static const PieceDescription pieces[]{
+      { 'P', "pawn", "fmWfceF" }, { 'N', "knight", "N" },        { 'B', "bishop", "B" },
+      { 'R', "rook", "R" },       { 'Q', "queen", "Q" },          { 'A', "archbishop", "BN" },
+      { 'C', "chancellor", "RN" }, { 'M', "maharajah", "QN" },    { 'K', "king", "K" },
+      { 'W', "wazir", "W" },      { 'F', "ferz", "F" },           { 'X', "", "WN" },
+      { 'Y', "", "FN" },          { 'Z', "centaur", "WFN" },      { 'H', "dragon horse", "BW" },
+      { 'G', "dragon king", "RF" }, { 'U', "", "BWN" },           { 'T', "", "RFN" },
+    };
+    game.pieces.assign(std::begin(pieces), std::end(pieces));
+    return game;
+  }
+
   std::vector<std::string> legal_moves() override {
     std::vector<std::string> moves;
     MoveList list;

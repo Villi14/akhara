@@ -157,6 +157,94 @@ void main() {
     });
   });
 
+  group('variants', () {
+    test('game and variants events', () {
+      final game = AkharaEvent.parse(
+        '{"event":"game","variant":"xiangqi","files":9,"ranks":10,"hands":false,"start_fen":"x",'
+        '"pieces":[{"letter":"R","name":"rook","betza":"R"},{"letter":"A","name":"fers","betza":"F"},'
+        '{"letter":"N","name":"horse","betza":"nN"}]}',
+      ) as GameInfo;
+      expect((game.files, game.ranks, game.hands), (9, 10, false));
+      expect(game.pieces[1].name, 'fers');
+      final list = AkharaEvent.parse('{"event":"variants","variants":["chess","shogi"],"file":["maharajah"]}') as VariantsList;
+      expect(list.variants, ['chess', 'shogi']);
+      expect(list.file, ['maharajah']);
+
+      final live = LiveTournament(['A', 'B']);
+      expect(live.game.variant, '');
+      live.apply(game);
+      expect(live.game.variant, 'xiangqi');
+    });
+
+    test('pieces of a variant by what they are', () {
+      const xiangqi = GameInfo(variant: 'xiangqi', files: 9, ranks: 10, pieces: [
+        PieceInfo('R', 'rook', 'R'),
+        PieceInfo('A', 'fers', 'F'),
+        PieceInfo('N', 'horse', 'nN'),
+        PieceInfo('Z', 'customPiece1', 'NB'),
+      ]);
+      expect(pieceAsset('r', xiangqi), 'assets/pieces/commons/rook_black.svg');
+      expect(pieceAsset('A', xiangqi), 'assets/pieces/commons/ferz_white.svg');
+      // a horse is not a knight, a letter Akhara knows is not the variant's
+      expect(pieceAsset('N', xiangqi), isNull);
+      expect(pieceAsset('M', xiangqi), isNull);
+      expect(pieceAsset('z', xiangqi), 'assets/pieces/derived/archbishop_black.svg');
+      expect(pieceAsset('+P', xiangqi), isNull);
+      // Akhara's own game keeps its letters
+      expect(pieceAsset('A'), 'assets/pieces/derived/archbishop_white.svg');
+    });
+
+    test('boards up to 12 x 10, hands, drops', () {
+      final xiangqi = parseFenPosition(
+        'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1',
+        files: 9,
+        ranks: 10,
+      );
+      expect(xiangqi.squares.length, 90);
+      expect(xiangqi.squares[squareIndex('e10', files: 9, ranks: 10)!], 'k');
+      expect(xiangqi.squares[squareIndex('b3', files: 9, ranks: 10)!], 'C');
+      final capablanca = parseFenPosition('rnabqkbcnr/pppppppppp/10/10/10/10/PPPPPPPPPP/RNABQKBCNR w KQkq - 0 1', files: 10);
+      expect(capablanca.squares[squareIndex('j1', files: 10)!], 'R');
+      expect(capablanca.squares[squareIndex('i8', files: 10)!], 'n');
+      final shogi = parseFenPosition('lnsgk2nl/1r4g2/p1ppp+B1pp/9/9/9/PPPPPPPPP/7R1/LNSGKGSNL[Bp] b 0 1', files: 9, ranks: 9);
+      expect(shogi.squares[squareIndex('f7', files: 9, ranks: 9)!], '+B');
+      expect(shogi.hand, ['B', 'p']);
+      expect(parseFenPosition('8/8/8/8/8/8/8/8[] w - - 0 1').hand, isEmpty);
+      expect(moveSquares('a10a9', files: 9, ranks: 10), [squareIndex('a10', files: 9, ranks: 10), squareIndex('a9', files: 9, ranks: 10)]);
+      expect(moveSquares('P@e5', files: 9, ranks: 9), [squareIndex('e5', files: 9, ranks: 9)]);
+      expect(moveSquares('e7e8q'), [squareIndex('e7'), squareIndex('e8')]);
+    });
+
+    test('engines are told the variant', () {
+      final t = TournamentSetup(variant: 'maharajah', variantFile: '/v/maharajah.ini');
+      final uci = EngineEntry(name: 'A', command: 'a', options: {'Hash': '64'}, tc: '5+0.1');
+      expect(t.engineFields(uci), [
+        'name=A',
+        'cmd=a',
+        'option.VariantPath=/v/maharajah.ini',
+        'option.Hash=64',
+        'tc=5+0.1',
+        'option.UCI_Variant=maharajah',
+      ]);
+      final own = EngineEntry(name: 'B', command: 'b', options: {'UCI_Variant': 'x', 'VariantPath': 'y'});
+      expect(t.engineFields(own), ['name=B', 'cmd=b', 'option.UCI_Variant=x', 'option.VariantPath=y']);
+      final xboard = EngineEntry(name: 'C', command: 'c', protocol: 'xboard');
+      expect(t.engineFields(xboard).last, 'variant=maharajah');
+      final args = t.arguments([uci, own]);
+      expect(args.sublist(args.indexOf('--variant'), args.indexOf('--variant') + 4), [
+        '--variant',
+        'maharajah',
+        '--variant-file',
+        '/v/maharajah.ini',
+      ]);
+      // Akhara's own game: nothing added
+      expect(TournamentSetup().engineFields(uci), uci.engineFields());
+      expect(TournamentSetup().arguments([uci, own]), isNot(contains('--variant')));
+      final saved = TournamentSetup.fromJson(t.toJson());
+      expect((saved.variant, saved.variantFile), ('maharajah', '/v/maharajah.ini'));
+    });
+  });
+
   group('app model', () {
     test('themes, board themes and language as Maharajah_ui keeps them', () async {
       final dir = await Directory.systemTemp.createTemp('akhara_ui_test');
@@ -346,6 +434,27 @@ void main() {
         probeEngine(akhara, EngineEntry(name: 'X', command: '/no/such/engine')),
         throwsA(isA<AkharaException>()),
       );
+    });
+
+    test('lists the variants, a variants file\'s too', () async {
+      final list = await listVariants(akhara!, variantFile: File('../referee/fsf/maharajah.ini').absolute.path);
+      expect(list.variants, containsAll(['chess', 'shogi', 'xiangqi', 'maharajah']));
+      expect(list.file, ['maharajah']);
+      await expectLater(listVariants(akhara, variantFile: '/no/such.ini'), throwsA(isA<AkharaException>()));
+    });
+
+    test('a variant tournament sends its game first', () async {
+      final engines = [
+        for (final n in ['A', 'B']) EngineEntry(name: n, command: quoteCommandWord(fake.absolute.path)),
+      ];
+      final run = await TournamentRun.start(
+        akhara!,
+        TournamentSetup(rounds: 1, maxMoves: 2, variant: 'capablanca').arguments(engines),
+      );
+      final events = await run.events.toList();
+      final game = events.whereType<GameInfo>().single;
+      expect((game.variant, game.files, game.ranks), ('capablanca', 10, 8));
+      expect(events.first, isA<GameInfo>());
     });
 
     test('a tournament runs, and stop cancels it', () async {

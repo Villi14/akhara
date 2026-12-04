@@ -37,6 +37,24 @@ struct GameEnd {
   std::string detail;
 };
 
+// What a UI needs to draw a game: the board's size, whether captured pieces go to a hand
+// (FEN "[...]" after the placement), and every piece by its FEN letter (uppercase = White,
+// the lowercase letter is Black's), with a name and its moves in Betza notation.
+struct PieceDescription {
+  char letter{ };
+  std::string name;
+  std::string betza;
+};
+
+struct GameDescription {
+  // empty = Akhara's own referee
+  std::string variant;
+  int files{ 8 }, ranks{ 8 };
+  bool hands{ };
+  std::string start_fen;
+  std::vector<PieceDescription> pieces;
+};
+
 // The referee of one game: a position, the moves played on it and the rules that judge
 // them. Two kinds: Akhara's own (the 17-piece base, FEN fields 7/8) and Fairy-Stockfish's
 // (any built-in or variants.ini game), made by make_rules. Moves are UCI coordinates as
@@ -54,6 +72,7 @@ class Rules {
   [[nodiscard]] virtual std::string start_fen() const = 0;
   // the PGN Variant tag of the current game: empty for orthodox chess
   [[nodiscard]] virtual std::string variant_tag() const = 0;
+  [[nodiscard]] virtual GameDescription describe() const = 0;
 
   [[nodiscard]] virtual std::vector<std::string> legal_moves() = 0;
   // SAN of a legal move, with the + / # suffix

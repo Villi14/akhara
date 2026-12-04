@@ -23,6 +23,8 @@ struct CliOptions {
   bool json{ };
   // --probe: start this engine, print its id and options, quit (no tournament)
   std::optional<EngineConfig> probe;
+  // --variants: list the Fairy-Stockfish variants (with --variant-file's), quit
+  bool list_variants{ };
   bool help{ };
 };
 
