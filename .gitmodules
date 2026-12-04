@@ -1,3 +1,4 @@
 [submodule "referee/third_party/fairy-stockfish"]
 	path = referee/third_party/fairy-stockfish
-	url = https://github.com/fairy-stockfish/Fairy-Stockfish.git
+	url = https://github.com/Villi14/Fairy-Stockfish.git
+	branch = maharajah-sides

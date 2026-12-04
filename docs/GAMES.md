@@ -85,9 +85,16 @@ Maharajah's rule anyway, without changing it:
 3. **`go searchmoves` with the referee's legal moves.** Akhara sends FSF the list of legal
    moves for every move; FSF chooses only among them (checked). So FSF never plays an illegal
    move; the error stays a small inaccuracy deep in its search, in rare positions.
-4. **Later, for full accuracy:** propose to the Fairy-Stockfish authors a double-step right
-   per pawn. FSF already keeps rights per square (Seirawan's gating), so it fits. That would
-   be a change in their repository (or first in our fork under `referee/third_party/`).
+4. **Done in our fork (2026-12-04):** `referee/third_party/fairy-stockfish`, branch
+   `maharajah-sides`, adds the variant option `variantSides`: FSF reads and writes FEN
+   fields 7 and 8 and keeps the double-step right per pawn, so points 1-3 are no longer
+   needed with a fork-built FSF. The same option gives the variant side no castling, the
+   extra promotions of `variantSidePromotionPieceTypes`, and the n-move rule and
+   insufficient material for chess-only positions. Maharajah itself is
+   `referee/fsf/maharajah.ini`. Checked against our referee: 4000 random games from random
+   armies, the same legal moves, FEN and game ends on all 841062 plies
+   (`rules.fsf_maharajah_agrees_with_the_referee`); FSF built from the fork, 80 games under
+   each referee, no illegal move. To be offered upstream.
 
 Nothing changes in Maharajah: rules, engine, app, server, site, texts and network stay.
 

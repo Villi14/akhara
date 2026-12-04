@@ -107,7 +107,8 @@ target_link_libraries(akhara_fake_engine PRIVATE akhara_core)
 
 add_executable(akhara_referee_tests ${TEST_SOURCES})
 target_link_libraries(akhara_referee_tests PRIVATE akhara_core GTest::gtest_main)
-target_compile_definitions(akhara_referee_tests PRIVATE AKHARA_FAKE_ENGINE="$<TARGET_FILE:akhara_fake_engine>")
+target_compile_definitions(akhara_referee_tests PRIVATE AKHARA_FAKE_ENGINE="$<TARGET_FILE:akhara_fake_engine>"
+  AKHARA_VARIANTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fsf")
 add_dependencies(akhara_referee_tests akhara_fake_engine)
 include(GoogleTest)
 gtest_discover_tests(akhara_referee_tests)

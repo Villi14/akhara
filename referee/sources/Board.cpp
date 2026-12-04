@@ -119,19 +119,20 @@ bool Board::is_insufficient_material() const {
   const int white_minors = white_knights + white_bishops;
   const int black_minors = black_knights + black_bishops;
 
-  // Dead positions only: K vs K, K + single minor vs K, and KB vs KB with both
-  // bishops on the same square colour. KNN vs K, KN vs KN and KB vs KN are not dead.
+  // Dead positions only: K vs K, K + single minor vs K, and kings with bishops alone, all
+  // of them on one square colour (KB vs KB, KBB vs KB, ...: FIDE's dead position, as
+  // Fairy-Stockfish judges it). KNN vs K, KN vs KN and KB vs KN are not dead.
   if(white_minors == 0 && black_minors == 0)
     return true;
 
   if(white_minors + black_minors == 1)
     return true;
 
-  if(white_knights == 0 && black_knights == 0 && white_bishops == 1 && black_bishops == 1) {
-    const int white_square = get_ls1b_index(state.bitboards[B]);
-    const int black_square = get_ls1b_index(state.bitboards[b]);
-    // square colour is the parity of rank + file
-    return (((white_square >> 3) ^ white_square) & 1) == (((black_square >> 3) ^ black_square) & 1);
+  if(white_knights == 0 && black_knights == 0) {
+    // the light squares (a8 = bit 0 is light, a1 dark)
+    constexpr u64 light = 0xAA55AA55AA55AA55ull;
+    const u64 bishops = state.bitboards[B] | state.bitboards[b];
+    return !(bishops & light) || !(bishops & ~light);
   }
 
   return false;

@@ -1,5 +1,7 @@
 // The referee's two kinds of rules: Akhara's own and Fairy-Stockfish's (make_rules).
 
+#include "../headers/Bitboard.h"
+#include "../headers/Board.h"
 #include "../headers/Engine.h"
 #include "../headers/Game.h"
 #include "../headers/Rules.h"
@@ -9,6 +11,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -47,6 +51,18 @@ TEST(rules, akhara_rules_see_checkmate) {
   ASSERT_TRUE(end);
   EXPECT_EQ(end->outcome, Outcome::black_wins);
   EXPECT_EQ(end->termination, Termination::checkmate);
+}
+
+TEST(rules, akhara_rules_see_bishops_of_one_colour_as_dead) {
+  const auto rules = make_rules();
+  // h8, f4, e3: all dark squares
+  ASSERT_FALSE(rules->set_fen("7B/8/8/3k4/5B2/4b3/2K5/8 w - - 0 1"));
+  const auto end = rules->game_end();
+  ASSERT_TRUE(end);
+  EXPECT_EQ(end->termination, Termination::insufficient_material);
+  // a light-square bishop (g8) can still mate
+  ASSERT_FALSE(rules->set_fen("6B1/8/8/3k4/5B2/4b3/2K5/8 w - - 0 1"));
+  EXPECT_FALSE(rules->game_end());
 }
 
 TEST(rules, fsf_chess_sees_the_same_checkmate) {
@@ -136,6 +152,134 @@ TEST(rules, pgn_names_the_fsf_variant) {
   const std::string pgn = to_pgn(record);
   EXPECT_NE(pgn.find("[Variant \"shogi\"]"), std::string::npos) << pgn;
   EXPECT_NE(pgn.find("1. P-76"), std::string::npos) << pgn;
+}
+
+// A random Maharajah start: each side's king on e1 / e8, any pieces on its first three
+// ranks (pawns not on the home rank), the orthodox array now and then; each side classic
+// or variant (a side with a compound piece always variant), field 8 = every pawn of a
+// variant side. Positions where the side not to move is in check are drawn again.
+std::string random_maharajah_fen(std::mt19937& rng) {
+  using namespace maharajah;
+  while(true) {
+    char board[8][8];
+    for(auto& row : board) std::fill(std::begin(row), std::end(row), '.');
+    bool variant[2]{ };
+    for(const int side : { 0, 1 }) {
+      const auto row = [&](const int rank) { return side == 0 ? 8 - rank : rank - 1; };  // rank 1..8 of White
+      const bool orthodox = std::uniform_int_distribution(0, 3)(rng) == 0;
+      bool compound = false;
+      if(orthodox) {
+        const char* back = "RNBQKBNR";
+        for(int file = 0; file < 8; ++file) {
+          board[row(1)][file] = back[file];
+          board[row(2)][file] = 'P';
+        }
+      } else {
+        const char* pieces = "....PPPNBRQACM";
+        for(int rank = 1; rank <= 3; ++rank)
+          for(int file = 0; file < 8; ++file) {
+            char piece = pieces[std::uniform_int_distribution(0, 13)(rng)];
+            if(rank == 1 && piece == 'P') piece = '.';
+            board[row(rank)][file] = piece;
+            compound |= piece == 'A' || piece == 'C' || piece == 'M';
+          }
+        board[row(1)][4] = 'K';
+      }
+      variant[side] = compound || (orthodox ? std::uniform_int_distribution(0, 4)(rng) == 0
+                                            : std::uniform_int_distribution(0, 2)(rng) != 0);
+      if(side == 1) {
+        for(int r = 0; r < 3; ++r)
+          for(char& ch : board[r]) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+      }
+    }
+    std::string fen;
+    for(int r = 0; r < 8; ++r) {
+      int empty = 0;
+      for(int file = 0; file < 8; ++file) {
+        if(board[r][file] == '.') {
+          ++empty;
+          continue;
+        }
+        if(empty) fen += std::to_string(empty);
+        empty = 0;
+        fen += board[r][file];
+      }
+      if(empty) fen += std::to_string(empty);
+      if(r < 7) fen += '/';
+    }
+    std::string rights;
+    if(!variant[0] && board[7][4] == 'K' && board[7][7] == 'R') rights += 'K';
+    if(!variant[0] && board[7][4] == 'K' && board[7][0] == 'R') rights += 'Q';
+    if(!variant[1] && board[0][4] == 'k' && board[0][7] == 'r') rights += 'k';
+    if(!variant[1] && board[0][4] == 'k' && board[0][0] == 'r') rights += 'q';
+    const bool white_moves = std::uniform_int_distribution(0, 1)(rng) == 0;
+    std::string sides = std::string(variant[0] ? "V" : "") + (variant[1] ? "v" : "");
+    std::string unmoved;
+    for(int r = 0; r < 8; ++r)
+      for(int file = 0; file < 8; ++file)
+        if((board[r][file] == 'P' && variant[0]) || (board[r][file] == 'p' && variant[1]))
+          unmoved += std::string(1, static_cast<char>('a' + file)) + std::to_string(8 - r);
+    fen += std::string(white_moves ? " w " : " b ") + (rights.empty() ? "-" : rights) + " - 0 1 " +
+           (sides.empty() ? "-" : sides + " " + (unmoved.empty() ? "-" : unmoved));
+
+    Board check;
+    if(!check.parse_fen(fen)) continue;
+    const Colors mover = white_moves ? white : black, other = white_moves ? black : white;
+    const Squares king = get_ls1b_index(check.state.bitboards[other == white ? K : k]);
+    if(check.is_square_attacked(king, mover)) continue;
+    return fen;
+  }
+}
+
+std::vector<std::string> fen_fields(const std::string& fen) {
+  std::istringstream in(fen);
+  std::vector<std::string> fields;
+  for(std::string field; in >> field;) fields.push_back(field);
+  fields.resize(8);
+  return fields;
+}
+
+// Fairy-Stockfish with maharajah.ini (Akhara's fork: variantSides) against Akhara's own
+// referee: the same legal moves, FEN (placement, side, castling, halfmove clock, fields 7
+// and 8) and end of game, ply by ply, in random games from random Maharajah armies.
+TEST(rules, fsf_maharajah_agrees_with_the_referee) {
+  ASSERT_EQ(load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini"), std::vector<std::string>{ "maharajah" });
+  const auto fsf = make_rules("maharajah");
+  const auto own = make_rules();
+  std::mt19937 rng(20261204);
+  int plies = 0, ends = 0;
+  for(int game = 0; game < 400; ++game) {
+    const std::string start = random_maharajah_fen(rng);
+    ASSERT_FALSE(own->set_fen(start)) << start;
+    ASSERT_FALSE(fsf->set_fen(start)) << start;
+    std::vector<std::string> line;
+    for(int ply = 0; ply < 300; ++ply, ++plies) {
+      const auto context = [&] {
+        std::string text = "start " + start + "\nmoves";
+        for(const auto& move : line) text += ' ' + move;
+        return text + "\nown " + own->fen() + "\nfsf " + fsf->fen();
+      };
+      auto own_moves = own->legal_moves(), fsf_moves = fsf->legal_moves();
+      std::ranges::sort(own_moves);
+      std::ranges::sort(fsf_moves);
+      ASSERT_EQ(own_moves, fsf_moves) << context();
+      const auto own_fen = fen_fields(own->fen()), fsf_fen = fen_fields(fsf->fen());
+      for(const int field : { 0, 1, 2, 4, 6, 7 }) ASSERT_EQ(own_fen[field], fsf_fen[field]) << "field " << field + 1 << '\n' << context();
+      const auto own_end = own->game_end(), fsf_end = fsf->game_end();
+      ASSERT_EQ(own_end.has_value(), fsf_end.has_value()) << context();
+      if(own_end) {
+        EXPECT_EQ(own_end->outcome, fsf_end->outcome) << context();
+        EXPECT_EQ(own_end->termination, fsf_end->termination) << context();
+        ++ends;
+        break;
+      }
+      const auto& move = own_moves[std::uniform_int_distribution<size_t>(0, own_moves.size() - 1)(rng)];
+      ASSERT_TRUE(own->play(move)) << move << '\n' << context();
+      ASSERT_TRUE(fsf->play(move)) << move << '\n' << context();
+      line.push_back(move);
+    }
+  }
+  std::printf("maharajah cross-check: 400 games, %d plies, %d ended by the rules\n", plies, ends);
 }
 
 }  // namespace
