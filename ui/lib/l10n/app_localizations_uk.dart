@@ -351,6 +351,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT потребує рівно двох рушіїв.';
 
   @override
+  String get problemMixedProtocols =>
+      'Усі рушії мають говорити одним протоколом: задайте всім UCI або всім xboard.';
+
+  @override
   String get noTournamentYet =>
       'Турніру ще немає: налаштуйте його в розділі «Турнір».';
 

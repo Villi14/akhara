@@ -135,6 +135,7 @@
   "problemTooFewEngines": "Select at least two engines.",
   "problemSameName": "Two selected engines have the same name.",
   "problemSprtNeedsTwo": "SPRT needs exactly two engines.",
+  "problemMixedProtocols": "Every engine must speak the same protocol: set all of them to UCI or all to xboard.",
   "noTournamentYet": "No tournament yet: set one up under Tournament.",
   "statusRunning": "Running",
   "statusStarting": "Starting",

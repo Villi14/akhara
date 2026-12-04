@@ -350,6 +350,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT tam olarak iki motor ister.';
 
   @override
+  String get problemMixedProtocols =>
+      'Tüm motorlar aynı protokolü konuşmalı: hepsini UCI ya da hepsini xboard yapın.';
+
+  @override
   String get noTournamentYet => 'Henüz turnuva yok: Turnuva bölümünde kurun.';
 
   @override

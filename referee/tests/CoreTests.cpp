@@ -645,11 +645,64 @@ TEST(core_xboard, thinking_output_feeds_adjudication) {
   EXPECT_EQ(record.outcome, Outcome::white_wins);
 }
 
-TEST(core_xboard, protocol_version_1_engine_plays_bare_moves) {
-  const auto log = temp_path("xboard_v1.log");
-  const auto record = play_game(fake_xboard("W", "--no-features --no-usermove --log " + log), fake("B", "--script e7e5"), quick_game(1));
+TEST(core_xboard, bare_moves_without_usermove_feature) {
+  const auto log = temp_path("xboard_bare.log");
+  const auto record = play_game(fake_xboard("W", "--no-usermove --log " + log), fake("B", "--script e7e5"), quick_game(1));
   EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
-  EXPECT_TRUE(sent_lines(log, { "ping", "usermove" }).empty());
+  EXPECT_TRUE(sent_lines(log, { "usermove" }).empty());
+}
+
+// Regression: a UCI engine set to xboard was taken for a protocol version 1 engine; the
+// tournament started, the engine never moved, and the live board stood still.
+TEST(core_xboard, engine_that_does_not_speak_xboard_fails_to_start) {
+  for(const std::string args : { "--uci-only", "--no-features" }) {
+    Engine engine(fake_xboard("Uci", args));
+    try {
+      engine.start();
+      ADD_FAILURE() << args << ": started";
+    } catch(const EngineError& e) {
+      EXPECT_EQ(e.kind(), EngineError::Kind::start_failed) << args;
+      EXPECT_NE(std::string(e.what()).find("does not speak xboard"), std::string::npos) << e.what();
+    }
+    EXPECT_FALSE(engine.running()) << args;
+  }
+}
+
+TEST(core_xboard, uci_engine_that_does_not_speak_uci_fails_to_start) {
+  Engine engine(fake("Silent", "--no-uciok"));
+  try {
+    engine.start(500);
+    ADD_FAILURE() << "started";
+  } catch(const EngineError& e) {
+    EXPECT_EQ(e.kind(), EngineError::Kind::start_failed);
+  }
+}
+
+TEST(core_xboard, tournament_with_a_non_xboard_engine_stops_before_the_first_game) {
+  TournamentConfig config;
+  config.game = quick_game(2);
+  struct Counter : TournamentObserver {
+    int started{ };
+    void tournament_started(const std::vector<Pairing>&) override { ++started; }
+  } counter;
+  EXPECT_THROW(run_tournament({ fake_xboard("A"), fake_xboard("Uci", "--uci-only") }, config, &counter), std::runtime_error);
+  EXPECT_EQ(counter.started, 0);
+}
+
+TEST(core_xboard, tournament_engines_must_share_one_protocol) {
+  TournamentConfig config;
+  config.game = quick_game(2);
+  try {
+    run_tournament({ fake("A"), fake_xboard("B") }, config);
+    ADD_FAILURE() << "mixed protocols accepted";
+  } catch(const std::invalid_argument& e) {
+    EXPECT_STREQ(e.what(), "every engine must speak the same protocol: A is UCI, B is xboard");
+  }
+  EXPECT_THROW(check_same_protocol({ fake_xboard("A"), fake_xboard("B"), fake("C") }), std::invalid_argument);
+  EXPECT_NO_THROW(check_same_protocol({ fake("A"), fake("B") }));
+  EXPECT_NO_THROW(check_same_protocol({ fake_xboard("A"), fake_xboard("B") }));
+  // all xboard: the tournament plays
+  EXPECT_EQ(run_tournament({ fake_xboard("A"), fake_xboard("B") }, config).size(), 2u);
 }
 
 TEST(core_xboard, kept_engine_plays_the_next_game_after_new) {
@@ -1097,12 +1150,17 @@ TEST(core_cli, parses_engines_tc_adjudication_and_each) {
 
 TEST(core_cli, parses_protocol_and_variant) {
   const auto cli = parse_cli({ "--engine", "name=A", "cmd=./a", "proto=xboard", "variant=akhara17", "--engine", "name=B",
-                               "cmd=./b", "--each", "proto=xboard", "--engine", "name=C", "cmd=./c", "proto=uci" });
-  ASSERT_EQ(cli.engines.size(), 3u);
+                               "cmd=./b", "--each", "proto=xboard" });
+  ASSERT_EQ(cli.engines.size(), 2u);
   EXPECT_EQ(cli.engines[0].protocol, Protocol::xboard);
   EXPECT_EQ(cli.engines[0].variant, "akhara17");
   EXPECT_EQ(cli.engines[1].protocol, Protocol::xboard);
-  EXPECT_EQ(cli.engines[2].protocol, Protocol::uci);
+  // one protocol for every engine, --each's or the engines' own
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "proto=xboard", "--engine", "name=B", "cmd=./b" }),
+               std::invalid_argument);
+  EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "--engine", "name=B", "cmd=./b", "--each", "proto=xboard",
+                           "--engine", "name=C", "cmd=./c", "proto=uci" }),
+               std::invalid_argument);
   EXPECT_THROW(parse_cli({ "--engine", "name=A", "cmd=./a", "proto=cecp", "--engine", "name=B", "cmd=./b" }),
                std::invalid_argument);
   EXPECT_EQ(parse_cli({ "--probe", "cmd=./a", "proto=xboard" }).probe->protocol, Protocol::xboard);

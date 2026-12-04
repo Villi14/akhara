@@ -16,9 +16,11 @@ struct TimeControl {
   bool operator==(const TimeControl&) const = default;
 };
 
-// The protocol an engine speaks: UCI, or xboard/CECP (protocol version 2, version 1
-// when the engine sends no features).
+// The protocol an engine speaks: UCI, or xboard/CECP version 2 (an engine that answers
+// protover 2 with no feature fails to start: it does not speak xboard).
 enum class Protocol { uci, xboard };
+
+[[nodiscard]] inline const char* protocol_name(const Protocol protocol) { return protocol == Protocol::xboard ? "xboard" : "UCI"; }
 
 // One engine as the user configured it: `command` is the executable followed by its
 // arguments (split on whitespace, double quotes group), run without a shell in
@@ -106,7 +108,8 @@ class Engine {
   Engine& operator=(const Engine&) = delete;
 
   // spawns the process and runs uci / setoption / isready (xboard: xboard / protover 2,
-  // the features, option, ping)
+  // the features, option, ping); EngineError start_failed when the engine does not answer
+  // in its protocol (no uciok; no feature after protover 2)
   void start(int timeout_ms = 10000);
   // ucinewgame / isready (xboard: new, variant, force, post, easy, ping)
   void new_game(int timeout_ms = 10000);

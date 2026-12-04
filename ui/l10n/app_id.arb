@@ -107,6 +107,7 @@
   "problemTooFewEngines": "Pilih minimal dua mesin.",
   "problemSameName": "Dua mesin terpilih bernama sama.",
   "problemSprtNeedsTwo": "SPRT butuh tepat dua mesin.",
+  "problemMixedProtocols": "Semua mesin harus memakai protokol yang sama: atur semuanya ke UCI atau semuanya ke xboard.",
   "noTournamentYet": "Belum ada turnamen: siapkan di Turnamen.",
   "statusRunning": "Berjalan",
   "statusStarting": "Memulai",

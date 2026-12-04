@@ -27,6 +27,7 @@ String setupProblemText(AppLocalizations l10n, SetupProblem problem) =>
       SetupProblem.noAkhara => l10n.problemNoAkhara,
       SetupProblem.tooFewEngines => l10n.problemTooFewEngines,
       SetupProblem.sameName => l10n.problemSameName,
+      SetupProblem.mixedProtocols => l10n.problemMixedProtocols,
       SetupProblem.sprtNeedsTwo => l10n.problemSprtNeedsTwo,
     };
 

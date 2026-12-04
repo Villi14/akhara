@@ -19,7 +19,8 @@ Engines (at least two):
                              ("cmd=./fsf --flag"); run without a shell, in dir=
                       dir=   working directory (a relative cmd is resolved there)
                       proto=uci|xboard  the engine's protocol (default uci);
-                             xboard = CECP version 2 (or 1), moves e2e4/e7e8q
+                             xboard = CECP version 2, moves e2e4/e7e8q;
+                             every engine of a tournament the same
                       option.NAME=VALUE  engine option, sent in the order given
                              (xboard: "option NAME=VALUE")
                       variant=NAME  xboard: "variant NAME" every game
@@ -284,6 +285,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     cli.engines.push_back(std::move(engine));
   }
   if(cli.engines.size() < 2) throw std::invalid_argument("at least two --engine are needed (see --help)");
+  check_same_protocol(cli.engines);
   if(cli.tournament.sprt && cli.engines.size() != 2) throw std::invalid_argument("--sprt needs exactly two engines");
   if(cli.tournament.random_openings && !cli.seed_given) cli.tournament.seed = std::random_device{ }() * 0x100000000ull + std::random_device{ }();
   if(have_fen && !cli.openings_path.empty()) throw std::invalid_argument("--fen and --openings exclude each other");

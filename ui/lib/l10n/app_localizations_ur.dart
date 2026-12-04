@@ -350,6 +350,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT کے لیے ٹھیک دو انجن درکار ہیں۔';
 
   @override
+  String get problemMixedProtocols =>
+      'تمام انجن ایک ہی پروٹوکول بولیں: سب کو UCI یا سب کو xboard پر رکھیں۔';
+
+  @override
   String get noTournamentYet =>
       'ابھی کوئی ٹورنامنٹ نہیں: ٹورنامنٹ میں ایک ترتیب دیں۔';
 

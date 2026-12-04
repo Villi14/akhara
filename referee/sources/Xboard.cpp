@@ -1,5 +1,5 @@
-// The xboard/CECP side of Engine (protocol version 2, version 1 when the engine sends no
-// features): handshake, new game, and a move asked in force mode. The UCI side and the
+// The xboard/CECP side of Engine (protocol version 2; an engine that sends no features is
+// taken for one that does not speak xboard): handshake, new game, and a move asked in force mode. The UCI side and the
 // process layer are in Engine.cpp.
 
 #include "Board.h"
@@ -207,18 +207,27 @@ void Engine::start_xboard(const int timeout_ms) {
   send("xboard");
   send("protover 2");
   // protocol version 2 engines answer at once; one that says done=0 may take the whole
-  // timeout, one that says nothing within 2 s speaks version 1
-  long long deadline = now_ms() + std::min(timeout_ms, 2000);
-  bool asked_for_time = false;
+  // timeout. One that sends no feature within 2 s does not speak xboard (a UCI engine
+  // answers "Unknown command" or nothing; version 1 engines, which cannot be told from it,
+  // are not supported): it would never move, and its games would hang
+  constexpr int features_ms = 2000;
+  long long deadline = now_ms() + std::min(timeout_ms, features_ms);
+  bool asked_for_time = false, any_feature = false;
   while(true) {
     auto line = read_line(deadline);
     if(!line) {
       if(asked_for_time)
         throw EngineError(EngineError::Kind::timed_out, config_.name + ": no feature done=1 within " + std::to_string(timeout_ms) + " ms");
+      if(!any_feature)
+        throw EngineError(EngineError::Kind::protocol,
+                          config_.name + ": does not speak xboard (no feature after protover 2 within " +
+                            std::to_string(std::min(timeout_ms, features_ms)) + " ms); set its protocol to UCI");
       break;
     }
     bool done = false;
-    for(const auto& [name, value] : parse_feature_line(*line)) {
+    const auto features = parse_feature_line(*line);
+    if(!features.empty()) any_feature = true;
+    for(const auto& [name, value] : features) {
       const bool on = value == "1";
       if(name == "done") {
         if(on) done = true;

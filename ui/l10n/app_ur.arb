@@ -107,6 +107,7 @@
   "problemTooFewEngines": "کم از کم دو انجن چنیں۔",
   "problemSameName": "دو چنے گئے انجنوں کا نام ایک ہے۔",
   "problemSprtNeedsTwo": "SPRT کے لیے ٹھیک دو انجن درکار ہیں۔",
+  "problemMixedProtocols": "تمام انجن ایک ہی پروٹوکول بولیں: سب کو UCI یا سب کو xboard پر رکھیں۔",
   "noTournamentYet": "ابھی کوئی ٹورنامنٹ نہیں: ٹورنامنٹ میں ایک ترتیب دیں۔",
   "statusRunning": "جاری",
   "statusStarting": "شروع ہو رہا ہے",

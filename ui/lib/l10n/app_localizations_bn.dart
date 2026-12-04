@@ -352,6 +352,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT-এর জন্য ঠিক দুটি ইঞ্জিন দরকার।';
 
   @override
+  String get problemMixedProtocols =>
+      'সব ইঞ্জিনকে একই প্রোটোকলে কথা বলতে হবে: সবগুলোকে UCI বা সবগুলোকে xboard করুন।';
+
+  @override
   String get noTournamentYet =>
       'এখনও কোনো টুর্নামেন্ট নেই: টুর্নামেন্টে একটি তৈরি করুন।';
 

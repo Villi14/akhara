@@ -107,6 +107,7 @@
   "problemTooFewEngines": "엔진을 두 개 이상 고르세요.",
   "problemSameName": "고른 엔진 두 개의 이름이 같습니다.",
   "problemSprtNeedsTwo": "SPRT에는 엔진이 정확히 두 개 필요합니다.",
+  "problemMixedProtocols": "모든 엔진은 같은 프로토콜을 써야 합니다. 모두 UCI 또는 모두 xboard로 설정하세요.",
   "noTournamentYet": "아직 토너먼트가 없습니다: 토너먼트에서 설정하세요.",
   "statusRunning": "진행 중",
   "statusStarting": "시작 중",

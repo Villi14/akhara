@@ -107,6 +107,7 @@
   "problemTooFewEngines": "اختر محركين على الأقل.",
   "problemSameName": "لمحركين مختارين الاسم نفسه.",
   "problemSprtNeedsTwo": "يحتاج SPRT إلى محركين بالضبط.",
+  "problemMixedProtocols": "يجب أن تتحدث كل المحركات البروتوكول نفسه: اجعلها كلها UCI أو كلها xboard.",
   "noTournamentYet": "لا بطولة بعد: أعدّ واحدة في البطولة.",
   "statusRunning": "جارية",
   "statusStarting": "تبدأ",

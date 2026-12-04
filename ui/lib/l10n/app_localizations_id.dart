@@ -351,6 +351,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT butuh tepat dua mesin.';
 
   @override
+  String get problemMixedProtocols =>
+      'Semua mesin harus memakai protokol yang sama: atur semuanya ke UCI atau semuanya ke xboard.';
+
+  @override
   String get noTournamentYet => 'Belum ada turnamen: siapkan di Turnamen.';
 
   @override

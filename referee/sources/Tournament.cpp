@@ -223,9 +223,18 @@ using EnginePool = std::vector<std::unique_ptr<Engine>>;
 
 }  // namespace
 
+void check_same_protocol(const std::vector<EngineConfig>& engines) {
+  for(const auto& engine : engines)
+    if(engine.protocol != engines.front().protocol)
+      throw std::invalid_argument("every engine must speak the same protocol: " + engines.front().name + " is " +
+                                  protocol_name(engines.front().protocol) + ", " + engine.name + " is " +
+                                  protocol_name(engine.protocol));
+}
+
 std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, const TournamentConfig& config,
                                      TournamentObserver* observer) {
   if(config.concurrency < 1) throw std::invalid_argument("concurrency must be at least 1");
+  check_same_protocol(engines);
   if(config.sprt) {
     if(engines.size() != 2) throw std::invalid_argument("SPRT needs exactly two engines");
     sprt_status(*config.sprt, Standing{ });  // validates the bounds

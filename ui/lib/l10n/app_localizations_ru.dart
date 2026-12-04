@@ -352,6 +352,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT нужны ровно два движка.';
 
   @override
+  String get problemMixedProtocols =>
+      'Все движки должны говорить на одном протоколе: задайте всем UCI или всем xboard.';
+
+  @override
   String get noTournamentYet =>
       'Турнира пока нет: настройте его в разделе «Турнир».';
 

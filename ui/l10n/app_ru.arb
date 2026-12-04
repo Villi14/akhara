@@ -107,6 +107,7 @@
   "problemTooFewEngines": "Выберите хотя бы два движка.",
   "problemSameName": "У двух выбранных движков одинаковое имя.",
   "problemSprtNeedsTwo": "SPRT нужны ровно два движка.",
+  "problemMixedProtocols": "Все движки должны говорить на одном протоколе: задайте всем UCI или всем xboard.",
   "noTournamentYet": "Турнира пока нет: настройте его в разделе «Турнир».",
   "statusRunning": "Идёт",
   "statusStarting": "Запуск",

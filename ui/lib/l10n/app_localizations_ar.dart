@@ -348,6 +348,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get problemSprtNeedsTwo => 'يحتاج SPRT إلى محركين بالضبط.';
 
   @override
+  String get problemMixedProtocols =>
+      'يجب أن تتحدث كل المحركات البروتوكول نفسه: اجعلها كلها UCI أو كلها xboard.';
+
+  @override
   String get noTournamentYet => 'لا بطولة بعد: أعدّ واحدة في البطولة.';
 
   @override

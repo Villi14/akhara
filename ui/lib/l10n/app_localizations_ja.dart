@@ -344,6 +344,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT にはちょうど2つのエンジンが必要です。';
 
   @override
+  String get problemMixedProtocols =>
+      'すべてのエンジンは同じプロトコルで話す必要があります。すべて UCI か、すべて xboard にしてください。';
+
+  @override
   String get noTournamentYet => 'トーナメントはまだありません：「トーナメント」で設定してください。';
 
   @override

@@ -292,7 +292,10 @@ Next in (c):
 
 - xboard (CECP) — DONE 2026-12-04 (`sources/Xboard.cpp`, `proto=xboard`, `variant=`; the
   app's engine editor has Protocol and Variant, the docs a Protocols chapter listing both
-  protocols' commands). Protocol 2 (1 when no features in 2 s); the engine stays in force
+  protocols' commands). Protocol 2 only: an engine that sends no feature within 2 s does
+  not speak xboard and fails to start (a UCI engine set to xboard used to pass as protocol 1
+  and hang the tournament); every engine of a tournament speaks the same protocol (referee
+  and app check it before the first game). The engine stays in force
   mode: `new`/`variant`/`force`/`post`/`easy`, at its first move `level` + `setboard` (not for
   the orthodox start), then `force`, the unseen moves (`usermove`, SAN after `san=1`),
   `time`/`otim` (centiseconds), `go`; waits for `move` (coordinates, O-O, SAN translated).

@@ -769,6 +769,12 @@ abstract class AppLocalizations {
   /// **'SPRT needs exactly two engines.'**
   String get problemSprtNeedsTwo;
 
+  /// No description provided for @problemMixedProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Every engine must speak the same protocol: set all of them to UCI or all to xboard.'**
+  String get problemMixedProtocols;
+
   /// No description provided for @noTournamentYet.
   ///
   /// In en, this message translates to:

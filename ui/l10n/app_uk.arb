@@ -107,6 +107,7 @@
   "problemTooFewEngines": "Виберіть щонайменше два рушії.",
   "problemSameName": "Два вибрані рушії мають однакову назву.",
   "problemSprtNeedsTwo": "SPRT потребує рівно двох рушіїв.",
+  "problemMixedProtocols": "Усі рушії мають говорити одним протоколом: задайте всім UCI або всім xboard.",
   "noTournamentYet": "Турніру ще немає: налаштуйте його в розділі «Турнір».",
   "statusRunning": "Триває",
   "statusStarting": "Запуск",

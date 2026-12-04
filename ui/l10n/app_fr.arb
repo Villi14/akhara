@@ -107,6 +107,7 @@
   "problemTooFewEngines": "Choisissez au moins deux moteurs.",
   "problemSameName": "Deux moteurs choisis portent le même nom.",
   "problemSprtNeedsTwo": "Le SPRT demande exactement deux moteurs.",
+  "problemMixedProtocols": "Tous les moteurs doivent parler le même protocole : tous en UCI ou tous en xboard.",
   "noTournamentYet": "Aucun tournoi : configurez-en un dans Tournoi.",
   "statusRunning": "En cours",
   "statusStarting": "Démarrage",

@@ -354,6 +354,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O SPRT precisa de exatamente dois motores.';
 
   @override
+  String get problemMixedProtocols =>
+      'Todos os motores devem falar o mesmo protocolo: todos em UCI ou todos em xboard.';
+
+  @override
   String get noTournamentYet =>
       'Ainda não há torneio: configure um em Torneio.';
 

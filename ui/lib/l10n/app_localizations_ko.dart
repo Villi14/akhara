@@ -343,6 +343,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT에는 엔진이 정확히 두 개 필요합니다.';
 
   @override
+  String get problemMixedProtocols =>
+      '모든 엔진은 같은 프로토콜을 써야 합니다. 모두 UCI 또는 모두 xboard로 설정하세요.';
+
+  @override
   String get noTournamentYet => '아직 토너먼트가 없습니다: 토너먼트에서 설정하세요.';
 
   @override

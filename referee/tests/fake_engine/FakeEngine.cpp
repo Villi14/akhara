@@ -13,12 +13,14 @@
 //   --hang-at N             never answer the Nth go
 //   --sleep MS              think MS milliseconds per move
 //   --no-uciok              never answer "uci"
+//   --uci-only              do not speak xboard: answer "xboard" and "protover" with
+//                           "Unknown command" (as Stockfish does)
 //   --log FILE              append every received command to FILE
 //   --name NAME             "id name" / myname (default FakeEngine)
 //   xboard only:
 //   --san                   feature san=1: moves in and out in SAN
 //   --no-usermove           feature usermove=0 (moves arrive bare)
-//   --no-features           answer protover with nothing (a protocol version 1 engine)
+//   --no-features           answer protover with nothing (as a silent non-xboard engine)
 //   --resign-at N           answer the Nth go with "resign"
 //   --claim-at N            answer the Nth go with "1/2-1/2 {Draw}"
 //   --reply TEXT            write the first move as TEXT instead (e.g. O-O, e7e8Q)
@@ -44,7 +46,7 @@ int main(int argc, char** argv) {
   std::string mode = "first", log_path, name = "FakeEngine", crash_once;
   unsigned seed = 1;
   int illegal_at = 0, crash_at = 0, hang_at = 0, sleep_ms = 0;
-  bool report_score = false, report_mate = false, no_uciok = false;
+  bool report_score = false, report_mate = false, no_uciok = false, uci_only = false;
   bool san = false, usermove = true, features = true;
   int resign_at = 0, claim_at = 0;
   std::string reply;
@@ -66,6 +68,7 @@ int main(int argc, char** argv) {
     else if(arg == "--hang-at") hang_at = std::stoi(next());
     else if(arg == "--sleep") sleep_ms = std::stoi(next());
     else if(arg == "--no-uciok") no_uciok = true;
+    else if(arg == "--uci-only") uci_only = true;
     else if(arg == "--log") log_path = next();
     else if(arg == "--name") name = next();
     else if(arg == "--san") san = true;
@@ -158,7 +161,8 @@ int main(int argc, char** argv) {
     std::istringstream in(line);
     std::string command;
     in >> command;
-    if(command == "xboard") xboard = true;
+    if(uci_only && (command == "xboard" || command == "protover")) std::cout << "Unknown command: '" << line << "'" << std::endl;
+    else if(command == "xboard") xboard = true;
     else if(xboard) {
       if(command == "protover") {
         if(!features) continue;

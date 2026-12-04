@@ -349,6 +349,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemSprtNeedsTwo => 'SPRT needs exactly two engines.';
 
   @override
+  String get problemMixedProtocols =>
+      'Every engine must speak the same protocol: set all of them to UCI or all to xboard.';
+
+  @override
   String get noTournamentYet =>
       'No tournament yet: set one up under Tournament.';
 

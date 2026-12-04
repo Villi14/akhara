@@ -104,8 +104,13 @@ struct TournamentConfig {
   const PauseGate* pause{ };
 };
 
+// Every engine of a tournament speaks one protocol (all UCI or all xboard):
+// std::invalid_argument naming the first engine that differs from the first one.
+void check_same_protocol(const std::vector<EngineConfig>& engines);
+
 // Plays the schedule on `concurrency` threads, each with its own engine processes, which
-// it keeps between games unless an engine has `restart` (or failed). Every engine is
+// it keeps between games unless an engine has `restart` (or failed). Engines of different
+// protocols throw std::invalid_argument (check_same_protocol). Every engine is
 // started once first, and an engine that cannot start aborts the tournament
 // (std::runtime_error) before any game is played. Observer calls are serialized (one at a
 // time, from the worker threads); with concurrency > 1 the moves of different games

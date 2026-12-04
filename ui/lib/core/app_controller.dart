@@ -15,6 +15,7 @@ enum SetupProblem {
   noAkhara('akhara binary not found: set its path in Settings'),
   tooFewEngines('select at least two engines'),
   sameName('two selected engines have the same name'),
+  mixedProtocols('every engine must speak the same protocol (all UCI or all xboard)'),
   sprtNeedsTwo('SPRT needs exactly two engines');
 
   final String message;
@@ -66,6 +67,10 @@ class AppController extends ChangeNotifier {
     if (engines.length < 2) return SetupProblem.tooFewEngines;
     final names = engines.map((e) => e.displayName).toSet();
     if (names.length != engines.length) return SetupProblem.sameName;
+    // the referee plays UCI against UCI or xboard against xboard, never mixed
+    if (engines.map((e) => e.xboard).toSet().length > 1) {
+      return SetupProblem.mixedProtocols;
+    }
     return null;
   }
 

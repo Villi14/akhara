@@ -107,6 +107,7 @@
   "problemTooFewEngines": "En az iki motor seçin.",
   "problemSameName": "Seçilen iki motorun adı aynı.",
   "problemSprtNeedsTwo": "SPRT tam olarak iki motor ister.",
+  "problemMixedProtocols": "Tüm motorlar aynı protokolü konuşmalı: hepsini UCI ya da hepsini xboard yapın.",
   "noTournamentYet": "Henüz turnuva yok: Turnuva bölümünde kurun.",
   "statusRunning": "Sürüyor",
   "statusStarting": "Başlıyor",

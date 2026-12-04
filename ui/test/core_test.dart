@@ -189,6 +189,31 @@ void main() {
       if (findAkhara('') != null) expect(model.checkSetup(), isNull);
     });
 
+    test('engines of one tournament speak one protocol', () async {
+      final model = AppModel(File('/nonexistent/settings.json'), AppSettings());
+      final a = EngineEntry(name: 'A', command: 'a');
+      final b = EngineEntry(name: 'B', command: 'b', protocol: 'xboard');
+      final c = EngineEntry(name: 'C', command: 'c', protocol: 'xboard');
+      model.settings.engines.addAll([a, b, c]);
+      model.settings.tournament.selected = ['A', 'B'];
+      expect(model.checkEngines(), SetupProblem.mixedProtocols);
+      if (findAkhara('') != null) {
+        expect(model.checkSetup(), SetupProblem.mixedProtocols);
+        await expectLater(model.start(), throwsA(isA<AkharaException>()));
+        expect(model.running, isFalse);
+      }
+      // all xboard, or all UCI: fine
+      model.settings.tournament.selected = ['B', 'C'];
+      expect(model.checkEngines(), isNull);
+      b.protocol = 'uci';
+      c.protocol = 'uci';
+      expect(model.checkEngines(), isNull);
+      // an engine left out of the tournament does not count
+      c.protocol = 'xboard';
+      model.settings.tournament.selected = ['A', 'B'];
+      expect(model.checkEngines(), isNull);
+    });
+
     test('the app itself is never taken for akhara', () {
       // Akhara.app/Contents/MacOS/akhara is the app (Akhara) on a case-insensitive disk
       final dir = Directory.systemTemp.createTempSync('akhara_self_');
