@@ -108,8 +108,8 @@ std::string engine_json(const Engine& engine) {
 }
 
 std::string game_json(const GameDescription& game) {
-  std::string out = "{\"event\":\"game\",\"variant\":" + json_string(game.variant) + ",\"files\":" +
-                    std::to_string(game.files) + ",\"ranks\":" + std::to_string(game.ranks) +
+  std::string out = "{\"event\":\"game\",\"variant\":" + json_string(game.variant) + ",\"board_style\":" +
+                    json_string(game.board_style) + ",\"files\":" + std::to_string(game.files) + ",\"ranks\":" + std::to_string(game.ranks) +
                     ",\"hands\":" + (game.hands ? "true" : "false") + ",\"start_fen\":" + json_string(game.start_fen) +
                     ",\"pieces\":[";
   for(size_t i = 0; i < game.pieces.size(); ++i) {

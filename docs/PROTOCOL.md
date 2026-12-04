@@ -44,7 +44,7 @@ paused tournament. Events in order:
 
 | event | fields |
 | --- | --- |
-| `game` | first: `variant` (`""` = Akhara's own referee, the 17-piece base), `files`, `ranks` (up to 12 × 10), `hands` (captured pieces go to a hand, written `[...]` after the placement in the FEN), `start_fen`, `pieces`: `[{letter, name, betza}]` (`letter` uppercase = White, its lowercase = Black; FEN may also write a promoted piece as `+` and the letter) |
+| `game` | first: `variant` (`""` = Akhara's own referee, the 17-piece base), `board_style` (Fairy-Stockfish's `variantTemplate`: `xiangqi`, `janggi` = pieces on the points with palaces, `shogi` = shogi pieces, `fairy`, ...; `""` for Akhara's), `files`, `ranks` (up to 12 × 10), `hands` (captured pieces go to a hand, written `[...]` after the placement in the FEN), `start_fen`, `pieces`: `[{letter, name, betza}]` (`letter` uppercase = White, its lowercase = Black; FEN may also write a promoted piece as `+` and the letter) |
 | `seed` | `seed` (only with `order=random`, before the schedule) |
 | `tournament_started` | `schedule`: `[{game, round, white, black, fen}]` (`white`/`black` index the `--engine` list) |
 | `game_started` | `game`, `round` (string), `white`, `black` (names), `fen`, `white_tc`, `black_tc` (`"10+0.1"`), `white_clock_ms`, `black_clock_ms` |

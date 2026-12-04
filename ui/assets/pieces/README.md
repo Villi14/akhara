@@ -49,7 +49,33 @@ without its cross, which would read as a second +.
 classes inlined as attributes (flutter_svg ignores `<style>`); the drawing is unchanged,
 the licence that of the original.
 
-The CC BY-SA files (archbishop, chancellor, the white amazon and centaur, `bwn`, `rfn`)
+## `shogi/`: shogi pieces
+
+The Ryoko set by Luffykudo, Wikimedia Commons (downloaded 2026-12-04), CC BY-SA 4.0
+(<https://creativecommons.org/licenses/by-sa/4.0/>), files unmodified. Used for games of
+Fairy-Stockfish's shogi family (`board_style` `shogi`); the second player's pieces are the
+same images turned round.
+
+| File | Commons name | Piece |
+| --- | --- | --- |
+| `fuhyo.svg` | `Fuhyo (Ryoko).svg` | pawn |
+| `kyosha.svg` | `Kyosha (Ryoko).svg` | lance |
+| `keima.svg` | `Keima (Ryoko).svg` | knight |
+| `ginsho.svg` | `Ginsho (Ryoko).svg` | silver |
+| `kinsho.svg` | `Kinsho (Ryoko).svg` | gold |
+| `kakugyo.svg` | `Kakugyo (Ryoko).svg` | bishop |
+| `hisha.svg` | `Hisha (Ryoko).svg` | rook |
+| `gyokusho.svg` | `Gyokusho (Ryoko).svg` | the first player's king |
+| `ousho.svg` | `Ousho (Ryoko).svg` | the second player's king |
+| `tokin.svg` | `Tokin (Ryoko, Red).svg` | promoted pawn |
+| `narikyo.svg` | `Narikyo (Ryoko, Red).svg` | promoted lance |
+| `narikei.svg` | `Narikei (Ryoko, Red).svg` | promoted knight |
+| `narigin.svg` | `Narigin (Ryoko, Red).svg` | promoted silver |
+| `ryuma.svg` | `Ryuma (Ryoko, Red).svg` | horse (promoted bishop) |
+| `ryuou.svg` | `Ryuou (Ryoko, Red).svg` | dragon (promoted rook) |
+
+The CC BY-SA files (archbishop, chancellor, the white amazon and centaur, `bwn`, `rfn`,
+the shogi pieces)
 stay under their licence (<https://creativecommons.org/licenses/by-sa/3.0/>,
 <https://creativecommons.org/licenses/by-sa/4.0/>); changes to them must be shared
 alike. The rest of Akhara is GPL-3.

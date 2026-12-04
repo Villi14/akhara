@@ -49,6 +49,10 @@ struct PieceDescription {
 struct GameDescription {
   // empty = Akhara's own referee
   std::string variant;
+  // how the game's board is drawn, as Fairy-Stockfish names its family for GUIs
+  // (variantTemplate): "xiangqi" and "janggi" (pieces on the points, palaces; xiangqi's
+  // river), "shogi" (shogi pieces), "fairy", "makruk", ...; empty for Akhara's own
+  std::string board_style;
   int files{ 8 }, ranks{ 8 };
   bool hands{ };
   std::string start_fen;

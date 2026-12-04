@@ -165,6 +165,9 @@ void main() {
         '{"letter":"N","name":"horse","betza":"nN"}]}',
       ) as GameInfo;
       expect((game.files, game.ranks, game.hands), (9, 10, false));
+      expect((game.boardStyle, game.onPoints), ('', false));
+      final styled = AkharaEvent.parse('{"event":"game","variant":"janggi","board_style":"janggi"}') as GameInfo;
+      expect((styled.boardStyle, styled.onPoints), ('janggi', true));
       expect(game.pieces[1].name, 'fers');
       final list = AkharaEvent.parse('{"event":"variants","variants":["chess","shogi"],"file":["maharajah"]}') as VariantsList;
       expect(list.variants, ['chess', 'shogi']);
@@ -192,6 +195,31 @@ void main() {
       expect(pieceAsset('+P', xiangqi), isNull);
       // Akhara's own game keeps its letters
       expect(pieceAsset('A'), 'assets/pieces/derived/archbishop_white.svg');
+    });
+
+    test('xiangqi pieces are discs, shogi pieces images', () {
+      const xiangqi = GameInfo(variant: 'xiangqi', boardStyle: 'xiangqi', pieces: [PieceInfo('R', 'rook', 'R')]);
+      expect(pieceAsset('R', xiangqi), isNull);
+      expect(shogiAsset('R', xiangqi), isNull);
+      const shogi = GameInfo(variant: 'shogi', boardStyle: 'shogi', pieces: [
+        PieceInfo('P', 'shogiPawn', 'fW'),
+        PieceInfo('R', 'rook', 'R'),
+        PieceInfo('D', 'bers', 'RF'),
+        PieceInfo('K', 'king', 'K'),
+        PieceInfo('X', 'customPiece1', 'W'),
+      ]);
+      expect(shogiAsset('p', shogi), 'assets/pieces/shogi/fuhyo.svg');
+      expect(shogiAsset('+P', shogi), 'assets/pieces/shogi/tokin.svg');
+      expect(shogiAsset('+r', shogi), 'assets/pieces/shogi/ryuou.svg');
+      expect(shogiAsset('D', shogi), 'assets/pieces/shogi/ryuou.svg');
+      expect(shogiAsset('K', shogi), 'assets/pieces/shogi/gyokusho.svg');
+      expect(shogiAsset('k', shogi), 'assets/pieces/shogi/ousho.svg');
+      expect(shogiAsset('X', shogi), isNull);
+      // every shogi image the map names is in the assets
+      for (final name in ['fuhyo', 'kyosha', 'keima', 'ginsho', 'kinsho', 'kakugyo', 'hisha', 'gyokusho', 'ousho',
+          'tokin', 'narikyo', 'narikei', 'narigin', 'ryuma', 'ryuou']) {
+        expect(File('assets/pieces/shogi/$name.svg').existsSync(), isTrue, reason: name);
+      }
     });
 
     test('boards up to 12 x 10, hands, drops', () {

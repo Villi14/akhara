@@ -31,11 +31,11 @@ void main() {
   final engines = Engines.find();
   final l10n = lookupAppLocalizations(const Locale('en'));
 
-  for (final (variant, files, ranks, file) in [
-    ('xiangqi', 9, 10, ''),
-    ('shogi', 9, 9, ''),
-    ('capablanca', 10, 8, ''),
-    ('maharajah', 8, 8, '${engines.repo}/referee/fsf/maharajah.ini'),
+  for (final (variant, style, files, ranks, file) in [
+    ('xiangqi', 'xiangqi', 9, 10, ''),
+    ('shogi', 'shogi', 9, 9, ''),
+    ('capablanca', 'fairy', 10, 8, ''),
+    ('maharajah', 'fairy', 8, 8, '${engines.repo}/referee/fsf/maharajah.ini'),
   ]) {
     testWidgets(
       variant,
@@ -68,7 +68,9 @@ void main() {
         await waitFor(tester, () => app.variants != null, 'the variant list');
         await tester.pumpAndSettle();
         expect(find.text(variant), findsWidgets);
-        await tester.tap(find.widgetWithText(RoundedButton, l10n.startTournament));
+        await tester.tap(
+          find.widgetWithText(RoundedButton, l10n.startTournament),
+        );
 
         final live = await (() async {
           await waitFor(tester, () => app.live != null, 'the tournament');
@@ -76,18 +78,29 @@ void main() {
         })();
         await waitFor(
           tester,
-          () => live.running.values.any((g) => g.moves.length >= 16) || live.finished.isNotEmpty,
+          () =>
+              live.running.values.any((g) => g.moves.length >= 16) ||
+              live.finished.isNotEmpty,
           'sixteen moves',
         );
         await tester.pump();
         expect(live.error, isNull);
-        expect((live.game.variant, live.game.files, live.game.ranks), (variant, files, ranks));
+        expect(
+          (
+            live.game.variant,
+            live.game.boardStyle,
+            live.game.files,
+            live.game.ranks,
+          ),
+          (variant, style, files, ranks),
+        );
         final board = tester.widget<FenBoard>(find.byType(FenBoard));
         expect(board.game.files, files);
         expect(
-          [...live.running.values, ...live.finished].every(
-            (g) => g.finished?.termination != 'illegal_move',
-          ),
+          [
+            ...live.running.values,
+            ...live.finished,
+          ].every((g) => g.finished?.termination != 'illegal_move'),
           isTrue,
         );
         final shot = await screenshot(tester, engines, 'variant_$variant');

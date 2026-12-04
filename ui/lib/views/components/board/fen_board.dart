@@ -35,9 +35,10 @@ FenPosition parseFenPosition(String fen, {int files = 8, int ranks = 8}) {
   final open = placement.indexOf('[');
   if (open >= 0) {
     final close = placement.indexOf(']', open);
-    for (final ch in placement
-        .substring(open + 1, close < 0 ? placement.length : close)
-        .split('')) {
+    for (final ch
+        in placement
+            .substring(open + 1, close < 0 ? placement.length : close)
+            .split('')) {
       if (ch != '-') hand.add(ch);
     }
     placement = placement.substring(0, open);
@@ -175,6 +176,47 @@ const _imageByBetza = {
   'RFN': 'derived/rfn',
 };
 
+/// Shogi's pieces (Ryoko set, Wikimedia Commons; assets/pieces/README.md) by the
+/// Fairy-Stockfish piece name; a promoted one ("+P") by the piece it was.
+const _shogiByName = {
+  'shogiPawn': 'fuhyo',
+  'lance': 'kyosha',
+  'shogiKnight': 'keima',
+  'silver': 'ginsho',
+  'gold': 'kinsho',
+  'bishop': 'kakugyo',
+  'rook': 'hisha',
+  'bers': 'ryuou', // the dragon, a promoted rook
+  'dragonHorse': 'ryuma', // a promoted bishop
+};
+const _shogiPromoted = {
+  'fuhyo': 'tokin',
+  'kyosha': 'narikyo',
+  'keima': 'narikei',
+  'ginsho': 'narigin',
+  'kakugyo': 'ryuma',
+  'hisha': 'ryuou',
+};
+
+/// The shogi image of a piece of a shogi-style [game], or null: the first
+/// player's king is the jeweled general (gyokusho), the second's the king (ousho).
+/// Both players' pieces are the same image, the second's turned round.
+String? shogiAsset(String letter, GameInfo game) {
+  if (game.boardStyle != 'shogi') return null;
+  final promoted = letter.startsWith('+');
+  final bare = promoted ? letter.substring(1) : letter;
+  final upper = bare.toUpperCase();
+  for (final piece in game.pieces) {
+    if (piece.letter.toUpperCase() != upper) continue;
+    var image = piece.name == 'king'
+        ? (upper == bare ? 'gyokusho' : 'ousho')
+        : _shogiByName[piece.name];
+    if (image != null && promoted) image = _shogiPromoted[image];
+    return image == null ? null : 'assets/pieces/shogi/$image.svg';
+  }
+  return null;
+}
+
 /// The image of a piece of [game] ([letter] as the FEN writes it), or null to
 /// draw its letter: Akhara's game by the letters above, a Fairy-Stockfish
 /// variant by what its piece is (name, then moves). A promoted piece ("+P")
@@ -183,6 +225,8 @@ String? pieceImageKey(String letter, [GameInfo? game]) {
   if (letter.startsWith('+')) return null;
   final upper = letter.toUpperCase();
   if (game == null || game.variant.isEmpty) return pieceImages[upper];
+  // xiangqi's and janggi's pieces are discs: none of them is a chess piece
+  if (game.onPoints) return null;
   for (final piece in game.pieces) {
     if (piece.letter.toUpperCase() != upper) continue;
     return _imageByName[piece.name] ?? _imageByBetza[piece.betza];
@@ -215,6 +259,8 @@ int? kingToMoveSquare(String fen, {int files = 8, int ranks = 8}) {
 /// ten pixels. White at the bottom unless [flipped]. [game] gives the board's
 /// size and its pieces (default: Akhara's 8 x 8); with hands, Black's pieces in
 /// hand are shown above the board and White's below (swapped when flipped).
+/// Xiangqi and janggi put the pieces on the points of a grid with the palaces'
+/// diagonals (and xiangqi's river); shogi's board is one colour, ruled.
 class FenBoard extends StatelessWidget {
   const FenBoard({
     super.key,
@@ -247,14 +293,14 @@ class FenBoard extends StatelessWidget {
     final squares = position.squares;
     final count = files * ranks;
     final marked = <int>{
-      if (lastMove case final m?)
-        ...moveSquares(m, files: files, ranks: ranks),
+      if (lastMove case final m?) ...moveSquares(m, files: files, ranks: ranks),
     };
     final checked = inCheck
         ? kingToMoveSquare(fen, files: files, ranks: ranks)
         : null;
     final overlays = BoardOverlayColors.of(theme);
     final handRows = game.hands ? 2 : 0;
+    final ruled = game.onPoints || game.boardStyle == 'shogi';
 
     // A chess board is never mirrored, whatever the locale.
     return Directionality(
@@ -288,7 +334,11 @@ class FenBoard extends StatelessWidget {
             final innerWidth = tile * files, innerHeight = tile * ranks;
             final boardHeight = innerHeight + totalFrame * 2;
             // Maharajah_ui's ChessGame._drawPieces: tileSize - 10.
-            final pieceSize = max(0.0, tile - 10);
+            // a shogi piece's drawing keeps a margin of its own: the whole square
+            final pieceSize = max(
+              0.0,
+              game.boardStyle == 'shogi' ? tile : tile - 10,
+            );
 
             Widget square(int index) {
               final cell = flipped ? count - 1 - index : index;
@@ -296,23 +346,37 @@ class FenBoard extends StatelessWidget {
               // a1 is dark on every board: count from the bottom left
               final light = ((ranks - 1 - row) + col).isOdd;
               final piece = squares[cell];
+              // on the points a mark is a disc around the point
+              Widget mark(Color color) => game.onPoints
+                  ? Padding(
+                      padding: EdgeInsets.all(tile * 0.04),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    )
+                  : ColoredBox(color: color);
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  ColoredBox(color: light ? theme.lightTile : theme.darkTile),
-                  if (theme.usesBoardImage)
-                    BoardTileImage(
-                      theme: theme,
-                      tileNo: (row % 8) * 8 + col % 8,
-                    ),
-                  if (cell == checked) ColoredBox(color: overlays.checkHint),
-                  if (marked.contains(cell))
-                    ColoredBox(color: overlays.latestMove),
+                  if (!ruled) ...[
+                    ColoredBox(color: light ? theme.lightTile : theme.darkTile),
+                    if (theme.usesBoardImage)
+                      BoardTileImage(
+                        theme: theme,
+                        tileNo: (row % 8) * 8 + col % 8,
+                      ),
+                  ],
+                  if (cell == checked) mark(overlays.checkHint),
+                  if (marked.contains(cell)) mark(overlays.latestMove),
                   Center(
                     child: FenPieceImage(
                       letter: piece,
                       size: pieceSize,
                       game: game,
+                      turned: flipped,
                     ),
                   ),
                 ],
@@ -360,6 +424,18 @@ class FenBoard extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
+                            if (ruled) ...[
+                              ColoredBox(color: theme.lightTile),
+                              CustomPaint(
+                                painter: BoardLinesPainter(
+                                  files: files,
+                                  ranks: ranks,
+                                  style: game.boardStyle,
+                                  color: AppColors.black.withAlpha(190),
+                                  width: max(1.0, tile * 0.035),
+                                ),
+                              ),
+                            ],
                             Column(
                               children: [
                                 for (var row = 0; row < ranks; row++)
@@ -375,7 +451,7 @@ class FenBoard extends StatelessWidget {
                                   ),
                               ],
                             ),
-                            if (theme.usesBoardImage)
+                            if (theme.usesBoardImage && !ruled)
                               IgnorePointer(
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
@@ -424,15 +500,12 @@ class FenBoard extends StatelessWidget {
                 ],
                 size: tile * _handRow,
                 game: game,
+                turned: flipped,
               ),
             );
             return Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                handOf(flipped),
-                board,
-                handOf(!flipped),
-              ],
+              children: [handOf(flipped), board, handOf(!flipped)],
             );
           },
         ),
@@ -449,11 +522,13 @@ class FenHand extends StatelessWidget {
     required this.pieces,
     required this.size,
     required this.game,
+    this.turned = false,
   });
 
   final List<String> pieces;
   final double size;
   final GameInfo game;
+  final bool turned;
 
   @override
   Widget build(BuildContext context) {
@@ -471,7 +546,12 @@ class FenHand extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FenPieceImage(letter: letter, size: pieceSize, game: game),
+                FenPieceImage(
+                  letter: letter,
+                  size: pieceSize,
+                  game: game,
+                  turned: turned,
+                ),
                 if (n > 1)
                   Text(
                     '$n',
@@ -487,6 +567,79 @@ class FenHand extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The lines of a ruled board, [files] x [ranks] cells: shogi's between the
+/// cells, with the four stars of a board in thirds; xiangqi's and janggi's
+/// through the cells' centres (the points), with the palaces' diagonals (three
+/// points wide in the middle, three deep on each side) and xiangqi's river (the
+/// inner files break between the two halves).
+class BoardLinesPainter extends CustomPainter {
+  const BoardLinesPainter({
+    required this.files,
+    required this.ranks,
+    required this.style,
+    required this.color,
+    required this.width,
+  });
+
+  final int files, ranks;
+  final String style;
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.square;
+    final w = size.width / files, h = size.height / ranks;
+    if (style == 'shogi') {
+      for (var i = 0; i <= files; i++) {
+        canvas.drawLine(Offset(i * w, 0), Offset(i * w, size.height), paint);
+      }
+      for (var i = 0; i <= ranks; i++) {
+        canvas.drawLine(Offset(0, i * h), Offset(size.width, i * h), paint);
+      }
+      if (files % 3 == 0 && ranks % 3 == 0 && files >= 6 && ranks >= 6) {
+        for (final x in [files ~/ 3, files * 2 ~/ 3]) {
+          for (final y in [ranks ~/ 3, ranks * 2 ~/ 3]) {
+            canvas.drawCircle(Offset(x * w, y * h), width * 2.2, paint);
+          }
+        }
+      }
+      return;
+    }
+    Offset point(num col, num row) => Offset((col + 0.5) * w, (row + 0.5) * h);
+    for (var row = 0; row < ranks; row++) {
+      canvas.drawLine(point(0, row), point(files - 1, row), paint);
+    }
+    final river = style == 'xiangqi' && ranks.isEven && ranks >= 8;
+    for (var col = 0; col < files; col++) {
+      if (river && col > 0 && col < files - 1) {
+        canvas.drawLine(point(col, 0), point(col, ranks ~/ 2 - 1), paint);
+        canvas.drawLine(point(col, ranks ~/ 2), point(col, ranks - 1), paint);
+      } else {
+        canvas.drawLine(point(col, 0), point(col, ranks - 1), paint);
+      }
+    }
+    if (files >= 3 && files.isOdd && ranks >= 6) {
+      final mid = files ~/ 2;
+      for (final top in [0, ranks - 3]) {
+        canvas.drawLine(point(mid - 1, top), point(mid + 1, top + 2), paint);
+        canvas.drawLine(point(mid + 1, top), point(mid - 1, top + 2), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(BoardLinesPainter old) =>
+      old.files != files ||
+      old.ranks != ranks ||
+      old.style != style ||
+      old.color != color ||
+      old.width != width;
 }
 
 /// Maharajah_ui's EditorNotationOverlay: files along the bottom of the frame,
@@ -557,18 +710,26 @@ class EditorNotationOverlay extends StatelessWidget {
 }
 
 /// Maharajah_ui's EditorPieceImage for a FEN letter of [game] (default:
-/// Akhara's); a piece without an image shows its letter in a disc.
+/// Akhara's); a piece without an image shows its letter in a disc (xiangqi's
+/// and janggi's: red letters for the first player). A shogi piece points away
+/// from its owner: the second player's turned round, both when [turned] (the
+/// board flipped).
 class FenPieceImage extends StatelessWidget {
   const FenPieceImage({
     super.key,
     required this.letter,
     required this.size,
     this.game,
+    this.turned = false,
   });
 
   final String? letter;
   final double size;
   final GameInfo? game;
+  final bool turned;
+
+  static const _discFace = Color(0xFFF4DFB5);
+  static const _red = Color(0xFFB71C1C);
 
   /// piece_bounds measures in a 45 x 45 square, the Commons pieces' own.
   static const double _imageUnits = 45;
@@ -578,6 +739,28 @@ class FenPieceImage extends StatelessWidget {
     final letter = this.letter;
     if (letter == null) {
       return const SizedBox.shrink();
+    }
+    final game = this.game;
+    final shogi = game == null ? null : shogiAsset(letter, game);
+    if (shogi != null) {
+      final bare = letter.startsWith('+') ? letter.substring(1) : letter;
+      final second = bare.toUpperCase() != bare;
+      // the Ryoko king fills 84 % of its image's height: grown so it fills
+      // [size] nearly, the smaller pieces in proportion
+      return Transform.scale(
+        scale: 1.1,
+        child: RotatedBox(
+          quarterTurns: second != turned ? 2 : 0,
+          child: SvgPicture.asset(
+            shogi,
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            placeholderBuilder: (context) =>
+                SizedBox(width: size, height: size),
+          ),
+        ),
+      );
     }
     final image = pieceImageKey(letter, game);
     final asset = pieceAsset(letter, game);
@@ -615,6 +798,32 @@ class FenPieceImage extends StatelessWidget {
     }
     final white = letter.toUpperCase() == letter;
     final text = letter.toUpperCase();
+    if (game != null && game.onPoints) {
+      return Container(
+        width: size * 0.9,
+        height: size * 0.9,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: _discFace,
+          border: Border.all(
+            color: white ? _red : AppColors.black,
+            width: size * 0.05,
+          ),
+          boxShadow: const [
+            BoxShadow(blurRadius: 2, color: AppColors.panelShadow),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: size * 0.48,
+            fontWeight: FontWeight.bold,
+            color: white ? _red : AppColors.black,
+          ),
+        ),
+      );
+    }
     return Container(
       width: size * 0.82,
       height: size * 0.82,

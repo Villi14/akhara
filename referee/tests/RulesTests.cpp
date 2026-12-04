@@ -152,6 +152,8 @@ TEST(rules, games_describe_their_board_and_pieces) {
   EXPECT_EQ(own.pieces.size(), 18u);
   const auto xiangqi = make_rules("xiangqi")->describe();
   EXPECT_EQ(xiangqi.files, 9);
+  EXPECT_EQ(xiangqi.board_style, "xiangqi");
+  EXPECT_EQ(make_rules("shogi")->describe().board_style, "shogi");
   EXPECT_EQ(xiangqi.ranks, 10);
   EXPECT_FALSE(xiangqi.hands);
   const auto advisor = std::ranges::find_if(xiangqi.pieces, [](const auto& p) { return p.letter == 'A'; });
@@ -160,7 +162,7 @@ TEST(rules, games_describe_their_board_and_pieces) {
   const auto shogi = make_rules("shogi")->describe();
   EXPECT_TRUE(shogi.hands);
   const std::string json = game_json(shogi);
-  EXPECT_EQ(json.rfind("{\"event\":\"game\",\"variant\":\"shogi\",\"files\":9,\"ranks\":9,\"hands\":true,", 0), 0u) << json;
+  EXPECT_EQ(json.rfind("{\"event\":\"game\",\"variant\":\"shogi\",\"board_style\":\"shogi\",\"files\":9,\"ranks\":9,\"hands\":true,", 0), 0u) << json;
   EXPECT_NE(json.find("{\"letter\":\"G\",\"name\":\"gold\",\"betza\":\"WfF\"}"), std::string::npos) << json;
   EXPECT_EQ(variants_json({ "a", "b" }, { "b" }), "{\"event\":\"variants\",\"variants\":[\"a\",\"b\"],\"file\":[\"b\"]}");
 }

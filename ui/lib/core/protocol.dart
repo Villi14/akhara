@@ -119,12 +119,18 @@ class PieceInfo {
 /// captured pieces go to a hand, and its pieces. [variant] empty = Akhara's own game.
 class GameInfo extends AkharaEvent {
   final String variant;
+
+  /// How the board is drawn (Fairy-Stockfish's variantTemplate): `xiangqi` and
+  /// `janggi` put the pieces on the points of a grid with palaces (xiangqi also has the
+  /// river), `shogi` draws shogi pieces; anything else is a chessboard.
+  final String boardStyle;
   final int files, ranks;
   final bool hands;
   final String startFen;
   final List<PieceInfo> pieces;
   const GameInfo({
     this.variant = '',
+    this.boardStyle = '',
     this.files = 8,
     this.ranks = 8,
     this.hands = false,
@@ -134,6 +140,7 @@ class GameInfo extends AkharaEvent {
 
   factory GameInfo.fromJson(Map<String, dynamic> j) => GameInfo(
     variant: j['variant'] as String? ?? '',
+    boardStyle: j['board_style'] as String? ?? '',
     files: (j['files'] as num?)?.toInt() ?? 8,
     ranks: (j['ranks'] as num?)?.toInt() ?? 8,
     hands: j['hands'] == true,
@@ -150,6 +157,9 @@ class GameInfo extends AkharaEvent {
 
   /// Akhara's own game, as an older core that sends no `game` event plays it.
   static const akhara = GameInfo();
+
+  /// Pieces on the points of a grid with palaces, not in squares.
+  bool get onPoints => boardStyle == 'xiangqi' || boardStyle == 'janggi';
 }
 
 /// `akhara --variants`: every variant --variant takes, and the ones of --variant-file.

@@ -83,6 +83,7 @@ class FsfRules final : public Rules {
     std::lock_guard lock(fsf_mutex);
     GameDescription game;
     game.variant = name_;
+    game.board_style = variant_->variantTemplate;
     game.files = static_cast<int>(variant_->maxFile) + 1;
     game.ranks = static_cast<int>(variant_->maxRank) + 1;
     game.hands = variant_->pieceDrops || variant_->capturesToHand;
