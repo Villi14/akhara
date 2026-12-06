@@ -11,6 +11,25 @@ interface in C++ next to the referee; `ui/`, a desktop UI in
 Flutter/Dart that runs the `akhara` binary and reads its JSON event stream
 ([docs/PROTOCOL.md](docs/PROTOCOL.md)). Dart is only the UI.
 
+## Getting the code
+
+The referee builds Fairy-Stockfish from a git submodule
+(`referee/third_party/fairy-stockfish`); without it CMake stops with
+"Fairy-Stockfish is missing". Clone with it:
+
+```sh
+git clone --recurse-submodules https://github.com/Villi14/akhara.git
+```
+
+or, in a clone made without it (and after a pull that moves the submodule):
+
+```sh
+git submodule update --init
+```
+
+Then rebuild the referee (`cd referee && cmake -S . -B build && cmake --build build`): the
+UI and its tests use `referee/build/akhara`, and an old one lacks newer options.
+
 ## Supported systems
 
 The app (with the `akhara` CLI inside) runs on:
