@@ -1,27 +1,27 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/settings_view/app_theme_picker.dart';
+import 'package:shared_ui/views/components/settings_view/board_theme_picker.dart';
+import 'package:shared_ui/views/components/settings_view/language_picker.dart';
+import 'package:shared_ui/views/components/shared/app_theme_of.dart';
+import 'package:shared_ui/views/components/shared/background_glows.dart';
+import 'package:shared_ui/views/components/shared/bottom_padding.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
+import 'package:shared_ui/views/components/shared/custom_alert_dialog.dart';
+import 'package:shared_ui/views/components/shared/game_segmented_control.dart';
+import 'package:shared_ui/views/components/shared/game_style.dart';
+import 'package:shared_ui/views/components/shared/panel_shadow.dart';
+import 'package:shared_ui/views/components/shared/screen_header.dart';
+import 'package:shared_ui/views/components/shared/wide_split_layout.dart';
 
 import '../l10n/app_localizations.dart';
-import '../logic/platform_support.dart';
-import '../model/app_colors.dart';
-import '../model/app_constants.dart';
 import '../model/app_model.dart';
-import '../model/app_themes.dart';
-import 'components/settings_view/app_theme_picker.dart';
-import 'components/settings_view/board_theme_picker.dart';
-import 'components/settings_view/language_picker.dart';
-import 'components/shared/app_theme_of.dart';
-import 'components/shared/background_glows.dart';
-import 'components/shared/bottom_padding.dart';
-import 'components/shared/compact_layout.dart';
-import 'components/shared/custom_alert_dialog.dart';
-import 'components/shared/game_segmented_control.dart';
-import 'components/shared/game_style.dart';
-import 'components/shared/panel_shadow.dart';
-import 'components/shared/screen_header.dart';
 import 'components/shared/settings_rows.dart';
-import 'components/shared/wide_split_layout.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});

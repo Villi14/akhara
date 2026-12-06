@@ -6,6 +6,9 @@ import 'package:akhara_ui/core/live_tournament.dart';
 import 'package:akhara_ui/core/protocol.dart';
 import 'package:akhara_ui/core/settings.dart';
 import 'package:akhara_ui/main.dart';
+import 'package:akhara_ui/views/components/board/fen_board.dart';
+import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
+import 'package:akhara_ui/views/components/onboarding_view/move_diagram.dart';
 import 'package:akhara_ui/views/engines_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
@@ -13,14 +16,11 @@ import 'package:akhara_ui/views/onboarding_view.dart';
 import 'package:akhara_ui/views/settings_view.dart';
 import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
-import 'package:akhara_ui/views/components/board/fen_board.dart';
-import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
-import 'package:akhara_ui/views/components/onboarding_view/move_diagram.dart';
-import 'package:akhara_ui/views/components/shared/selectable_card.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_ui/views/components/shared/selectable_card.dart';
 
 import 'support/harness.dart';
 

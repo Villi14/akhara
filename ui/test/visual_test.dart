@@ -27,11 +27,7 @@ import 'package:akhara_ui/core/live_tournament.dart';
 import 'package:akhara_ui/core/settings.dart';
 import 'package:akhara_ui/l10n/app_localizations.dart';
 import 'package:akhara_ui/main.dart';
-import 'package:akhara_ui/model/app_languages.dart';
-import 'package:akhara_ui/model/app_themes.dart';
-import 'package:akhara_ui/model/board_themes.dart';
 import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
-import 'package:akhara_ui/views/components/shared/selectable_card.dart';
 import 'package:akhara_ui/views/engines_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
@@ -42,9 +38,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Theme, ThemeData;
+import 'package:shared_ui/model/app_languages.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/model/board_themes.dart';
+import 'package:shared_ui/views/components/shared/selectable_card.dart';
 
-import 'support/harness.dart';
 import 'support/clipped_text.dart';
+import 'support/harness.dart';
 
 /// One state of one screen: its settings, its tournament, what is tapped to get there.
 class Scenario {

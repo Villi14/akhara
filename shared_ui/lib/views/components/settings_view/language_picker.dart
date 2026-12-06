@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../../../l10n/shared_localizations.dart';
 import '../../../model/app_constants.dart';
 import '../../../model/app_languages.dart';
-import '../../../model/app_model.dart';
+import '../../../model/appearance_model.dart';
 import '../../../model/game_palette.dart';
 import '../shared/custom_dialog_shell.dart';
 import '../shared/rounded_button.dart';
@@ -21,9 +21,11 @@ class LanguagePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.select((AppModel model) => model.theme);
-    final languageCode = context.select((AppModel model) => model.languageCode);
+    final l10n = SharedLocalizations.of(context);
+    final theme = context.select((AppearanceModel model) => model.theme);
+    final languageCode = context.select(
+      (AppearanceModel model) => model.languageCode,
+    );
     final selectedName =
         appLanguageEndonym(languageCode) ?? l10n.languageSystemDefault;
 
@@ -68,7 +70,7 @@ class LanguagePicker extends StatelessWidget {
   }
 
   Future<void> _pickLanguage(BuildContext context) async {
-    final appModel = context.read<AppModel>();
+    final appModel = context.read<AppearanceModel>();
 
     final picked = await showCustomGeneralDialog<String>(
       context: context,
@@ -173,8 +175,8 @@ class _LanguageDialogState extends State<_LanguageDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.read<AppModel>().theme;
+    final l10n = SharedLocalizations.of(context);
+    final theme = context.read<AppearanceModel>().theme;
     final palette = GamePalette.of(theme);
     final entries = [
       (value: '', label: l10n.languageSystemDefault),
@@ -260,7 +262,7 @@ class _LanguageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.read<AppModel>().theme;
+    final theme = context.read<AppearanceModel>().theme;
     // The dialog is laid out by the app's own locale, but the entries name
     // languages in their own scripts, so each label reads left-to-right or
     // right-to-left on its own terms regardless of the current one.

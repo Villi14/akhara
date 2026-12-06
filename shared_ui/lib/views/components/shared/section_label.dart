@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
-import '../../../model/app_model.dart';
+import '../../../model/appearance_model.dart';
 
 class SectionLabel extends StatelessWidget {
   final String text;
@@ -10,7 +10,7 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.select((AppModel model) => model.theme);
+    final theme = context.select((AppearanceModel model) => model.theme);
     return Padding(
       padding: const EdgeInsets.only(left: 2),
       child: Text(

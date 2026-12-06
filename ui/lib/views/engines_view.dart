@@ -3,17 +3,17 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/views/components/shared/app_icons.dart';
+import 'package:shared_ui/views/components/shared/custom_alert_dialog.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:shared_ui/views/components/shared/selectable_card.dart';
 
 import '../core/settings.dart';
 import '../l10n/app_localizations.dart';
-import '../model/app_colors.dart';
-import '../model/app_constants.dart';
 import '../model/app_model.dart';
 import 'components/engines_view/engine_editor.dart';
-import 'components/shared/app_icons.dart';
-import 'components/shared/custom_alert_dialog.dart';
-import 'components/shared/rounded_button.dart';
-import 'components/shared/selectable_card.dart';
 import 'components/shared/settings_rows.dart';
 import 'components/shared/split_screen.dart';
 

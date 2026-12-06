@@ -5,17 +5,17 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/background_glows.dart';
+import 'package:shared_ui/views/components/shared/bottom_padding.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
+import 'package:shared_ui/views/components/shared/panel_shadow.dart';
+import 'package:shared_ui/views/components/shared/screen_header.dart';
+import 'package:shared_ui/views/components/shared/wide_split_layout.dart';
 
-import '../../../logic/platform_support.dart';
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
-import '../../../model/app_themes.dart';
-import 'background_glows.dart';
-import 'bottom_padding.dart';
-import 'compact_layout.dart';
-import 'panel_shadow.dart';
-import 'screen_header.dart';
-import 'wide_split_layout.dart';
 
 class SplitScreen extends StatelessWidget {
   const SplitScreen({

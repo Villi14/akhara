@@ -128,6 +128,10 @@ are (name and Betza), others by their letter. Check in the app window:
 `integration_test/fsf_variants_test.dart` (xiangqi, shogi, capablanca, Maharajah). Board, themes, font and icon follow the Maharajah app; piece
 images from Wikimedia Commons ([ui/assets/pieces/README.md](ui/assets/pieces/README.md)).
 
+The theme, colours, icons, board frame, buttons, dialogs and the theme / board / language
+pickers are the `shared_ui` package ([shared_ui/README.md](shared_ui/README.md)), which
+the Maharajah app uses too; screens and models are `ui/`'s own.
+
 ## Licence
 
 Copyright (C) 2024-2026 Oleksandr Velykotskyi.

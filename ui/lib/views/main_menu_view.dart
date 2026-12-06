@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
 
-import '../logic/platform_support.dart';
-import '../model/app_constants.dart';
 import '../model/app_model.dart';
-import '../model/app_themes.dart';
 import 'components/main_menu_view/main_menu_layout.dart';
 
 class MainMenuView extends StatefulWidget {

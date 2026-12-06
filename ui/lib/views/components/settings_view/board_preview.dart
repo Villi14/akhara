@@ -1,10 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/views/components/shared/board_tile_image.dart';
 
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
 import '../board/fen_board.dart' show FenPieceImage;
-import '../shared/board_tile_image.dart';
 
 class BoardPreview extends StatelessWidget {
   const BoardPreview({super.key});

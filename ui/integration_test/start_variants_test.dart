@@ -23,13 +23,13 @@ import 'package:akhara_ui/core/settings.dart';
 import 'package:akhara_ui/l10n/app_localizations.dart';
 import 'package:akhara_ui/model/app_model.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
-import 'package:akhara_ui/views/components/shared/rounded_button.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:flutter/widgets.dart' show Navigator, NavigatorState, Scrollable;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
 
 import '../test/support/clipped_text.dart';
 import 'support/live_app.dart';

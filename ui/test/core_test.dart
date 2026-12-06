@@ -2,17 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:akhara_ui/core/akhara_process.dart';
+import 'package:akhara_ui/core/app_controller.dart';
 import 'package:akhara_ui/core/live_tournament.dart';
 import 'package:akhara_ui/core/protocol.dart';
 import 'package:akhara_ui/core/settings.dart';
-import 'package:akhara_ui/core/app_controller.dart';
 import 'package:akhara_ui/model/app_model.dart';
-import 'package:akhara_ui/model/board_themes.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/components/board/piece_bounds.dart';
-import 'package:flutter/painting.dart';
 import 'package:akhara_ui/views/components/live_view/ticking.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_ui/model/board_themes.dart';
 
 void main() {
   group('protocol', () {

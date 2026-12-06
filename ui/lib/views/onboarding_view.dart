@@ -7,24 +7,24 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/logic/script_metrics.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/app_theme_of.dart';
+import 'package:shared_ui/views/components/shared/background_glows.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
+import 'package:shared_ui/views/components/shared/game_style.dart';
+import 'package:shared_ui/views/components/shared/screen_header.dart';
 
 import '../l10n/app_localizations.dart';
-import '../logic/platform_support.dart';
-import '../logic/script_metrics.dart';
-import '../model/app_colors.dart';
-import '../model/app_constants.dart';
 import '../model/app_model.dart';
-import '../model/app_themes.dart';
 import 'components/onboarding_view/move_diagram.dart';
 import 'components/onboarding_view/onboarding_layout_components.dart';
 import 'components/onboarding_view/onboarding_models.dart';
 import 'components/onboarding_view/onboarding_widgets.dart';
 import 'components/onboarding_view/protocol_reference.dart';
-import 'components/shared/app_theme_of.dart';
-import 'components/shared/background_glows.dart';
-import 'components/shared/compact_layout.dart';
-import 'components/shared/game_style.dart';
-import 'components/shared/screen_header.dart';
 import 'main_menu_view.dart';
 
 class OnboardingView extends StatefulWidget {

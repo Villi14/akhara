@@ -1,11 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/views/components/shared/app_icons.dart';
+import 'package:shared_ui/views/components/shared/game_style.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
-import '../shared/app_icons.dart';
-import '../shared/game_style.dart';
-import '../shared/rounded_button.dart';
 import 'main_menu_routes.dart';
 
 /// Maharajah_ui's menu buttons with Akhara's screens: Tournament is the main

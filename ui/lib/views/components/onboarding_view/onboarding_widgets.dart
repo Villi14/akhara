@@ -1,11 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-
-import '../../../model/app_constants.dart';
-import '../../../model/app_themes.dart';
-import '../shared/app_theme_of.dart';
-import '../shared/compact_layout.dart';
-import '../shared/game_style.dart';
-import '../shared/rounded_button.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/app_theme_of.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
+import 'package:shared_ui/views/components/shared/game_style.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
 
 class OnboardingCard extends StatelessWidget {
   final AppTheme theme;

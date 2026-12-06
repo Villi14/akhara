@@ -1,42 +1,51 @@
 // The model the views read through provider, as Maharajah_ui's AppModel is: the
-// same names for what the copied components use (theme, board theme, language),
-// over Akhara's own state (AppController: engines, tournament, the akhara run).
+// shared widgets (shared_ui) read it as an AppearanceModel (theme, board theme,
+// language), over Akhara's own state (AppController: engines, tournament, the
+// akhara run).
 
 import 'dart:io';
 import 'dart:ui' show Locale;
 
+import 'package:shared_ui/model/app_languages.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/model/appearance_model.dart';
+import 'package:shared_ui/model/board_themes.dart';
+
 import '../core/app_controller.dart';
 import '../core/settings.dart';
-import 'app_languages.dart';
-import 'app_themes.dart';
-import 'board_themes.dart';
 
-class AppModel extends AppController {
+class AppModel extends AppController implements AppearanceModel {
   AppModel(super.settingsFile, super.settings);
 
   static Future<AppModel> load(File file) async =>
       AppModel(file, await AppSettings.load(file));
 
+  @override
   AppTheme get theme => themeList[themeIndex];
 
+  @override
   int get themeIndex {
     final idx = themeList.indexWhere((t) => t.name == settings.themeName);
     return idx >= 0 ? idx : 0;
   }
 
+  @override
   void setTheme(int index) {
     if (index < 0 || index >= themeList.length) return;
     settings.themeName = themeList[index].name;
     save();
   }
 
+  @override
   BoardTheme get boardTheme => boardThemeList[boardThemeIndex];
 
+  @override
   int get boardThemeIndex {
     final idx = boardThemeList.indexWhere((t) => t.name == settings.boardTheme);
     return idx >= 0 ? idx : 0;
   }
 
+  @override
   void setBoardTheme(int index) {
     if (index < 0 || index >= boardThemeList.length) return;
     settings.boardTheme = boardThemeList[index].name;
@@ -44,6 +53,7 @@ class AppModel extends AppController {
   }
 
   /// The language picked in Settings, or empty to follow the system.
+  @override
   String get languageCode => settings.languageCode;
 
   /// The locale to force on the app, or null to follow the system (also for a
@@ -52,6 +62,7 @@ class AppModel extends AppController {
       ? Locale(settings.languageCode)
       : null;
 
+  @override
   Future<void> setLanguageCode(String code) async {
     settings.languageCode = code;
     await save();

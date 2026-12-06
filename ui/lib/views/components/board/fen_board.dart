@@ -8,13 +8,13 @@ import 'dart:math';
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/board_themes.dart';
+import 'package:shared_ui/views/components/shared/board_frame_relief.dart';
+import 'package:shared_ui/views/components/shared/board_tile_image.dart';
 
 import '../../../core/protocol.dart';
-import '../../../model/app_colors.dart';
-import '../../../model/app_constants.dart';
-import '../../../model/board_themes.dart';
-import '../shared/board_frame_relief.dart';
-import '../shared/board_tile_image.dart';
 import 'piece_bounds.dart';
 
 /// A FEN's board: [files] x [ranks] squares row by row from the top, each a

@@ -4,13 +4,13 @@
 // Save PGN).
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/app_theme_of.dart';
+import 'package:shared_ui/views/components/shared/game_style.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../model/app_colors.dart';
-import '../../../model/app_constants.dart';
-import '../../../model/app_themes.dart';
-import '../shared/app_theme_of.dart';
-import '../shared/game_style.dart';
 
 /// Accent colors for the styled playback tiles (variant C — colored tiles).
 /// Navigation = neutral blue, pause = amber ("hold"), play = green ("go"),

@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../model/app_constants.dart';
-import '../../../model/app_model.dart';
+import '../../../model/appearance_model.dart';
 import 'app_theme_of.dart';
 import 'compact_layout.dart';
 import 'desktop_top_actions.dart';
@@ -69,7 +69,7 @@ class ScreenHeader extends StatelessWidget {
     if (desktop) {
       final effectiveHeaderHeight =
           AppConstants.desktopBoardHeaderHeight * scale;
-      final appModel = _maybeAppModelOf(context);
+      final appModel = _maybeAppearanceOf(context);
 
       final showTopActions = showDocs || showSettings;
       final topActions = showTopActions
@@ -264,9 +264,9 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-AppModel? _maybeAppModelOf(BuildContext context) {
+AppearanceModel? _maybeAppearanceOf(BuildContext context) {
   try {
-    return Provider.of<AppModel>(context, listen: false);
+    return Provider.of<AppearanceModel>(context, listen: false);
   } on ProviderNotFoundException {
     return null;
   }

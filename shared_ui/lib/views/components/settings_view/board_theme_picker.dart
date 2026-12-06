@@ -1,28 +1,28 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../../../l10n/shared_localizations.dart';
 import '../../../model/app_constants.dart';
-import '../../../model/app_model.dart';
-import '../../../model/app_themes.dart';
-import 'board_preview.dart';
+import '../../../model/appearance_model.dart';
+import '../../../model/board_themes.dart';
+import '../../../shared_ui_host.dart';
 
-class AppThemePicker extends StatefulWidget {
-  const AppThemePicker({super.key});
+class BoardThemePicker extends StatefulWidget {
+  const BoardThemePicker({super.key});
 
   @override
-  State<AppThemePicker> createState() => _AppThemePickerState();
+  State<BoardThemePicker> createState() => _BoardThemePickerState();
 }
 
-class _AppThemePickerState extends State<AppThemePicker> {
+class _BoardThemePickerState extends State<BoardThemePicker> {
   late FixedExtentScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
-    final appModel = Provider.of<AppModel>(context, listen: false);
+    final appModel = Provider.of<AppearanceModel>(context, listen: false);
     _scrollController = FixedExtentScrollController(
-      initialItem: appModel.themeIndex,
+      initialItem: appModel.boardThemeIndex,
     );
   }
 
@@ -34,16 +34,16 @@ class _AppThemePickerState extends State<AppThemePicker> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AppModel>(
-      builder: (context, appModel, child) {
-        final themeIndex = appModel.themeIndex;
-        final theme = appModel.theme;
+    return Selector<AppearanceModel, int>(
+      selector: (_, m) => m.boardThemeIndex,
+      builder: (context, boardThemeIndex, child) {
+        final theme = context.select((AppearanceModel model) => model.theme);
         if (_scrollController.hasClients &&
-            _scrollController.selectedItem != themeIndex) {
+            _scrollController.selectedItem != boardThemeIndex) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (_scrollController.hasClients &&
-                _scrollController.selectedItem != themeIndex) {
-              _scrollController.jumpToItem(themeIndex);
+                _scrollController.selectedItem != boardThemeIndex) {
+              _scrollController.jumpToItem(boardThemeIndex);
             }
           });
         }
@@ -76,8 +76,11 @@ class _AppThemePickerState extends State<AppThemePicker> {
                               background: theme.accentMuted,
                             ),
                         itemExtent: AppConstants.pickerItemExtent,
-                        onSelectedItemChanged: appModel.setTheme,
-                        children: themeList
+                        onSelectedItemChanged: Provider.of<AppearanceModel>(
+                          context,
+                          listen: false,
+                        ).setBoardTheme,
+                        children: boardThemeList
                             .map(
                               (theme) => Container(
                                 alignment: Alignment.center,
@@ -86,7 +89,7 @@ class _AppThemePickerState extends State<AppThemePicker> {
                                 ),
                                 child: Text(
                                   _localizedThemeName(
-                                    AppLocalizations.of(context)!,
+                                    SharedLocalizations.of(context),
                                     theme.name,
                                   ),
                                   style: const TextStyle(fontSize: 16),
@@ -99,7 +102,7 @@ class _AppThemePickerState extends State<AppThemePicker> {
                     SizedBox(
                       height: AppConstants.pickerPanelHeight,
                       width: AppConstants.piecePreviewWidth,
-                      child: const BoardPreview(),
+                      child: SharedUiHost.of(context).boardPreview(context),
                     ),
                   ],
                 ),
@@ -111,34 +114,20 @@ class _AppThemePickerState extends State<AppThemePicker> {
     );
   }
 
-  String _localizedThemeName(AppLocalizations l10n, String? themeName) {
-    switch (themeName) {
-      case 'Sky':
-        return l10n.sky;
-      case 'Walnut':
-        return l10n.walnut;
-      case 'Cream':
-        return l10n.cream;
-      case 'Ocean':
-        return l10n.ocean;
-      case 'Emerald':
-        return l10n.emerald;
-      case 'Mint':
-        return l10n.mint;
-      case 'Slate':
-        return l10n.slate;
-      case 'Mist':
-        return l10n.mist;
-      case 'Midnight':
-        return l10n.midnight;
-      case 'Lavender':
-        return l10n.lavender;
-      case 'Contrast':
-        return l10n.contrast;
-      case 'Paper':
-        return l10n.paper;
-      default:
-        return themeName ?? '';
-    }
+  String _localizedThemeName(SharedLocalizations l10n, String themeName) {
+    return switch (themeName) {
+      'Classic' => l10n.classic,
+      'Ocean' => l10n.ocean,
+      'Emerald' => l10n.emerald,
+      'Walnut' => l10n.walnut,
+      'Slate' => l10n.slate,
+      'Midnight' => l10n.midnight,
+      'Contrast' => l10n.contrast,
+      'Coral' => 'Coral',
+      'Wood' => l10n.wood,
+      'Mahogany' => l10n.mahogany,
+      'Rosewood' => l10n.rosewood,
+      _ => themeName,
+    };
   }
 }

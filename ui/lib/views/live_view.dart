@@ -10,31 +10,32 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/app_icons.dart';
+import 'package:shared_ui/views/components/shared/background_glows.dart';
+import 'package:shared_ui/views/components/shared/bottom_padding.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
+import 'package:shared_ui/views/components/shared/game_segmented_control.dart';
+import 'package:shared_ui/views/components/shared/game_style.dart';
+import 'package:shared_ui/views/components/shared/panel_shadow.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:shared_ui/views/components/shared/screen_header.dart';
+import 'package:shared_ui/views/components/shared/status_overlay.dart';
 
 import '../core/live_tournament.dart';
 import '../core/protocol.dart';
 import '../l10n/app_localizations.dart';
-import '../logic/platform_support.dart';
-import '../model/app_colors.dart';
-import '../model/app_constants.dart';
 import '../model/app_model.dart';
-import '../model/app_themes.dart';
+import '../model/live_constants.dart';
 import 'components/board/fen_board.dart';
 import 'components/chess_view/chess_view_history_controls.dart';
 import 'components/live_view/ticking.dart';
-import 'components/shared/app_icons.dart';
-import 'components/shared/background_glows.dart';
-import 'components/shared/bottom_padding.dart';
-import 'components/shared/compact_layout.dart';
-import 'components/shared/game_segmented_control.dart';
-import 'components/shared/game_style.dart';
-import 'components/shared/panel_shadow.dart';
-import 'components/shared/rounded_button.dart';
-import 'components/shared/screen_header.dart';
-import 'components/shared/status_overlay.dart';
 
 class LiveView extends StatefulWidget {
   const LiveView({super.key});
@@ -290,7 +291,7 @@ class _LiveViewState extends State<LiveView> {
             final height = constraints.maxHeight - headerHeight;
             final topHeight = max(
               0.0,
-              height * (1 - AppConstants.liveFinishedShare) -
+              height * (1 - LiveConstants.liveFinishedShare) -
                   AppConstants.sectionGapM,
             );
             final boardSize = max(
@@ -298,11 +299,11 @@ class _LiveViewState extends State<LiveView> {
               min(
                 topHeight,
                 constraints.maxWidth -
-                    2 * (AppConstants.liveSidebarMinWidth + gap),
+                    2 * (LiveConstants.liveSidebarMinWidth + gap),
               ),
             );
             final side = max(
-              AppConstants.liveSidebarMinWidth,
+              LiveConstants.liveSidebarMinWidth,
               (constraints.maxWidth - boardSize) / 2 - gap,
             );
             final width = boardSize + 2 * (side + gap);

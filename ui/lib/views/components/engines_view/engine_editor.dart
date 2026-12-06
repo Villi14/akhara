@@ -6,16 +6,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/views/components/shared/app_icons.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:shared_ui/views/components/shared/status_overlay.dart';
 
 import '../../../core/protocol.dart';
 import '../../../core/settings.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
-import '../shared/app_icons.dart';
-import '../shared/rounded_button.dart';
 import '../shared/settings_rows.dart';
-import '../shared/status_overlay.dart';
 
 class EngineEditor extends StatefulWidget {
   const EngineEditor({super.key, required this.engine});

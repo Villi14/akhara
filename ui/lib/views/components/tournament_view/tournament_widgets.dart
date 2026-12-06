@@ -3,12 +3,12 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/game_segmented_control.dart';
+import 'package:shared_ui/views/components/shared/panel_shadow.dart';
 
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
-import '../../../model/app_themes.dart';
-import '../../components/shared/game_segmented_control.dart';
-import '../../components/shared/panel_shadow.dart';
 
 class TournamentResultsCompactCard extends StatelessWidget {
   final String title;

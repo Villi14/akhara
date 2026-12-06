@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-
-import '../../../logic/platform_support.dart';
-import 'onboarding_board.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/views/components/onboarding_view/onboarding_board.dart';
 
 const double onboardingDiagramWideBreakpoint = 500;
 

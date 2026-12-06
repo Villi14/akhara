@@ -4,15 +4,15 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/model/app_colors.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/onboarding_view/onboarding_board.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../model/app_colors.dart';
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
-import '../../../model/app_themes.dart';
 import '../board/fen_board.dart';
-import '../shared/compact_layout.dart';
-import 'onboarding_board.dart';
 import 'onboarding_layout.dart';
 import 'onboarding_widgets.dart';
 

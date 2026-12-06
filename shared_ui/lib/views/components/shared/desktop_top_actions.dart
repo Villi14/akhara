@@ -1,10 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../../../l10n/shared_localizations.dart';
 import '../../../model/app_constants.dart';
 import '../../../model/app_themes.dart';
-import '../../onboarding_view.dart';
-import '../../settings_view.dart';
+import '../../../shared_ui_host.dart';
 import 'app_icons.dart';
 import 'compact_layout.dart';
 import 'header_icon_button.dart';
@@ -27,7 +26,7 @@ class DesktopTopActions extends StatelessWidget {
     if (!showDocs && !showSettings) {
       return const SizedBox.shrink();
     }
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = SharedLocalizations.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(1.0);
     final phone = isPhoneViewport(context);
     final actionHeight = 44.0 * scale;
@@ -73,7 +72,7 @@ class DesktopTopActions extends StatelessWidget {
                     Navigator.push(
                       context,
                       CupertinoPageRoute(
-                        builder: (context) => const OnboardingView(),
+                        builder: SharedUiHost.of(context).docsPage,
                       ),
                     );
                   },
@@ -105,7 +104,7 @@ class DesktopTopActions extends StatelessWidget {
                     Navigator.push(
                       context,
                       CupertinoPageRoute(
-                        builder: (context) => const SettingsView(),
+                        builder: SharedUiHost.of(context).settingsPage,
                       ),
                     );
                   },

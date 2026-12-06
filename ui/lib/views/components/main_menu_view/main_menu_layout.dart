@@ -2,19 +2,19 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/views/components/shared/app_icons.dart';
+import 'package:shared_ui/views/components/shared/background_glows.dart';
+import 'package:shared_ui/views/components/shared/bottom_padding.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
+import 'package:shared_ui/views/components/shared/desktop_top_actions.dart';
+import 'package:shared_ui/views/components/shared/panel_shadow.dart';
+import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:shared_ui/views/components/shared/screen_header.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../model/app_constants.dart';
 import '../../../model/app_model.dart';
-import '../../../model/app_themes.dart';
-import '../shared/app_icons.dart';
-import '../shared/background_glows.dart';
-import '../shared/bottom_padding.dart';
-import '../shared/compact_layout.dart';
-import '../shared/desktop_top_actions.dart';
-import '../shared/panel_shadow.dart';
-import '../shared/rounded_button.dart';
-import '../shared/screen_header.dart';
 import 'main_menu_buttons.dart';
 import 'main_menu_routes.dart';
 

@@ -9,16 +9,20 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_ui/logic/platform_support.dart';
+import 'package:shared_ui/model/app_constants.dart';
+import 'package:shared_ui/model/app_themes.dart';
+import 'package:shared_ui/model/appearance_model.dart';
+import 'package:shared_ui/shared_ui_host.dart';
+import 'package:shared_ui/views/components/shared/compact_layout.dart';
 
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_delegates.dart';
-import 'logic/platform_support.dart';
-import 'model/app_constants.dart';
 import 'model/app_model.dart';
-import 'model/app_themes.dart';
-import 'views/components/shared/compact_layout.dart';
+import 'views/components/settings_view/board_preview.dart';
 import 'views/main_menu_view.dart';
 import 'views/onboarding_view.dart';
+import 'views/settings_view.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -57,8 +61,12 @@ class _AppProvidersState extends State<AppProviders> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AppModel>.value(
-      value: widget.appModel,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AppModel>.value(value: widget.appModel),
+        ChangeNotifierProvider<AppearanceModel>.value(value: widget.appModel),
+        Provider<SharedUiHost>.value(value: sharedUiHost),
+      ],
       child: Consumer<AppModel>(
         builder: (context, appModel, child) => Akhara(
           home:
@@ -73,6 +81,13 @@ class _AppProvidersState extends State<AppProviders> {
     );
   }
 }
+
+/// Akhara's pages and board preview for the shared widgets (shared_ui).
+final sharedUiHost = SharedUiHost(
+  settingsPage: (context) => const SettingsView(),
+  docsPage: (context) => const OnboardingView(),
+  boardPreview: (context) => const BoardPreview(),
+);
 
 /// The largest text scale a big desktop window gives (1.0 at 1024x768).
 const maxDesktopTextScale = 1.2;

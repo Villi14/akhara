@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../model/app_constants.dart';
-import '../../../model/app_model.dart';
+import '../../../model/appearance_model.dart';
 import 'custom_dialog_shell.dart';
 import 'rounded_button.dart';
 
@@ -32,7 +32,7 @@ Future<T?> showCustomAlertDialog<T>({
     barrierDismissible: barrierDismissible,
     child: Builder(
       builder: (dialogContext) {
-        final theme = dialogContext.read<AppModel>().theme;
+        final theme = dialogContext.read<AppearanceModel>().theme;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [

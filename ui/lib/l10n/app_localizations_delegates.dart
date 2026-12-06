@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:shared_ui/l10n/shared_localizations.dart';
 
 import 'app_localizations.dart';
 
@@ -12,6 +13,7 @@ import 'app_localizations.dart';
 /// material_ui / cupertino_ui widgets no longer look up.
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
   AppLocalizations.delegate,
+  SharedLocalizations.delegate,
   GlobalMaterialLocalizations.delegate,
   GlobalCupertinoLocalizations.delegate,
   GlobalWidgetsLocalizations.delegate,

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../logic/platform_support.dart';
 import '../../../model/app_colors.dart';
 import '../../../model/app_constants.dart';
-import '../../../model/app_model.dart';
+import '../../../model/appearance_model.dart';
 import '../../../model/app_themes.dart';
 import 'background_pattern.dart';
 
@@ -25,7 +25,7 @@ class CustomDialogShell extends StatelessWidget {
     // is too short for the dialog: it stays reachable rather than overflowing.
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Selector<AppModel, AppTheme>(
+    return Selector<AppearanceModel, AppTheme>(
       selector: (_, model) => model.theme,
       builder: (context, theme, _) => AnimatedPadding(
         duration: AppConstants.dialogTransitionDuration,

@@ -4,7 +4,7 @@ import '../../../model/app_colors.dart';
 import '../../../model/game_palette.dart';
 import '../shared/app_theme_of.dart';
 
-/// One switch row of Maharajah_ui's Settings options (`_ToggleRow` there).
+/// One switch row of the Settings options: label, subtitle and the switch.
 class ToggleRow extends StatelessWidget {
   final String label;
   final String subtitle;
