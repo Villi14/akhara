@@ -2,8 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations, LocalizationsDelegate;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:maharajah_shared_ui/l10n/shared_localizations.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
-import 'package:shared_ui/l10n/shared_localizations.dart';
 
 import 'app_localizations.dart';
 

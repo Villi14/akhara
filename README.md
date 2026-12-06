@@ -129,8 +129,9 @@ are (name and Betza), others by their letter. Check in the app window:
 images from Wikimedia Commons ([ui/assets/pieces/README.md](ui/assets/pieces/README.md)).
 
 The theme, colours, icons, board frame, buttons, dialogs and the theme / board / language
-pickers are the `shared_ui` package ([shared_ui/README.md](shared_ui/README.md)), which
-the Maharajah app uses too; screens and models are `ui/`'s own.
+pickers are the `maharajah_shared_ui` package
+([Villi14/maharajah_shared_ui](https://github.com/Villi14/maharajah_shared_ui), by git tag
+in `ui/pubspec.yaml`), which the Maharajah app uses too; screens and models are `ui/`'s own.
 
 ## Licence
 

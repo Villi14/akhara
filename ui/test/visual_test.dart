@@ -37,11 +37,11 @@ import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maharajah_shared_ui/model/app_languages.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
 import 'package:material_ui/material_ui.dart' show Theme, ThemeData;
-import 'package:shared_ui/model/app_languages.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/model/board_themes.dart';
-import 'package:shared_ui/views/components/shared/selectable_card.dart';
 
 import 'support/clipped_text.dart';
 import 'support/harness.dart';

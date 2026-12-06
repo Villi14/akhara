@@ -2,11 +2,11 @@
 // the segmented control (its playback bar and Restart/Exit row are left out).
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/views/components/shared/game_segmented_control.dart';
+import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/views/components/shared/game_segmented_control.dart';
-import 'package:shared_ui/views/components/shared/panel_shadow.dart';
 
 import '../../../model/app_model.dart';
 

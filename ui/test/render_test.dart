@@ -20,7 +20,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_ui/views/components/shared/selectable_card.dart';
+import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
 
 import 'support/harness.dart';
 

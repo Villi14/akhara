@@ -7,14 +7,14 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:maharajah_shared_ui/logic/platform_support.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/model/appearance_model.dart';
+import 'package:maharajah_shared_ui/shared_ui_host.dart';
+import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/logic/platform_support.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/model/appearance_model.dart';
-import 'package:shared_ui/shared_ui_host.dart';
-import 'package:shared_ui/views/components/shared/compact_layout.dart';
 
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_delegates.dart';
@@ -82,7 +82,7 @@ class _AppProvidersState extends State<AppProviders> {
   }
 }
 
-/// Akhara's pages and board preview for the shared widgets (shared_ui).
+/// Akhara's pages and board preview for the shared widgets (maharajah_shared_ui).
 final sharedUiHost = SharedUiHost(
   settingsPage: (context) => const SettingsView(),
   docsPage: (context) => const OnboardingView(),

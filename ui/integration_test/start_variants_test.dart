@@ -29,7 +29,7 @@ import 'package:flutter/widgets.dart' show Navigator, NavigatorState, Scrollable
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 
 import '../test/support/clipped_text.dart';
 import 'support/live_app.dart';

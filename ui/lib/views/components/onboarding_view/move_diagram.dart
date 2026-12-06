@@ -3,12 +3,12 @@
 // its three parts (orthogonal none / W / R, diagonal none / F / B, N or not).
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:maharajah_shared_ui/model/app_colors.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/views/components/onboarding_view/onboarding_board.dart';
+import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/model/app_colors.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/views/components/onboarding_view/onboarding_board.dart';
-import 'package:shared_ui/views/components/shared/compact_layout.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../model/app_model.dart';

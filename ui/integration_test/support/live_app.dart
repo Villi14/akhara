@@ -14,7 +14,7 @@ import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/widgets.dart' show Offset, Scrollable;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 
 /// akhara and the engines, where the lab finds them (lab/lib/workspace.dart):
 /// MaharajahCXX and the Maharajah monorepo next to Akhara, or AKHARA_BIN,

@@ -5,18 +5,18 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:maharajah_shared_ui/logic/platform_support.dart';
+import 'package:maharajah_shared_ui/logic/script_metrics.dart';
+import 'package:maharajah_shared_ui/model/app_colors.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/views/components/shared/app_theme_of.dart';
+import 'package:maharajah_shared_ui/views/components/shared/background_glows.dart';
+import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
+import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/screen_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/logic/platform_support.dart';
-import 'package:shared_ui/logic/script_metrics.dart';
-import 'package:shared_ui/model/app_colors.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/views/components/shared/app_theme_of.dart';
-import 'package:shared_ui/views/components/shared/background_glows.dart';
-import 'package:shared_ui/views/components/shared/compact_layout.dart';
-import 'package:shared_ui/views/components/shared/game_style.dart';
-import 'package:shared_ui/views/components/shared/screen_header.dart';
 
 import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';

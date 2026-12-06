@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:shared_ui/logic/script_metrics.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/logic/script_metrics.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
 
 import 'onboarding_models.dart';
 import 'onboarding_widgets.dart';

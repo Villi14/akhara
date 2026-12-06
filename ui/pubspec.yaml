@@ -40,8 +40,12 @@ dependencies:
   intl: ^0.20.3
 
   # The visual base shared with Maharajah_ui (theme, icons, buttons, pickers).
-  shared_ui:
-    path: ../shared_ui
+  # To work on it beside the app: pubspec_overrides.yaml (not in git) with a
+  # path to a checkout, see that repo's README.
+  maharajah_shared_ui:
+    git:
+      url: https://github.com/Villi14/maharajah_shared_ui.git
+      ref: v0.1.0
 
   flutter_svg: ^2.5.1
   path_provider: ^2.1.6

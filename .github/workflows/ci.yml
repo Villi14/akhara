@@ -43,11 +43,6 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-      - name: shared_ui (analyze)
-        working-directory: shared_ui
-        run: |
-          flutter pub get
-          flutter analyze
       - name: UI (analyze + test)
         working-directory: ui
         run: |

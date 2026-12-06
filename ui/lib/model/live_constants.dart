@@ -1,4 +1,5 @@
-/// Akhara's own layout sizes (the shared ones are shared_ui's AppConstants).
+/// Akhara's own layout sizes (the shared ones are maharajah_shared_ui's
+/// AppConstants).
 abstract final class LiveConstants {
   /// The wide live page: the finished games take this share of the height
   /// below the header, the board and its columns the rest; the columns split

@@ -3,12 +3,12 @@
 // leads to how the games are played (TournamentGameView).
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
+import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/views/components/shared/app_icons.dart';
-import 'package:shared_ui/views/components/shared/game_style.dart';
-import 'package:shared_ui/views/components/shared/rounded_button.dart';
-import 'package:shared_ui/views/components/shared/selectable_card.dart';
 
 import '../core/app_controller.dart';
 import '../core/settings.dart';

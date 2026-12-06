@@ -7,13 +7,13 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/game_palette.dart';
+import 'package:maharajah_shared_ui/views/components/settings_view/toggle_row.dart';
+import 'package:maharajah_shared_ui/views/components/shared/custom_dialog_shell.dart';
+import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
+import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/game_palette.dart';
-import 'package:shared_ui/views/components/settings_view/toggle_row.dart';
-import 'package:shared_ui/views/components/shared/custom_dialog_shell.dart';
-import 'package:shared_ui/views/components/shared/panel_shadow.dart';
-import 'package:shared_ui/views/components/shared/rounded_button.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../model/app_model.dart';

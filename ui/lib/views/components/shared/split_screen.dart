@@ -4,16 +4,16 @@
 // one under the other on a phone.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:maharajah_shared_ui/logic/platform_support.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/views/components/shared/background_glows.dart';
+import 'package:maharajah_shared_ui/views/components/shared/bottom_padding.dart';
+import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
+import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
+import 'package:maharajah_shared_ui/views/components/shared/screen_header.dart';
+import 'package:maharajah_shared_ui/views/components/shared/wide_split_layout.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_ui/logic/platform_support.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/views/components/shared/background_glows.dart';
-import 'package:shared_ui/views/components/shared/bottom_padding.dart';
-import 'package:shared_ui/views/components/shared/compact_layout.dart';
-import 'package:shared_ui/views/components/shared/panel_shadow.dart';
-import 'package:shared_ui/views/components/shared/screen_header.dart';
-import 'package:shared_ui/views/components/shared/wide_split_layout.dart';
 
 import '../../../model/app_model.dart';
 

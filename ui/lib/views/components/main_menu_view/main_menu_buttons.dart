@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/views/components/shared/app_icons.dart';
-import 'package:shared_ui/views/components/shared/game_style.dart';
-import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
+import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../model/app_model.dart';

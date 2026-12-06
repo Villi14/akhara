@@ -49,3 +49,6 @@ app.*.map.json
 /test/goldens/
 /untranslated_report.txt
 /test/failures/
+
+# A local checkout of maharajah_shared_ui (see pubspec.yaml)
+pubspec_overrides.yaml

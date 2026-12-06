@@ -4,11 +4,11 @@
 // Save PGN).
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:shared_ui/model/app_colors.dart';
-import 'package:shared_ui/model/app_constants.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/views/components/shared/app_theme_of.dart';
-import 'package:shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/model/app_colors.dart';
+import 'package:maharajah_shared_ui/model/app_constants.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/views/components/shared/app_theme_of.dart';
+import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
 
 import '../../../l10n/app_localizations.dart';
 

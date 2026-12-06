@@ -19,7 +19,7 @@ import 'package:akhara_ui/l10n/app_localizations.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 
 import 'support/live_app.dart';
 

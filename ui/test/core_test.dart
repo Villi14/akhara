@@ -12,7 +12,7 @@ import 'package:akhara_ui/views/components/board/piece_bounds.dart';
 import 'package:akhara_ui/views/components/live_view/ticking.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/model/board_themes.dart';
 
 void main() {
   group('protocol', () {

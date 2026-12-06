@@ -1,15 +1,15 @@
 // The model the views read through provider, as Maharajah_ui's AppModel is: the
-// shared widgets (shared_ui) read it as an AppearanceModel (theme, board theme,
-// language), over Akhara's own state (AppController: engines, tournament, the
-// akhara run).
+// shared widgets (maharajah_shared_ui) read it as an AppearanceModel (theme,
+// board theme, language), over Akhara's own state (AppController: engines,
+// tournament, the akhara run).
 
 import 'dart:io';
 import 'dart:ui' show Locale;
 
-import 'package:shared_ui/model/app_languages.dart';
-import 'package:shared_ui/model/app_themes.dart';
-import 'package:shared_ui/model/appearance_model.dart';
-import 'package:shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/model/app_languages.dart';
+import 'package:maharajah_shared_ui/model/app_themes.dart';
+import 'package:maharajah_shared_ui/model/appearance_model.dart';
+import 'package:maharajah_shared_ui/model/board_themes.dart';
 
 import '../core/app_controller.dart';
 import '../core/settings.dart';
