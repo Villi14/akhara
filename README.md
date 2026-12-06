@@ -162,5 +162,5 @@ It comes with no warranty. GPL-3, so that Fairy-Stockfish (GPL-3) can be built i
 referee as the rules authority for any `variants.ini` game.
 
 The referee derives from MaharajahCXX (MIT, same author; GPL-3 here). Piece images: see
-`ui/assets/pieces/README.md` (BSD / CC0 / CC BY-SA); Montserrat font: SIL OFL
-(`ui/assets/fonts/OFL.txt`).
+`ui/assets/pieces/README.md` (BSD / CC0 / CC BY-SA); Montserrat font (SIL OFL), backdrop
+textures and board images: from maharajah_shared_ui (its README).

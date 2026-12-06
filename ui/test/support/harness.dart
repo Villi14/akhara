@@ -14,8 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Montserrat, CupertinoIcons and MaterialIcons, as the app bundles them.
 Future<void> loadFonts() async {
   final loader = FontLoader('Montserrat')
-    ..addFont(rootBundle.load('assets/fonts/Montserrat-Regular.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/Montserrat-Bold.ttf'));
+    ..addFont(rootBundle.load('packages/maharajah_shared_ui/fonts/Montserrat-Regular.ttf'))
+    ..addFont(rootBundle.load('packages/maharajah_shared_ui/fonts/Montserrat-Bold.ttf'));
   await loader.load();
   await (FontLoader('packages/cupertino_icons/CupertinoIcons')
         ..addFont(rootBundle.load('packages/cupertino_icons/assets/CupertinoIcons.ttf')))
