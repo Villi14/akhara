@@ -15,6 +15,7 @@
 #include <random>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace akhara {
@@ -181,7 +182,9 @@ TEST(rules, pgn_names_the_fsf_variant) {
 // ranks (pawns not on the home rank), the orthodox array now and then; each side classic
 // or variant (a side with a compound piece always variant), field 8 = every pawn of a
 // variant side. Positions where the side not to move is in check are drawn again.
-std::string random_maharajah_fen(std::mt19937& rng) {
+// `pieces` is the pool for a non-orthodox army ('.' = empty); a side holding anything
+// beyond P N B R Q K plays variant rules.
+std::string random_maharajah_fen(std::mt19937& rng, const std::string& pieces = "....PPPNBRQACM") {
   using namespace maharajah;
   while(true) {
     char board[8][8];
@@ -198,13 +201,13 @@ std::string random_maharajah_fen(std::mt19937& rng) {
           board[row(2)][file] = 'P';
         }
       } else {
-        const char* pieces = "....PPPNBRQACM";
+        const int last = static_cast<int>(pieces.size()) - 1;
         for(int rank = 1; rank <= 3; ++rank)
           for(int file = 0; file < 8; ++file) {
-            char piece = pieces[std::uniform_int_distribution(0, 13)(rng)];
+            char piece = pieces[std::uniform_int_distribution(0, last)(rng)];
             if(rank == 1 && piece == 'P') piece = '.';
             board[row(rank)][file] = piece;
-            compound |= piece == 'A' || piece == 'C' || piece == 'M';
+            compound |= std::string_view("PNBRQK.").find(piece) == std::string_view::npos;
           }
         board[row(1)][4] = 'K';
       }
@@ -262,17 +265,17 @@ std::vector<std::string> fen_fields(const std::string& fen) {
   return fields;
 }
 
-// Fairy-Stockfish with maharajah.ini (Akhara's fork: variantSides) against Akhara's own
-// referee: the same legal moves, FEN (placement, side, castling, halfmove clock, fields 7
-// and 8) and end of game, ply by ply, in random games from random Maharajah armies.
-TEST(rules, fsf_maharajah_agrees_with_the_referee) {
-  ASSERT_EQ(load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini"), std::vector<std::string>{ "maharajah" });
-  const auto fsf = make_rules("maharajah");
+// Fairy-Stockfish (Akhara's fork: variantSides) against Akhara's own referee: the same
+// legal moves, FEN (placement, side, castling, halfmove clock, fields 7 and 8) and end of
+// game, ply by ply, in random games from random armies drawn from `pieces`.
+void cross_check(const std::string& variant, const std::string& pieces, const unsigned seed, const int games) {
+  const auto fsf = make_rules(variant);
+  ASSERT_TRUE(fsf);
   const auto own = make_rules();
-  std::mt19937 rng(20261204);
+  std::mt19937 rng(seed);
   int plies = 0, ends = 0;
-  for(int game = 0; game < 400; ++game) {
-    const std::string start = random_maharajah_fen(rng);
+  for(int game = 0; game < games; ++game) {
+    const std::string start = random_maharajah_fen(rng, pieces);
     ASSERT_FALSE(own->set_fen(start)) << start;
     ASSERT_FALSE(fsf->set_fen(start)) << start;
     std::vector<std::string> line;
@@ -302,7 +305,20 @@ TEST(rules, fsf_maharajah_agrees_with_the_referee) {
       line.push_back(move);
     }
   }
-  std::printf("maharajah cross-check: 400 games, %d plies, %d ended by the rules\n", plies, ends);
+  std::printf("%s cross-check: %d games, %d plies, %d ended by the rules\n", variant.c_str(), games, plies, ends);
+}
+
+TEST(rules, fsf_maharajah_agrees_with_the_referee) {
+  ASSERT_EQ(load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini"), std::vector<std::string>{ "maharajah" });
+  cross_check("maharajah", "....PPPNBRQACM", 20261204, 400);
+}
+
+// The 17-piece base: armies from all 17 pieces, Fairy-Stockfish with akhara17.ini's
+// akhara17sides.
+TEST(rules, fsf_akhara17_agrees_with_the_referee) {
+  const auto loaded = load_variant_file(AKHARA_VARIANTS_DIR "/akhara17.ini");
+  ASSERT_TRUE(contains(loaded, "akhara17sides"));
+  cross_check("akhara17sides", "....PPPNBRQACMWFXYZHGUT", 20261210, 400);
 }
 
 }  // namespace
