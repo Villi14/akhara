@@ -4,52 +4,51 @@ Not posted. Title and body below, as they would go to GitHub.
 
 ---
 
-**Title:** Per-piece initial-move right (the pawn's double step kept per pawn, in the FEN)
+**Title:** Pawns that keep their double step until they move, and promotion choices in the FEN
 
 **Body:**
 
-Today the right to an initial move (a pawn's double step, any `i` move) is decided by
-square: a piece may make it when it stands in `doubleStepRegion`. That works when every
-pawn starts on one rank and cannot come back to it. It breaks when pieces with initial
-moves start on more than one rank or anywhere the player chooses:
+Hi Fabian,
 
-- #885 (closed as a duplicate of #618): in Wolf chess a sergeant that steps onto a square
-  a pawn started from may double-step again.
-- Maharajah chess (https://maharajah.one): each side builds its army freely on its first
-  three ranks; a pawn may double-step once, from whichever rank it started on, and loses
-  the right when it moves. No region expresses this: a pawn that moves from rank 2 to
-  rank 3 must not regain the right that the pawn which started on rank 3 still has.
+In Fairy-Stockfish a pawn may double-step when it stands in `doubleStepRegion`. So the right
+belongs to the square, not to the pawn: a piece that steps onto such a square gets the double
+step again. That is #885 (Wolf chess, closed as a duplicate of #618).
 
-#618 (regions per piece type) would not cover these cases: the right belongs to the
-piece, not to its type or its square.
+We have the same problem in our game, Maharajah chess (<https://maharajah.one>). Each side
+sets up its army freely in its own half, ranks 1–4, filled from home outward, so pawns can
+start on any of the four ranks. Every pawn may double-step once, from whatever rank it
+starts on, and loses the right when it moves. A side that uses the new
+pieces (archbishop, chancellor, maharajah) may also promote to them and never castles.
 
-**Proposal.** An opt-in variant option that keeps the right per piece, the way
-`gatesBB` already keeps Seirawan's "has not moved" per square:
+H.G. Muller suggested the idea of writing all of this in a FEN with no new concepts. The
+details below, the field's format included, are ours, so any mistakes in them are ours too:
 
-- a bitboard in `StateInfo` of the pieces that still have their initial move;
-- `do_move` clears the `from` and `to` squares (a piece that moves or is captured loses it);
-- move generation and `pseudo_legal` use that bitboard instead of the region;
-- the FEN carries the set (an extra field listing the squares, `-` if none) so positions
-  round-trip; without the field the region gives the starting set, so existing FENs and
-  variants behave as now.
+1. **An unmoved pawn is its own piece, `D` / `d`.** It moves like a pawn plus the double step,
+   and turns into an ordinary `P` / `p` after its first move. The right travels with the pawn,
+   so nothing else has to remember it. In Fairy-Stockfish this needs a piece to change type
+   when it moves anywhere on the board, which is what #618 (regions per piece type) would
+   give.
+2. **A FEN field with the promotion choices of each side**, for example `QRBNACMqrbn`: White
+   may promote to Q R B N A C M, Black only to q r b n. Then a game can give the two sides
+   different promotion sets.
 
-**An implementation exists** in a fork, for pawns:
-https://github.com/Villi14/Fairy-Stockfish/commit/e08447149 (branch `maharajah-sides`,
-about 130 lines). It is wrapped in an option `variantSides` together with other per-side
-rules of Maharajah chess (no castling for a "variant" side, extra promotion types, the
-n-move rule only for chess-only positions). It was checked against an independent
-implementation of Maharajah's rules: 4000 random games from random armies, the same legal
-moves, FEN and game end on all 841,062 plies; a second check on a 17-piece army set
-(4000 games) agrees as well.
+Castling needs nothing new: the castling field already says who may castle.
 
-The set is not in the hash key in the fork: it changes only on irreversible moves, so it
-cannot affect repetition, and a TT move is re-checked by `pseudo_legal`. Happy to add it to
-the key if you prefer.
+An example, White with the new pieces and Black with the orthodox army:
 
-**Question.** Would you accept this upstream, and in which form?
+```text
+rnbqkbnr/pppppppp/8/8/8/2DDND2/DDDDDDDD/NNBAKBNN w kq - 0 1 QRBNACMqrbn
+```
 
-1. the generic piece above alone (per-piece initial-move right, for all `pawnTypes` / `i`
-   moves), with Maharajah's remaining per-side rules kept in the fork; or
-2. the fork's `variantSides` as it is, plus Maharajah in `variants.ini`.
+Would you accept these two features upstream? We would gladly do the work and send a pull
+request, in whatever form suits you. We already have a working fork with our first approach
+(a list of the pawns that may still double-step in an extra FEN field,
+<https://github.com/Villi14/Fairy-Stockfish/commit/e08447149>), checked on thousands of random
+games against our own rules implementation.
 
-I would prepare the PR in the form you choose, with tests.
+Why it matters to us: we are building Akhara (<https://github.com/Villi14/akhara>), an arena
+where chess engines play each other, with Fairy-Stockfish built in as the referee. We would
+rather follow Fairy-Stockfish itself than keep a fork, and we would like Maharajah to be
+playable wherever Fairy-Stockfish is used.
+
+Thank you for Fairy-Stockfish!
