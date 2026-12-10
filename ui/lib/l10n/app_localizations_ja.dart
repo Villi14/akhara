@@ -288,7 +288,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get variantHint =>
-      '他のゲームは Fairy-Stockfish のルールで判定します。UCI エンジンには UCI_Variant（と VariantPath）を渡します';
+      '他のゲームは Fairy-Stockfish のルールで判定します。UCI エンジンには UCI_Variant（と VariantPath）、xboard エンジンには「variant NAME」を渡します';
 
   @override
   String get variantFile => 'バリアントファイル';
@@ -467,7 +467,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get guideFeaturePieces => '17種の駒';
 
   @override
-  String get guideFeatureEngines => 'UCIエンジン';
+  String get guideFeatureEngines => 'UCI・xboard';
 
   @override
   String get guideFeatureLive => 'ライブ順位表';
@@ -477,11 +477,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akharaは17種の駒を基にUCIエンジン同士の対戦やトーナメントを行います。自分では指しません。審判がすべての手を確認し、あなたは対局をライブで観戦してPGNとして保存できます。';
+      'Akharaは17種の駒を基に、またはFairy-Stockfishの任意のバリアントで、UCIまたはxboardエンジン同士の対戦やトーナメントを行います。自分では指しません。審判がすべての手を確認し(Fairy-Stockfishを内蔵し、各バリアントをそのルールで判定します)、あなたは対局をライブで観戦してPGNとして保存できます。';
 
   @override
   String get guideHighlightOne =>
-      'エンジンは「エンジン」で一度追加するだけ。AkharaがUCIオプションを読み取り、設定を保存します。';
+      'エンジンは「エンジン」で一度追加するだけ(UCIまたはxboard)。Akharaがオプションを読み取り、設定を保存します。';
 
   @override
   String get guideHighlightTwo => '「トーナメント」で総当たりかガントレットを設定し、開始を押します。';
@@ -547,15 +547,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      '「エンジンを追加」を押し、名前とコマンド(実行ファイルと引数)を入力します。必要なら作業フォルダーも。';
+      '「エンジンを追加」を押し、名前とコマンド(実行ファイルと引数)を入力します。必要なら作業フォルダーも。「プロトコル」でUCIかxboardを選びます。';
 
   @override
   String get guideEnginesStepTwo =>
-      '「エンジンからオプションを読む」を押すと、UCIオプションが下に表示されます。変更したものには*が付きます。';
+      '「エンジンからオプションを読む」を押すと、オプション(UCI option、xboard feature option)が下に表示されます。変更したものには*が付きます。';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfishはバリアントファイルから17種の駒を学びます。VariantPathをakhara17.ini、UCI_Variantをakhara17にして、オプションを読み直してください。';
+      'Fairy-Stockfishはバリアントファイルから17種の駒を学びます。VariantPathをakhara17.ini、UCI_Variantをakhara17にして、オプションを読み直してください。xboardでは、VariantPathは同様に、「バリアント」をakhara17にします。';
 
   @override
   String get guideEnginesStepFour =>
@@ -577,6 +577,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'エンジンをタップすると参加・除外を切り替えます。歯車でリストの横に設定が開き、コピーボタンで別設定(例:NNUEなし)の2台目を追加できます。';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'ゲーム:17種の駒の基本、または内蔵かvariants.iniのFairy-Stockfishの任意のバリアント。Fairy-Stockfishのルールで判定し、エンジンにはUCI_VariantとVariantPath、またはxboardのvariantでゲームを伝えます。';
 
   @override
   String get guideTournamentGamesOne => 'ラウンド数と、同時に進める対局数。';

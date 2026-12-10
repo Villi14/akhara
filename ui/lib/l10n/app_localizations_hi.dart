@@ -292,7 +292,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'किसी दूसरे खेल का फ़ैसला Fairy-Stockfish के नियम करते हैं; UCI इंजनों को UCI_Variant (और VariantPath) मिलता है';
+      'किसी दूसरे खेल का फ़ैसला Fairy-Stockfish के नियम करते हैं; UCI इंजनों को UCI_Variant (और VariantPath) मिलता है, xboard इंजनों को “variant NAME”';
 
   @override
   String get variantFile => 'वेरिएंट फ़ाइल';
@@ -473,7 +473,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guideFeaturePieces => '17 मोहरे';
 
   @override
-  String get guideFeatureEngines => 'UCI इंजन';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'लाइव तालिका';
@@ -484,11 +484,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akhara 17 मोहरों के आधार पर UCI इंजनों के बीच मुकाबले और टूर्नामेंट चलाता है; वह ख़ुद नहीं खेलता। निर्णायक हर चाल जाँचता है, और आप खेल लाइव देखते हैं और उन्हें PGN में सहेजते हैं।';
+      'Akhara 17 मोहरों के आधार पर या किसी भी Fairy-Stockfish वैरिएंट में UCI या xboard इंजनों के बीच मुकाबले और टूर्नामेंट चलाता है; वह ख़ुद नहीं खेलता। निर्णायक हर चाल जाँचता है — उसमें Fairy-Stockfish बना हुआ है, जो हर वैरिएंट का फ़ैसला उसके अपने नियमों से करता है — और आप खेल लाइव देखते हैं और उन्हें PGN में सहेजते हैं।';
 
   @override
   String get guideHighlightOne =>
-      'इंजन में किसी इंजन को एक बार जोड़ें: Akhara उसके UCI विकल्प पढ़ता है और आपकी सेटिंग याद रखता है।';
+      'इंजन में किसी इंजन को एक बार जोड़ें, UCI या xboard: Akhara उसके विकल्प पढ़ता है और आपकी सेटिंग याद रखता है।';
 
   @override
   String get guideHighlightTwo =>
@@ -556,15 +556,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'इंजन जोड़ें दबाएँ और नाम व कमांड भरें: प्रोग्राम और उसके तर्क, और ज़रूरत हो तो एक कार्य फ़ोल्डर।';
+      'इंजन जोड़ें दबाएँ और नाम व कमांड भरें: प्रोग्राम और उसके तर्क, और ज़रूरत हो तो एक कार्य फ़ोल्डर। प्रोटोकॉल में UCI या xboard चुनें।';
 
   @override
   String get guideEnginesStepTwo =>
-      'इंजन से विकल्प पढ़ें दबाएँ: उसके UCI विकल्प नीचे दिखते हैं, और आपके बदले हुए * से चिह्नित होते हैं।';
+      'इंजन से विकल्प पढ़ें दबाएँ: उसके विकल्प (UCI option, xboard feature option) नीचे दिखते हैं, और आपके बदले हुए * से चिह्नित होते हैं।';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish 17 मोहरे एक वैरिएंट फ़ाइल से सीखता है: VariantPath में akhara17.ini और UCI_Variant में akhara17 डालें, फिर विकल्प दोबारा पढ़ें।';
+      'Fairy-Stockfish 17 मोहरे एक वैरिएंट फ़ाइल से सीखता है: VariantPath में akhara17.ini और UCI_Variant में akhara17 डालें, फिर विकल्प दोबारा पढ़ें। xboard में: VariantPath वैसे ही, और वेरिएंट में akhara17।';
 
   @override
   String get guideEnginesStepFour =>
@@ -587,6 +587,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'किसी इंजन को जोड़ने या हटाने के लिए उसे टैप करें। गियर सूची के पास उसकी सेटिंग खोलता है; कॉपी बटन दूसरी सेटिंग के साथ, जैसे बिना NNUE, दूसरा इंजन जोड़ता है।';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'खेल: 17 मोहरों का आधार या कोई भी Fairy-Stockfish वैरिएंट, अंतर्निहित या किसी variants.ini से। उसका फ़ैसला Fairy-Stockfish के नियम करते हैं, और इंजनों को खेल बताया जाता है: UCI_Variant और VariantPath, या xboard में variant।';
 
   @override
   String get guideTournamentGamesOne => 'राउंड, और एक साथ कितने खेल चलें।';

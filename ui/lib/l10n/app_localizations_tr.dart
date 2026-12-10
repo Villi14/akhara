@@ -292,7 +292,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'Başka bir oyunu Fairy-Stockfish kuralları yönetir; UCI motorları UCI_Variant (ve VariantPath) alır';
+      'Başka bir oyunu Fairy-Stockfish kuralları yönetir; UCI motorları UCI_Variant (ve VariantPath), xboard motorları “variant NAME” alır';
 
   @override
   String get variantFile => 'Varyant dosyası';
@@ -473,7 +473,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guideFeaturePieces => '17 taş';
 
   @override
-  String get guideFeatureEngines => 'UCI motorları';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'Canlı puan durumu';
@@ -484,11 +484,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akhara, 17 taşlık temel üzerinde UCI motorları arasında maçlar ve turnuvalar düzenler; kendisi oynamaz. Hakem her hamleyi denetler; siz oyunları canlı izler ve PGN olarak saklarsınız.';
+      'Akhara, 17 taşlık temel üzerinde ya da herhangi bir Fairy-Stockfish varyantında UCI veya xboard motorları arasında maçlar ve turnuvalar düzenler; kendisi oynamaz. Hakem her hamleyi denetler — içine Fairy-Stockfish yerleşiktir ve her varyantı kendi kurallarıyla yönetir —; siz oyunları canlı izler ve PGN olarak saklarsınız.';
 
   @override
   String get guideHighlightOne =>
-      'Bir motoru Motorlar bölümüne bir kez ekleyin: Akhara UCI seçeneklerini okur ve ayarlarınızı saklar.';
+      'Bir motoru Motorlar bölümüne bir kez ekleyin, UCI veya xboard: Akhara seçeneklerini okur ve ayarlarınızı saklar.';
 
   @override
   String get guideHighlightTwo =>
@@ -556,15 +556,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Motor ekle’ye basın ve adı ile komutu girin: çalıştırılabilir dosya ve argümanları, gerekiyorsa bir çalışma klasörü.';
+      'Motor ekle’ye basın ve adı ile komutu girin: çalıştırılabilir dosya ve argümanları, gerekiyorsa bir çalışma klasörü. Protokol’de UCI veya xboard seçin.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Seçenekleri motordan oku’ya basın: UCI seçenekleri aşağıda görünür, değiştirdikleriniz * ile işaretlenir.';
+      'Seçenekleri motordan oku’ya basın: seçenekleri (UCI option, xboard feature option) aşağıda görünür, değiştirdikleriniz * ile işaretlenir.';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17 yapın ve seçenekleri yeniden okuyun.';
+      'Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17 yapın ve seçenekleri yeniden okuyun. xboard ile: VariantPath aynı şekilde, Varyant ise akhara17.';
 
   @override
   String get guideEnginesStepFour =>
@@ -587,6 +587,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'Bir motoru eklemek ya da çıkarmak için ona dokunun. Dişli, ayarlarını listenin yanında açar; kopya düğmesi başka ayarlarla, örneğin NNUE olmadan, ikinci bir kopya ekler.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'Oyun: 17 taşlık temel ya da yerleşik veya bir variants.ini’den herhangi bir Fairy-Stockfish varyantı. Onu Fairy-Stockfish kuralları yönetir ve motorlara oyun bildirilir: UCI_Variant ve VariantPath ya da xboard’da variant.';
 
   @override
   String get guideTournamentGamesOne =>

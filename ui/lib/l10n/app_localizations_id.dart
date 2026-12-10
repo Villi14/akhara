@@ -293,7 +293,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'Permainan lain diwasiti aturan Fairy-Stockfish; mesin UCI menerima UCI_Variant (dan VariantPath)';
+      'Permainan lain diwasiti aturan Fairy-Stockfish; mesin UCI menerima UCI_Variant (dan VariantPath), mesin xboard “variant NAME”';
 
   @override
   String get variantFile => 'Berkas varian';
@@ -475,7 +475,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get guideFeaturePieces => '17 bidak';
 
   @override
-  String get guideFeatureEngines => 'Mesin UCI';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'Klasemen langsung';
@@ -486,11 +486,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akhara menjalankan pertandingan dan turnamen antar mesin UCI dengan 17 bidak dasar; Akhara sendiri tidak bermain. Wasit memeriksa setiap langkah, dan Anda menonton permainan secara langsung serta menyimpannya sebagai PGN.';
+      'Akhara menjalankan pertandingan dan turnamen antar mesin UCI atau xboard, dengan 17 bidak dasar atau varian Fairy-Stockfish mana pun; Akhara sendiri tidak bermain. Wasit memeriksa setiap langkah — Fairy-Stockfish tertanam di dalamnya dan mewasiti setiap varian dengan aturannya sendiri — dan Anda menonton permainan secara langsung serta menyimpannya sebagai PGN.';
 
   @override
   String get guideHighlightOne =>
-      'Tambahkan mesin sekali di Mesin: Akhara membaca opsi UCI-nya dan menyimpan pengaturan Anda.';
+      'Tambahkan mesin sekali di Mesin, UCI atau xboard: Akhara membaca opsinya dan menyimpan pengaturan Anda.';
 
   @override
   String get guideHighlightTwo =>
@@ -559,15 +559,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Tekan Tambah mesin lalu isi nama dan perintahnya: berkas yang dijalankan beserta argumennya, ditambah folder kerja bila perlu.';
+      'Tekan Tambah mesin lalu isi nama dan perintahnya: berkas yang dijalankan beserta argumennya, ditambah folder kerja bila perlu. Di Protokol pilih UCI atau xboard.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Tekan Baca opsi dari mesin: opsi UCI-nya muncul di bawah, dan yang Anda ubah ditandai dengan *.';
+      'Tekan Baca opsi dari mesin: opsinya (UCI option, xboard feature option) muncul di bawah, dan yang Anda ubah ditandai dengan *.';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish mempelajari 17 bidak dari berkas varian: atur VariantPath ke akhara17.ini dan UCI_Variant ke akhara17, lalu baca opsinya lagi.';
+      'Fairy-Stockfish mempelajari 17 bidak dari berkas varian: atur VariantPath ke akhara17.ini dan UCI_Variant ke akhara17, lalu baca opsinya lagi. Lewat xboard: VariantPath sama, dan Varian ke akhara17.';
 
   @override
   String get guideEnginesStepFour =>
@@ -590,6 +590,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'Ketuk mesin untuk memasukkan atau mengeluarkannya. Ikon roda gigi membuka pengaturannya di samping daftar; tombol salin menambahkan salinan kedua dengan pengaturan lain, misalnya tanpa NNUE.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'Permainan: 17 bidak dasar atau varian Fairy-Stockfish mana pun, bawaan atau dari variants.ini. Aturan Fairy-Stockfish mewasitinya, dan mesin diberi tahu permainannya: UCI_Variant dan VariantPath, atau variant di xboard.';
 
   @override
   String get guideTournamentGamesOne =>

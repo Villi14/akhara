@@ -307,6 +307,7 @@ class _OnboardingViewState extends State<OnboardingView> {
           OnboardingSectionData(
             title: l10n.gameSettings,
             bullets: [
+              l10n.guideTournamentGamesGame,
               l10n.guideTournamentGamesOne,
               l10n.guideTournamentGamesTwo,
               l10n.guideTournamentGamesThree,

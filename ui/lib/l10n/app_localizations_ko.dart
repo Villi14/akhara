@@ -287,7 +287,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get variantHint =>
-      '다른 게임은 Fairy-Stockfish 규칙으로 판정합니다. UCI 엔진은 UCI_Variant(와 VariantPath)를 받습니다';
+      '다른 게임은 Fairy-Stockfish 규칙으로 판정합니다. UCI 엔진은 UCI_Variant(와 VariantPath)를, xboard 엔진은 “variant NAME”을 받습니다';
 
   @override
   String get variantFile => '변형 파일';
@@ -466,7 +466,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guideFeaturePieces => '17가지 기물';
 
   @override
-  String get guideFeatureEngines => 'UCI 엔진';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => '실시간 순위';
@@ -476,11 +476,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akhara는 17가지 기물을 바탕으로 UCI 엔진 간의 대결과 토너먼트를 진행하며, 직접 두지는 않습니다. 심판이 모든 수를 검사하고, 여러분은 대국을 실시간으로 보고 PGN으로 저장합니다.';
+      'Akhara는 17가지 기물을 바탕으로, 또는 Fairy-Stockfish의 어떤 변형으로든 UCI 또는 xboard 엔진 간의 대결과 토너먼트를 진행하며, 직접 두지는 않습니다. 심판이 모든 수를 검사하고(Fairy-Stockfish가 내장되어 각 변형을 그 규칙대로 판정합니다), 여러분은 대국을 실시간으로 보고 PGN으로 저장합니다.';
 
   @override
   String get guideHighlightOne =>
-      '엔진은 엔진 화면에서 한 번만 추가하세요. Akhara가 UCI 옵션을 읽고 설정을 기억합니다.';
+      '엔진은 엔진 화면에서 한 번만 추가하세요(UCI 또는 xboard). Akhara가 옵션을 읽고 설정을 기억합니다.';
 
   @override
   String get guideHighlightTwo => '토너먼트에서 리그전이나 건틀릿을 설정하고 시작을 누르세요.';
@@ -546,15 +546,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      '엔진 추가를 누르고 이름과 명령(실행 파일과 인수)을 입력하세요. 필요하면 작업 폴더도 지정합니다.';
+      '엔진 추가를 누르고 이름과 명령(실행 파일과 인수)을 입력하세요. 필요하면 작업 폴더도 지정합니다. 프로토콜에서 UCI 또는 xboard를 고릅니다.';
 
   @override
   String get guideEnginesStepTwo =>
-      '엔진에서 옵션 읽기를 누르면 UCI 옵션이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다.';
+      '엔진에서 옵션 읽기를 누르면 옵션(UCI option, xboard feature option)이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다.';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17로 설정한 뒤 옵션을 다시 읽으세요.';
+      'Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17로 설정한 뒤 옵션을 다시 읽으세요. xboard에서는 VariantPath는 같게, 변형을 akhara17로 설정합니다.';
 
   @override
   String get guideEnginesStepFour =>
@@ -577,6 +577,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       '엔진을 탭하면 참가시키거나 뺍니다. 톱니바퀴는 목록 옆에 설정을 열고, 복사 버튼은 다른 설정(예: NNUE 없음)으로 두 번째 엔진을 추가합니다.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      '게임: 17가지 기물의 기본, 또는 내장되었거나 variants.ini에서 온 Fairy-Stockfish의 어떤 변형. Fairy-Stockfish 규칙으로 판정하며, 엔진에는 UCI_Variant와 VariantPath, 또는 xboard의 variant로 게임을 알립니다.';
 
   @override
   String get guideTournamentGamesOne => '라운드 수와 동시에 진행할 대국 수.';

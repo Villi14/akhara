@@ -658,7 +658,7 @@ abstract class AppLocalizations {
   /// No description provided for @variantHint.
   ///
   /// In en, this message translates to:
-  /// **'Another game is judged by Fairy-Stockfish\'s rules; UCI engines get UCI_Variant (and VariantPath)'**
+  /// **'Another game is judged by Fairy-Stockfish\'s rules; UCI engines get UCI_Variant (and VariantPath), xboard engines “variant NAME”'**
   String get variantHint;
 
   /// No description provided for @variantFile.
@@ -994,7 +994,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideFeatureEngines.
   ///
   /// In en, this message translates to:
-  /// **'UCI engines'**
+  /// **'UCI · xboard'**
   String get guideFeatureEngines;
 
   /// No description provided for @guideFeatureLive.
@@ -1012,13 +1012,13 @@ abstract class AppLocalizations {
   /// No description provided for @guideOverviewBody.
   ///
   /// In en, this message translates to:
-  /// **'Akhara runs matches and tournaments between UCI engines on the 17-piece base; it does not play itself. The referee checks every move, and you watch the games live and keep them as PGN.'**
+  /// **'Akhara runs matches and tournaments between UCI or xboard engines, on the 17-piece base or any Fairy-Stockfish variant; it does not play itself. The referee checks every move — Fairy-Stockfish is built into it and judges each variant by its own rules — and you watch the games live and keep them as PGN.'**
   String get guideOverviewBody;
 
   /// No description provided for @guideHighlightOne.
   ///
   /// In en, this message translates to:
-  /// **'Add an engine once under Engines: Akhara reads its UCI options and keeps your settings.'**
+  /// **'Add an engine once under Engines, UCI or xboard: Akhara reads its options and keeps your settings.'**
   String get guideHighlightOne;
 
   /// No description provided for @guideHighlightTwo.
@@ -1132,19 +1132,19 @@ abstract class AppLocalizations {
   /// No description provided for @guideEnginesStepOne.
   ///
   /// In en, this message translates to:
-  /// **'Press Add engine and fill in the name and the command: the executable and its arguments, plus a working directory if it needs one.'**
+  /// **'Press Add engine and fill in the name and the command: the executable and its arguments, plus a working directory if it needs one. Under Protocol choose UCI or xboard.'**
   String get guideEnginesStepOne;
 
   /// No description provided for @guideEnginesStepTwo.
   ///
   /// In en, this message translates to:
-  /// **'Press Read options from the engine: its UCI options appear below, and those you change are marked with *.'**
+  /// **'Press Read options from the engine: its options (UCI option, xboard feature option) appear below, and those you change are marked with *.'**
   String get guideEnginesStepTwo;
 
   /// No description provided for @guideEnginesStepThree.
   ///
   /// In en, this message translates to:
-  /// **'Fairy-Stockfish learns the 17 pieces from a variant file: set VariantPath to akhara17.ini and UCI_Variant to akhara17, then read the options again.'**
+  /// **'Fairy-Stockfish learns the 17 pieces from a variant file: set VariantPath to akhara17.ini and UCI_Variant to akhara17, then read the options again. Over xboard, set VariantPath the same way and Variant to akhara17.'**
   String get guideEnginesStepThree;
 
   /// No description provided for @guideEnginesStepFour.
@@ -1182,6 +1182,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap an engine to bring it in or take it out. The gear opens its settings beside the list; the copy button adds a second one with other settings, for example without NNUE.'**
   String get guideTournamentEnginesTwo;
+
+  /// No description provided for @guideTournamentGamesGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game: the 17-piece base or any Fairy-Stockfish variant, built in or from a variants.ini. Fairy-Stockfish judges it by its rules, and the engines are told the game: UCI_Variant and VariantPath, or xboard\'s variant.'**
+  String get guideTournamentGamesGame;
 
   /// No description provided for @guideTournamentGamesOne.
   ///

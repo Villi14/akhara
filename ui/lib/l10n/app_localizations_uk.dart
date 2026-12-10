@@ -293,7 +293,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'Іншу гру судять правила Fairy-Stockfish; UCI-рушії отримують UCI_Variant (і VariantPath)';
+      'Іншу гру судять правила Fairy-Stockfish; UCI-рушії отримують UCI_Variant (і VariantPath), xboard-рушії — «variant NAME»';
 
   @override
   String get variantFile => 'Файл варіантів';
@@ -476,7 +476,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get guideFeaturePieces => '17 фігур';
 
   @override
-  String get guideFeatureEngines => 'UCI-рушії';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'Таблиця наживо';
@@ -486,11 +486,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akhara проводить матчі й турніри між UCI-рушіями на базі з 17 фігур; сама вона не грає. Арбітр перевіряє кожен хід, а ви дивитеся партії наживо й зберігаєте їх у PGN.';
+      'Akhara проводить матчі й турніри між рушіями UCI чи xboard на базі з 17 фігур або в будь-якому варіанті Fairy-Stockfish; сама вона не грає. Арбітр перевіряє кожен хід — у нього вбудовано Fairy-Stockfish, що судить кожен варіант за його власними правилами, — а ви дивитеся партії наживо й зберігаєте їх у PGN.';
 
   @override
   String get guideHighlightOne =>
-      'Додайте рушій один раз у розділі «Рушії»: Akhara прочитає його UCI-опції й запам’ятає ваші налаштування.';
+      'Додайте рушій один раз у розділі «Рушії», UCI чи xboard: Akhara прочитає його опції й запам’ятає ваші налаштування.';
 
   @override
   String get guideHighlightTwo =>
@@ -560,15 +560,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Натисніть «Додати рушій» і заповніть назву та команду: виконуваний файл і його аргументи, а також робочу папку, якщо вона потрібна.';
+      'Натисніть «Додати рушій» і заповніть назву та команду: виконуваний файл і його аргументи, а також робочу папку, якщо вона потрібна. У «Протокол» виберіть UCI або xboard.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Натисніть «Прочитати опції рушія»: його UCI-опції з’являться нижче, а змінені вами позначаються *.';
+      'Натисніть «Прочитати параметри рушія»: його опції (UCI option, xboard feature option) з’являться нижче, а змінені вами позначаються *.';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish дізнається про 17 фігур із файлу варіанту: вкажіть у VariantPath akhara17.ini, а в UCI_Variant — akhara17, і прочитайте опції ще раз.';
+      'Fairy-Stockfish дізнається про 17 фігур із файлу варіанту: вкажіть у VariantPath akhara17.ini, а в UCI_Variant — akhara17, і прочитайте опції ще раз. Через xboard: VariantPath так само, а «Варіант» — akhara17.';
 
   @override
   String get guideEnginesStepFour =>
@@ -591,6 +591,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'Натисніть рушій, щоб додати чи прибрати його. Шестерня відкриває його налаштування поруч зі списком; кнопка копії додає другий примірник з іншими налаштуваннями, наприклад без NNUE.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'Гра: база з 17 фігур або будь-який варіант Fairy-Stockfish, вбудований чи з variants.ini. Її судять правила Fairy-Stockfish, а рушіям гру повідомляють: UCI_Variant і VariantPath або variant у xboard.';
 
   @override
   String get guideTournamentGamesOne =>

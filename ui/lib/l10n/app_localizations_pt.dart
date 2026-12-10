@@ -293,7 +293,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'Outro jogo é arbitrado pelas regras do Fairy-Stockfish; os motores UCI recebem UCI_Variant (e VariantPath)';
+      'Outro jogo é arbitrado pelas regras do Fairy-Stockfish; os motores UCI recebem UCI_Variant (e VariantPath), os xboard “variant NAME”';
 
   @override
   String get variantFile => 'Arquivo de variantes';
@@ -479,7 +479,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get guideFeaturePieces => '17 peças';
 
   @override
-  String get guideFeatureEngines => 'Motores UCI';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'Classificação ao vivo';
@@ -490,11 +490,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'O Akhara organiza partidas e torneios entre motores UCI sobre a base de 17 peças; ele próprio não joga. O árbitro verifica cada lance, e você acompanha as partidas ao vivo e as guarda em PGN.';
+      'O Akhara organiza partidas e torneios entre motores UCI ou xboard, sobre a base de 17 peças ou em qualquer variante do Fairy-Stockfish; ele próprio não joga. O árbitro verifica cada lance — tem o Fairy-Stockfish embutido, que arbitra cada variante pelas suas próprias regras —, e você acompanha as partidas ao vivo e as guarda em PGN.';
 
   @override
   String get guideHighlightOne =>
-      'Adicione um motor uma vez em Motores: o Akhara lê as opções UCI dele e guarda as suas definições.';
+      'Adicione um motor uma vez em Motores, UCI ou xboard: o Akhara lê as opções dele e guarda as suas definições.';
 
   @override
   String get guideHighlightTwo =>
@@ -563,15 +563,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Toque em Adicionar motor e preencha o nome e o comando: o executável e seus argumentos, mais uma pasta de trabalho se precisar.';
+      'Toque em Adicionar motor e preencha o nome e o comando: o executável e seus argumentos, mais uma pasta de trabalho se precisar. Em Protocolo escolha UCI ou xboard.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Toque em Ler as opções do motor: as opções UCI aparecem abaixo, e as que você altera ficam marcadas com *.';
+      'Toque em Ler as opções do motor: as opções dele (UCI option, xboard feature option) aparecem abaixo, e as que você altera ficam marcadas com *.';
 
   @override
   String get guideEnginesStepThree =>
-      'O Fairy-Stockfish aprende as 17 peças num arquivo de variante: defina VariantPath como akhara17.ini e UCI_Variant como akhara17 e leia as opções de novo.';
+      'O Fairy-Stockfish aprende as 17 peças num arquivo de variante: defina VariantPath como akhara17.ini e UCI_Variant como akhara17 e leia as opções de novo. Por xboard: VariantPath igual e Variante como akhara17.';
 
   @override
   String get guideEnginesStepFour =>
@@ -594,6 +594,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'Toque num motor para incluí-lo ou retirá-lo. A engrenagem abre as definições ao lado da lista; o botão de cópia adiciona um segundo com outras definições, por exemplo sem NNUE.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'Jogo: a base de 17 peças ou qualquer variante do Fairy-Stockfish, embutida ou de um variants.ini. As regras do Fairy-Stockfish o arbitram, e os motores recebem o jogo: UCI_Variant e VariantPath, ou variant no xboard.';
 
   @override
   String get guideTournamentGamesOne =>

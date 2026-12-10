@@ -290,7 +290,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'تحكم قواعد Fairy-Stockfish أي لعبة أخرى؛ تتلقى محركات UCI الخيار UCI_Variant (و VariantPath)';
+      'تحكم قواعد Fairy-Stockfish أي لعبة أخرى؛ تتلقى محركات UCI الخيار UCI_Variant (و VariantPath)، ومحركات xboard الأمر «variant NAME»';
 
   @override
   String get variantFile => 'ملف المتغيرات';
@@ -471,7 +471,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guideFeaturePieces => '17 قطعة';
 
   @override
-  String get guideFeatureEngines => 'محركات UCI';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'الترتيب المباشر';
@@ -481,11 +481,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'تدير Akhara مباريات وبطولات بين محركات UCI على أساس 17 قطعة، ولا تلعب بنفسها. يتحقق الحَكَم من كل نقلة، وتشاهد أنت المباريات مباشرةً وتحفظها بصيغة PGN.';
+      'تدير Akhara مباريات وبطولات بين محركات UCI أو xboard على أساس 17 قطعة أو في أي متغيّر من Fairy-Stockfish، ولا تلعب بنفسها. يتحقق الحَكَم من كل نقلة — وفيه Fairy-Stockfish مدمج يحكم كل متغيّر بقواعده — وتشاهد أنت المباريات مباشرةً وتحفظها بصيغة PGN.';
 
   @override
   String get guideHighlightOne =>
-      'أضف المحرك مرة واحدة في «المحركات»: تقرأ Akhara خيارات UCI الخاصة به وتحفظ إعداداتك.';
+      'أضف المحرك مرة واحدة في «المحركات»، UCI أو xboard: تقرأ Akhara خياراته وتحفظ إعداداتك.';
 
   @override
   String get guideHighlightTwo =>
@@ -552,15 +552,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'اضغط «إضافة محرك» واكتب الاسم والأمر: الملف التنفيذي ووسائطه، ومجلد العمل إن احتاج إليه.';
+      'اضغط «إضافة محرك» واكتب الاسم والأمر: الملف التنفيذي ووسائطه، ومجلد العمل إن احتاج إليه. واختر في «البروتوكول» UCI أو xboard.';
 
   @override
   String get guideEnginesStepTwo =>
-      'اضغط «قراءة خيارات المحرك»: تظهر خيارات UCI في الأسفل، ويُعلَّم ما تغيّره بـ *.';
+      'اضغط «قراءة خيارات المحرك»: تظهر خياراته (UCI option، xboard feature option) في الأسفل، ويُعلَّم ما تغيّره بـ *.';
 
   @override
   String get guideEnginesStepThree =>
-      'يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17، ثم اقرأ الخيارات مجددًا.';
+      'يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17، ثم اقرأ الخيارات مجددًا. وعبر xboard: VariantPath كذلك و«النوع» على akhara17.';
 
   @override
   String get guideEnginesStepFour =>
@@ -583,6 +583,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'انقر على محرك لإدخاله أو إخراجه. يفتح الترس إعداداته بجانب القائمة، ويضيف زر النسخ نسخة ثانية بإعدادات أخرى، مثلًا دون NNUE.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'اللعبة: أساس الـ17 قطعة أو أي متغيّر من Fairy-Stockfish، مدمج أو من ملف variants.ini. تحكمها قواعد Fairy-Stockfish، وتُبلَّغ المحركات باللعبة: UCI_Variant وVariantPath، أو variant في xboard.';
 
   @override
   String get guideTournamentGamesOne =>

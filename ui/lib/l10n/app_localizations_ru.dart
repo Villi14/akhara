@@ -294,7 +294,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get variantHint =>
-      'Другую игру судят правила Fairy-Stockfish; UCI-движки получают UCI_Variant (и VariantPath)';
+      'Другую игру судят правила Fairy-Stockfish; UCI-движки получают UCI_Variant (и VariantPath), xboard-движки — «variant NAME»';
 
   @override
   String get variantFile => 'Файл вариантов';
@@ -477,7 +477,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guideFeaturePieces => '17 фигур';
 
   @override
-  String get guideFeatureEngines => 'UCI-движки';
+  String get guideFeatureEngines => 'UCI · xboard';
 
   @override
   String get guideFeatureLive => 'Таблица вживую';
@@ -488,11 +488,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideOverviewBody =>
-      'Akhara проводит матчи и турниры между UCI-движками на базе из 17 фигур; сама она не играет. Арбитр проверяет каждый ход, а вы смотрите партии вживую и сохраняете их в PGN.';
+      'Akhara проводит матчи и турниры между движками UCI или xboard на базе из 17 фигур или в любом варианте Fairy-Stockfish; сама она не играет. Арбитр проверяет каждый ход — в него встроен Fairy-Stockfish, который судит каждый вариант по его собственным правилам, — а вы смотрите партии вживую и сохраняете их в PGN.';
 
   @override
   String get guideHighlightOne =>
-      'Добавьте движок один раз в разделе «Движки»: Akhara прочитает его UCI-параметры и запомнит ваши настройки.';
+      'Добавьте движок один раз в разделе «Движки», UCI или xboard: Akhara прочитает его параметры и запомнит ваши настройки.';
 
   @override
   String get guideHighlightTwo =>
@@ -562,15 +562,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Нажмите «Добавить движок» и заполните имя и команду: исполняемый файл и его аргументы, а также рабочую папку, если она нужна.';
+      'Нажмите «Добавить движок» и заполните имя и команду: исполняемый файл и его аргументы, а также рабочую папку, если она нужна. В «Протокол» выберите UCI или xboard.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Нажмите «Прочитать параметры движка»: его UCI-параметры появятся ниже, а изменённые вами отмечаются *.';
+      'Нажмите «Прочитать параметры движка»: его параметры (UCI option, xboard feature option) появятся ниже, а изменённые вами отмечаются *.';
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17, и прочитайте параметры ещё раз.';
+      'Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17, и прочитайте параметры ещё раз. Через xboard: VariantPath так же, а «Вариант» — akhara17.';
 
   @override
   String get guideEnginesStepFour =>
@@ -593,6 +593,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get guideTournamentEnginesTwo =>
       'Нажмите на движок, чтобы добавить или убрать его. Шестерёнка открывает его настройки рядом со списком; кнопка копии добавляет второй экземпляр с другими настройками, например без NNUE.';
+
+  @override
+  String get guideTournamentGamesGame =>
+      'Игра: база из 17 фигур или любой вариант Fairy-Stockfish, встроенный или из variants.ini. Её судят правила Fairy-Stockfish, а движкам игру сообщают: UCI_Variant и VariantPath или variant в xboard.';
 
   @override
   String get guideTournamentGamesOne =>
