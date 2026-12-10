@@ -467,7 +467,7 @@ void main() {
     test('lists the variants, a variants file\'s too', () async {
       final list = await listVariants(akhara!, variantFile: File('../referee/fsf/maharajah.ini').absolute.path);
       expect(list.variants, containsAll(['chess', 'shogi', 'xiangqi', 'maharajah']));
-      expect(list.file, ['maharajah']);
+      expect(list.file, ['maharajah', 'maharajahd']);
       await expectLater(listVariants(akhara, variantFile: '/no/such.ini'), throwsA(isA<AkharaException>()));
     });
 
