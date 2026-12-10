@@ -66,7 +66,7 @@ cmake -S . -B build && cmake --build build
 
 Any Fairy-Stockfish variant, judged by Fairy-Stockfish's own rules (linked into `akhara`
 from the submodule `referee/third_party/fairy-stockfish`, Akhara's fork
-[Villi14/Fairy-Stockfish](https://github.com/Villi14/Fairy-Stockfish), branch `maharajah-sides`; clone with `--recursive` or run
+[Villi14/Fairy-Stockfish](https://github.com/Villi14/Fairy-Stockfish), branch `unmoved-pawns`; clone with `--recursive` or run
 `git submodule update --init`):
 
 ```sh

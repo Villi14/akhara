@@ -9,6 +9,8 @@
 #include "gtest/gtest.h"
 
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -185,7 +187,10 @@ TEST(rules, pgn_names_the_fsf_variant) {
 // variant side. Positions where the side not to move is in check are drawn again.
 // `pieces` is the pool for a non-orthodox army ('.' = empty); a side holding anything
 // beyond P N B R Q K plays variant rules.
-std::string random_maharajah_fen(std::mt19937& rng, const std::string& pieces = "....PPPNBRQACM") {
+// `classic_first_rank_pawns` false: a classic side has no pawns on its first rank (where a
+// pawn that steps to rank 2 / 7 would get the double step by rank once more, MAHARAJAH_RULES.md
+// §7, which a per-pawn notation does not express).
+std::string random_maharajah_fen(std::mt19937& rng, const std::string& pieces = "....PPPNBRQACM", const bool classic_first_rank_pawns = true) {
   using namespace maharajah;
   while(true) {
     char board[8][8];
@@ -214,6 +219,9 @@ std::string random_maharajah_fen(std::mt19937& rng, const std::string& pieces = 
       }
       variant[side] = compound || (orthodox ? std::uniform_int_distribution(0, 4)(rng) == 0
                                             : std::uniform_int_distribution(0, 2)(rng) != 0);
+      if(!variant[side] && !classic_first_rank_pawns)
+        for(char& ch : board[row(1)])
+          if(ch == 'P') ch = '.';
       if(side == 1) {
         for(int r = 0; r < 4; ++r)
           for(char& ch : board[r]) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
@@ -266,19 +274,87 @@ std::vector<std::string> fen_fields(const std::string& fen) {
   return fields;
 }
 
-// Fairy-Stockfish (Akhara's fork: variantSides) against Akhara's own referee: the same
+// A Maharajah FEN (fields 7 and 8) in H.G. Muller's notation, as the fork's
+// unmovedPawnChar and promotionsInFen read it: every pawn that may still double-step is
+// D / d (a variant side's pawns of field 8, a classic side's on its home rank), a variant
+// side has no castling rights, and a seventh field gives each side's promotion choices.
+std::string with_unmoved_letters(const std::string& fen) {
+  const auto fields = fen_fields(fen);
+  std::array<std::string, 8> rows;
+  {
+    std::istringstream in(fields[0]);
+    for(auto& row : rows) {
+      std::string text;
+      std::getline(in, text, '/');
+      for(const char ch : text) row += std::isdigit(static_cast<unsigned char>(ch)) ? std::string(ch - '0', '.') : std::string(1, ch);
+    }
+  }
+  bool variant[2];
+  for(const int side : { 0, 1 }) {
+    if(fields[6].empty()) {
+      variant[side] = false;
+      for(const auto& row : rows)
+        for(const char ch : row)
+          if(ch != '.' && (side == 0) == static_cast<bool>(std::isupper(static_cast<unsigned char>(ch))) &&
+             std::string_view("PNBRQKpnbrqk").find(ch) == std::string_view::npos)
+            variant[side] = true;
+    } else {
+      variant[side] = fields[6].find(side == 0 ? 'V' : 'v') != std::string::npos;
+    }
+  }
+  const auto mark = [&](const int r, const int file) {
+    char& ch = rows[r][file];
+    if(ch == 'P') ch = 'D';
+    if(ch == 'p') ch = 'd';
+  };
+  for(size_t i = 0; i + 1 < fields[7].size() && fields[7] != "-"; i += 2) mark(8 - (fields[7][i + 1] - '0'), fields[7][i] - 'a');
+  for(int file = 0; file < 8; ++file) {
+    if(!variant[0] && rows[6][file] == 'P') mark(6, file);
+    if(!variant[1] && rows[1][file] == 'p') mark(1, file);
+  }
+  std::string placement;
+  for(int r = 0; r < 8; ++r) {
+    int empty = 0;
+    for(const char ch : rows[r]) {
+      if(ch == '.') {
+        ++empty;
+        continue;
+      }
+      if(empty) placement += std::to_string(empty);
+      empty = 0;
+      placement += ch;
+    }
+    if(empty) placement += std::to_string(empty);
+    if(r < 7) placement += '/';
+  }
+  std::string castling;
+  for(const char ch : fields[2])
+    if(ch != '-' && !(std::isupper(static_cast<unsigned char>(ch)) ? variant[0] : variant[1])) castling += ch;
+  const std::string promotions = std::string(variant[0] ? "QRBNACM" : "QRBN") + (variant[1] ? "qrbnacm" : "qrbn");
+  return placement + ' ' + fields[1] + ' ' + (castling.empty() ? "-" : castling) + ' ' + fields[3] + ' ' + fields[4] + ' ' +
+         fields[5] + ' ' + promotions;
+}
+
+std::string sorted(std::string text) {
+  std::ranges::sort(text);
+  return text;
+}
+
+// Fairy-Stockfish (Akhara's fork: variantSides, or with `letters` unmovedPawnChar and
+// promotionsInFen) against Akhara's own referee: the same
 // legal moves, FEN (placement, side, castling, halfmove clock, fields 7 and 8) and end of
 // game, ply by ply, in random games from random armies drawn from `pieces`.
-void cross_check(const std::string& variant, const std::string& pieces, const unsigned seed, const int games) {
+void cross_check(const std::string& variant, const std::string& pieces, const unsigned seed, const int games, const bool letters = false) {
+  const auto to_fsf = [&](const std::string& fen) { return letters ? with_unmoved_letters(fen) : fen; };
   const auto fsf = make_rules(variant);
   ASSERT_TRUE(fsf);
   const auto own = make_rules();
   std::mt19937 rng(seed);
   int plies = 0, ends = 0;
   for(int game = 0; game < games; ++game) {
-    const std::string start = random_maharajah_fen(rng, pieces);
+    const std::string start = random_maharajah_fen(rng, pieces, !letters);
     ASSERT_FALSE(own->set_fen(start)) << start;
-    ASSERT_FALSE(fsf->set_fen(start)) << start;
+    ASSERT_FALSE(fsf->set_fen(to_fsf(start))) << to_fsf(start);
     std::vector<std::string> line;
     for(int ply = 0; ply < 300; ++ply, ++plies) {
       const auto context = [&] {
@@ -290,8 +366,13 @@ void cross_check(const std::string& variant, const std::string& pieces, const un
       std::ranges::sort(own_moves);
       std::ranges::sort(fsf_moves);
       ASSERT_EQ(own_moves, fsf_moves) << context();
-      const auto own_fen = fen_fields(own->fen()), fsf_fen = fen_fields(fsf->fen());
-      for(const int field : { 0, 1, 2, 4, 6, 7 }) ASSERT_EQ(own_fen[field], fsf_fen[field]) << "field " << field + 1 << '\n' << context();
+      const auto own_fen = fen_fields(to_fsf(own->fen())), fsf_fen = fen_fields(fsf->fen());
+      for(const int field : { 0, 1, 2, 4 }) ASSERT_EQ(own_fen[field], fsf_fen[field]) << "field " << field + 1 << '\n' << context();
+      if(letters) {
+        ASSERT_EQ(sorted(own_fen[6]), sorted(fsf_fen[6])) << "promotions\n" << context();
+      } else {
+        for(const int field : { 6, 7 }) ASSERT_EQ(own_fen[field], fsf_fen[field]) << "field " << field + 1 << '\n' << context();
+      }
       const auto own_end = own->game_end(), fsf_end = fsf->game_end();
       ASSERT_EQ(own_end.has_value(), fsf_end.has_value()) << context();
       if(own_end) {
@@ -310,7 +391,7 @@ void cross_check(const std::string& variant, const std::string& pieces, const un
 }
 
 TEST(rules, fsf_maharajah_agrees_with_the_referee) {
-  ASSERT_EQ(load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini"), std::vector<std::string>{ "maharajah" });
+  ASSERT_TRUE(contains(load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini"), "maharajah"));
   cross_check("maharajah", "....PPPNBRQACM", 20261204, 400);
 }
 
@@ -320,6 +401,20 @@ TEST(rules, fsf_akhara17_agrees_with_the_referee) {
   const auto loaded = load_variant_file(AKHARA_VARIANTS_DIR "/akhara17.ini");
   ASSERT_TRUE(contains(loaded, "akhara17sides"));
   cross_check("akhara17sides", "....PPPNBRQACMWFXYZHGUT", 20261210, 400);
+}
+
+// The same in H.G. Muller's notation: an unmoved pawn as D / d and the promotion choices
+// in a FEN field (maharajahd, akhara17d), the referee's FEN translated by
+// with_unmoved_letters.
+TEST(rules, fsf_maharajah_in_unmoved_letters_agrees_with_the_referee) {
+  ASSERT_EQ(load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini"), (std::vector<std::string>{ "maharajah", "maharajahd" }));
+  cross_check("maharajahd", "....PPPNBRQACM", 20261211, 400, true);
+}
+
+TEST(rules, fsf_akhara17_in_unmoved_letters_agrees_with_the_referee) {
+  const auto loaded = load_variant_file(AKHARA_VARIANTS_DIR "/akhara17.ini");
+  ASSERT_TRUE(contains(loaded, "akhara17d"));
+  cross_check("akhara17d", "....PPPNBRQACMWFXYZHGUT", 20261212, 400, true);
 }
 
 }  // namespace

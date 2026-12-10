@@ -1,4 +1,4 @@
 [submodule "referee/third_party/fairy-stockfish"]
 	path = referee/third_party/fairy-stockfish
 	url = https://github.com/Villi14/Fairy-Stockfish.git
-	branch = maharajah-sides
+	branch = unmoved-pawns

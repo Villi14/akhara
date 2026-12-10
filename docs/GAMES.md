@@ -95,6 +95,17 @@ Maharajah's rule anyway, without changing it:
    armies, the same legal moves, FEN and game ends on all 841062 plies
    (`rules.fsf_maharajah_agrees_with_the_referee`); FSF built from the fork, 80 games under
    each referee, no illegal move. To be offered upstream.
+5. **H.G. Muller's notation, in our fork (2026-12-10):** branch `unmoved-pawns` (on top of
+   `maharajah-sides`) adds `unmovedPawnChar` (a pawn that has not moved is `D` / `d` and
+   double-steps once from wherever it stands), `promotionsInFen` (a field after the move
+   number with each side's promotion choices, e.g. `QRBNACMqrbn`) and `chessOnlyDrawRules`.
+   They write Maharajah without fields 7 and 8 (`maharajahd`, `akhara17d`). Checked: 4000
+   games each, the referee's FEN translated (`rules.fsf_*_in_unmoved_letters_*`), no
+   difference. One rule differs: a classic side's pawn double-steps by rank (Maharajah §7),
+   so in an étude a classic pawn on its first rank would get the double step again after
+   stepping to rank 2 / 7; the notation keeps it per pawn. Owner's decision (2026-12-10): a
+   classic side has no pawns on its first rank, as in chess; Maharajah's rules and étude
+   editor are still to say so. The draft issue for upstream is `docs/FSF_UPSTREAM.md`.
 
 Nothing changes in Maharajah: rules, engine, app, server, site, texts and network stay.
 
