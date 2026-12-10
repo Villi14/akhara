@@ -178,8 +178,9 @@ TEST(rules, pgn_names_the_fsf_variant) {
   EXPECT_NE(pgn.find("1. P-76"), std::string::npos) << pgn;
 }
 
-// A random Maharajah start: each side's king on e1 / e8, any pieces on its first three
-// ranks (pawns not on the home rank), the orthodox array now and then; each side classic
+// A random Maharajah start: each side's king on e1 / e8, any pieces (pawns too) on its
+// first one to four ranks, its own half (MAHARAJAH_RULES.md §3), the orthodox array now
+// and then; each side classic
 // or variant (a side with a compound piece always variant), field 8 = every pawn of a
 // variant side. Positions where the side not to move is in check are drawn again.
 // `pieces` is the pool for a non-orthodox army ('.' = empty); a side holding anything
@@ -202,10 +203,10 @@ std::string random_maharajah_fen(std::mt19937& rng, const std::string& pieces = 
         }
       } else {
         const int last = static_cast<int>(pieces.size()) - 1;
-        for(int rank = 1; rank <= 3; ++rank)
+        const int depth = std::uniform_int_distribution(1, 4)(rng);
+        for(int rank = 1; rank <= depth; ++rank)
           for(int file = 0; file < 8; ++file) {
-            char piece = pieces[std::uniform_int_distribution(0, last)(rng)];
-            if(rank == 1 && piece == 'P') piece = '.';
+            const char piece = pieces[std::uniform_int_distribution(0, last)(rng)];
             board[row(rank)][file] = piece;
             compound |= std::string_view("PNBRQK.").find(piece) == std::string_view::npos;
           }
@@ -214,7 +215,7 @@ std::string random_maharajah_fen(std::mt19937& rng, const std::string& pieces = 
       variant[side] = compound || (orthodox ? std::uniform_int_distribution(0, 4)(rng) == 0
                                             : std::uniform_int_distribution(0, 2)(rng) != 0);
       if(side == 1) {
-        for(int r = 0; r < 3; ++r)
+        for(int r = 0; r < 4; ++r)
           for(char& ch : board[r]) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
       }
     }
