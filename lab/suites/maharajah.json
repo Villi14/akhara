@@ -175,6 +175,8 @@
         "4",
         "--tc",
         "1+0.05",
+        "--timemargin",
+        "200",
         "--maxmoves",
         "80",
         "--concurrency",

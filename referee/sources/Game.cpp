@@ -405,7 +405,15 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
       return finish(loss_for(side), Termination::time_forfeit, engine.config().name + " used " + std::to_string(elapsed) + " ms");
 
     if(best.resigned) return finish(loss_for(side), Termination::resignation, engine.config().name + " resigns");
-    if(!best.claim.empty()) return finish(loss_for(side), Termination::false_claim, engine.config().name + ": " + best.claim);
+    if(!best.claim.empty()) {
+      // true when every legal move ends the game with the claimed result
+      const std::string claimed = best.claim.substr(0, best.claim.find(' '));
+      if(const auto forced = rules->forced_end()) {
+        const char* result = forced->outcome == Outcome::white_wins ? "1-0" : forced->outcome == Outcome::black_wins ? "0-1" : "1/2-1/2";
+        if(claimed == result) return finish(forced->outcome, forced->termination, engine.config().name + ": " + best.claim);
+      }
+      return finish(loss_for(side), Termination::false_claim, engine.config().name + ": " + best.claim);
+    }
 
     const std::string san = rules->san(best.move);
     if(san.empty() || !rules->play(best.move)) return finish(loss_for(side), Termination::illegal_move, best.move);

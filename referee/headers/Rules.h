@@ -85,6 +85,10 @@ class Rules {
   virtual bool play(const std::string& uci) = 0;
   // The end of the game by the rules in the current position, if it is over.
   [[nodiscard]] virtual std::optional<GameEnd> game_end() = 0;
+  // The end that every legal move of the side to move reaches at once, all with one
+  // outcome (a bare king that cannot bare its opponent back): the game is decided one ply
+  // before game_end sees it. Judges an xboard engine's result claim; none by default.
+  [[nodiscard]] virtual std::optional<GameEnd> forced_end() { return std::nullopt; }
 
   // A move as an engine wrote it, coordinates or SAN ("e7e8=Q", "0-0", "Nf3+"), as the
   // legal UCI move it means; empty when it means none.

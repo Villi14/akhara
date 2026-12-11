@@ -635,6 +635,22 @@ TEST(core_xboard, result_claim_instead_of_a_move_loses_at_once) {
   EXPECT_EQ(record.detail, "W: 1/2-1/2 {Draw}");
 }
 
+// Sjaak II in shatranj claims its own bare king lost a ply before Fairy-Stockfish's rules
+// end the game (the bared side may still bare back): every move of it loses, so the claim
+// holds; the wrong result claimed is false.
+TEST(core_xboard, result_claim_that_every_move_reaches_is_the_result) {
+  auto config = quick_game();
+  config.variant = "shatranj";
+  config.start_fen = "8/6k1/8/4N3/4K3/8/8/8 b - - 0 83";
+  auto record = play_game(fake("W"), fake_xboard("B", "--claim-at 1 --claim \"1-0 {Bare king}\""), config);
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+  EXPECT_EQ(record.termination, Termination::variant_rule) << record.detail;
+  EXPECT_EQ(record.detail, "B: 1-0 {Bare king}");
+  record = play_game(fake("W"), fake_xboard("B", "--claim-at 1 --claim \"0-1 {Bare king}\""), config);
+  EXPECT_EQ(record.outcome, Outcome::white_wins);
+  EXPECT_EQ(record.termination, Termination::false_claim);
+}
+
 TEST(core_xboard, illegal_move_loses) {
   const auto record = play_game(fake_xboard("W", "--illegal-at 2"), fake("B"), quick_game());
   EXPECT_EQ(record.termination, Termination::illegal_move);

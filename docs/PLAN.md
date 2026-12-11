@@ -299,8 +299,9 @@ Next in (c):
   mode: `new`/`variant`/`force`/`post`/`easy`, at its first move `level` + `setboard` (not for
   the orthodox start), then `force`, the unseen moves (`usermove`, SAN after `san=1`),
   `time`/`otim` (centiseconds), `go`; waits for `move` (coordinates, O-O, SAN translated).
-  `resign` = `resignation`; a result claimed instead of a move = `false_claim` (FSF claims
-  draws in variant K v K that the referee plays on). Checked: FSF over xboard vs FSF over
+  `resign` = `resignation`; a result claimed instead of a move = `false_claim` (FSF claimed
+  draws in variant K v K that the referee played on), unless every legal move reaches
+  that result at once (`Rules::forced_end`). Checked: FSF over xboard vs FSF over
   UCI, 40 games of armies.fen at 3+0, even. FSF reads `level`'s increment as an integer, so
   0.05 s increments reach it as 0 (it then plays faster than over UCI).
 - Letter to H.G. Muller (chessvariants.com, maintains XBoard/WinBoard) once Akhara can be

@@ -92,7 +92,8 @@ struct BestMove {
   // an xboard engine sent "resign" instead of a move (`move` is empty)
   bool resigned{ };
   // an xboard engine claimed a result ("1/2-1/2 {Draw}") instead of moving; Akhara asks for
-  // a move only while its referee sees the game going on, so the claim is false
+  // a move only while its referee sees the game going on, so the claim is false unless
+  // every legal move ends the game with that result (Rules::forced_end)
   std::string claim;
 };
 

@@ -11,7 +11,7 @@
         {"engine": "fsf", "name": "Fairy-Stockfish (Skill 5)", "options": {"Skill Level": "5"}}
       ],
       "openings": "openings/armies.fen",
-      "args": ["--rounds", "4", "--tc", "1+0.05", "--maxmoves", "30", "--concurrency", "2", "--pgnout", "/dev/null"],
+      "args": ["--rounds", "4", "--tc", "1+0.05", "--timemargin", "200", "--maxmoves", "30", "--concurrency", "2", "--pgnout", "/dev/null"],
       "timeoutSeconds": 1200,
       "attempts": 2,
       "expect": {"events": ["standings", "tournament_finished"], "allEndIn": ["checkmate", "stalemate", "repetition", "fifty_moves", "insufficient_material", "max_moves"]}
@@ -37,7 +37,7 @@
         {"engine": "fsf", "name": "Fairy-Stockfish (Skill 0)", "options": {"Skill Level": "0"}}
       ],
       "openings": "openings/classic.epd",
-      "args": ["--sprt", "elo0=0", "elo1=200", "--rounds", "8", "--tc", "1+0.05", "--maxmoves", "60", "--concurrency", "2", "--resign", "movecount=3", "score=600"],
+      "args": ["--sprt", "elo0=0", "elo1=200", "--rounds", "8", "--tc", "1+0.05", "--timemargin", "200", "--maxmoves", "60", "--concurrency", "2", "--resign", "movecount=3", "score=600"],
       "timeoutSeconds": 1200,
       "expect": {"events": ["sprt", "tournament_finished"]}
     }

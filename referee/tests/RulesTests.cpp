@@ -114,6 +114,42 @@ TEST(rules, fsf_xiangqi_stalemate_loses) {
   EXPECT_EQ(end->termination, Termination::variant_rule);
 }
 
+TEST(rules, fsf_shatranj_bare_king_is_forced_one_ply_early) {
+  const auto rules = make_rules("shatranj");
+  // Black bared, to move: it may bare White back, but its king cannot reach the knight
+  ASSERT_FALSE(rules->set_fen("8/6k1/8/4N3/4K3/8/8/8 b - - 0 83"));
+  EXPECT_FALSE(rules->game_end());
+  const auto forced = rules->forced_end();
+  ASSERT_TRUE(forced);
+  EXPECT_EQ(forced->outcome, Outcome::white_wins);
+  EXPECT_EQ(forced->termination, Termination::variant_rule);
+  EXPECT_FALSE(rules->game_end());  // forced_end leaves the position as it was
+  // the knight next to the king: Kxf6 bares White back, the game goes on
+  ASSERT_FALSE(rules->set_fen("8/6k1/5N2/8/4K3/8/8/8 b - - 0 83"));
+  EXPECT_FALSE(rules->forced_end());
+  // the start: no end in sight
+  ASSERT_FALSE(rules->set_fen(rules->start_fen()));
+  EXPECT_FALSE(rules->forced_end());
+}
+
+TEST(rules, fsf_bare_kings_are_a_dead_draw) {
+  const auto shatranj = make_rules("shatranj");
+  ASSERT_FALSE(shatranj->set_fen("8/6k1/8/8/4K3/8/8/8 w - - 0 90"));
+  const auto end = shatranj->game_end();
+  ASSERT_TRUE(end);
+  EXPECT_EQ(end->outcome, Outcome::draw);
+  EXPECT_EQ(end->termination, Termination::insufficient_material);
+  ASSERT_FALSE(shatranj->set_fen("8/6k1/8/8/4K3/8/8/q7 w - - 0 90"));
+  EXPECT_FALSE(shatranj->game_end());
+}
+
+TEST(rules, fsf_bare_kings_play_on_with_a_flag_or_a_hand) {
+  // king of the hill: a king may still reach the centre
+  const auto koth = make_rules("kingofthehill");
+  ASSERT_FALSE(koth->set_fen("8/6k1/8/8/8/8/1K6/8 w - - 0 1"));
+  EXPECT_FALSE(koth->game_end());
+}
+
 TEST(rules, unknown_variant_and_bad_fen_are_refused) {
   EXPECT_THROW((void)make_rules("no-such-variant"), std::invalid_argument);
   const auto rules = make_rules("capablanca");

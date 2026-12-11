@@ -61,7 +61,9 @@ paused tournament. Events in order:
 Termination codes: `checkmate`, `stalemate`, `repetition`, `fifty_moves`,
 `insufficient_material`, `adjudicated_draw`, `adjudicated_resign`, `max_moves`,
 `illegal_move`, `time_forfeit`, `engine_failure`, `resignation`, `false_claim` (xboard
-engines: "resign", or a result claimed instead of a move while the game goes on) and
+engines: "resign", or a result claimed instead of a move while the game goes on; a claim
+that every legal move would bring at once, such as a bare king that cannot bare back,
+ends the game with the claimed result and the termination of that end) and
 `variant_rule` (a Fairy-Stockfish variant's own end: xiangqi stalemate, perpetual check,
 extinction, ...; `detail` names it).
 

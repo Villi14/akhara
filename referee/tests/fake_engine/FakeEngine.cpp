@@ -23,6 +23,7 @@
 //   --no-features           answer protover with nothing (as a silent non-xboard engine)
 //   --resign-at N           answer the Nth go with "resign"
 //   --claim-at N            answer the Nth go with "1/2-1/2 {Draw}"
+//   --claim TEXT            the claim of --claim-at instead (e.g. "1-0 {Bare king}")
 //   --reply TEXT            write the first move as TEXT instead (e.g. O-O, e7e8Q)
 
 #include "Board.h"
@@ -49,7 +50,7 @@ int main(int argc, char** argv) {
   bool report_score = false, report_mate = false, no_uciok = false, uci_only = false;
   bool san = false, usermove = true, features = true;
   int resign_at = 0, claim_at = 0;
-  std::string reply;
+  std::string reply, claim = "1/2-1/2 {Draw}";
   int score = 0;
 
   for(int i = 1; i < argc; ++i) {
@@ -76,6 +77,7 @@ int main(int argc, char** argv) {
     else if(arg == "--no-features") features = false;
     else if(arg == "--resign-at") resign_at = std::stoi(next());
     else if(arg == "--claim-at") claim_at = std::stoi(next());
+    else if(arg == "--claim") claim = next();
     else if(arg == "--reply") reply = next();
     else { std::cerr << "fake engine: unknown argument " << arg << '\n'; return 2; }
   }
@@ -138,7 +140,7 @@ int main(int argc, char** argv) {
     }
     if(go_count + 1 == claim_at) {
       ++go_count;
-      std::cout << "1/2-1/2 {Draw}" << std::endl;
+      std::cout << claim << std::endl;
       return;
     }
     const std::string answer = choose();

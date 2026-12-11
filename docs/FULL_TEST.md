@@ -198,11 +198,21 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | release binaries (`linux-x64-avx2`): Fairy-Stockfish `akhara-2`, Stockfish 18, Pikafish 2026-09-06, Maharajah 1.6.0, Fairy-Max `de2556f`, Sjaak II 1.4.1 | all passed in 20 minutes; three lab scenarios needed their second attempt (below) |
 
-On the Linux run three scenarios passed only at their second attempt:
-`tournaments/round_robin` (Fairy-Stockfish at Skill 5 lost on time at `1+0.05`),
-`variant_engines/shatranj` (Sjaak II claimed a draw by insufficient material, which
-akhara judged a false claim) and `variants/compound_army` (Black, whose army of
-archbishops and a chancellor has no queen, promoted with `a2a1q`, judged illegal). The
-last two are being looked into.
+On the Linux run three scenarios passed only at their second attempt, each since fixed in
+Akhara:
+
+- `variants/compound_army`: the move `a2a1q` was Fairy-Stockfish's, not Black's. The
+  scenarios with a variant side gave Fairy-Stockfish `akhara17`, which ignores FEN fields
+  7/8: it could not read Maharajah's promotion to a Maharajah (`b2b1m`), dropped the rest
+  of the move list and answered with a move for the wrong side. They play `akhara17sides`
+  now (engine `fsf-17sides`), which keeps the per-side rules.
+- `variant_engines/shatranj`: Sjaak II claims the end of a bare king (`1-0 {Bare king}`)
+  one ply before Fairy-Stockfish's rules end the game (the bared side may still bare back
+  on its move), and a draw when both kings are bare, which Fairy-Stockfish plays on to
+  the seventy-move rule. Akhara now accepts a claim that every legal move reaches, and
+  scores two bare kings as a draw by insufficient material.
+- `tournaments/round_robin`: Fairy-Stockfish at Skill 5 lost on time at `1+0.05` while
+  other games ran beside it; the scenarios at `1+0.05` (and `maharajah/round_robin`)
+  allow 200 ms over the clock, like `variant_engines`.
 
 macOS and Windows: not run yet.

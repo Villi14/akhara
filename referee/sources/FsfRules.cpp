@@ -123,6 +123,27 @@ class FsfRules final : public Rules {
 
   std::optional<GameEnd> game_end() override {
     std::lock_guard lock(fsf_mutex);
+    return end_locked();
+  }
+
+  std::optional<GameEnd> forced_end() override {
+    std::lock_guard lock(fsf_mutex);
+    std::optional<GameEnd> forced;
+    for(const auto& move : sf::MoveList<sf::LEGAL>(position_)) {
+      states_->emplace_back();
+      position_.do_move(move, states_->back());
+      const auto end = end_locked();
+      position_.undo_move(move);
+      states_->pop_back();
+      if(!end || (forced && forced->outcome != end->outcome)) return std::nullopt;
+      if(!forced) forced = end;
+    }
+    return forced;
+  }
+
+ private:
+  // game_end under the lock
+  std::optional<GameEnd> end_locked() {
     const bool white_moves = position_.side_to_move() == sf::WHITE;
     // a value from the side to move's view: > 0 it wins, < 0 it loses
     const auto outcome = [&](const sf::Value value) {
@@ -148,12 +169,24 @@ class FsfRules final : public Rules {
       if(value == sf::VALUE_DRAW) return GameEnd{ Outcome::draw, Termination::repetition, { } };
       return GameEnd{ outcome(value), Termination::variant_rule, "repetition (perpetual check or chase)" };
     }
-    if(sf::has_insufficient_material(sf::WHITE, position_) && sf::has_insufficient_material(sf::BLACK, position_))
+    if(bare_kings() || (sf::has_insufficient_material(sf::WHITE, position_) && sf::has_insufficient_material(sf::BLACK, position_)))
       return GameEnd{ Outcome::draw, Termination::insufficient_material, { } };
     return std::nullopt;
   }
 
- private:
+  // Kings alone on the board, nothing in hand, no flag to reach: no piece can ever be
+  // added and no king can be taken, a dead draw. FSF's has_insufficient_material says no
+  // more in a variant with an extinction rule: in shatranj two kings bared one after the
+  // other play on to the seventy-move rule. Not in the Maharajah game's per-side rules,
+  // which have no draw rules (as Akhara's own referee).
+  bool bare_kings() const {
+    if(!position_.standard_rules()) return false;
+    for(const sf::Color color : { sf::WHITE, sf::BLACK })
+      if(!position_.count(color, sf::KING) || position_.count_in_hand(color, sf::ALL_PIECES) || position_.flag_region(color))
+        return false;
+    return !position_.captures_to_hand() && !position_.free_drops() && position_.pieces() == position_.pieces(sf::KING);
+  }
+
   // the legal move `uci` names, or MOVE_NONE; under the lock
   sf::Move legal(const std::string& uci) {
     std::string text = uci;
