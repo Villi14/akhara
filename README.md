@@ -43,6 +43,43 @@ The app (with the `akhara` CLI inside) runs on:
 Older Linux distributions are not supported (as in the Maharajah app). No web version: a
 browser cannot start engine processes.
 
+## Full test: every engine, every integration test
+
+One script takes a machine from a fresh clone to all of the app's integration tests, played
+in the app window: it downloads the engines the tests play, builds akhara, runs the
+referee's tests, then every test in `ui/integration_test/`, all the lab's suites included.
+
+```sh
+git clone --recurse-submodules https://github.com/Villi14/akhara.git
+cd akhara
+bash tools/full_test.sh
+```
+
+- **What it needs:** git, curl, CMake, a C++23 compiler and Flutter with its desktop
+  setup; on Linux a desktop session (or `xvfb-run`), on Windows Git Bash started from the
+  Visual Studio x64 prompt. The list per system:
+  [docs/FULL_TEST.md, "What the machine needs"](docs/FULL_TEST.md#what-the-machine-needs).
+- **The engines:** Maharajah, Akhara's Fairy-Stockfish, Stockfish, Pikafish, Fairy-Max and
+  Sjaak II, as release binaries for the system (Linux x64 and arm64, macOS Apple silicon
+  and Intel, Windows x64). They go into `../akhara-deps`, outside the repository; one
+  without a binary for the system is built from source. `--build-all` builds them all.
+- **The tests:** `live_game`, `start_variants`, `fsf_variants` and `lab_suites` (every
+  scenario of `lab/suites`). It runs them all even when one fails, then prints a summary
+  and exits with 1 if any failed. About half an hour on a recent desktop, most of it the
+  lab's games.
+- **The results:** logs in `../akhara-deps/logs/`, the lab's reports in
+  `lab/build/reports/app/`.
+
+Some of them again, without building anything:
+
+```sh
+bash tools/full_test.sh --skip-build --tests=live_game,start_variants
+bash tools/full_test.sh --skip-build --tests=lab_suites --suite=variant_engines --only=chess960
+```
+
+All the options, what each step does, and the systems it was checked on:
+[docs/FULL_TEST.md](docs/FULL_TEST.md).
+
 ## Tournament core and CLI
 
 `referee/` also builds `akhara_core` and the `akhara` CLI: UCI and xboard (CECP, `proto=xboard`)
