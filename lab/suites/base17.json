@@ -1,0 +1,168 @@
+{
+  "name": "base17",
+  "description": "The 17-piece base (all nine new pieces W F X Y Z H G U T besides A C M) over the mirrored armies of openings/base17.fen, between the two engines that play it: Akhara Sparring and Fairy-Stockfish (variant akhara17sides of referee/fsf/akhara17.ini, the per-side rules included).",
+  "scenarios": [
+    {
+      "id": "sparring_vs_fsf",
+      "description": "Akhara Sparring against Fairy-Stockfish, every army twice.",
+      "engines": [
+        {
+          "engine": "sparring"
+        },
+        {
+          "engine": "fsf-17sides"
+        }
+      ],
+      "openings": "openings/base17.fen",
+      "args": [
+        "--rounds",
+        "5",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "sparring_self_play",
+      "description": "Akhara Sparring against itself (Seed 1 and Seed 2), every army twice.",
+      "engines": [
+        {
+          "engine": "sparring",
+          "name": "Akhara Sparring (seed 1)",
+          "options": {
+            "Seed": "1"
+          }
+        },
+        {
+          "engine": "sparring",
+          "name": "Akhara Sparring (seed 2)",
+          "options": {
+            "Seed": "2"
+          }
+        }
+      ],
+      "openings": "openings/base17.fen",
+      "args": [
+        "--rounds",
+        "5",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "gauntlet",
+      "description": "Akhara Sparring against Fairy-Stockfish at Skill 0, Skill 5 and full strength, every army twice.",
+      "engines": [
+        {
+          "engine": "sparring"
+        },
+        {
+          "engine": "fsf-17sides",
+          "name": "Fairy-Stockfish (Skill 0)",
+          "options": {
+            "Skill Level": "0"
+          }
+        },
+        {
+          "engine": "fsf-17sides",
+          "name": "Fairy-Stockfish (Skill 5)",
+          "options": {
+            "Skill Level": "5"
+          }
+        },
+        {
+          "engine": "fsf-17sides"
+        }
+      ],
+      "openings": "openings/base17.fen",
+      "args": [
+        "--tournament",
+        "gauntlet",
+        "--rounds",
+        "5",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 2400,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    }
+  ]
+}

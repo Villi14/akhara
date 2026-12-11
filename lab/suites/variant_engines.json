@@ -1,0 +1,669 @@
+{
+  "name": "variant_engines",
+  "description": "Tournaments between independent variant engines in Fairy-Stockfish's built-in variants, judged by Fairy-Stockfish's rules inside akhara: Fairy-Stockfish, Fairy-Max (H.G. Muller) and Sjaak II (Evert Glebbeek) over xboard, Pikafish over UCI in xiangqi, Chess960 (fischerandom) with Stockfish and over xboard, and an orthodox round robin of Stockfish, Fairy-Stockfish, Maharajah and Akhara Sparring. Engines from lib/workspace.dart's AKHARA_LAB_ENGINES. Every game must end by the game's rules or adjudication.",
+  "scenarios": [
+    {
+      "id": "shatranj",
+      "description": "Shatranj (ferz, alfil, bare king): Fairy-Stockfish, Fairy-Max, Sjaak II round robin, two rounds.",
+      "variant": "shatranj",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "makruk",
+      "description": "Makruk (Thai chess): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "variant": "makruk",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "capablanca",
+      "description": "Capablanca chess on 10x8 (archbishop, chancellor): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "variant": "capablanca",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "gothic",
+      "description": "Gothic chess on 10x8: Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "variant": "gothic",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "seirawan",
+      "description": "Seirawan chess (hawk and elephant gated in from the hand): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "variant": "seirawan",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "knightmate",
+      "description": "Knightmate (royal knight, commoner): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "variant": "knightmate",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "spartan",
+      "description": "Spartan chess (two kings and the hoplites against orthodox White): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "variant": "spartan",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "2",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "courier",
+      "description": "Courier chess on 12x8: Fairy-Stockfish and Sjaak II (Fairy-Max's courier is another game).",
+      "variant": "courier",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "3",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "xiangqi",
+      "description": "Xiangqi: Fairy-Stockfish against Sjaak II over xboard, where both number the ranks from 0 (xboard's xiangqi); akhara translates.",
+      "variant": "xiangqi",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard",
+          "ranks": 0
+        },
+        {
+          "engine": "sjaak",
+          "ranks": 0
+        }
+      ],
+      "args": [
+        "--rounds",
+        "3",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "xiangqi_pikafish",
+      "description": "Xiangqi: Fairy-Stockfish against Pikafish (NNUE) over UCI, ranks from 0 translated.",
+      "variant": "xiangqi",
+      "engines": [
+        {
+          "engine": "fsf"
+        },
+        {
+          "engine": "pikafish"
+        }
+      ],
+      "args": [
+        "--rounds",
+        "3",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ]
+      }
+    },
+    {
+      "id": "chess",
+      "description": "Orthodox chess, Akhara's referee: Stockfish, Fairy-Stockfish, Maharajah and Akhara Sparring round robin on openings/classic.epd.",
+      "engines": [
+        {
+          "engine": "stockfish"
+        },
+        {
+          "engine": "fsf"
+        },
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "sparring"
+        }
+      ],
+      "openings": "openings/classic.epd",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "1+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 2400,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "chess960",
+      "description": "Chess960 (Fischer random, Fairy-Stockfish's fischerandom) on the six start positions of openings/chess960.fen: Stockfish against Fairy-Stockfish over UCI, both with UCI_Chess960; some game castles.",
+      "variant": "fischerandom",
+      "engines": [
+        {
+          "engine": "stockfish",
+          "options": {
+            "UCI_Chess960": "true"
+          }
+        },
+        {
+          "engine": "fsf",
+          "options": {
+            "UCI_Chess960": "true"
+          }
+        }
+      ],
+      "openings": "openings/chess960.fen",
+      "args": [
+        "--rounds",
+        "6",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ],
+        "san": [
+          "^O-O"
+        ]
+      }
+    },
+    {
+      "id": "chess960_xboard",
+      "description": "Chess960 over xboard (variant fischerandom): Fairy-Stockfish against Sjaak II on the same six positions; some game castles.",
+      "variant": "fischerandom",
+      "engines": [
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "openings": "openings/chess960.fen",
+      "args": [
+        "--rounds",
+        "6",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ],
+        "san": [
+          "^O-O"
+        ]
+      }
+    }
+  ]
+}

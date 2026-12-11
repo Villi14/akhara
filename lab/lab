@@ -1,9 +1,30 @@
 #!/usr/bin/env bash
 # Akhara lab: real engine matches through akhara, recorded for the UI's visual tests.
-#   bash lab/lab list | run <suite|all> [--only=a,b] [--jobs=N] | validate
+#   bash lab/lab list | run <suite|all> [--only=a,b] [--jobs=N] | validate | report
+#   bash lab/lab app <suite|all> [--only=a,b]   the same suites in the Akhara app window
 set -euo pipefail
 LAB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export AKHARA_LAB_DIR="$LAB_ROOT"
+
+if [[ "${1:-}" == "app" ]]; then
+  suite="${2:-all}"
+  only=""
+  for arg in "${@:3}"; do
+    case "$arg" in
+      --only=*) only="${arg#--only=}" ;;
+      *) echo "lab app: unknown option $arg" >&2; exit 64 ;;
+    esac
+  done
+  case "$(uname -s)" in
+    Darwin) device=macos ;;
+    MINGW*|MSYS*|CYGWIN*) device=windows ;;
+    *) device=linux ;;
+  esac
+  cd "$LAB_ROOT/../ui"
+  exec flutter test integration_test/lab_suites_test.dart -d "$device" \
+    --dart-define="LAB_SUITE=$suite" --dart-define="LAB_ONLY=$only"
+fi
+
 cd "$LAB_ROOT"
 [[ -f .dart_tool/package_config.json ]] || dart pub get --offline >/dev/null
 exec dart run bin/lab_runner.dart "$@"

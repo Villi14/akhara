@@ -18,6 +18,10 @@ Akhara lab: real engine matches through akhara, recorded for the UI's visual tes
       --jobs=N         scenarios at the same time (default 2)
   bash lab/lab validate                      suites sound, every scenario recorded,
                                              every recording meets its expectation
+  bash lab/lab report                        the results of every recording (standings,
+                                             every game) in build/reports/*.md
+  bash lab/lab app <suite|all> [--only=a,b]  the suites in the Akhara app window, started
+                                             from its menu; results in build/reports/app/
 
 Engines: see lib/workspace.dart for the paths and their environment variables.
 ''';
@@ -35,6 +39,19 @@ Future<void> labMain(List<String> args) async {
       }
     case 'validate':
       exitCode = _validate(ws) ? 0 : 1;
+    case 'report':
+      final results = <(Suite, Scenario, Outcome)>[];
+      for (final suite in Suite.all(ws)) {
+        for (final s in suite.scenarios) {
+          final file = File('${ws.recordings.path}/${suite.name}/${s.id}.jsonl');
+          if (!file.existsSync()) continue;
+          final recording = Recording.parse(file.readAsLinesSync());
+          final problems = recording.check(s.expect, recording.exitCode ?? 0);
+          results.add((suite, s, Outcome(problems.isEmpty, problems, recording.summary, 1, recording, null)));
+        }
+      }
+      _report(ws, results);
+      stdout.writeln('lab: report of ${results.length} recording(s) in ${ws.anonymize(ws.reports.path)}/index.md');
     case 'run':
       exitCode = await _run(ws, args.skip(1).toList());
     default:
@@ -77,8 +94,7 @@ bool _validate(Workspace ws) {
 
 Future<int> _run(Workspace ws, List<String> args) async {
   final target = args.where((a) => !a.startsWith('--')).firstOrNull;
-  String? option(String name) =>
-      args.where((a) => a.startsWith('--$name=')).map((a) => a.substring(name.length + 3)).firstOrNull;
+  String? option(String name) => args.where((a) => a.startsWith('--$name=')).map((a) => a.substring(name.length + 3)).firstOrNull;
   final only = option('only')?.split(',').toSet();
   final jobs = int.tryParse(option('jobs') ?? '') ?? 2;
   if (target == null) {
@@ -106,11 +122,7 @@ Future<int> _run(Workspace ws, List<String> args) async {
     return 64;
   }
   final kinds = {for (final (_, s) in work) ...s.engines.map((e) => e.kind)};
-  final missing = ws.missing(
-    needsMaharajah: kinds.contains('maharajah'),
-    needsFsf: kinds.contains('fsf') || kinds.contains('fsf-variant'),
-    needsFake: kinds.contains('fake'),
-  );
+  final missing = ws.missing(kinds);
   if (missing.isNotEmpty) {
     stderr.writeln('lab: not found:');
     missing.forEach((m) => stderr.writeln('  $m'));
@@ -126,6 +138,9 @@ Future<int> _run(Workspace ws, List<String> args) async {
       results.add((suite, scenario, outcome));
       final mark = outcome.passed ? 'PASS' : 'FAIL';
       stdout.writeln('$mark ${suite.name}/${scenario.id} (${outcome.summary})');
+      for (final line in outcome.recording.standingsLines()) {
+        stdout.writeln('     $line');
+      }
       for (final p in outcome.problems) {
         stdout.writeln('     $p');
       }
@@ -140,19 +155,27 @@ Future<int> _run(Workspace ws, List<String> args) async {
 }
 
 class Outcome {
-  Outcome(this.passed, this.problems, this.summary, this.attempts);
+  Outcome(this.passed, this.problems, this.summary, this.attempts, this.recording, this.seconds);
   final bool passed;
   final List<String> problems;
   final String summary;
   final int attempts;
+
+  /// the last attempt's events
+  final Recording recording;
+
+  /// how long the run took; null for a report from recordings
+  final int? seconds;
 }
 
 Future<Outcome> _play(Workspace ws, Suite suite, Scenario scenario) async {
   var problems = <String>[];
   var summary = '';
+  var recording = Recording(const [], null);
+  final clock = Stopwatch()..start();
   for (var attempt = 1; attempt <= scenario.attempts; ++attempt) {
     final run = await _runAkhara(ws, scenario);
-    final recording = Recording.parse(run.lines);
+    recording = Recording.parse(run.lines);
     problems = [
       if (run.timedOut) 'timed out after ${scenario.timeoutSeconds} s',
       ...recording.check(scenario.expect, run.exitCode),
@@ -173,13 +196,13 @@ Future<Outcome> _play(Workspace ws, Suite suite, Scenario scenario) async {
     file.parent.createSync(recursive: true);
     file.writeAsStringSync('$body\n');
     if (problems.isEmpty) {
-      return Outcome(true, const [], summary, attempt);
+      return Outcome(true, const [], summary, attempt, recording, clock.elapsed.inSeconds);
     }
     if (run.stderr.trim().isNotEmpty && attempt == scenario.attempts) {
       problems.add('stderr: ${ws.anonymize(run.stderr.trim().split('\n').take(5).join(' | '))}');
     }
   }
-  return Outcome(false, problems, summary, scenario.attempts);
+  return Outcome(false, problems, summary, scenario.attempts, recording, clock.elapsed.inSeconds);
 }
 
 class _Run {
@@ -247,6 +270,79 @@ class Recording {
 
   Iterable<Map<String, dynamic>> of(String kind) => events.where((e) => e['event'] == kind);
 
+  /// the final standings (or the last ones of an unfinished run), best first
+  List<Map<String, dynamic>> get standings {
+    final end = of('tournament_finished').lastOrNull ?? of('standings').lastOrNull;
+    return [for (final s in (end?['standings'] ?? const []) as List) s as Map<String, dynamic>]
+      ..sort((a, b) => (b['points'] as num).compareTo(a['points'] as num));
+  }
+
+  static String _num(Object? v, {int digits = 0}) => v == null ? '-' : (v is num ? v.toStringAsFixed(digits) : '$v');
+
+  /// "Name  points/games  +W =D -L  Elo ±margin" per engine, for the console
+  List<String> standingsLines() {
+    final rows = standings;
+    final width = rows.fold(0, (w, s) => (s['name'] as String).length > w ? (s['name'] as String).length : w);
+    return [
+      for (final s in rows)
+        '${(s['name'] as String).padRight(width)}  ${_num(s['points'], digits: 1)}/'
+            '${(s['wins'] as int) + (s['draws'] as int) + (s['losses'] as int)}  '
+            '+${s['wins']} =${s['draws']} -${s['losses']}  Elo ${_num(s['elo'])} ±${_num(s['margin'])}',
+    ];
+  }
+
+  /// The run as Markdown: standings, then every game with its players, result and end.
+  String markdown() {
+    final out = StringBuffer();
+    final rows = standings;
+    if (rows.isNotEmpty) {
+      out
+        ..writeln('| # | engine | points | games | W | D | L | Elo | ± | LOS |')
+        ..writeln('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+      for (final (i, s) in rows.indexed) {
+        final games = (s['wins'] as int) + (s['draws'] as int) + (s['losses'] as int);
+        out.writeln(
+          '| ${i + 1} | ${s['name']} | ${_num(s['points'], digits: 1)} | $games | ${s['wins']} | ${s['draws']} | '
+          '${s['losses']} | ${_num(s['elo'])} | ${_num(s['margin'])} | '
+          '${s['los'] == null ? '-' : '${((s['los'] as num) * 100).round()}%'} |',
+        );
+      }
+      out.writeln();
+    }
+    if (of('sprt').lastOrNull case final sprt?) {
+      out
+        ..writeln(
+          'SPRT: ${{for (final e in sprt.entries)
+            if (e.key != 'event') '${e.key} ${e.value}'}.join(', ')}',
+        )
+        ..writeln();
+    }
+    final started = {for (final g in of('game_started')) g['game']: g};
+    final plies = <Object?, int>{};
+    for (final m in of('move')) {
+      plies[m['game']] = (plies[m['game']] ?? 0) + 1;
+    }
+    final finished = of('game_finished').toList()..sort((a, b) => (a['game'] as int).compareTo(b['game'] as int));
+    if (finished.isNotEmpty) {
+      out
+        ..writeln('| game | round | white | black | result | end | moves | start |')
+        ..writeln('| --- | --- | --- | --- | --- | --- | --- | --- |');
+      for (final f in finished) {
+        final g = started[f['game']] ?? const {};
+        final end = [f['termination'], if ((f['detail'] ?? '') != '') f['detail']].join(': ');
+        out.writeln(
+          '| ${f['game']} | ${g['round'] ?? ''} | ${g['white'] ?? ''} | ${g['black'] ?? ''} | ${f['result']} | '
+          '${end.replaceAll('|', '/')} | ${((plies[f['game']] ?? 0) + 1) ~/ 2} | `${g['fen'] ?? ''}` |',
+        );
+      }
+      out.writeln();
+    }
+    for (final e in of('error')) {
+      out.writeln('Error: ${e['message'] ?? e}');
+    }
+    return out.toString();
+  }
+
   String get summary {
     final ends = [for (final g in of('game_finished')) g['termination']];
     if (ends.isEmpty) return of('error').map((e) => 'error').join() + (of('game_cancelled').isEmpty ? '' : 'cancelled');
@@ -295,6 +391,15 @@ void _report(Workspace ws, List<(Suite, Scenario, Outcome)> results) {
   for (final r in results) {
     bySuite.putIfAbsent(r.$1.name, () => []).add(r);
   }
+  final index = StringBuffer()
+    ..writeln('# Lab report')
+    ..writeln()
+    ..writeln(
+      'Run ${DateTime.now().toIso8601String().substring(0, 16).replaceFirst('T', ' ')}. One file per suite beside this one.',
+    )
+    ..writeln()
+    ..writeln('| suite | scenario | result | games | leader | seconds |')
+    ..writeln('| --- | --- | --- | --- | --- | --- |');
   for (final MapEntry(key: name, value: rows) in bySuite.entries) {
     rows.sort((a, b) => a.$1.scenarios.indexOf(a.$2).compareTo(b.$1.scenarios.indexOf(b.$2)));
     final md = StringBuffer()
@@ -302,12 +407,35 @@ void _report(Workspace ws, List<(Suite, Scenario, Outcome)> results) {
       ..writeln()
       ..writeln(rows.first.$1.description)
       ..writeln()
-      ..writeln('| scenario | result | games | attempts | problems |')
-      ..writeln('| --- | --- | --- | --- | --- |');
+      ..writeln('| scenario | result | games | attempts | seconds | problems |')
+      ..writeln('| --- | --- | --- | --- | --- | --- |');
     for (final (_, s, o) in rows) {
-      md.writeln('| ${s.id} | ${o.passed ? 'pass' : '**FAIL**'} | ${o.summary.split(', attempt').first} | '
-          '${o.attempts}/${s.attempts} | ${o.problems.join('; ').replaceAll('|', '/')} |');
+      md.writeln(
+        '| [${s.id}](#${s.id}) | ${o.passed ? 'pass' : '**FAIL**'} | ${o.summary.split(', attempt').first} | '
+        '${o.attempts}/${s.attempts} | ${o.seconds ?? '-'} | ${o.problems.join('; ').replaceAll('|', '/')} |',
+      );
+      final leader = o.recording.standings.firstOrNull;
+      index.writeln(
+        '| [$name]($name.md) | ${s.id} | ${o.passed ? 'pass' : '**FAIL**'} | '
+        '${o.recording.of('game_finished').length} | '
+        '${leader == null ? '' : '${leader['name']} ${Recording._num(leader['points'], digits: 1)}'} | ${o.seconds ?? '-'} |',
+      );
+    }
+    for (final (_, s, o) in rows) {
+      md
+        ..writeln()
+        ..writeln('## ${s.id}')
+        ..writeln()
+        ..writeln(s.description)
+        ..writeln()
+        ..writeln(
+          'Engines: ${s.engines.map((e) => e.displayName).join(', ')}'
+          '${s.variant == null ? '' : '; game: ${s.variant}'}.',
+        )
+        ..writeln()
+        ..write(o.recording.markdown());
     }
     File('${ws.reports.path}/$name.md').writeAsStringSync(md.toString());
   }
+  File('${ws.reports.path}/index.md').writeAsStringSync(index.toString());
 }

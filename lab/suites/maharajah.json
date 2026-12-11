@@ -1,0 +1,254 @@
+{
+  "name": "maharajah",
+  "description": "Maharajah in its own game (Akhara's referee, the per-side rules of FEN fields 7/8) over the four armies of openings/armies.fen: against itself with two seeds, against Fairy-Stockfish playing Maharajah's rules (referee/fsf/maharajah.ini), against Akhara Sparring, a round robin of all of them, and orthodox chess against Stockfish. Every game must end by the rules or adjudication: an illegal move, a crash or a lost clock fails the scenario.",
+  "scenarios": [
+    {
+      "id": "self_play",
+      "description": "Maharajah against itself (Seed 1 and Seed 2), every army twice, colours swapped.",
+      "engines": [
+        {
+          "engine": "maharajah",
+          "name": "Maharajah (seed 1)",
+          "options": {
+            "Seed": "1"
+          }
+        },
+        {
+          "engine": "maharajah",
+          "name": "Maharajah (seed 2)",
+          "options": {
+            "Seed": "2"
+          }
+        }
+      ],
+      "openings": "openings/armies.fen",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "vs_fsf",
+      "description": "Maharajah against Fairy-Stockfish with Maharajah's rules (variant maharajah of referee/fsf/maharajah.ini), every army twice.",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf-maharajah"
+        }
+      ],
+      "openings": "openings/armies.fen",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "vs_sparring",
+      "description": "Maharajah against Akhara Sparring, every army twice.",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "sparring"
+        }
+      ],
+      "openings": "openings/armies.fen",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "round_robin",
+      "description": "Maharajah, Fairy-Stockfish (Maharajah's rules) at full strength and at Skill 5, and Akhara Sparring: every pair plays every army twice.",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf-maharajah"
+        },
+        {
+          "engine": "fsf-maharajah",
+          "name": "Fairy-Stockfish (Skill 5)",
+          "options": {
+            "Skill Level": "5"
+          }
+        },
+        {
+          "engine": "sparring"
+        }
+      ],
+      "openings": "openings/armies.fen",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "1+0.05",
+        "--maxmoves",
+        "80",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 2400,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "vs_stockfish",
+      "description": "Orthodox chess: Maharajah against Stockfish on the four openings of openings/classic.epd.",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "stockfish"
+        }
+      ],
+      "openings": "openings/classic.epd",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    }
+  ]
+}

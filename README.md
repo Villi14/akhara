@@ -85,6 +85,52 @@ engine's UCI options. `--tc` is seconds + increment (`tc=` on an engine override
 with two engines stops once the test decides. `--help` lists every option. Opening lines are FENs (with
 Akhara's fields 7 and 8 for armies) or EPD.
 
+Engines that number the ranks from 0 (Pikafish, UCCI xiangqi engines; Sjaak II in xiangqi
+over xboard) take `ranks=0`: akhara translates their moves to and from Fairy-Stockfish's
+numbering.
+
+## lab/: real engine games
+
+`lab/` plays whole tournaments between real engines through `akhara`, checks every game
+(an illegal move, a crash or a lost clock fails the scenario), records the events for the
+UI's tests and writes the results (standings and every game) to `lab/build/reports/`:
+
+```sh
+bash lab/lab list                       # suites and scenarios
+bash lab/lab run maharajah --jobs=2     # play, check, record, report
+bash lab/lab report                     # build/reports/index.md from the recordings
+bash lab/lab app maharajah              # the same suite in the Akhara app window
+```
+
+`lab app` opens the app (Flutter integration test, `ui/integration_test/lab_suites_test.dart`),
+starts every scenario from the main menu with the scenario's engines and setup, shows
+the games move by move, checks them as `run` does and writes the results to
+`lab/build/reports/app/`. `--only=a,b` picks scenarios; those only the command line can
+play (a test engine, a stop after some moves) are skipped.
+
+Suites: `maharajah` (Maharajah against itself, Fairy-Stockfish with Maharajah's rules,
+Akhara Sparring, Stockfish), `base17` (all 17 pieces: Akhara Sparring against
+Fairy-Stockfish), `variant_engines` (Fairy-Stockfish, Fairy-Max, Sjaak II and Pikafish in
+shatranj, makruk, capablanca, gothic, seirawan, knightmate, spartan, courier, xiangqi and Chess960 (`fischerandom`, Stockfish too);
+an orthodox round robin), and the older `variants`, `endings`, `faults`, `tournaments`.
+
+**Akhara Sparring** (`referee/sparring`, target `akhara_sparring`) is a small alpha-beta
+UCI engine on the referee's move generator, with a hand-written evaluation (no network):
+the only engine besides Fairy-Stockfish that plays all 17 pieces. Options `Hash`, `Seed`
+(a little evaluation noise, so two copies play different games) and `Depth`.
+
+The other engines are built from source outside the repository, by default in
+`../engines` (`AKHARA_LAB_ENGINES`; each path can be set on its own, see
+`lab/lib/workspace.dart`):
+
+| Engine | Source | Build |
+| --- | --- | --- |
+| Fairy-Stockfish | a copy of `referee/third_party/fairy-stockfish` | `make build ARCH=x86-64-avx2 largeboards=yes all=yes` in `src/` |
+| Fairy-Max 5.0b | `git clone http://hgm.nubati.net/git/fairymax.git` | `make fairymax CFLAGS="-O2 -std=gnu89 -w"` |
+| Sjaak II 1.4.1 | `deb.debian.org/debian/pool/main/s/sjaakii/sjaakii_1.4.1.orig.tar.gz` | `cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5` |
+| Pikafish | `github.com/official-pikafish/Pikafish` | `make build ARCH=x86-64-avx2` in `src/` (downloads its network) |
+| Stockfish | any build | at `engines/stockfish/stockfish` |
+
 ## referee/
 
 The rules, in C++23: board, move generation, check, FEN, perft. Copied from

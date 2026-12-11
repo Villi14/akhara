@@ -9,6 +9,13 @@ const engineKinds = {
   'maharajah': 'Maharajah (MaharajahCXX): orthodox pieces and A, C, M, per-side rules',
   'fsf': 'Fairy-Stockfish with referee/fsf/akhara17.ini: all 17 pieces, promotes to N B R Q',
   'fsf-variant': 'Fairy-Stockfish with lab/fsf/akhara_lab.ini: also promotes to A, C, M',
+  'fsf-maharajah': "Fairy-Stockfish with referee/fsf/maharajah.ini: Maharajah's per-side rules (FEN fields 7/8)",
+  'fsf-17sides': 'Fairy-Stockfish with akhara17.ini, akhara17sides: all 17 pieces and the per-side rules',
+  'sparring': 'Akhara Sparring (referee/sparring): small alpha-beta engine, all 17 pieces, UCI',
+  'fairymax': "Fairy-Max (H.G. Muller): xboard, the variants of its fmax.ini (\"variant\" names one)",
+  'sjaak': 'Sjaak II (Evert Glebbeek): xboard, many built-in variants',
+  'pikafish': 'Pikafish: UCI, xiangqi only',
+  'stockfish': 'Stockfish: UCI, orthodox chess only',
   'fake': "Akhara's scriptable test engine (referee/tests/fake_engine), \"args\" passed on",
   'missing': 'a command that does not exist (an engine that cannot start)',
 };
@@ -26,10 +33,26 @@ const terminations = {
   'illegal_move',
   'time_forfeit',
   'engine_failure',
+  'resignation',
+  'false_claim',
+  'variant_rule',
 };
 
+/// Kinds that speak only xboard; the others speak UCI unless "proto" says otherwise.
+const _xboardKinds = {'fairymax', 'sjaak'};
+
 class LabEngine {
-  LabEngine({required this.kind, this.name, this.options = const {}, this.tc, this.args = const []});
+  LabEngine({
+    required this.kind,
+    this.name,
+    this.options = const {},
+    this.tc,
+    this.args = const [],
+    String? proto,
+    this.variant,
+    int? ranks,
+  }) : ranks = ranks ?? (kind == 'pikafish' ? 0 : 1),
+       proto = proto ?? (_xboardKinds.contains(kind) ? 'xboard' : 'uci');
 
   factory LabEngine.fromJson(Map<String, dynamic> j) => LabEngine(
     kind: j['engine'] as String,
@@ -37,6 +60,9 @@ class LabEngine {
     options: {for (final e in ((j['options'] ?? {}) as Map).entries) e.key as String: '${e.value}'},
     tc: j['tc'] as String?,
     args: [for (final a in (j['args'] ?? []) as List) a as String],
+    proto: j['proto'] as String?,
+    variant: j['variant'] as String?,
+    ranks: j['ranks'] as int?,
   );
 
   final String kind;
@@ -45,29 +71,60 @@ class LabEngine {
   final String? tc;
   final List<String> args;
 
+  /// uci or xboard
+  final String proto;
+
+  /// the engine's own name of the game, when it differs from the scenario's variant
+  final String? variant;
+
+  /// the number of the first rank in the engine's moves (Pikafish, and Sjaak II in
+  /// xiangqi: 0)
+  final int ranks;
+
   String get displayName =>
       name ??
       switch (kind) {
         'maharajah' => 'Maharajah',
-        'fsf' || 'fsf-variant' => 'Fairy-Stockfish',
+        'fsf' || 'fsf-variant' || 'fsf-maharajah' || 'fsf-17sides' => 'Fairy-Stockfish',
+        'sparring' => 'Akhara Sparring',
+        'fairymax' => 'Fairy-Max',
+        'sjaak' => 'Sjaak II',
+        'pikafish' => 'Pikafish',
+        'stockfish' => 'Stockfish',
         'fake' => 'FakeEngine',
         _ => 'Missing engine',
       };
 
-  /// The `--engine` fields for akhara.
-  List<String> fields(Workspace ws) {
+  /// The `--engine` fields for akhara. [game] is the scenario's Fairy-Stockfish variant
+  /// (null: Akhara's own game), [variantFile] the variants.ini it comes from.
+  List<String> fields(Workspace ws, {String? game, String? variantFile}) {
     String quoted(String path) => path.contains(' ') ? '"$path"' : path;
-    final (cmd, variant) = switch (kind) {
-      'maharajah' => (quoted(ws.maharajah), null),
-      'fsf' => (quoted(ws.fsf), ('${ws.repo.path}/referee/fsf/akhara17.ini', 'akhara17')),
-      'fsf-variant' => (quoted(ws.fsf), ('${ws.lab.path}/fsf/akhara_lab.ini', 'akhara_lab')),
-      'fake' => ([quoted(ws.fake), ...args].join(' '), null),
-      _ => (quoted('${ws.lab.path}/build/no-such-engine'), null),
+    final told = variant ?? game;
+    // (command, VariantPath, UCI_Variant) for a UCI engine; xboard engines get variant=
+    final (cmd, variantPath, uciVariant) = switch (kind) {
+      'maharajah' => (quoted(ws.maharajah), null, null),
+      'fsf' when game == null => (quoted(ws.fsf), '${ws.repo.path}/referee/fsf/akhara17.ini', 'akhara17'),
+      'fsf' => (quoted(ws.fsf), variantFile, told),
+      'fsf-variant' => (quoted(ws.fsf), '${ws.lab.path}/fsf/akhara_lab.ini', 'akhara_lab'),
+      'fsf-maharajah' => (quoted(ws.fsf), '${ws.repo.path}/referee/fsf/maharajah.ini', 'maharajah'),
+      'fsf-17sides' => (quoted(ws.fsf), '${ws.repo.path}/referee/fsf/akhara17.ini', 'akhara17sides'),
+      'sparring' => (quoted(ws.sparring), null, null),
+      'fairymax' => ('${quoted(ws.fairymax)} ${quoted(ws.fairymaxIni)}', null, null),
+      'sjaak' => (quoted(ws.sjaak), null, null),
+      'pikafish' => (quoted(ws.pikafish), null, null),
+      'stockfish' => (quoted(ws.stockfish), null, null),
+      'fake' => ([quoted(ws.fake), ...args].join(' '), null, null),
+      _ => (quoted('${ws.lab.path}/build/no-such-engine'), null, null),
     };
+    final xboard = proto == 'xboard';
     return [
       'name=$displayName',
       'cmd=$cmd',
-      if (variant case (final path, final name)) ...['option.VariantPath=$path', 'option.UCI_Variant=$name'],
+      if (xboard) 'proto=xboard',
+      if (ranks != 1) 'ranks=$ranks',
+      if (variantPath != null) 'option.VariantPath=$variantPath',
+      if (xboard && told != null && kind != 'fake') 'variant=$told',
+      if (!xboard && uciVariant != null) 'option.UCI_Variant=$uciVariant',
       for (final MapEntry(:key, :value) in options.entries) 'option.$key=$value',
       if (tc != null) 'tc=$tc',
     ];
@@ -122,6 +179,8 @@ class Scenario {
     required this.engines,
     this.fen,
     this.openings,
+    this.variant,
+    this.variantFile,
     this.args = const [],
     this.stopAfterPlies,
     this.timeoutSeconds = 600,
@@ -135,6 +194,8 @@ class Scenario {
     engines: [for (final e in j['engines'] as List) LabEngine.fromJson(e as Map<String, dynamic>)],
     fen: j['fen'] as String?,
     openings: j['openings'] as String?,
+    variant: j['variant'] as String?,
+    variantFile: j['variantFile'] as String?,
     args: [for (final a in (j['args'] ?? []) as List) a as String],
     stopAfterPlies: j['stopAfterPlies'] as int?,
     timeoutSeconds: (j['timeoutSeconds'] ?? 600) as int,
@@ -148,6 +209,10 @@ class Scenario {
   /// one start position (`--fen`), or a file of them under lab/ (`--openings`, extra
   /// fields such as `order=random` go in [args] right after it)
   final String? fen, openings;
+
+  /// the game: a Fairy-Stockfish variant (`--variant`), null for Akhara's own; from
+  /// [variantFile] (a variants.ini, relative to the repository) when it is not built in
+  final String? variant, variantFile;
   final List<String> args;
 
   /// send `stop` once a move of this ply number arrives
@@ -156,9 +221,13 @@ class Scenario {
   final Expectation expect;
 
   /// akhara's arguments.
+  String? _variantPath(Workspace ws) => variantFile == null ? null : '${ws.repo.path}/$variantFile';
+
   List<String> arguments(Workspace ws) => [
     '--json',
-    for (final e in engines) ...['--engine', ...e.fields(ws)],
+    if (_variantPath(ws) case final path?) ...['--variant-file', path],
+    if (variant != null) ...['--variant', variant!],
+    for (final e in engines) ...['--engine', ...e.fields(ws, game: variant, variantFile: _variantPath(ws))],
     if (fen != null) ...['--fen', fen!],
     if (openings != null) ...['--openings', '${ws.lab.path}/$openings'],
     ...args,
@@ -204,6 +273,14 @@ class Suite {
         if (!engineKinds.containsKey(e.kind)) out.add('$at: unknown engine "${e.kind}"');
         if (!names.add(e.displayName)) out.add('$at: two engines named "${e.displayName}"');
       }
+      if (s.engines.map((e) => e.proto).toSet().length > 1) out.add('$at: engines of different protocols');
+      for (final e in s.engines) {
+        if (e.proto != 'uci' && e.proto != 'xboard') out.add('$at: proto "${e.proto}"');
+        if (_xboardKinds.contains(e.kind) && e.proto != 'xboard') out.add('$at: ${e.kind} speaks only xboard');
+      }
+      if (s.variantFile != null && s.variant == null) out.add('$at: variantFile without variant');
+      if (s.variantFile != null && !File('${ws.repo.path}/${s.variantFile}').existsSync())
+        out.add('$at: no file ${s.variantFile}');
       if (s.fen != null && s.openings != null) out.add('$at: both fen and openings');
       if (s.openings != null && !File('${ws.lab.path}/${s.openings}').existsSync()) {
         out.add('$at: no file ${s.openings}');
