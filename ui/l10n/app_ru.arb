@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Как добавить движок",
   "guideEnginesStepOne": "Нажмите «Добавить движок» и заполните имя и команду: исполняемый файл и его аргументы, а также рабочую папку, если она нужна. В «Протокол» выберите UCI или xboard.",
   "guideEnginesStepTwo": "Нажмите «Прочитать параметры движка»: его параметры (UCI option, xboard feature option) появятся ниже, а изменённые вами отмечаются *.",
-  "guideEnginesStepThree": "Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17, и прочитайте параметры ещё раз. Через xboard: VariantPath так же, а «Вариант» — akhara17.",
+  "guideEnginesStepThree": "Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17sides, и прочитайте параметры ещё раз. Через xboard: VariantPath так же, а «Вариант» — akhara17sides.",
   "guideEnginesStepFour": "Движок может иметь свой контроль времени, запускаться заново на каждую партию или играть с выключенным NNUE под отдельным именем.",
   "guideTournamentTitle": "Турнир в два шага.",
   "guideTournamentBody": "Сначала формат и играющие движки, потом параметры партий. Кнопка «Начать» становится золотой, как только всё готово.",

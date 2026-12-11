@@ -1,7 +1,7 @@
 name: Release
 
 # The Akhara app for every platform, published as a pre-release. Pushing a tag v<version>
-# (the version of ui/pubspec.yaml, e.g. v1.0.0) runs the whole of CI (the referee's and
+# (the version of ui/pubspec.yaml, e.g. v0.1.0) runs the whole of CI (the referee's and
 # the UI's tests, then the apps) and publishes its apps: Linux AppImage (x86_64, arm64),
 # Windows x64 zip, macOS zip (Apple silicon and Intel). Unsigned. The pre-release is
 # marked a full release by hand once tools/full_test.sh has passed on every system.

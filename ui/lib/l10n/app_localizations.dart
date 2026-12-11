@@ -1144,7 +1144,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideEnginesStepThree.
   ///
   /// In en, this message translates to:
-  /// **'Fairy-Stockfish learns the 17 pieces from a variant file: set VariantPath to akhara17.ini and UCI_Variant to akhara17, then read the options again. Over xboard, set VariantPath the same way and Variant to akhara17.'**
+  /// **'Fairy-Stockfish learns the 17 pieces from a variant file: set VariantPath to akhara17.ini and UCI_Variant to akhara17sides, then read the options again. Over xboard, set VariantPath the same way and Variant to akhara17sides.'**
   String get guideEnginesStepThree;
 
   /// No description provided for @guideEnginesStepFour.

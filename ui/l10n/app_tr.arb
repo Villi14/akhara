@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Motor ekleme",
   "guideEnginesStepOne": "Motor ekle’ye basın ve adı ile komutu girin: çalıştırılabilir dosya ve argümanları, gerekiyorsa bir çalışma klasörü. Protokol’de UCI veya xboard seçin.",
   "guideEnginesStepTwo": "Seçenekleri motordan oku’ya basın: seçenekleri (UCI option, xboard feature option) aşağıda görünür, değiştirdikleriniz * ile işaretlenir.",
-  "guideEnginesStepThree": "Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17 yapın ve seçenekleri yeniden okuyun. xboard ile: VariantPath aynı şekilde, Varyant ise akhara17.",
+  "guideEnginesStepThree": "Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17sides yapın ve seçenekleri yeniden okuyun. xboard ile: VariantPath aynı şekilde, Varyant ise akhara17sides.",
   "guideEnginesStepFour": "Bir motorun kendi süre kontrolü olabilir, her oyunda yeniden başlatılabilir ya da NNUE kapalı olarak kendi adıyla oynayabilir.",
   "guideTournamentTitle": "İki adımda bir turnuva.",
   "guideTournamentBody": "Önce format ve oynayacak motorlar, sonra oyun ayarları. Her şey hazır olunca Başlat altın rengine döner.",

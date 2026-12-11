@@ -197,9 +197,10 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 | Date | System | CPU | Compilers and tools | Engines | Result |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | release binaries (`linux-x64-avx2`): Fairy-Stockfish `akhara-2`, Stockfish 18, Pikafish 2026-09-06, Maharajah 1.6.0, Fairy-Max `de2556f`, Sjaak II 1.4.1 | all passed in 20 minutes; three lab scenarios needed their second attempt (below) |
+| 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | the same | after the fixes below (`74910e2`): all passed (the lab suites in 15 minutes), every lab scenario at its first attempt |
 
-On the Linux run three scenarios passed only at their second attempt, each since fixed in
-Akhara:
+On the first Linux run three scenarios passed only at their second attempt, each since
+fixed in Akhara:
 
 - `variants/compound_army`: the move `a2a1q` was Fairy-Stockfish's, not Black's. The
   scenarios with a variant side gave Fairy-Stockfish `akhara17`, which ignores FEN fields

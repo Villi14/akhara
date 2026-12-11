@@ -573,7 +573,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish apprend les 17 pièces dans un fichier de variante : mettez VariantPath sur akhara17.ini et UCI_Variant sur akhara17, puis relisez les options. En xboard : VariantPath de même et Variante sur akhara17.';
+      'Fairy-Stockfish apprend les 17 pièces dans un fichier de variante : mettez VariantPath sur akhara17.ini et UCI_Variant sur akhara17sides, puis relisez les options. En xboard : VariantPath de même et Variante sur akhara17sides.';
 
   @override
   String get guideEnginesStepFour =>

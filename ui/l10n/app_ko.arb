@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "엔진 추가하기",
   "guideEnginesStepOne": "엔진 추가를 누르고 이름과 명령(실행 파일과 인수)을 입력하세요. 필요하면 작업 폴더도 지정합니다. 프로토콜에서 UCI 또는 xboard를 고릅니다.",
   "guideEnginesStepTwo": "엔진에서 옵션 읽기를 누르면 옵션(UCI option, xboard feature option)이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다.",
-  "guideEnginesStepThree": "Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17로 설정한 뒤 옵션을 다시 읽으세요. xboard에서는 VariantPath는 같게, 변형을 akhara17로 설정합니다.",
+  "guideEnginesStepThree": "Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17sides로 설정한 뒤 옵션을 다시 읽으세요. xboard에서는 VariantPath는 같게, 변형을 akhara17sides로 설정합니다.",
   "guideEnginesStepFour": "엔진마다 자체 시간 제한을 두거나, 대국마다 새로 시작하거나, NNUE를 끄고 별도 이름으로 둘 수 있습니다.",
   "guideTournamentTitle": "두 단계로 만드는 토너먼트.",
   "guideTournamentBody": "먼저 방식과 참가 엔진, 그다음 대국 설정입니다. 준비가 끝나면 시작 버튼이 금색이 됩니다.",

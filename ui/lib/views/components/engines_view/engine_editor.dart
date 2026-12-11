@@ -138,7 +138,7 @@ class _EngineEditorState extends State<EngineEditor> {
                   label: l10n.engineVariant,
                   subtitle: l10n.engineVariantHint,
                   value: engine.variant,
-                  placeholder: 'akhara17',
+                  placeholder: 'akhara17sides',
                   onChanged: (v) {
                     engine.variant = v.trim();
                     _app.save();

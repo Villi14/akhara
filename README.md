@@ -42,7 +42,8 @@ The app (with the `akhara` CLI inside) runs on:
 
 The apps are on the [releases page](https://github.com/Villi14/akhara/releases) (a tag
 `v<version>` builds and publishes them: `.github/workflows/release.yml`); CI also keeps
-them as artifacts of every run on `main`.
+them as artifacts of every run on `main`. The first, `v0.1.0`, is a pre-release until the
+full test (below) has passed on Linux, macOS and Windows.
 
 Older Linux distributions are not supported (as in the Maharajah app). No web version: a
 browser cannot start engine processes.
@@ -98,7 +99,7 @@ named pipe for the engine's output).
 cd referee
 cmake -S . -B build && cmake --build build
 ./build/akhara \
-  --engine name=FSF cmd=/path/to/fairy-stockfish option.VariantPath=$PWD/fsf/akhara17.ini option.UCI_Variant=akhara17 \
+  --engine name=FSF cmd=/path/to/fairy-stockfish option.VariantPath=$PWD/fsf/akhara17.ini option.UCI_Variant=akhara17sides \
   --engine name=Other "cmd=./other-engine --flag" dir=/path/to/other \
   --rounds 10 --tc 10+0.1 --openings armies.epd order=random --concurrency 4 \
   --resign movecount=3 score=800 --draw movenumber=40 movecount=8 score=10 \

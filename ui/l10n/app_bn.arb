@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "ইঞ্জিন যোগ করা",
   "guideEnginesStepOne": "ইঞ্জিন যোগ করুন চাপুন এবং নাম ও কমান্ড লিখুন: প্রোগ্রাম ও তার আর্গুমেন্ট, আর দরকার হলে একটি কাজের ফোল্ডার। প্রোটোকলে UCI বা xboard বেছে নিন।",
   "guideEnginesStepTwo": "ইঞ্জিন থেকে অপশন পড়ুন চাপুন: এর অপশন (UCI option, xboard feature option) নিচে আসে, আর আপনার বদলানোগুলো * দিয়ে চিহ্নিত হয়।",
-  "guideEnginesStepThree": "Fairy-Stockfish একটি ভ্যারিয়েন্ট ফাইল থেকে ১৭টি ঘুঁটি শেখে: VariantPath-এ akhara17.ini আর UCI_Variant-এ akhara17 দিন, তারপর আবার অপশন পড়ুন। xboard-এ: VariantPath একইভাবে, আর ভ্যারিয়েন্টে akhara17।",
+  "guideEnginesStepThree": "Fairy-Stockfish একটি ভ্যারিয়েন্ট ফাইল থেকে ১৭টি ঘুঁটি শেখে: VariantPath-এ akhara17.ini আর UCI_Variant-এ akhara17sides দিন, তারপর আবার অপশন পড়ুন। xboard-এ: VariantPath একইভাবে, আর ভ্যারিয়েন্টে akhara17sides।",
   "guideEnginesStepFour": "ইঞ্জিনের নিজস্ব সময় নিয়ন্ত্রণ থাকতে পারে, প্রতি খেলায় নতুন করে শুরু হতে পারে, বা NNUE বন্ধ রেখে নিজের নামে খেলতে পারে।",
   "guideTournamentTitle": "দুই ধাপে টুর্নামেন্ট।",
   "guideTournamentBody": "প্রথমে ফরম্যাট ও খেলোয়াড় ইঞ্জিন, তারপর খেলার সেটিংস। সব প্রস্তুত হলেই শুরু করুন সোনালি হয়।",

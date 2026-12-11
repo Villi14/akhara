@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Dodawanie silnika",
   "guideEnginesStepOne": "Naciśnij Dodaj silnik i wpisz nazwę oraz polecenie: plik wykonywalny i jego argumenty, a w razie potrzeby katalog roboczy. W polu Protokół wybierz UCI lub xboard.",
   "guideEnginesStepTwo": "Naciśnij Odczytaj opcje silnika: jego opcje (UCI option, xboard feature option) pojawią się niżej, a zmienione przez ciebie są oznaczone *.",
-  "guideEnginesStepThree": "Fairy-Stockfish poznaje 17 figur z pliku wariantu: ustaw VariantPath na akhara17.ini i UCI_Variant na akhara17, a potem odczytaj opcje ponownie. Przez xboard: VariantPath tak samo, a Wariant na akhara17.",
+  "guideEnginesStepThree": "Fairy-Stockfish poznaje 17 figur z pliku wariantu: ustaw VariantPath na akhara17.ini i UCI_Variant na akhara17sides, a potem odczytaj opcje ponownie. Przez xboard: VariantPath tak samo, a Wariant na akhara17sides.",
   "guideEnginesStepFour": "Silnik może mieć własne tempo, startować od nowa w każdej partii albo grać z wyłączonym NNUE pod własną nazwą.",
   "guideTournamentTitle": "Turniej w dwóch krokach.",
   "guideTournamentBody": "Najpierw format i grające silniki, potem ustawienia partii. Rozpocznij robi się złoty, gdy wszystko jest gotowe.",

@@ -570,7 +570,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17, и прочитайте параметры ещё раз. Через xboard: VariantPath так же, а «Вариант» — akhara17.';
+      'Fairy-Stockfish узнаёт о 17 фигурах из файла варианта: укажите в VariantPath akhara17.ini, а в UCI_Variant — akhara17sides, и прочитайте параметры ещё раз. Через xboard: VariantPath так же, а «Вариант» — akhara17sides.';
 
   @override
   String get guideEnginesStepFour =>

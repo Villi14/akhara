@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Eine Engine hinzufügen",
   "guideEnginesStepOne": "Drücke Engine hinzufügen und trage Name und Befehl ein: das Programm und seine Argumente, dazu ein Arbeitsverzeichnis, falls nötig. Unter Protokoll wähle UCI oder xboard.",
   "guideEnginesStepTwo": "Drücke Optionen von der Engine lesen: Ihre Optionen (UCI option, xboard feature option) erscheinen darunter, und die von dir geänderten sind mit * markiert.",
-  "guideEnginesStepThree": "Fairy-Stockfish lernt die 17 Figuren aus einer Variantendatei: setze VariantPath auf akhara17.ini und UCI_Variant auf akhara17 und lies die Optionen erneut. Über xboard: VariantPath ebenso und Variante auf akhara17.",
+  "guideEnginesStepThree": "Fairy-Stockfish lernt die 17 Figuren aus einer Variantendatei: setze VariantPath auf akhara17.ini und UCI_Variant auf akhara17sides und lies die Optionen erneut. Über xboard: VariantPath ebenso und Variante auf akhara17sides.",
   "guideEnginesStepFour": "Eine Engine kann eine eigene Bedenkzeit haben, für jede Partie neu starten oder mit ausgeschaltetem NNUE unter eigenem Namen spielen.",
   "guideTournamentTitle": "Ein Turnier in zwei Schritten.",
   "guideTournamentBody": "Zuerst das Format und die spielenden Engines, dann die Partie-Einstellungen. Starten wird golden, sobald alles bereit ist.",

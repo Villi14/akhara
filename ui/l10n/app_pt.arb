@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Adicionar um motor",
   "guideEnginesStepOne": "Toque em Adicionar motor e preencha o nome e o comando: o executável e seus argumentos, mais uma pasta de trabalho se precisar. Em Protocolo escolha UCI ou xboard.",
   "guideEnginesStepTwo": "Toque em Ler as opções do motor: as opções dele (UCI option, xboard feature option) aparecem abaixo, e as que você altera ficam marcadas com *.",
-  "guideEnginesStepThree": "O Fairy-Stockfish aprende as 17 peças num arquivo de variante: defina VariantPath como akhara17.ini e UCI_Variant como akhara17 e leia as opções de novo. Por xboard: VariantPath igual e Variante como akhara17.",
+  "guideEnginesStepThree": "O Fairy-Stockfish aprende as 17 peças num arquivo de variante: defina VariantPath como akhara17.ini e UCI_Variant como akhara17sides e leia as opções de novo. Por xboard: VariantPath igual e Variante como akhara17sides.",
   "guideEnginesStepFour": "Um motor pode ter o próprio controle de tempo, reiniciar a cada partida ou jogar sem NNUE com um nome próprio.",
   "guideTournamentTitle": "Um torneio em dois passos.",
   "guideTournamentBody": "Primeiro o formato e os motores que jogam, depois as definições das partidas. Iniciar fica dourado assim que tudo estiver pronto.",

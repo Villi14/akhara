@@ -560,7 +560,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17، ثم اقرأ الخيارات مجددًا. وعبر xboard: VariantPath كذلك و«النوع» على akhara17.';
+      'يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17sides، ثم اقرأ الخيارات مجددًا. وعبر xboard: VariantPath كذلك و«النوع» على akhara17sides.';
 
   @override
   String get guideEnginesStepFour =>

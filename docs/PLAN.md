@@ -63,7 +63,7 @@ Key facts for later steps:
 
   ```text
   akhara --engine name=Maharajah cmd=./maharajah \
-         --engine name=FSF cmd=./fairy-stockfish option.VariantPath=akhara17.ini option.UCI_Variant=akhara17 \
+         --engine name=FSF cmd=./fairy-stockfish option.VariantPath=akhara17.ini option.UCI_Variant=akhara17sides \
          --rounds 50 --tc 10+0.1 --openings armies.epd --pgnout games.pgn
   ```
 
@@ -284,7 +284,7 @@ Next in (c):
   the app starts `akhara.exe` (Dart's Process.start), window icon on Linux desktops.
 - Signing + notarization (macOS), Windows installer, GitHub releases.
 - Engine options are probed on request only; a changed `VariantPath` needs "Read options
-  again" before `UCI_Variant` lists `akhara17`.
+  again" before `UCI_Variant` lists `akhara17sides`.
 - Later: move list / PGN viewer of finished games, board flip, piece themes, opening
   file preview, tournament presets.
 

@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "इंजन जोड़ना",
   "guideEnginesStepOne": "इंजन जोड़ें दबाएँ और नाम व कमांड भरें: प्रोग्राम और उसके तर्क, और ज़रूरत हो तो एक कार्य फ़ोल्डर। प्रोटोकॉल में UCI या xboard चुनें।",
   "guideEnginesStepTwo": "इंजन से विकल्प पढ़ें दबाएँ: उसके विकल्प (UCI option, xboard feature option) नीचे दिखते हैं, और आपके बदले हुए * से चिह्नित होते हैं।",
-  "guideEnginesStepThree": "Fairy-Stockfish 17 मोहरे एक वैरिएंट फ़ाइल से सीखता है: VariantPath में akhara17.ini और UCI_Variant में akhara17 डालें, फिर विकल्प दोबारा पढ़ें। xboard में: VariantPath वैसे ही, और वेरिएंट में akhara17।",
+  "guideEnginesStepThree": "Fairy-Stockfish 17 मोहरे एक वैरिएंट फ़ाइल से सीखता है: VariantPath में akhara17.ini और UCI_Variant में akhara17sides डालें, फिर विकल्प दोबारा पढ़ें। xboard में: VariantPath वैसे ही, और वेरिएंट में akhara17sides।",
   "guideEnginesStepFour": "इंजन का अपना समय नियंत्रण हो सकता है, वह हर खेल में नए सिरे से शुरू हो सकता है, या NNUE बंद करके अपने नाम से खेल सकता है।",
   "guideTournamentTitle": "दो चरणों में टूर्नामेंट।",
   "guideTournamentBody": "पहले प्रारूप और खेलने वाले इंजन, फिर खेल सेटिंग। तैयारी पूरी होते ही शुरू करें सुनहरा हो जाता है।",

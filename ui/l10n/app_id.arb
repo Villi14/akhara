@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Menambahkan mesin",
   "guideEnginesStepOne": "Tekan Tambah mesin lalu isi nama dan perintahnya: berkas yang dijalankan beserta argumennya, ditambah folder kerja bila perlu. Di Protokol pilih UCI atau xboard.",
   "guideEnginesStepTwo": "Tekan Baca opsi dari mesin: opsinya (UCI option, xboard feature option) muncul di bawah, dan yang Anda ubah ditandai dengan *.",
-  "guideEnginesStepThree": "Fairy-Stockfish mempelajari 17 bidak dari berkas varian: atur VariantPath ke akhara17.ini dan UCI_Variant ke akhara17, lalu baca opsinya lagi. Lewat xboard: VariantPath sama, dan Varian ke akhara17.",
+  "guideEnginesStepThree": "Fairy-Stockfish mempelajari 17 bidak dari berkas varian: atur VariantPath ke akhara17.ini dan UCI_Variant ke akhara17sides, lalu baca opsinya lagi. Lewat xboard: VariantPath sama, dan Varian ke akhara17sides.",
   "guideEnginesStepFour": "Mesin bisa punya kontrol waktu sendiri, dijalankan ulang setiap permainan, atau bermain dengan NNUE mati di bawah namanya sendiri.",
   "guideTournamentTitle": "Turnamen dalam dua langkah.",
   "guideTournamentBody": "Pertama format dan mesin yang bermain, lalu pengaturan permainan. Mulai berubah emas begitu semuanya siap.",

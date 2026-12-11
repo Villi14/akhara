@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "انجن شامل کرنا",
   "guideEnginesStepOne": "انجن شامل کریں دبائیں اور نام اور کمانڈ لکھیں: پروگرام اور اس کے دلائل، اور ضرورت ہو تو کام کا فولڈر۔ پروٹوکول میں UCI یا xboard چنیں۔",
   "guideEnginesStepTwo": "انجن سے اختیارات پڑھیں دبائیں: اس کے اختیارات (UCI option، xboard feature option) نیچے آتے ہیں، اور آپ کے بدلے ہوئے * سے نشان زد ہوتے ہیں۔",
-  "guideEnginesStepThree": "Fairy-Stockfish سترہ مہرے ایک ویریئنٹ فائل سے سیکھتا ہے: VariantPath میں akhara17.ini اور UCI_Variant میں akhara17 رکھیں، پھر اختیارات دوبارہ پڑھیں۔ xboard میں: VariantPath اسی طرح، اور ویریئنٹ میں akhara17۔",
+  "guideEnginesStepThree": "Fairy-Stockfish سترہ مہرے ایک ویریئنٹ فائل سے سیکھتا ہے: VariantPath میں akhara17.ini اور UCI_Variant میں akhara17sides رکھیں، پھر اختیارات دوبارہ پڑھیں۔ xboard میں: VariantPath اسی طرح، اور ویریئنٹ میں akhara17sides۔",
   "guideEnginesStepFour": "انجن کا اپنا وقت کنٹرول ہو سکتا ہے، وہ ہر کھیل میں نئے سرے سے شروع ہو سکتا ہے، یا NNUE بند کر کے اپنے نام سے کھیل سکتا ہے۔",
   "guideTournamentTitle": "دو مراحل میں ٹورنامنٹ۔",
   "guideTournamentBody": "پہلے فارمیٹ اور کھیلنے والے انجن، پھر کھیل کی ترتیبات۔ سب تیار ہوتے ہی شروع کریں سنہرا ہو جاتا ہے۔",

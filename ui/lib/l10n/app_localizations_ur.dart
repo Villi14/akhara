@@ -566,7 +566,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish سترہ مہرے ایک ویریئنٹ فائل سے سیکھتا ہے: VariantPath میں akhara17.ini اور UCI_Variant میں akhara17 رکھیں، پھر اختیارات دوبارہ پڑھیں۔ xboard میں: VariantPath اسی طرح، اور ویریئنٹ میں akhara17۔';
+      'Fairy-Stockfish سترہ مہرے ایک ویریئنٹ فائل سے سیکھتا ہے: VariantPath میں akhara17.ini اور UCI_Variant میں akhara17sides رکھیں، پھر اختیارات دوبارہ پڑھیں۔ xboard میں: VariantPath اسی طرح، اور ویریئنٹ میں akhara17sides۔';
 
   @override
   String get guideEnginesStepFour =>

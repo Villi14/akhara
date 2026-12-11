@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "Як додати рушій",
   "guideEnginesStepOne": "Натисніть «Додати рушій» і заповніть назву та команду: виконуваний файл і його аргументи, а також робочу папку, якщо вона потрібна. У «Протокол» виберіть UCI або xboard.",
   "guideEnginesStepTwo": "Натисніть «Прочитати параметри рушія»: його опції (UCI option, xboard feature option) з’являться нижче, а змінені вами позначаються *.",
-  "guideEnginesStepThree": "Fairy-Stockfish дізнається про 17 фігур із файлу варіанту: вкажіть у VariantPath akhara17.ini, а в UCI_Variant — akhara17, і прочитайте опції ще раз. Через xboard: VariantPath так само, а «Варіант» — akhara17.",
+  "guideEnginesStepThree": "Fairy-Stockfish дізнається про 17 фігур із файлу варіанту: вкажіть у VariantPath akhara17.ini, а в UCI_Variant — akhara17sides, і прочитайте опції ще раз. Через xboard: VariantPath так само, а «Варіант» — akhara17sides.",
   "guideEnginesStepFour": "Рушій може мати власний контроль часу, запускатися заново на кожну партію або грати з вимкненим NNUE під окремою назвою.",
   "guideTournamentTitle": "Турнір у два кроки.",
   "guideTournamentBody": "Спершу формат і рушії, що грають, потім параметри партій. Кнопка «Почати» стає золотою, щойно все готово.",

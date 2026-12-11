@@ -555,7 +555,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfishはバリアントファイルから17種の駒を学びます。VariantPathをakhara17.ini、UCI_Variantをakhara17にして、オプションを読み直してください。xboardでは、VariantPathは同様に、「バリアント」をakhara17にします。';
+      'Fairy-Stockfishはバリアントファイルから17種の駒を学びます。VariantPathをakhara17.ini、UCI_Variantをakhara17sidesにして、オプションを読み直してください。xboardでは、VariantPathは同様に、「バリアント」をakhara17sidesにします。';
 
   @override
   String get guideEnginesStepFour =>

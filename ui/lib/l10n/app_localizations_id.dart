@@ -567,7 +567,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish mempelajari 17 bidak dari berkas varian: atur VariantPath ke akhara17.ini dan UCI_Variant ke akhara17, lalu baca opsinya lagi. Lewat xboard: VariantPath sama, dan Varian ke akhara17.';
+      'Fairy-Stockfish mempelajari 17 bidak dari berkas varian: atur VariantPath ke akhara17.ini dan UCI_Variant ke akhara17sides, lalu baca opsinya lagi. Lewat xboard: VariantPath sama, dan Varian ke akhara17sides.';
 
   @override
   String get guideEnginesStepFour =>

@@ -568,7 +568,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish একটি ভ্যারিয়েন্ট ফাইল থেকে ১৭টি ঘুঁটি শেখে: VariantPath-এ akhara17.ini আর UCI_Variant-এ akhara17 দিন, তারপর আবার অপশন পড়ুন। xboard-এ: VariantPath একইভাবে, আর ভ্যারিয়েন্টে akhara17।';
+      'Fairy-Stockfish একটি ভ্যারিয়েন্ট ফাইল থেকে ১৭টি ঘুঁটি শেখে: VariantPath-এ akhara17.ini আর UCI_Variant-এ akhara17sides দিন, তারপর আবার অপশন পড়ুন। xboard-এ: VariantPath একইভাবে, আর ভ্যারিয়েন্টে akhara17sides।';
 
   @override
   String get guideEnginesStepFour =>

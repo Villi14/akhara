@@ -169,7 +169,7 @@
   "guideEnginesStepsTitle": "إضافة محرك",
   "guideEnginesStepOne": "اضغط «إضافة محرك» واكتب الاسم والأمر: الملف التنفيذي ووسائطه، ومجلد العمل إن احتاج إليه. واختر في «البروتوكول» UCI أو xboard.",
   "guideEnginesStepTwo": "اضغط «قراءة خيارات المحرك»: تظهر خياراته (UCI option، xboard feature option) في الأسفل، ويُعلَّم ما تغيّره بـ *.",
-  "guideEnginesStepThree": "يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17، ثم اقرأ الخيارات مجددًا. وعبر xboard: VariantPath كذلك و«النوع» على akhara17.",
+  "guideEnginesStepThree": "يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17sides، ثم اقرأ الخيارات مجددًا. وعبر xboard: VariantPath كذلك و«النوع» على akhara17sides.",
   "guideEnginesStepFour": "يمكن أن يكون للمحرك ضبط وقت خاص به، أو أن يُشغَّل من جديد في كل مباراة، أو أن يلعب دون NNUE باسم خاص.",
   "guideTournamentTitle": "بطولة في خطوتين.",
   "guideTournamentBody": "أولًا النظام والمحركات المشاركة، ثم إعدادات اللعب. يصبح زر «ابدأ» ذهبيًا حين يكتمل الإعداد.",

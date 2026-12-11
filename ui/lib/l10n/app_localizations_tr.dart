@@ -564,7 +564,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17 yapın ve seçenekleri yeniden okuyun. xboard ile: VariantPath aynı şekilde, Varyant ise akhara17.';
+      'Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17sides yapın ve seçenekleri yeniden okuyun. xboard ile: VariantPath aynı şekilde, Varyant ise akhara17sides.';
 
   @override
   String get guideEnginesStepFour =>

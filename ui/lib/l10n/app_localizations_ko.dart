@@ -554,7 +554,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideEnginesStepThree =>
-      'Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17로 설정한 뒤 옵션을 다시 읽으세요. xboard에서는 VariantPath는 같게, 변형을 akhara17로 설정합니다.';
+      'Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17sides로 설정한 뒤 옵션을 다시 읽으세요. xboard에서는 VariantPath는 같게, 변형을 akhara17sides로 설정합니다.';
 
   @override
   String get guideEnginesStepFour =>
