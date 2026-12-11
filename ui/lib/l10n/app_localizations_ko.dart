@@ -960,4 +960,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get evalLegend => '평가는 백 기준: + 백 우세, − 흑 우세. 각 수 아래: 평가 · 깊이 · 생각 시간.';
+
+  @override
+  String get about => '정보';
+
+  @override
+  String get aboutLicenseTitle => '라이선스';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara는 GNU General Public License 버전 3에 따른 자유 소프트웨어입니다. 사용하고, 연구하고, 공유하고, 수정할 수 있으며, 복사본과 수정된 버전도 같은 라이선스를 따릅니다. 어떠한 보증도 제공되지 않습니다.';
+
+  @override
+  String get thirdPartyLicenses => '서드파티 라이선스';
+
+  @override
+  String get contributors => '기여자';
+
+  @override
+  String get contributorAuthor => '제작자';
+
+  @override
+  String get contributorNotation => '움직이지 않은 폰과 승진의 FEN 표기';
+
+  @override
+  String get contributorFairyStockfish => '심판에 내장된 Fairy-Stockfish';
+
+  @override
+  String get contributorConsultant => '자문';
 }

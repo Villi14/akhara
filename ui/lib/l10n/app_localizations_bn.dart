@@ -989,4 +989,33 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get evalLegend =>
       'মূল্যায়ন সাদার দিক থেকে: + সাদা ভালো, − কালো ভালো। প্রতিটি চালের নিচে: মূল্যায়ন · গভীরতা · ভাবার সময়।';
+
+  @override
+  String get about => 'পরিচিতি';
+
+  @override
+  String get aboutLicenseTitle => 'লাইসেন্স';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara GNU General Public License, সংস্করণ ৩-এর অধীনে মুক্ত সফটওয়্যার। আপনি এটি ব্যবহার, অধ্যয়ন, ভাগ ও পরিবর্তন করতে পারেন; কপি ও পরিবর্তিত সংস্করণ একই লাইসেন্সের অধীনে থাকে। এর কোনো ওয়ারেন্টি নেই।';
+
+  @override
+  String get thirdPartyLicenses => 'তৃতীয় পক্ষের লাইসেন্স';
+
+  @override
+  String get contributors => 'অবদানকারী';
+
+  @override
+  String get contributorAuthor => 'লেখক';
+
+  @override
+  String get contributorNotation => 'না-চলা বোড়ে ও পদোন্নতির FEN লিখনরীতি';
+
+  @override
+  String get contributorFairyStockfish =>
+      'Fairy-Stockfish, বিচারকের ভেতরে যুক্ত';
+
+  @override
+  String get contributorConsultant => 'পরামর্শদাতা';
 }

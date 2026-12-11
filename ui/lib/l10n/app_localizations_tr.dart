@@ -990,4 +990,33 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get evalLegend =>
       'Beyazın tarafından değerlendirme: + beyaz daha iyi, − siyah daha iyi. Her hamlenin altında: değerlendirme · derinlik · düşünme süresi.';
+
+  @override
+  String get about => 'Hakkında';
+
+  @override
+  String get aboutLicenseTitle => 'Lisans';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara, GNU General Public License sürüm 3 altında özgür bir yazılımdır. Onu kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz; kopyalar ve değiştirilmiş sürümler aynı lisans altında kalır. Hiçbir garanti verilmez.';
+
+  @override
+  String get thirdPartyLicenses => 'Üçüncü taraf lisansları';
+
+  @override
+  String get contributors => 'Katkıda bulunanlar';
+
+  @override
+  String get contributorAuthor => 'yazar';
+
+  @override
+  String get contributorNotation =>
+      'oynamamış piyonlar ve terfiler için FEN gösterimi';
+
+  @override
+  String get contributorFairyStockfish => 'Fairy-Stockfish, hakemin içinde';
+
+  @override
+  String get contributorConsultant => 'danışman';
 }

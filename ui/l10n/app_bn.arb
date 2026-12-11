@@ -299,5 +299,14 @@
   "evalLevel": "সমান",
   "evalDepth": "গভীরতা {depth}",
   "evalSeconds": "{seconds} সে",
-  "evalLegend": "মূল্যায়ন সাদার দিক থেকে: + সাদা ভালো, − কালো ভালো। প্রতিটি চালের নিচে: মূল্যায়ন · গভীরতা · ভাবার সময়।"
+  "evalLegend": "মূল্যায়ন সাদার দিক থেকে: + সাদা ভালো, − কালো ভালো। প্রতিটি চালের নিচে: মূল্যায়ন · গভীরতা · ভাবার সময়।",
+  "about": "পরিচিতি",
+  "aboutLicenseTitle": "লাইসেন্স",
+  "aboutLicenseBody": "Akhara GNU General Public License, সংস্করণ ৩-এর অধীনে মুক্ত সফটওয়্যার। আপনি এটি ব্যবহার, অধ্যয়ন, ভাগ ও পরিবর্তন করতে পারেন; কপি ও পরিবর্তিত সংস্করণ একই লাইসেন্সের অধীনে থাকে। এর কোনো ওয়ারেন্টি নেই।",
+  "thirdPartyLicenses": "তৃতীয় পক্ষের লাইসেন্স",
+  "contributors": "অবদানকারী",
+  "contributorAuthor": "লেখক",
+  "contributorNotation": "না-চলা বোড়ে ও পদোন্নতির FEN লিখনরীতি",
+  "contributorFairyStockfish": "Fairy-Stockfish, বিচারকের ভেতরে যুক্ত",
+  "contributorConsultant": "পরামর্শদাতা"
 }

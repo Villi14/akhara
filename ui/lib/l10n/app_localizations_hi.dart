@@ -989,4 +989,34 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get evalLegend =>
       'मूल्यांकन सफ़ेद की ओर से: + सफ़ेद बेहतर, − काला बेहतर। हर चाल के नीचे: मूल्यांकन · गहराई · सोचने का समय।';
+
+  @override
+  String get about => 'परिचय';
+
+  @override
+  String get aboutLicenseTitle => 'लाइसेंस';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara GNU General Public License, संस्करण 3 के अंतर्गत मुक्त सॉफ़्टवेयर है। आप इसे इस्तेमाल कर सकते हैं, इसका अध्ययन कर सकते हैं, इसे साझा कर सकते हैं और बदल सकते हैं; प्रतियाँ और बदले हुए संस्करण उसी लाइसेंस के अंतर्गत रहते हैं। इसकी कोई वारंटी नहीं है।';
+
+  @override
+  String get thirdPartyLicenses => 'तृतीय-पक्ष लाइसेंस';
+
+  @override
+  String get contributors => 'योगदानकर्ता';
+
+  @override
+  String get contributorAuthor => 'लेखक';
+
+  @override
+  String get contributorNotation =>
+      'न चले प्यादों और पदोन्नति के लिए FEN संकेतन';
+
+  @override
+  String get contributorFairyStockfish =>
+      'Fairy-Stockfish, निर्णायक में अंतर्निहित';
+
+  @override
+  String get contributorConsultant => 'सलाहकार';
 }

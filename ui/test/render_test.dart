@@ -6,6 +6,7 @@ import 'package:akhara_ui/core/live_tournament.dart';
 import 'package:akhara_ui/core/protocol.dart';
 import 'package:akhara_ui/core/settings.dart';
 import 'package:akhara_ui/main.dart';
+import 'package:akhara_ui/views/about_view.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
 import 'package:akhara_ui/views/components/onboarding_view/move_diagram.dart';
@@ -21,6 +22,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
+import 'package:material_ui/material_ui.dart' show LicensePage;
 
 import 'support/harness.dart';
 
@@ -160,6 +162,7 @@ void main() {
     ('tournament', const TournamentView()),
     ('tournament_game', const TournamentGameView()),
     ('onboarding', const OnboardingView()),
+    ('about', const AboutView()),
   ]) {
     testWidgets('$name renders', (tester) async {
       await tester.runAsync(loadFonts);
@@ -176,6 +179,19 @@ void main() {
       if (name == 'engines') {
         await tester.tap(find.text('Fairy-Stockfish'));
         await settle(tester);
+      }
+      if (name == 'main_menu') {
+        // About, in the left column under Live games
+        await tester.tap(find.text('About'));
+        await settle(tester);
+        expect(find.byType(AboutView), findsOneWidget);
+      }
+      if (name == 'about') {
+        expect(find.byKey(AboutView.contributorsKey), findsOneWidget);
+        expect(find.text('H.G. Muller'), findsOneWidget);
+        await tester.tap(find.byKey(AboutView.licensesButtonKey));
+        await settle(tester);
+        expect(find.byType(LicensePage), findsOneWidget);
       }
       if (name == 'tournament') {
         // the gear on Maharajah, then its copy, which plays and opens beside the list

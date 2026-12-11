@@ -1926,6 +1926,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Evaluation from White\'s side: + White is better, − Black is better. Under each move: evaluation · depth · think time.'**
   String get evalLegend;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutLicenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get aboutLicenseTitle;
+
+  /// About: Akhara's own license (GPL-3).
+  ///
+  /// In en, this message translates to:
+  /// **'Akhara is free software under the GNU General Public License, version 3. You may use, study, share and change it; copies and changed versions stay under the same license. It comes with no warranty.'**
+  String get aboutLicenseBody;
+
+  /// No description provided for @thirdPartyLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party licenses'**
+  String get thirdPartyLicenses;
+
+  /// No description provided for @contributors.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributors'**
+  String get contributors;
+
+  /// No description provided for @contributorAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'author'**
+  String get contributorAuthor;
+
+  /// No description provided for @contributorNotation.
+  ///
+  /// In en, this message translates to:
+  /// **'the FEN notation for unmoved pawns and promotions'**
+  String get contributorNotation;
+
+  /// No description provided for @contributorFairyStockfish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fairy-Stockfish, built into the referee'**
+  String get contributorFairyStockfish;
+
+  /// No description provided for @contributorConsultant.
+  ///
+  /// In en, this message translates to:
+  /// **'consultant'**
+  String get contributorConsultant;
 }
 
 class _AppLocalizationsDelegate

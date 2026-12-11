@@ -9,16 +9,18 @@ import '../../../model/app_model.dart';
 import 'main_menu_routes.dart';
 
 /// Maharajah_ui's menu buttons with Akhara's screens: Tournament is the main
-/// choice (gold, where Play is), then Engines and Live games.
+/// choice (gold, where Play is), then Engines, Live games and About.
 class MainMenuButtons extends StatelessWidget {
   final AppModel appModel;
   final bool includeLiveButton;
+  final bool includeAboutButton;
   final bool includeSettingsButton;
 
   const MainMenuButtons(
     this.appModel, {
     super.key,
     this.includeLiveButton = true,
+    this.includeAboutButton = true,
     this.includeSettingsButton = true,
   });
 
@@ -61,6 +63,18 @@ class MainMenuButtons extends StatelessWidget {
               backgroundColor: theme.panelBackground,
               borderColor: theme.panelBorder,
               onPressed: () => MainMenuRoutes.openLive(context),
+            ),
+          ],
+          if (includeAboutButton) ...[
+            const SizedBox(height: AppConstants.sectionGapS),
+            RoundedButton(
+              l10n.about,
+              menuHeight: true,
+              fontSize: AppConstants.buttonFontSize,
+              leading: AppIcons.styledAbout(size: 28, iconSize: 18),
+              backgroundColor: theme.panelBackground,
+              borderColor: theme.panelBorder,
+              onPressed: () => MainMenuRoutes.openAbout(context),
             ),
           ],
           if (includeSettingsButton) ...[

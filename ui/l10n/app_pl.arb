@@ -299,5 +299,14 @@
   "evalLevel": "Równo",
   "evalDepth": "głębokość {depth}",
   "evalSeconds": "{seconds} s",
-  "evalLegend": "Ocena z perspektywy białych: + lepiej białe, − lepiej czarne. Pod każdym ruchem: ocena · głębokość · czas namysłu."
+  "evalLegend": "Ocena z perspektywy białych: + lepiej białe, − lepiej czarne. Pod każdym ruchem: ocena · głębokość · czas namysłu.",
+  "about": "O aplikacji",
+  "aboutLicenseTitle": "Licencja",
+  "aboutLicenseBody": "Akhara to wolne oprogramowanie na licencji GNU General Public License, wersja 3. Można ją używać, badać, udostępniać i zmieniać; kopie i zmienione wersje pozostają na tej samej licencji. Nie jest objęta żadną gwarancją.",
+  "thirdPartyLicenses": "Licencje komponentów zewnętrznych",
+  "contributors": "Współtwórcy",
+  "contributorAuthor": "autor",
+  "contributorNotation": "zapis FEN nieruszonych pionów i promocji",
+  "contributorFairyStockfish": "Fairy-Stockfish, wbudowany w sędziego",
+  "contributorConsultant": "konsultant"
 }

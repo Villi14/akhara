@@ -299,5 +299,14 @@
   "evalLevel": "Ausgeglichen",
   "evalDepth": "Tiefe {depth}",
   "evalSeconds": "{seconds} s",
-  "evalLegend": "Bewertung aus Sicht von Weiß: + Weiß steht besser, − Schwarz steht besser. Unter jedem Zug: Bewertung · Tiefe · Bedenkzeit."
+  "evalLegend": "Bewertung aus Sicht von Weiß: + Weiß steht besser, − Schwarz steht besser. Unter jedem Zug: Bewertung · Tiefe · Bedenkzeit.",
+  "about": "Über",
+  "aboutLicenseTitle": "Lizenz",
+  "aboutLicenseBody": "Akhara ist freie Software unter der GNU General Public License, Version 3. Sie dürfen sie nutzen, untersuchen, weitergeben und verändern; Kopien und veränderte Fassungen bleiben unter derselben Lizenz. Es gibt keine Gewährleistung.",
+  "thirdPartyLicenses": "Lizenzen von Drittanbietern",
+  "contributors": "Mitwirkende",
+  "contributorAuthor": "Autor",
+  "contributorNotation": "die FEN-Schreibweise für ungezogene Bauern und Umwandlungen",
+  "contributorFairyStockfish": "Fairy-Stockfish, im Schiedsrichter eingebaut",
+  "contributorConsultant": "Berater"
 }

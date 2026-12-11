@@ -299,5 +299,14 @@
   "evalLevel": "Seimbang",
   "evalDepth": "kedalaman {depth}",
   "evalSeconds": "{seconds} dtk",
-  "evalLegend": "Evaluasi dari sisi Putih: + Putih lebih baik, − Hitam lebih baik. Di bawah setiap langkah: evaluasi · kedalaman · waktu berpikir."
+  "evalLegend": "Evaluasi dari sisi Putih: + Putih lebih baik, − Hitam lebih baik. Di bawah setiap langkah: evaluasi · kedalaman · waktu berpikir.",
+  "about": "Tentang",
+  "aboutLicenseTitle": "Lisensi",
+  "aboutLicenseBody": "Akhara adalah perangkat lunak bebas di bawah GNU General Public License versi 3. Anda boleh menggunakan, mempelajari, membagikan, dan mengubahnya; salinan dan versi yang diubah tetap di bawah lisensi yang sama. Tanpa jaminan apa pun.",
+  "thirdPartyLicenses": "Lisensi pihak ketiga",
+  "contributors": "Kontributor",
+  "contributorAuthor": "penulis",
+  "contributorNotation": "notasi FEN untuk pion yang belum bergerak dan promosi",
+  "contributorFairyStockfish": "Fairy-Stockfish, tertanam di wasit",
+  "contributorConsultant": "konsultan"
 }

@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../../about_view.dart';
 import '../../engines_view.dart';
 import '../../live_view.dart';
 import '../../settings_view.dart';
@@ -27,5 +28,10 @@ class MainMenuRoutes {
   static void openSettings(BuildContext context) => Navigator.push(
     context,
     CupertinoPageRoute(builder: (context) => const SettingsView()),
+  );
+
+  static void openAbout(BuildContext context) => Navigator.push(
+    context,
+    CupertinoPageRoute(builder: (context) => const AboutView()),
   );
 }

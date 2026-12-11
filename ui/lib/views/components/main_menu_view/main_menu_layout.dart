@@ -196,6 +196,11 @@ class MainMenuContent extends StatelessWidget {
                       builder: (context, appModel, child) =>
                           MainMenuLiveButton(appModel: appModel),
                     ),
+                    const SizedBox(height: AppConstants.sectionGapS),
+                    Consumer<AppModel>(
+                      builder: (context, appModel, child) =>
+                          MainMenuAboutButton(appModel: appModel),
+                    ),
                   ],
                   if (!desktopLayout) ...[
                     const SizedBox(
@@ -213,6 +218,7 @@ class MainMenuContent extends StatelessWidget {
                     appModel,
                     includeSettingsButton: false,
                     includeLiveButton: false,
+                    includeAboutButton: false,
                   ),
                 ),
               ),
@@ -235,8 +241,7 @@ class MainMenuContent extends StatelessWidget {
   }
 }
 
-/// Live games, under the stats on the wide layout, where Maharajah_ui has
-/// About.
+/// Live games, under the stats on the wide layout.
 class MainMenuLiveButton extends StatelessWidget {
   const MainMenuLiveButton({super.key, required this.appModel});
 
@@ -254,6 +259,29 @@ class MainMenuLiveButton extends StatelessWidget {
       backgroundColor: theme.panelBackground,
       borderColor: theme.panelBorder,
       onPressed: () => MainMenuRoutes.openLive(context),
+    );
+  }
+}
+
+/// About, under Live games on the wide layout, as in Maharajah_ui's left
+/// column.
+class MainMenuAboutButton extends StatelessWidget {
+  const MainMenuAboutButton({super.key, required this.appModel});
+
+  final AppModel appModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = appModel.theme;
+    return RoundedButton(
+      l10n.about,
+      height: 44,
+      fontSize: AppConstants.buttonFontSize,
+      leading: AppIcons.styledAbout(size: 28, iconSize: 18),
+      backgroundColor: theme.panelBackground,
+      borderColor: theme.panelBorder,
+      onPressed: () => MainMenuRoutes.openAbout(context),
     );
   }
 }

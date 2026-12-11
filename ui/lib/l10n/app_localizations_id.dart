@@ -995,4 +995,33 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get evalLegend =>
       'Evaluasi dari sisi Putih: + Putih lebih baik, − Hitam lebih baik. Di bawah setiap langkah: evaluasi · kedalaman · waktu berpikir.';
+
+  @override
+  String get about => 'Tentang';
+
+  @override
+  String get aboutLicenseTitle => 'Lisensi';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara adalah perangkat lunak bebas di bawah GNU General Public License versi 3. Anda boleh menggunakan, mempelajari, membagikan, dan mengubahnya; salinan dan versi yang diubah tetap di bawah lisensi yang sama. Tanpa jaminan apa pun.';
+
+  @override
+  String get thirdPartyLicenses => 'Lisensi pihak ketiga';
+
+  @override
+  String get contributors => 'Kontributor';
+
+  @override
+  String get contributorAuthor => 'penulis';
+
+  @override
+  String get contributorNotation =>
+      'notasi FEN untuk pion yang belum bergerak dan promosi';
+
+  @override
+  String get contributorFairyStockfish => 'Fairy-Stockfish, tertanam di wasit';
+
+  @override
+  String get contributorConsultant => 'konsultan';
 }

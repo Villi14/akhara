@@ -395,5 +395,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "about": "About",
+  "aboutLicenseTitle": "License",
+  "aboutLicenseBody": "Akhara is free software under the GNU General Public License, version 3. You may use, study, share and change it; copies and changed versions stay under the same license. It comes with no warranty.",
+  "thirdPartyLicenses": "Third-party licenses",
+  "@aboutLicenseBody": {
+    "description": "About: Akhara's own license (GPL-3)."
+  },
+  "contributors": "Contributors",
+  "contributorAuthor": "author",
+  "contributorNotation": "the FEN notation for unmoved pawns and promotions",
+  "contributorFairyStockfish": "Fairy-Stockfish, built into the referee",
+  "contributorConsultant": "consultant"
 }

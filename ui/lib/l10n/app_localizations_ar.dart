@@ -984,4 +984,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get evalLegend =>
       'التقييم من جهة الأبيض: + الأبيض أفضل، − الأسود أفضل. تحت كل نقلة: التقييم · العمق · وقت التفكير.';
+
+  @override
+  String get about => 'حول';
+
+  @override
+  String get aboutLicenseTitle => 'الترخيص';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara برنامج حر بموجب رخصة غنو العمومية (GNU General Public License)، الإصدار 3. يمكنك استخدامه ودراسته ومشاركته وتعديله؛ وتبقى النسخ والإصدارات المعدّلة تحت الرخصة نفسها. لا يأتي مع أي ضمان.';
+
+  @override
+  String get thirdPartyLicenses => 'تراخيص الجهات الخارجية';
+
+  @override
+  String get contributors => 'المساهمون';
+
+  @override
+  String get contributorAuthor => 'المؤلف';
+
+  @override
+  String get contributorNotation => 'تدوين FEN للبيادق التي لم تتحرك وللترقيات';
+
+  @override
+  String get contributorFairyStockfish => 'Fairy-Stockfish، المدمج في الحَكَم';
+
+  @override
+  String get contributorConsultant => 'مستشار';
 }

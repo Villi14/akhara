@@ -299,5 +299,14 @@
   "evalLevel": "Igual",
   "evalDepth": "profundidade {depth}",
   "evalSeconds": "{seconds} s",
-  "evalLegend": "Avaliação do lado das brancas: + brancas melhor, − pretas melhor. Sob cada lance: avaliação · profundidade · tempo de reflexão."
+  "evalLegend": "Avaliação do lado das brancas: + brancas melhor, − pretas melhor. Sob cada lance: avaliação · profundidade · tempo de reflexão.",
+  "about": "Sobre",
+  "aboutLicenseTitle": "Licença",
+  "aboutLicenseBody": "O Akhara é software livre sob a GNU General Public License, versão 3. Você pode usá-lo, estudá-lo, compartilhá-lo e modificá-lo; cópias e versões modificadas permanecem sob a mesma licença. É fornecido sem qualquer garantia.",
+  "thirdPartyLicenses": "Licenças de terceiros",
+  "contributors": "Colaboradores",
+  "contributorAuthor": "autor",
+  "contributorNotation": "a notação FEN para peões não movidos e promoções",
+  "contributorFairyStockfish": "Fairy-Stockfish, integrado ao árbitro",
+  "contributorConsultant": "consultor"
 }

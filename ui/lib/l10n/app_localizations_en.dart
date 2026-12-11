@@ -992,4 +992,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get evalLegend =>
       'Evaluation from White\'s side: + White is better, − Black is better. Under each move: evaluation · depth · think time.';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutLicenseTitle => 'License';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara is free software under the GNU General Public License, version 3. You may use, study, share and change it; copies and changed versions stay under the same license. It comes with no warranty.';
+
+  @override
+  String get thirdPartyLicenses => 'Third-party licenses';
+
+  @override
+  String get contributors => 'Contributors';
+
+  @override
+  String get contributorAuthor => 'author';
+
+  @override
+  String get contributorNotation =>
+      'the FEN notation for unmoved pawns and promotions';
+
+  @override
+  String get contributorFairyStockfish =>
+      'Fairy-Stockfish, built into the referee';
+
+  @override
+  String get contributorConsultant => 'consultant';
 }

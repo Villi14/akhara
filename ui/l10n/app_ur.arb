@@ -299,5 +299,14 @@
   "evalLevel": "برابر",
   "evalDepth": "گہرائی {depth}",
   "evalSeconds": "{seconds} سیکنڈ",
-  "evalLegend": "جائزہ سفید کی طرف سے: + سفید بہتر، − سیاہ بہتر۔ ہر چال کے نیچے: جائزہ · گہرائی · سوچنے کا وقت۔"
+  "evalLegend": "جائزہ سفید کی طرف سے: + سفید بہتر، − سیاہ بہتر۔ ہر چال کے نیچے: جائزہ · گہرائی · سوچنے کا وقت۔",
+  "about": "تعارف",
+  "aboutLicenseTitle": "لائسنس",
+  "aboutLicenseBody": "Akhara، GNU General Public License ورژن 3 کے تحت آزاد سافٹ ویئر ہے۔ آپ اسے استعمال کر سکتے ہیں، اس کا مطالعہ کر سکتے ہیں، اسے شیئر کر سکتے ہیں اور بدل سکتے ہیں؛ نقول اور بدلے ہوئے ورژن اسی لائسنس کے تحت رہتے ہیں۔ اس کی کوئی ضمانت نہیں۔",
+  "thirdPartyLicenses": "فریقِ ثالث کے لائسنس",
+  "contributors": "معاونین",
+  "contributorAuthor": "مصنف",
+  "contributorNotation": "نہ چلے پیادوں اور ترقی کے لیے FEN اندراج",
+  "contributorFairyStockfish": "Fairy-Stockfish، منصف کے اندر شامل",
+  "contributorConsultant": "مشیر"
 }

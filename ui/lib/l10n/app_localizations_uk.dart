@@ -995,4 +995,34 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get evalLegend =>
       'Оцінка з боку білих: + краще білим, − краще чорним. Під кожним ходом: оцінка · глибина · час на хід.';
+
+  @override
+  String get about => 'Про застосунок';
+
+  @override
+  String get aboutLicenseTitle => 'Ліцензія';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara — вільне програмне забезпечення за ліцензією GNU General Public License, версія 3. Її можна використовувати, вивчати, поширювати й змінювати; копії та змінені версії лишаються під тією самою ліцензією. Жодних гарантій не надається.';
+
+  @override
+  String get thirdPartyLicenses => 'Ліцензії сторонніх компонентів';
+
+  @override
+  String get contributors => 'Учасники';
+
+  @override
+  String get contributorAuthor => 'автор';
+
+  @override
+  String get contributorNotation =>
+      'запис FEN для пішаків, що не ходили, і перетворень';
+
+  @override
+  String get contributorFairyStockfish =>
+      'Fairy-Stockfish, вбудований в арбітра';
+
+  @override
+  String get contributorConsultant => 'консультант';
 }

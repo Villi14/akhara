@@ -988,4 +988,32 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get evalLegend =>
       'جائزہ سفید کی طرف سے: + سفید بہتر، − سیاہ بہتر۔ ہر چال کے نیچے: جائزہ · گہرائی · سوچنے کا وقت۔';
+
+  @override
+  String get about => 'تعارف';
+
+  @override
+  String get aboutLicenseTitle => 'لائسنس';
+
+  @override
+  String get aboutLicenseBody =>
+      'Akhara، GNU General Public License ورژن 3 کے تحت آزاد سافٹ ویئر ہے۔ آپ اسے استعمال کر سکتے ہیں، اس کا مطالعہ کر سکتے ہیں، اسے شیئر کر سکتے ہیں اور بدل سکتے ہیں؛ نقول اور بدلے ہوئے ورژن اسی لائسنس کے تحت رہتے ہیں۔ اس کی کوئی ضمانت نہیں۔';
+
+  @override
+  String get thirdPartyLicenses => 'فریقِ ثالث کے لائسنس';
+
+  @override
+  String get contributors => 'معاونین';
+
+  @override
+  String get contributorAuthor => 'مصنف';
+
+  @override
+  String get contributorNotation => 'نہ چلے پیادوں اور ترقی کے لیے FEN اندراج';
+
+  @override
+  String get contributorFairyStockfish => 'Fairy-Stockfish، منصف کے اندر شامل';
+
+  @override
+  String get contributorConsultant => 'مشیر';
 }

@@ -299,5 +299,14 @@
   "evalLevel": "Égalité",
   "evalDepth": "profondeur {depth}",
   "evalSeconds": "{seconds} s",
-  "evalLegend": "Évaluation du point de vue des Blancs : + les Blancs sont mieux, − les Noirs sont mieux. Sous chaque coup : évaluation · profondeur · temps de réflexion."
+  "evalLegend": "Évaluation du point de vue des Blancs : + les Blancs sont mieux, − les Noirs sont mieux. Sous chaque coup : évaluation · profondeur · temps de réflexion.",
+  "about": "À propos",
+  "aboutLicenseTitle": "Licence",
+  "aboutLicenseBody": "Akhara est un logiciel libre sous la GNU General Public License, version 3. Vous pouvez l'utiliser, l'étudier, le partager et le modifier ; les copies et les versions modifiées restent sous la même licence. Il est fourni sans aucune garantie.",
+  "thirdPartyLicenses": "Licences tierces",
+  "contributors": "Contributeurs",
+  "contributorAuthor": "auteur",
+  "contributorNotation": "la notation FEN des pions non joués et des promotions",
+  "contributorFairyStockfish": "Fairy-Stockfish, intégré à l'arbitre",
+  "contributorConsultant": "consultant"
 }

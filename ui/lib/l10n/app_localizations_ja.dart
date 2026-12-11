@@ -960,4 +960,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get evalLegend => '評価は白から見た値です：＋は白が優勢、−は黒が優勢。各手の下：評価 · 深さ · 思考時間。';
+
+  @override
+  String get about => 'このアプリについて';
+
+  @override
+  String get aboutLicenseTitle => 'ライセンス';
+
+  @override
+  String get aboutLicenseBody =>
+      'AkharaはGNU General Public License バージョン3のもとで公開されている自由ソフトウェアです。使用、研究、共有、改変ができます。複製や改変版も同じライセンスのもとに置かれます。いかなる保証もありません。';
+
+  @override
+  String get thirdPartyLicenses => 'サードパーティのライセンス';
+
+  @override
+  String get contributors => '協力者';
+
+  @override
+  String get contributorAuthor => '作者';
+
+  @override
+  String get contributorNotation => '動いていないポーンと昇格のFEN表記';
+
+  @override
+  String get contributorFairyStockfish => '審判に組み込まれたFairy-Stockfish';
+
+  @override
+  String get contributorConsultant => 'アドバイザー';
 }
