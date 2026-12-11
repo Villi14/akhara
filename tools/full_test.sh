@@ -191,7 +191,11 @@ download() {
   mkdir -p "$dest"
   case "$file" in
     *.zip) if [[ $OS == windows ]]; then
-             powershell -NoProfile -Command "Expand-Archive -Force '$(native "$file")' '$(native "$dest")'"
+             # Windows' own bsdtar reads zips; Git Bash's GNU tar does not. Expand-Archive
+             # can fail to load its module when PSModulePath comes from PowerShell 7.
+             local wtar="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe"
+             if [[ -x $wtar ]]; then "$wtar" -xf "$(native "$file")" -C "$(native "$dest")"
+             else powershell -NoProfile -Command "Expand-Archive -Force '$(native "$file")' '$(native "$dest")'"; fi
            else unzip -q "$file" -d "$dest"; fi ;;
     *.tar.gz|*.tgz) tar -xzf "$file" -C "$dest" ;;
     *) tar -xf "$file" -C "$dest" ;;
@@ -397,6 +401,7 @@ build_akhara() {
   step "akhara: referee, CLI, Akhara Sparring, test engine"
   git -C "$REPO" submodule update --init --recursive
   # an existing build directory keeps its generator (CMake refuses to change it)
+  drop_stale_cmake_caches
   local gen=()
   [[ -f "$REPO/referee/build/CMakeCache.txt" ]] || gen=(${CMAKE_GEN[@]+"${CMAKE_GEN[@]}"})
   run_logged akhara-configure ${CMAKE_ENV[@]+"${CMAKE_ENV[@]}"} cmake ${gen[@]+"${gen[@]}"} \
@@ -408,6 +413,28 @@ build_akhara() {
   step "Dart packages: lab and ui"
   (cd "$REPO/lab" && run_logged lab-pub dart pub get)
   (cd "$REPO/ui" && run_logged ui-pub flutter pub get)
+}
+
+# A CMake cache remembers the compiler's full path. After a Visual Studio (or Xcode, or gcc)
+# update that path may be gone, and every configure fails with "is not a full path to an
+# existing compiler tool". Build directories are disposable, so drop such a one.
+drop_stale_cmake_caches() {
+  local cache dir line path
+  for cache in "$REPO"/referee/build/CMakeCache.txt "$REPO"/ui/build/*/CMakeCache.txt \
+               "$REPO"/ui/build/*/*/CMakeCache.txt; do
+    [[ -f $cache ]] || continue
+    dir="$(dirname "$cache")"
+    while IFS= read -r line; do
+      path="${line#*=}"
+      [[ -z $path || $path == *-NOTFOUND ]] && continue
+      [[ $OS == windows && $path =~ ^[A-Za-z]: ]] && path="$(cygpath -u "$path")"
+      if [[ ! -e $path ]]; then
+        echo "full_test: $cache points at $path, which is gone; removing $dir"
+        rm -rf "$dir"
+        break
+      fi
+    done < <(grep -E '^(CMAKE_(C|CXX)_COMPILER|CMAKE_MAKE_PROGRAM|CMAKE_LINKER|CMAKE_RC_COMPILER):FILEPATH=' "$cache")
+  done
 }
 
 # --- the tests -----------------------------------------------------------------------------
