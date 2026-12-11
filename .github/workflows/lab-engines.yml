@@ -16,6 +16,9 @@ env:
   SJAAK_URL: https://deb.debian.org/debian/pool/main/s/sjaakii/sjaakii_1.4.1.orig.tar.gz
   SJAAK_SHA256: acd4e76b3f31d19fe83d39a8eb652b11c47b189ff5f9dc4daaeea631dde492d1
   PIKAFISH_REF: Pikafish-2026-09-06
+  # its network, from the tag's release archive: make fetches master-net, which fits only master
+  PIKAFISH_NET_ARCHIVE: https://github.com/official-pikafish/Pikafish/releases/download/Pikafish-2026-09-06/Pikafish.2026-09-06.7z
+  PIKAFISH_NET_SHA256: 7d13d73569a9b571ba0eb20cf1596247bc2a42738967e61afef6482b231e900e
 
 jobs:
   build:
@@ -50,9 +53,14 @@ jobs:
         run: |
           git clone --quiet https://github.com/official-pikafish/Pikafish.git pikafish
           git -C pikafish -c advice.detachedHead=false checkout --quiet "$PIKAFISH_REF"
-          make -C pikafish/src -j4 build ARCH=${{ matrix.arch }} COMP=${{ matrix.comp }}   # downloads pikafish.nnue
+          curl -fsSL -o pikafish.7z "$PIKAFISH_NET_ARCHIVE"
+          (cd pikafish/src && cmake -E tar xf ../../pikafish.7z pikafish.nnue)   # cmake reads 7z on every runner
+          echo "$PIKAFISH_NET_SHA256  pikafish/src/pikafish.nnue" | sha256sum -c 2>/dev/null || echo "$PIKAFISH_NET_SHA256  pikafish/src/pikafish.nnue" | shasum -a 256 -c
+          make -C pikafish/src -j4 build ARCH=${{ matrix.arch }} COMP=${{ matrix.comp }}   # keeps the pikafish.nnue there
           strip "pikafish/src/pikafish$EXE"
           printf 'uci\nquit\n' | "pikafish/src/pikafish$EXE" | grep "^id name"
+          # the network loads at isready: a wrong one makes it exit with no bestmove
+          (cd pikafish/src && printf 'uci\nisready\nposition startpos\ngo depth 1\n' | "./pikafish$EXE" | grep "^bestmove")
           name=pikafish-$PIKAFISH_REF-$TARGET
           mkdir -p "dist/$name"
           cp "pikafish/src/pikafish$EXE" pikafish/src/pikafish.nnue pikafish/Copying.txt pikafish/AUTHORS "dist/$name/"

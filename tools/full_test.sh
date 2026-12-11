@@ -17,7 +17,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STOCKFISH_RELEASE="${STOCKFISH_RELEASE:-sf_18}"             # official-stockfish/Stockfish
 MAHARAJAH_RELEASE="${MAHARAJAH_RELEASE:-v1.6.0}"            # Villi14/MaharajahCXX
 FSF_RELEASE="${FSF_RELEASE:-akhara-1}"                      # Villi14/Fairy-Stockfish (Akhara's fork)
-LAB_ENGINES_RELEASE="${LAB_ENGINES_RELEASE:-lab-engines-1}" # Villi14/akhara: Pikafish, Fairy-Max, Sjaak II
+LAB_ENGINES_RELEASE="${LAB_ENGINES_RELEASE:-lab-engines-2}" # Villi14/akhara: Pikafish, Fairy-Max, Sjaak II
 # Sources (--build-all, and any engine without a binary for this system):
 FSF_URL="${FSF_URL:-https://github.com/Villi14/Fairy-Stockfish.git}"
 FSF_REF="${FSF_REF:-}"   # empty: the commit of the referee's submodule
@@ -27,6 +27,9 @@ STOCKFISH_URL="${STOCKFISH_URL:-https://github.com/official-stockfish/Stockfish.
 STOCKFISH_REF="${STOCKFISH_REF:-$STOCKFISH_RELEASE}"
 PIKAFISH_URL="${PIKAFISH_URL:-https://github.com/official-pikafish/Pikafish.git}"
 PIKAFISH_REF="${PIKAFISH_REF:-Pikafish-2026-09-06}"
+# its network: the one in the tag's release archive (make fetches master-net, which fits only master)
+PIKAFISH_NET_ARCHIVE="${PIKAFISH_NET_ARCHIVE:-https://github.com/official-pikafish/Pikafish/releases/download/Pikafish-2026-09-06/Pikafish.2026-09-06.7z}"
+PIKAFISH_NET_SHA256="${PIKAFISH_NET_SHA256:-7d13d73569a9b571ba0eb20cf1596247bc2a42738967e61afef6482b231e900e}"
 FAIRYMAX_URL="${FAIRYMAX_URL:-http://hgm.nubati.net/git/fairymax.git}"
 FAIRYMAX_REF="${FAIRYMAX_REF:-de2556f0d479db635e21c219260e733d96e00686}"
 SJAAK_URL="${SJAAK_URL:-https://deb.debian.org/debian/pool/main/s/sjaakii/sjaakii_1.4.1.orig.tar.gz}"
@@ -151,6 +154,7 @@ fresh() {
   ((REBUILD == 0)) && [[ -e "$3" && -f "$stamp_file" && "$(cat "$stamp_file")" == "$2" ]]
 }
 stamp() { echo "$2" > "$ENGINES/.$1.stamp"; }
+sha256() { [[ -f "$1" ]] && { command -v sha256sum >/dev/null && sha256sum "$1" || shasum -a 256 "$1"; } | awk '{print $1}'; }
 
 # run_logged NAME CMD...: CMD's output to logs/NAME.log, its tail on failure.
 run_logged() {
@@ -280,11 +284,16 @@ get_pikafish() {
   step "Pikafish from source, $PIKAFISH_REF"
   head="$(git_at "$PIKAFISH_URL" "$PIKAFISH_REF" "$dir")"
   BIN_PIKAFISH="$dir/src/pikafish$EXE"
-  local s="$head $ARCH"
-  fresh pikafish "$s" "$BIN_PIKAFISH" && [[ -f "$dir/src/pikafish.nnue" ]] && { echo "up to date"; return; }
-  # downloads pikafish.nnue
+  local s="$head $ARCH $PIKAFISH_NET_SHA256" net="$dir/src/pikafish.nnue" archive
+  fresh pikafish "$s" "$BIN_PIKAFISH" && [[ "$(sha256 "$net")" == "$PIKAFISH_NET_SHA256" ]] && { echo "up to date"; return; }
+  # The network of this tag, from its release archive (cmake -E tar reads 7z); with it in
+  # place, make does not fetch master-net, which fits only Pikafish's master.
+  archive="$DOWNLOADS/$(basename "$PIKAFISH_NET_ARCHIVE")"
+  [[ -f "$archive" ]] || curl -fsSL -o "$archive" "$PIKAFISH_NET_ARCHIVE"
+  rm -f "$net"
+  (cd "$dir/src" && cmake -E tar xf "$archive" pikafish.nnue)
+  [[ "$(sha256 "$net")" == "$PIKAFISH_NET_SHA256" ]] || die "$net: not the network $PIKAFISH_NET_SHA256"
   run_logged pikafish make -C "$dir/src" -j"$JOBS" build ARCH="$ARCH" ${MAKE_COMP[@]+"${MAKE_COMP[@]}"}
-  [[ -f "$dir/src/pikafish.nnue" ]] || die "Pikafish built without pikafish.nnue beside it"
   stamp pikafish "$s"
 }
 
@@ -324,7 +333,7 @@ get_sjaak() {
   step "Sjaak II from source, $(basename "$SJAAK_URL")"
   mkdir -p "$dir"
   [[ -f "$tarball" ]] || curl -fsSL -o "$tarball" "$SJAAK_URL"
-  sum="$( (command -v sha256sum >/dev/null && sha256sum "$tarball" || shasum -a 256 "$tarball") | awk '{print $1}')"
+  sum="$(sha256 "$tarball")"
   [[ "$sum" == "$SJAAK_SHA256" ]] || die "$tarball: sha256 $sum, expected $SJAAK_SHA256"
   BIN_SJAAK="$dir/SjaakII/build/sjaakii$EXE"
   fresh sjaak "$sum" "$BIN_SJAAK" && { echo "up to date"; return; }
@@ -449,6 +458,10 @@ step "Engines"
   printf '  %-18s %s\n' "Fairy-Max" "$BIN_FAIRYMAX"
   printf '  %-18s %s\n' "Sjaak II" "$BIN_SJAAK"
 } 2>/dev/null || true
+# Pikafish loads its network at isready, so "uci" alone does not show a wrong one: it says
+# so and exits, and every xiangqi game of the lab ends in an engine failure.
+printf 'uci\nisready\nposition startpos\ngo depth 1\n' | "$BIN_PIKAFISH" 2>&1 | grep -q '^bestmove' \
+  || die "Pikafish does not search: no pikafish.nnue for its version beside $BIN_PIKAFISH?"
 
 IFS=',' read -r -a tests <<< "$TESTS"
 for t in "${tests[@]}"; do
