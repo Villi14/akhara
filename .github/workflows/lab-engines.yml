@@ -1,0 +1,130 @@
+name: Lab engines
+
+# Binaries of the third-party engines the lab and tools/full_test.sh play that publish none
+# of their own on GitHub: Fairy-Max (H.G. Muller), Sjaak II (Evert Glebbeek) and Pikafish
+# (built from its release tag, packed as .tar.gz / .zip). Pushing a tag lab-engines-*
+# builds them and publishes a release; run by hand, they stay the run's artifacts.
+# Stockfish, Maharajah and Akhara's Fairy-Stockfish come from their own releases.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["lab-engines-*"]
+
+env:
+  FAIRYMAX_URL: http://hgm.nubati.net/git/fairymax.git
+  FAIRYMAX_REF: de2556f0d479db635e21c219260e733d96e00686
+  SJAAK_URL: https://deb.debian.org/debian/pool/main/s/sjaakii/sjaakii_1.4.1.orig.tar.gz
+  SJAAK_SHA256: acd4e76b3f31d19fe83d39a8eb652b11c47b189ff5f9dc4daaeea631dde492d1
+  PIKAFISH_REF: Pikafish-2026-09-06
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # one: Fairy-Max and Sjaak II, built once per system
+          - { os: ubuntu-24.04, target: linux-x64, arch: x86-64-sse41-popcnt, comp: gcc, one: true }
+          - { os: ubuntu-24.04, target: linux-x64-avx2, arch: x86-64-avx2, comp: gcc, one: false }
+          - { os: macos-15, target: macos-arm64, arch: apple-silicon, comp: clang, one: true }
+          - { os: macos-15-intel, target: macos-x64, arch: x86-64-sse41-popcnt, comp: clang, one: true }
+          - { os: windows-2022, target: windows-x64, arch: x86-64-sse41-popcnt, comp: mingw, one: true }
+          - { os: windows-2022, target: windows-x64-avx2, arch: x86-64-avx2, comp: mingw, one: false }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Tools
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            echo "EXE=.exe" >> "$GITHUB_ENV"
+            # MinGW's static runtime, so the .exe runs without MinGW's DLLs
+            echo "STATIC=-static" >> "$GITHUB_ENV"
+          fi
+          mkdir -p dist
+
+      - name: Pikafish
+        run: |
+          git clone --quiet https://github.com/official-pikafish/Pikafish.git pikafish
+          git -C pikafish -c advice.detachedHead=false checkout --quiet "$PIKAFISH_REF"
+          make -C pikafish/src -j4 build ARCH=${{ matrix.arch }} COMP=${{ matrix.comp }}   # downloads pikafish.nnue
+          strip "pikafish/src/pikafish$EXE"
+          printf 'uci\nquit\n' | "pikafish/src/pikafish$EXE" | grep "^id name"
+          name=pikafish-$PIKAFISH_REF-$TARGET
+          mkdir -p "dist/$name"
+          cp "pikafish/src/pikafish$EXE" pikafish/src/pikafish.nnue pikafish/Copying.txt pikafish/AUTHORS "dist/$name/"
+
+      - name: Fairy-Max
+        if: matrix.one
+        run: |
+          git clone --quiet "$FAIRYMAX_URL" fairymax
+          git -C fairymax -c advice.detachedHead=false checkout --quiet "$FAIRYMAX_REF"
+          # Old C: gnu89 for its implicit declarations, -w for the warnings of new compilers
+          cc=cc; [[ "$RUNNER_OS" == Windows ]] && cc=gcc
+          make -C fairymax fairymax CC=$cc CFLAGS="-O2 -std=gnu89 -w $STATIC"
+          strip "fairymax/fairymax$EXE"
+          printf 'xboard\nprotover 2\nquit\n' | "fairymax/fairymax$EXE" fairymax/data/fmax.ini | grep -c "feature"   # reads all: an early exit would break the pipe
+          name=fairymax-${FAIRYMAX_REF::7}-$TARGET
+          mkdir -p "dist/$name"
+          cp -r "fairymax/fairymax$EXE" fairymax/data fairymax/copyright fairymax/README "dist/$name/"
+
+      - name: Sjaak II
+        if: matrix.one
+        run: |
+          curl -fsSL -o sjaak.tar.gz "$SJAAK_URL"
+          echo "$SJAAK_SHA256  sjaak.tar.gz" | sha256sum -c 2>/dev/null || echo "$SJAAK_SHA256  sjaak.tar.gz" | shasum -a 256 -c
+          tar -xzf sjaak.tar.gz
+          # its CMakeLists asks for a CMake older than 3.5, which CMake 4 refuses by default
+          # Windows: MinGW's gcc with Ninja ("MinGW Makefiles" refuses a PATH with Git's sh.exe)
+          gen=(); [[ "$RUNNER_OS" == Windows ]] && gen=(-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++)
+          cmake "${gen[@]}" -S SjaakII -B SjaakII/build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_EXE_LINKER_FLAGS="$STATIC"
+          cmake --build SjaakII/build --target sjaakii -j4
+          strip "SjaakII/build/sjaakii$EXE"
+          printf 'xboard\nprotover 2\nquit\n' | "SjaakII/build/sjaakii$EXE" | grep -c "feature"   # reads all: an early exit would break the pipe
+          name=sjaakii-1.4.1-$TARGET
+          mkdir -p "dist/$name"
+          cp "SjaakII/build/sjaakii$EXE" SjaakII/COPYING SjaakII/README "dist/$name/"
+
+      - name: Package
+        run: |
+          cd dist
+          for d in */; do
+            d=${d%/}
+            if [[ "$RUNNER_OS" == Windows ]]; then 7z a -tzip "$d.zip" "$d" >/dev/null; else tar -czf "$d.tar.gz" "$d"; fi
+          done
+          ls -l
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/lab-engines-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "Lab engines ($GITHUB_REF_NAME)" \
+            --notes "Third-party engines for Akhara's lab and tools/full_test.sh, built from their sources by .github/workflows/lab-engines.yml. They are not part of Akhara.
+
+          - Fairy-Max 5.0b by H.G. Muller, $FAIRYMAX_URL at ${FAIRYMAX_REF::7} (free software, see copyright in the archive).
+          - Sjaak II 1.4.1 by Evert Glebbeek, Debian's source tarball $SJAAK_URL (GPL-3.0, COPYING in the archive).
+          - Pikafish $PIKAFISH_REF, https://github.com/official-pikafish/Pikafish (GPL-3.0, Copying.txt in the archive), with its network pikafish.nnue."
