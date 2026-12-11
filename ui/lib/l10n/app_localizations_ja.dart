@@ -985,4 +985,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'アドバイザー';
+
+  @override
+  String get reportProblem => '問題を報告';
+
+  @override
+  String reportProblemBody(String address) {
+    return '$address 宛てに、行ったこと、起きたこと、期待していたことを書いてください。対局中に起きた場合は、その PGN も送ってください。「PGN 付きで書く」は最後のトーナメントの対局をメールに入れます。または「PGNを保存」で保存したファイルを添付してください。';
+  }
+
+  @override
+  String get writeLetter => 'メールを書く';
+
+  @override
+  String get writeLetterWithPgn => 'PGN 付きで書く';
+
+  @override
+  String get mailBodyTemplate => '行ったこと:\n\n起きたこと:\n\n期待していたこと:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN が長すぎてメールに入りません。クリップボードにあるので「PGN:」の下に貼り付けてください。';
+
+  @override
+  String mailNoClient(String address) {
+    return 'メールアプリが開きませんでした。アドレス $address をクリップボードにコピーしました。';
+  }
 }

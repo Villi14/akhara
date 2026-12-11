@@ -1015,4 +1015,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'danışman';
+
+  @override
+  String get reportProblem => 'Sorun bildir';
+
+  @override
+  String reportProblemBody(String address) {
+    return '$address adresine yazın: ne yaptığınızı, ne olduğunu ve ne beklediğinizi. Bir oyunda olduysa onun PGN’sini de gönderin: “PGN ile yaz” son turnuvanın oyunlarını e-postaya ekler ya da “PGN kaydet” ile kaydedilen dosyayı ekleyin.';
+  }
+
+  @override
+  String get writeLetter => 'E-posta yaz';
+
+  @override
+  String get writeLetterWithPgn => 'PGN ile yaz';
+
+  @override
+  String get mailBodyTemplate => 'Ne yaptım:\n\nNe oldu:\n\nNe bekliyordum:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN e-posta için çok uzun: panoda, “PGN:” satırının altına yapıştırın.';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Hiçbir e-posta uygulaması açılmadı: $address adresi panoda.';
+  }
 }

@@ -307,5 +307,12 @@
   "contributorAuthor": "autor",
   "contributorNotation": "a notação FEN para peões não movidos e promoções",
   "contributorFairyStockfish": "Fairy-Stockfish, integrado ao árbitro",
-  "contributorConsultant": "consultor"
+  "contributorConsultant": "consultor",
+  "reportProblem": "Relatar um problema",
+  "reportProblemBody": "Escreva para {address}: o que você fez, o que aconteceu e o que esperava. Se aconteceu numa partida, envie também o PGN dela: “Escrever com PGN” coloca no e-mail as partidas do último torneio, ou anexe o arquivo salvo com “Salvar PGN”.",
+  "writeLetter": "Escrever um e-mail",
+  "writeLetterWithPgn": "Escrever com PGN",
+  "mailBodyTemplate": "O que eu fiz:\n\nO que aconteceu:\n\nO que eu esperava:\n",
+  "mailPgnInClipboard": "O PGN é longo demais para o e-mail: ele está na área de transferência, cole-o abaixo de “PGN:”.",
+  "mailNoClient": "Nenhum aplicativo de e-mail abriu: o endereço {address} está na área de transferência."
 }

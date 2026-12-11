@@ -307,5 +307,12 @@
   "contributorAuthor": "लेखक",
   "contributorNotation": "न चले प्यादों और पदोन्नति के लिए FEN संकेतन",
   "contributorFairyStockfish": "Fairy-Stockfish, निर्णायक में अंतर्निहित",
-  "contributorConsultant": "सलाहकार"
+  "contributorConsultant": "सलाहकार",
+  "reportProblem": "समस्या बताएँ",
+  "reportProblemBody": "{address} पर लिखें: आपने क्या किया, क्या हुआ और आप क्या उम्मीद कर रहे थे। अगर यह किसी खेल में हुआ, तो उसका PGN भी भेजें: “PGN के साथ लिखें” पिछले टूर्नामेंट के खेल पत्र में डाल देता है, या “PGN सहेजें” से सहेजी फ़ाइल संलग्न करें।",
+  "writeLetter": "पत्र लिखें",
+  "writeLetterWithPgn": "PGN के साथ लिखें",
+  "mailBodyTemplate": "मैंने क्या किया:\n\nक्या हुआ:\n\nमैं क्या उम्मीद कर रहा/रही थी:\n",
+  "mailPgnInClipboard": "PGN पत्र के लिए बहुत लंबा है: यह क्लिपबोर्ड में है, इसे “PGN:” के नीचे चिपकाएँ।",
+  "mailNoClient": "कोई मेल ऐप नहीं खुला: पता {address} क्लिपबोर्ड में है।"
 }

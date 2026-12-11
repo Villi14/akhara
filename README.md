@@ -45,6 +45,10 @@ The apps are on the [releases page](https://github.com/Villi14/akhara/releases) 
 them as artifacts of every run on `main`. The first, `v0.1.0`, is a pre-release until the
 full test (below) has passed on Linux, macOS and Windows.
 
+A problem: write to chess.maharajah@gmail.com what you did, what happened and what you
+expected, with the PGN of the game if it happened in one. About → "Write a letter" opens
+your mail app on such a letter; "Write with PGN" puts the last tournament's games in it.
+
 Older Linux distributions are not supported (as in the Maharajah app). No web version: a
 browser cannot start engine processes.
 

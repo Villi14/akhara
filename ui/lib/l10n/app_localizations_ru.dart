@@ -1024,4 +1024,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'консультант';
+
+  @override
+  String get reportProblem => 'Сообщить о проблеме';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Напишите на $address: что вы делали, что произошло и чего вы ожидали. Если это случилось в партии, пришлите и её PGN: «Написать с PGN» добавляет в письмо партии последнего турнира, или приложите файл, сохранённый кнопкой «Сохранить PGN».';
+  }
+
+  @override
+  String get writeLetter => 'Написать письмо';
+
+  @override
+  String get writeLetterWithPgn => 'Написать с PGN';
+
+  @override
+  String get mailBodyTemplate =>
+      'Что я делал(а):\n\nЧто произошло:\n\nЧего я ожидал(а):\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN слишком длинный для письма: он в буфере обмена, вставьте его под «PGN:».';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Почтовая программа не открылась: адрес $address в буфере обмена.';
+  }
 }

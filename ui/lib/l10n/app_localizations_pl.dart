@@ -1019,4 +1019,31 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'konsultant';
+
+  @override
+  String get reportProblem => 'Zgłoś problem';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Napisz na $address: co zrobiłeś, co się stało i czego oczekiwałeś. Jeśli stało się to w partii, wyślij też jej PGN: „Napisz z PGN” wstawia do listu partie ostatniego turnieju, albo załącz plik zapisany przyciskiem „Zapisz PGN”.';
+  }
+
+  @override
+  String get writeLetter => 'Napisz list';
+
+  @override
+  String get writeLetterWithPgn => 'Napisz z PGN';
+
+  @override
+  String get mailBodyTemplate =>
+      'Co zrobiłem(-am):\n\nCo się stało:\n\nCzego oczekiwałem(-am):\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN jest za długi na list: jest w schowku, wklej go pod „PGN:”.';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Nie otworzył się żaden program pocztowy: adres $address jest w schowku.';
+  }
 }

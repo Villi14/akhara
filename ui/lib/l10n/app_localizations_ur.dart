@@ -1012,4 +1012,31 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'مشیر';
+
+  @override
+  String get reportProblem => 'مسئلہ بتائیں';
+
+  @override
+  String reportProblemBody(String address) {
+    return '$address پر لکھیں: آپ نے کیا کیا، کیا ہوا اور آپ کیا توقع کر رہے تھے۔ اگر یہ کسی بازی میں ہوا تو اس کا PGN بھی بھیجیں: «PGN کے ساتھ لکھیں» آخری ٹورنامنٹ کی بازیاں خط میں ڈال دیتا ہے، یا «PGN محفوظ کریں» سے محفوظ کی گئی فائل منسلک کریں۔';
+  }
+
+  @override
+  String get writeLetter => 'خط لکھیں';
+
+  @override
+  String get writeLetterWithPgn => 'PGN کے ساتھ لکھیں';
+
+  @override
+  String get mailBodyTemplate =>
+      'میں نے کیا کیا:\n\nکیا ہوا:\n\nمیں کیا توقع کر رہا/رہی تھا/تھی:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN خط کے لیے بہت لمبا ہے: یہ کلپ بورڈ میں ہے، اسے «PGN:» کے نیچے چسپاں کریں۔';
+
+  @override
+  String mailNoClient(String address) {
+    return 'کوئی میل ایپ نہیں کھلی: پتا $address کلپ بورڈ میں ہے۔';
+  }
 }

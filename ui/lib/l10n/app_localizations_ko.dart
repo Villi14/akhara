@@ -985,4 +985,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get contributorConsultant => '자문';
+
+  @override
+  String get reportProblem => '문제 신고';
+
+  @override
+  String reportProblemBody(String address) {
+    return '$address(으)로 무엇을 했는지, 무슨 일이 일어났는지, 무엇을 기대했는지 적어 보내 주세요. 대국 중에 일어났다면 그 PGN도 보내 주세요. \'PGN과 함께 쓰기\'는 마지막 토너먼트의 대국을 메일에 넣습니다. 또는 \'PGN 저장\'으로 저장한 파일을 첨부하세요.';
+  }
+
+  @override
+  String get writeLetter => '메일 쓰기';
+
+  @override
+  String get writeLetterWithPgn => 'PGN과 함께 쓰기';
+
+  @override
+  String get mailBodyTemplate => '내가 한 일:\n\n일어난 일:\n\n기대한 것:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN이 메일에 넣기에 너무 깁니다. 클립보드에 있으니 \'PGN:\' 아래에 붙여 넣으세요.';
+
+  @override
+  String mailNoClient(String address) {
+    return '메일 앱이 열리지 않았습니다. 주소 $address를 클립보드에 복사했습니다.';
+  }
 }

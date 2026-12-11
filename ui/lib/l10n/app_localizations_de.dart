@@ -1026,4 +1026,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'Berater';
+
+  @override
+  String get reportProblem => 'Ein Problem melden';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Schreib an $address: was du getan hast, was passiert ist und was du erwartet hast. Wenn es in einer Partie geschah, schick auch ihr PGN: „Mit PGN schreiben“ fügt die Partien des letzten Turniers in den Brief ein, oder hänge die mit „PGN speichern“ gesicherte Datei an.';
+  }
+
+  @override
+  String get writeLetter => 'Brief schreiben';
+
+  @override
+  String get writeLetterWithPgn => 'Mit PGN schreiben';
+
+  @override
+  String get mailBodyTemplate =>
+      'Was ich getan habe:\n\nWas passiert ist:\n\nWas ich erwartet habe:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'Das PGN ist zu lang für den Brief: Es liegt in der Zwischenablage, füge es unter „PGN:“ ein.';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Keine Mail-App geöffnet: Die Adresse $address liegt in der Zwischenablage.';
+  }
 }

@@ -307,5 +307,12 @@
   "contributorAuthor": "penulis",
   "contributorNotation": "notasi FEN untuk pion yang belum bergerak dan promosi",
   "contributorFairyStockfish": "Fairy-Stockfish, tertanam di wasit",
-  "contributorConsultant": "konsultan"
+  "contributorConsultant": "konsultan",
+  "reportProblem": "Laporkan masalah",
+  "reportProblemBody": "Tulis ke {address}: apa yang Anda lakukan, apa yang terjadi, dan apa yang Anda harapkan. Jika terjadi dalam sebuah permainan, kirim juga PGN-nya: “Tulis dengan PGN” memasukkan permainan turnamen terakhir ke surel, atau lampirkan berkas yang disimpan dengan “Simpan PGN”.",
+  "writeLetter": "Tulis surel",
+  "writeLetterWithPgn": "Tulis dengan PGN",
+  "mailBodyTemplate": "Yang saya lakukan:\n\nYang terjadi:\n\nYang saya harapkan:\n",
+  "mailPgnInClipboard": "PGN terlalu panjang untuk surel: ada di papan klip, tempelkan di bawah “PGN:”.",
+  "mailNoClient": "Tidak ada aplikasi surel yang terbuka: alamat {address} ada di papan klip."
 }

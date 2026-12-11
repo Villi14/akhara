@@ -1033,4 +1033,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'consultant';
+
+  @override
+  String get reportProblem => 'Signaler un problème';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Écrivez à $address : ce que vous avez fait, ce qui s’est passé et ce que vous attendiez. Si c’est arrivé pendant une partie, envoyez aussi son PGN : « Écrire avec le PGN » met les parties du dernier tournoi dans le message, ou joignez le fichier enregistré avec « Enregistrer le PGN ».';
+  }
+
+  @override
+  String get writeLetter => 'Écrire un message';
+
+  @override
+  String get writeLetterWithPgn => 'Écrire avec le PGN';
+
+  @override
+  String get mailBodyTemplate =>
+      'Ce que j’ai fait :\n\nCe qui s’est passé :\n\nCe que j’attendais :\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'Le PGN est trop long pour le message : il est dans le presse-papiers, collez-le sous « PGN: ».';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Aucune application de messagerie ne s’est ouverte : l’adresse $address est dans le presse-papiers.';
+  }
 }

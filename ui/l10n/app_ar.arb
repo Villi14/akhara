@@ -307,5 +307,12 @@
   "contributorAuthor": "المؤلف",
   "contributorNotation": "تدوين FEN للبيادق التي لم تتحرك وللترقيات",
   "contributorFairyStockfish": "Fairy-Stockfish، المدمج في الحَكَم",
-  "contributorConsultant": "مستشار"
+  "contributorConsultant": "مستشار",
+  "reportProblem": "الإبلاغ عن مشكلة",
+  "reportProblemBody": "اكتب إلى {address}: ماذا فعلت، وماذا حدث، وماذا كنت تتوقع. إذا حدث ذلك في مباراة، فأرسل أيضًا ملف PGN الخاص بها: «اكتب مع PGN» يضع مباريات آخر بطولة في الرسالة، أو أرفق الملف المحفوظ بزر «حفظ PGN».",
+  "writeLetter": "اكتب رسالة",
+  "writeLetterWithPgn": "اكتب مع PGN",
+  "mailBodyTemplate": "ما فعلته:\n\nما حدث:\n\nما كنت أتوقعه:\n",
+  "mailPgnInClipboard": "نص PGN أطول من أن يوضع في الرسالة: إنه في الحافظة، فالصقه تحت «PGN:».",
+  "mailNoClient": "لم يُفتح أي تطبيق بريد: العنوان {address} في الحافظة."
 }

@@ -1974,6 +1974,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'consultant'**
   String get contributorConsultant;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get reportProblem;
+
+  /// No description provided for @reportProblemBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {address}: what you did, what happened and what you expected. If it happened in a game, send its PGN as well: “Write with PGN” puts the games of the last tournament into the letter, or attach the file saved with “Save PGN”.'**
+  String reportProblemBody(String address);
+
+  /// No description provided for @writeLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a letter'**
+  String get writeLetter;
+
+  /// No description provided for @writeLetterWithPgn.
+  ///
+  /// In en, this message translates to:
+  /// **'Write with PGN'**
+  String get writeLetterWithPgn;
+
+  /// No description provided for @mailBodyTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'What I did:\n\nWhat happened:\n\nWhat I expected:\n'**
+  String get mailBodyTemplate;
+
+  /// No description provided for @mailPgnInClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The PGN is too long for the letter: it is in the clipboard, paste it below “PGN:”.'**
+  String get mailPgnInClipboard;
+
+  /// No description provided for @mailNoClient.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app opened: the address {address} is in the clipboard.'**
+  String mailNoClient(String address);
 }
 
 class _AppLocalizationsDelegate

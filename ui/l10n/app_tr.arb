@@ -307,5 +307,12 @@
   "contributorAuthor": "yazar",
   "contributorNotation": "oynamamış piyonlar ve terfiler için FEN gösterimi",
   "contributorFairyStockfish": "Fairy-Stockfish, hakemin içinde",
-  "contributorConsultant": "danışman"
+  "contributorConsultant": "danışman",
+  "reportProblem": "Sorun bildir",
+  "reportProblemBody": "{address} adresine yazın: ne yaptığınızı, ne olduğunu ve ne beklediğinizi. Bir oyunda olduysa onun PGN’sini de gönderin: “PGN ile yaz” son turnuvanın oyunlarını e-postaya ekler ya da “PGN kaydet” ile kaydedilen dosyayı ekleyin.",
+  "writeLetter": "E-posta yaz",
+  "writeLetterWithPgn": "PGN ile yaz",
+  "mailBodyTemplate": "Ne yaptım:\n\nNe oldu:\n\nNe bekliyordum:\n",
+  "mailPgnInClipboard": "PGN e-posta için çok uzun: panoda, “PGN:” satırının altına yapıştırın.",
+  "mailNoClient": "Hiçbir e-posta uygulaması açılmadı: {address} adresi panoda."
 }

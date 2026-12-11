@@ -307,5 +307,12 @@
   "contributorAuthor": "автор",
   "contributorNotation": "запис FEN для пішаків, що не ходили, і перетворень",
   "contributorFairyStockfish": "Fairy-Stockfish, вбудований в арбітра",
-  "contributorConsultant": "консультант"
+  "contributorConsultant": "консультант",
+  "reportProblem": "Повідомити про проблему",
+  "reportProblemBody": "Напишіть на {address}: що ви робили, що сталося і що ви очікували. Якщо це сталося в партії, надішліть і її PGN: «Написати з PGN» додає до листа партії останнього турніру, або вкладіть файл, збережений кнопкою «Зберегти PGN».",
+  "writeLetter": "Написати листа",
+  "writeLetterWithPgn": "Написати з PGN",
+  "mailBodyTemplate": "Що я робив(-ла):\n\nЩо сталося:\n\nЩо я очікував(-ла):\n",
+  "mailPgnInClipboard": "PGN задовгий для листа: він у буфері обміну, вставте його під «PGN:».",
+  "mailNoClient": "Поштова програма не відкрилася: адреса {address} у буфері обміну."
 }

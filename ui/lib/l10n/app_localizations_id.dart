@@ -1020,4 +1020,31 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'konsultan';
+
+  @override
+  String get reportProblem => 'Laporkan masalah';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Tulis ke $address: apa yang Anda lakukan, apa yang terjadi, dan apa yang Anda harapkan. Jika terjadi dalam sebuah permainan, kirim juga PGN-nya: “Tulis dengan PGN” memasukkan permainan turnamen terakhir ke surel, atau lampirkan berkas yang disimpan dengan “Simpan PGN”.';
+  }
+
+  @override
+  String get writeLetter => 'Tulis surel';
+
+  @override
+  String get writeLetterWithPgn => 'Tulis dengan PGN';
+
+  @override
+  String get mailBodyTemplate =>
+      'Yang saya lakukan:\n\nYang terjadi:\n\nYang saya harapkan:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN terlalu panjang untuk surel: ada di papan klip, tempelkan di bawah “PGN:”.';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Tidak ada aplikasi surel yang terbuka: alamat $address ada di papan klip.';
+  }
 }

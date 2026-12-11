@@ -1025,4 +1025,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'consultor';
+
+  @override
+  String get reportProblem => 'Relatar um problema';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Escreva para $address: o que você fez, o que aconteceu e o que esperava. Se aconteceu numa partida, envie também o PGN dela: “Escrever com PGN” coloca no e-mail as partidas do último torneio, ou anexe o arquivo salvo com “Salvar PGN”.';
+  }
+
+  @override
+  String get writeLetter => 'Escrever um e-mail';
+
+  @override
+  String get writeLetterWithPgn => 'Escrever com PGN';
+
+  @override
+  String get mailBodyTemplate =>
+      'O que eu fiz:\n\nO que aconteceu:\n\nO que eu esperava:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'O PGN é longo demais para o e-mail: ele está na área de transferência, cole-o abaixo de “PGN:”.';
+
+  @override
+  String mailNoClient(String address) {
+    return 'Nenhum aplicativo de e-mail abriu: o endereço $address está na área de transferência.';
+  }
 }

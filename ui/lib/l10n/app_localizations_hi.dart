@@ -1015,4 +1015,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'सलाहकार';
+
+  @override
+  String get reportProblem => 'समस्या बताएँ';
+
+  @override
+  String reportProblemBody(String address) {
+    return '$address पर लिखें: आपने क्या किया, क्या हुआ और आप क्या उम्मीद कर रहे थे। अगर यह किसी खेल में हुआ, तो उसका PGN भी भेजें: “PGN के साथ लिखें” पिछले टूर्नामेंट के खेल पत्र में डाल देता है, या “PGN सहेजें” से सहेजी फ़ाइल संलग्न करें।';
+  }
+
+  @override
+  String get writeLetter => 'पत्र लिखें';
+
+  @override
+  String get writeLetterWithPgn => 'PGN के साथ लिखें';
+
+  @override
+  String get mailBodyTemplate =>
+      'मैंने क्या किया:\n\nक्या हुआ:\n\nमैं क्या उम्मीद कर रहा/रही थी:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'PGN पत्र के लिए बहुत लंबा है: यह क्लिपबोर्ड में है, इसे “PGN:” के नीचे चिपकाएँ।';
+
+  @override
+  String mailNoClient(String address) {
+    return 'कोई मेल ऐप नहीं खुला: पता $address क्लिपबोर्ड में है।';
+  }
 }

@@ -307,5 +307,12 @@
   "contributorAuthor": "作者",
   "contributorNotation": "動いていないポーンと昇格のFEN表記",
   "contributorFairyStockfish": "審判に組み込まれたFairy-Stockfish",
-  "contributorConsultant": "アドバイザー"
+  "contributorConsultant": "アドバイザー",
+  "reportProblem": "問題を報告",
+  "reportProblemBody": "{address} 宛てに、行ったこと、起きたこと、期待していたことを書いてください。対局中に起きた場合は、その PGN も送ってください。「PGN 付きで書く」は最後のトーナメントの対局をメールに入れます。または「PGNを保存」で保存したファイルを添付してください。",
+  "writeLetter": "メールを書く",
+  "writeLetterWithPgn": "PGN 付きで書く",
+  "mailBodyTemplate": "行ったこと:\n\n起きたこと:\n\n期待していたこと:\n",
+  "mailPgnInClipboard": "PGN が長すぎてメールに入りません。クリップボードにあるので「PGN:」の下に貼り付けてください。",
+  "mailNoClient": "メールアプリが開きませんでした。アドレス {address} をクリップボードにコピーしました。"
 }

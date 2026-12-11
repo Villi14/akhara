@@ -307,5 +307,12 @@
   "contributorAuthor": "autor",
   "contributorNotation": "zapis FEN nieruszonych pionów i promocji",
   "contributorFairyStockfish": "Fairy-Stockfish, wbudowany w sędziego",
-  "contributorConsultant": "konsultant"
+  "contributorConsultant": "konsultant",
+  "reportProblem": "Zgłoś problem",
+  "reportProblemBody": "Napisz na {address}: co zrobiłeś, co się stało i czego oczekiwałeś. Jeśli stało się to w partii, wyślij też jej PGN: „Napisz z PGN” wstawia do listu partie ostatniego turnieju, albo załącz plik zapisany przyciskiem „Zapisz PGN”.",
+  "writeLetter": "Napisz list",
+  "writeLetterWithPgn": "Napisz z PGN",
+  "mailBodyTemplate": "Co zrobiłem(-am):\n\nCo się stało:\n\nCzego oczekiwałem(-am):\n",
+  "mailPgnInClipboard": "PGN jest za długi na list: jest w schowku, wklej go pod „PGN:”.",
+  "mailNoClient": "Nie otworzył się żaden program pocztowy: adres {address} jest w schowku."
 }

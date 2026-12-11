@@ -406,5 +406,26 @@
   "contributorAuthor": "author",
   "contributorNotation": "the FEN notation for unmoved pawns and promotions",
   "contributorFairyStockfish": "Fairy-Stockfish, built into the referee",
-  "contributorConsultant": "consultant"
+  "contributorConsultant": "consultant",
+  "reportProblem": "Report a problem",
+  "reportProblemBody": "Write to {address}: what you did, what happened and what you expected. If it happened in a game, send its PGN as well: “Write with PGN” puts the games of the last tournament into the letter, or attach the file saved with “Save PGN”.",
+  "@reportProblemBody": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "writeLetter": "Write a letter",
+  "writeLetterWithPgn": "Write with PGN",
+  "mailBodyTemplate": "What I did:\n\nWhat happened:\n\nWhat I expected:\n",
+  "mailPgnInClipboard": "The PGN is too long for the letter: it is in the clipboard, paste it below “PGN:”.",
+  "mailNoClient": "No mail app opened: the address {address} is in the clipboard.",
+  "@mailNoClient": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  }
 }

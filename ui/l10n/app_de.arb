@@ -307,5 +307,12 @@
   "contributorAuthor": "Autor",
   "contributorNotation": "die FEN-Schreibweise für ungezogene Bauern und Umwandlungen",
   "contributorFairyStockfish": "Fairy-Stockfish, im Schiedsrichter eingebaut",
-  "contributorConsultant": "Berater"
+  "contributorConsultant": "Berater",
+  "reportProblem": "Ein Problem melden",
+  "reportProblemBody": "Schreib an {address}: was du getan hast, was passiert ist und was du erwartet hast. Wenn es in einer Partie geschah, schick auch ihr PGN: „Mit PGN schreiben“ fügt die Partien des letzten Turniers in den Brief ein, oder hänge die mit „PGN speichern“ gesicherte Datei an.",
+  "writeLetter": "Brief schreiben",
+  "writeLetterWithPgn": "Mit PGN schreiben",
+  "mailBodyTemplate": "Was ich getan habe:\n\nWas passiert ist:\n\nWas ich erwartet habe:\n",
+  "mailPgnInClipboard": "Das PGN ist zu lang für den Brief: Es liegt in der Zwischenablage, füge es unter „PGN:“ ein.",
+  "mailNoClient": "Keine Mail-App geöffnet: Die Adresse {address} liegt in der Zwischenablage."
 }

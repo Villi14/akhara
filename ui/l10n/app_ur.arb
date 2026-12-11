@@ -307,5 +307,12 @@
   "contributorAuthor": "مصنف",
   "contributorNotation": "نہ چلے پیادوں اور ترقی کے لیے FEN اندراج",
   "contributorFairyStockfish": "Fairy-Stockfish، منصف کے اندر شامل",
-  "contributorConsultant": "مشیر"
+  "contributorConsultant": "مشیر",
+  "reportProblem": "مسئلہ بتائیں",
+  "reportProblemBody": "{address} پر لکھیں: آپ نے کیا کیا، کیا ہوا اور آپ کیا توقع کر رہے تھے۔ اگر یہ کسی بازی میں ہوا تو اس کا PGN بھی بھیجیں: «PGN کے ساتھ لکھیں» آخری ٹورنامنٹ کی بازیاں خط میں ڈال دیتا ہے، یا «PGN محفوظ کریں» سے محفوظ کی گئی فائل منسلک کریں۔",
+  "writeLetter": "خط لکھیں",
+  "writeLetterWithPgn": "PGN کے ساتھ لکھیں",
+  "mailBodyTemplate": "میں نے کیا کیا:\n\nکیا ہوا:\n\nمیں کیا توقع کر رہا/رہی تھا/تھی:\n",
+  "mailPgnInClipboard": "PGN خط کے لیے بہت لمبا ہے: یہ کلپ بورڈ میں ہے، اسے «PGN:» کے نیچے چسپاں کریں۔",
+  "mailNoClient": "کوئی میل ایپ نہیں کھلی: پتا {address} کلپ بورڈ میں ہے۔"
 }

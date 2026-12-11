@@ -307,5 +307,12 @@
   "contributorAuthor": "লেখক",
   "contributorNotation": "না-চলা বোড়ে ও পদোন্নতির FEN লিখনরীতি",
   "contributorFairyStockfish": "Fairy-Stockfish, বিচারকের ভেতরে যুক্ত",
-  "contributorConsultant": "পরামর্শদাতা"
+  "contributorConsultant": "পরামর্শদাতা",
+  "reportProblem": "সমস্যা জানান",
+  "reportProblemBody": "{address}-এ লিখুন: আপনি কী করেছিলেন, কী ঘটেছে আর আপনি কী আশা করেছিলেন। কোনো খেলায় ঘটে থাকলে তার PGN-ও পাঠান: “PGN সহ লিখুন” শেষ টুর্নামেন্টের খেলাগুলো চিঠিতে বসিয়ে দেয়, অথবা “PGN সংরক্ষণ” দিয়ে রাখা ফাইলটি সংযুক্ত করুন।",
+  "writeLetter": "চিঠি লিখুন",
+  "writeLetterWithPgn": "PGN সহ লিখুন",
+  "mailBodyTemplate": "আমি যা করেছিলাম:\n\nযা ঘটেছে:\n\nআমি যা আশা করেছিলাম:\n",
+  "mailPgnInClipboard": "PGN চিঠির জন্য খুব লম্বা: এটি ক্লিপবোর্ডে আছে, “PGN:”-এর নিচে পেস্ট করুন।",
+  "mailNoClient": "কোনো মেল অ্যাপ খোলেনি: ঠিকানা {address} ক্লিপবোর্ডে আছে।"
 }

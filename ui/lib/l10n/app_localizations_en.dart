@@ -1018,4 +1018,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contributorConsultant => 'consultant';
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String reportProblemBody(String address) {
+    return 'Write to $address: what you did, what happened and what you expected. If it happened in a game, send its PGN as well: “Write with PGN” puts the games of the last tournament into the letter, or attach the file saved with “Save PGN”.';
+  }
+
+  @override
+  String get writeLetter => 'Write a letter';
+
+  @override
+  String get writeLetterWithPgn => 'Write with PGN';
+
+  @override
+  String get mailBodyTemplate =>
+      'What I did:\n\nWhat happened:\n\nWhat I expected:\n';
+
+  @override
+  String get mailPgnInClipboard =>
+      'The PGN is too long for the letter: it is in the clipboard, paste it below “PGN:”.';
+
+  @override
+  String mailNoClient(String address) {
+    return 'No mail app opened: the address $address is in the clipboard.';
+  }
 }

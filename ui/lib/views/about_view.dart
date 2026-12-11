@@ -1,6 +1,8 @@
 // About: Maharajah_ui's AboutView, cut to what Akhara has - what it is
-// (the docs' overview), its contributors, its own license (GPL-3) and the
-// licenses of the packages built into it. No website, store or server.
+// (the docs' overview), its contributors, its own license (GPL-3), the
+// licenses of the packages built into it, and a letter about a problem (in
+// the user's mail app, with the last tournament's PGN if asked). No website,
+// store or server.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
@@ -9,8 +11,11 @@ import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
 import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:material_ui/material_ui.dart'
     show LicensePage, Theme, ThemeData;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart';
 import 'package:provider/provider.dart';
 
+import '../core/problem_report.dart';
 import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';
 import 'components/shared/settings_rows.dart';
@@ -21,11 +26,15 @@ class AboutView extends StatelessWidget {
 
   static const Key licensesButtonKey = ValueKey('about-licenses');
   static const Key contributorsKey = ValueKey('about-contributors');
+  static const Key writeLetterKey = ValueKey('about-write-letter');
+  static const Key writeWithPgnKey = ValueKey('about-write-with-pgn');
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
+    // the games of the last tournament, finished ones only
+    final pgn = context.select((AppModel model) => model.live?.pgn ?? '');
     return SplitScreen(
       title: l10n.about,
       left: Column(
@@ -66,9 +75,73 @@ class AboutView extends StatelessWidget {
             borderColor: theme.panelBorder,
             onPressed: () => _openLicenses(context, theme),
           ),
+          const SizedBox(height: AppConstants.sectionGapL),
+          SettingsSection(
+            title: l10n.reportProblem,
+            child: _AboutText(
+              theme: theme,
+              text: l10n.reportProblemBody(problemReportAddress),
+            ),
+          ),
+          const SizedBox(height: AppConstants.sectionGapL),
+          Builder(
+            builder: (buttonContext) => RoundedButton(
+              l10n.writeLetter,
+              key: writeLetterKey,
+              menuHeight: true,
+              fontSize: AppConstants.buttonFontSize,
+              leading: AppIcons.styledSupport(size: 28, iconSize: 18),
+              backgroundColor: theme.panelBackground,
+              borderColor: theme.panelBorder,
+              onPressed: () => _writeLetter(buttonContext, l10n, ''),
+            ),
+          ),
+          const SizedBox(height: AppConstants.sectionGapS),
+          Builder(
+            builder: (buttonContext) => RoundedButton(
+              l10n.writeLetterWithPgn,
+              key: writeWithPgnKey,
+              menuHeight: true,
+              fontSize: AppConstants.buttonFontSize,
+              leading: AppIcons.styledSavedGames(size: 28, iconSize: 18),
+              backgroundColor: theme.panelBackground,
+              borderColor: theme.panelBorder,
+              onPressed: pgn.isEmpty
+                  ? null
+                  : () => _writeLetter(buttonContext, l10n, pgn),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// Opens the mail app on a report to [problemReportAddress], with [pgn] in
+  /// the body when it fits; a longer PGN goes to the clipboard, and without a
+  /// mail app the address does.
+  static Future<void> _writeLetter(
+    BuildContext context,
+    AppLocalizations l10n,
+    String pgn,
+  ) async {
+    final report = problemReport(
+      template: l10n.mailBodyTemplate,
+      system: systemDescription(),
+      pgn: pgn,
+    );
+    if (!report.pgnIncluded) {
+      await Clipboard.setData(ClipboardData(text: pgn));
+    }
+    final opened = await openExternal(report.uri);
+    if (!context.mounted) return;
+    if (!opened) {
+      await Clipboard.setData(const ClipboardData(text: problemReportAddress));
+      if (context.mounted) {
+        showStatusOverlay(context, l10n.mailNoClient(problemReportAddress));
+      }
+    } else if (!report.pgnIncluded) {
+      showStatusOverlay(context, l10n.mailPgnInClipboard);
+    }
   }
 
   /// Flutter's list of the packages' licenses (LicenseRegistry), in the
