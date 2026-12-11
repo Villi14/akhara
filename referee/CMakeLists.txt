@@ -126,3 +126,15 @@ target_compile_definitions(akhara_referee_tests PRIVATE AKHARA_FAKE_ENGINE="$<TA
 add_dependencies(akhara_referee_tests akhara_fake_engine)
 include(GoogleTest)
 gtest_discover_tests(akhara_referee_tests)
+
+# akhara --json with stdin left open, as the UI runs it, and an engine that cannot start:
+# it must report the error and exit 1, not wait for stdin to close (the live screen hung at
+# "Running"). A fifo fed by sleep holds stdin open longer than the test's timeout.
+if(UNIX)
+  add_test(NAME cli_json_engine_cannot_start_exits
+    COMMAND sh -c "f=\"\$(mktemp -u)\" && mkfifo \"\$f\" && { sleep 30 > \"\$f\" & s=\$!; \
+\"$<TARGET_FILE:akhara_cli>\" --json --engine name=A \"cmd=$<TARGET_FILE:akhara_fake_engine>\" \
+--engine name=Broken cmd=/nonexistent/engine --rounds 1 --tc 1+0.01 < \"\$f\" > /dev/null 2>&1; c=\$?; \
+kill \$s; rm -f \"\$f\"; test \$c -eq 1; }")
+  set_tests_properties(cli_json_engine_cannot_start_exits PROPERTIES TIMEOUT 10)
+endif()

@@ -182,6 +182,14 @@ int main(int argc, char** argv) {
     return 0;
   } catch(const std::exception& e) {
     report(e.what());
+    // with --json the stdin reader may hold stdin in getline: a normal exit would wait for
+    // it until the UI closes stdin, and the UI waits for akhara to exit (an engine that
+    // cannot start hung the live screen at "Running")
+    if(cli.json) {
+      std::cout.flush();
+      std::cerr.flush();
+      std::_Exit(1);
+    }
     return 1;
   }
 }
