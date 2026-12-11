@@ -38,7 +38,11 @@ The app (with the `akhara` CLI inside) runs on:
 | --- | --- |
 | macOS | 12 Monterey, Apple silicon and Intel |
 | Windows | 10, 64-bit (x64); the zip carries the Visual C++ runtime, `akhara.exe` has it linked in |
-| Linux | x86_64, glibc 2.39: Ubuntu 24.04+, Debian 13, Fedora 40+ (AppImage built on Ubuntu 24.04) |
+| Linux | x86_64 and arm64, glibc 2.39: Ubuntu 24.04+, Debian 13, Fedora 40+ (AppImage built on Ubuntu 24.04) |
+
+The apps are on the [releases page](https://github.com/Villi14/akhara/releases) (a tag
+`v<version>` builds and publishes them: `.github/workflows/release.yml`); CI also keeps
+them as artifacts of every run on `main`.
 
 Older Linux distributions are not supported (as in the Maharajah app). No web version: a
 browser cannot start engine processes.
