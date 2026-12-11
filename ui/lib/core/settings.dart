@@ -21,6 +21,10 @@ class EngineEntry {
   /// xboard: "variant NAME" every game (`variant=`); empty = none
   String variant;
 
+  /// the number of the board's first rank in the engine's moves (`ranks=`): 1, or 0 for
+  /// engines that count from 0 (Pikafish, UCCI and xboard xiangqi engines)
+  int ranks;
+
   /// options set by the user (name -> value), sent in this order
   Map<String, String> options;
 
@@ -37,6 +41,7 @@ class EngineEntry {
     this.directory = '',
     this.protocol = 'uci',
     this.variant = '',
+    this.ranks = 1,
     Map<String, String>? options,
     this.tc = '',
     this.restart = false,
@@ -60,6 +65,7 @@ class EngineEntry {
     directory: directory,
     protocol: protocol,
     variant: variant,
+    ranks: ranks,
     options: Map.of(options),
     tc: tc,
     restart: restart,
@@ -72,6 +78,7 @@ class EngineEntry {
     directory: j['directory'] as String? ?? '',
     protocol: j['protocol'] == 'xboard' ? 'xboard' : 'uci',
     variant: j['variant'] as String? ?? '',
+    ranks: j['ranks'] == 0 ? 0 : 1,
     options: {
       for (final e in ((j['options'] as Map?) ?? {}).entries)
         e.key as String: e.value as String,
@@ -90,6 +97,7 @@ class EngineEntry {
     'directory': directory,
     'protocol': protocol,
     'variant': variant,
+    'ranks': ranks,
     'options': options,
     'tc': tc,
     'restart': restart,
@@ -103,6 +111,7 @@ class EngineEntry {
     if (directory.isNotEmpty) 'dir=$directory',
     if (xboard) 'proto=xboard',
     if (xboard && variant.isNotEmpty) 'variant=$variant',
+    if (ranks == 0) 'ranks=0',
     for (final e in options.entries) 'option.${e.key}=${e.value}',
     if (tc.isNotEmpty) 'tc=$tc',
     if (restart) 'restart=on',

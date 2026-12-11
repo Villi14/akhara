@@ -19,6 +19,9 @@ const _terminations = {
   'illegal_move',
   'time_forfeit',
   'engine_failure',
+  'resignation',
+  'false_claim',
+  'variant_rule',
 };
 
 void main() {

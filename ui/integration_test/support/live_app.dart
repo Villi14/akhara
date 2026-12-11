@@ -68,7 +68,7 @@ class Engines {
       repo,
       pick('AKHARA_BIN', '$repo/referee/build/akhara'),
       pick('AKHARA_LAB_MAHARAJAH', '$projects/MaharajahCXX/build/sources/Maharajah'),
-      pick('AKHARA_LAB_FSF', '$projects/Maharajah/third_party/fairy-stockfish/src/stockfish'),
+      pick('AKHARA_LAB_FSF', '$projects/engines/fairy-stockfish/src/stockfish'),
     );
   }
 }

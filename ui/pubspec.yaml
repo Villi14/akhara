@@ -56,6 +56,10 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # the lab's suites (../lab/suites), played in the app window by
+  # integration_test/lab_suites_test.dart
+  akhara_lab:
+    path: ../lab
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

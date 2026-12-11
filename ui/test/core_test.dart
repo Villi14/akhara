@@ -53,6 +53,14 @@ void main() {
   });
 
   group('settings', () {
+    test('an engine counting the ranks from 0 keeps it and tells akhara ranks=0', () {
+      final e = EngineEntry(name: 'Pikafish', command: 'pikafish', ranks: 0);
+      expect(e.engineFields(), ['name=Pikafish', 'cmd=pikafish', 'ranks=0']);
+      expect(EngineEntry.fromJson(e.toJson()).ranks, 0);
+      expect(EngineEntry.fromJson({'name': 'A', 'command': 'a'}).ranks, 1);
+      expect(EngineEntry(name: 'A', command: 'a').engineFields(), isNot(contains('ranks=0')));
+    });
+
     test('engine fields and the NNUE name', () {
       final e = EngineEntry(
         name: 'FSF',
