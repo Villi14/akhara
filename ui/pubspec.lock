@@ -344,11 +344,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.2.0"
-      resolved-ref: "33cef9d5eba3809917f15e90de05b522a75f06ee"
+      ref: "v0.3.0"
+      resolved-ref: "4e83dafbe9137ab7307fa3570b8d5680415cee1b"
       url: "https://github.com/Villi14/maharajah_shared_ui.git"
     source: git
-    version: "0.2.0"
+    version: "0.3.0"
   matcher:
     dependency: transitive
     description:

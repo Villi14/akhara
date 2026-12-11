@@ -20,6 +20,7 @@ import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
 import 'package:maharajah_shared_ui/views/components/shared/background_glows.dart';
 import 'package:maharajah_shared_ui/views/components/shared/bottom_padding.dart';
 import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
+import 'package:maharajah_shared_ui/views/components/shared/eval_graph.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_segmented_control.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
@@ -340,6 +341,12 @@ class _LiveViewState extends State<LiveView> {
                           children: [
                             column([
                               parts.status(),
+                              if (parts.gamePanel() case final panel?) ...[
+                                const SizedBox(
+                                  height: AppConstants.sectionGapM,
+                                ),
+                                panel,
+                              ],
                               const SizedBox(height: AppConstants.sectionGapM),
                               Expanded(
                                 child: _scroll(
@@ -641,21 +648,30 @@ class _Parts {
 
   /// The clocks, the playback bar and the moves of the game on the board;
   /// [expandMoves] lets the moves fill the rest of the column.
-  List<Widget> _board({bool expandMoves = false}) {
+  List<Widget> _board({bool expandMoves = false, bool leadingGap = true}) {
     final game = shown;
     if (game == null) return const [];
+    void pick(int ply) => state._showPly(
+      game,
+      game.finished == null && ply == game.moves.length ? null : ply,
+    );
     final moves = _LiveMoveList(
       game: game,
       position: state._position(game),
       browsing: state._browsing(game),
-      onPositionChanged: (ply) => state._showPly(
-        game,
-        game.finished == null && ply == game.moves.length ? null : ply,
-      ),
+      onPositionChanged: pick,
     );
     return [
-      const SizedBox(height: AppConstants.sectionGapM),
+      if (leadingGap) const SizedBox(height: AppConstants.sectionGapM),
       _Clocks(game: game, clock: live.clock, position: state._position(game)),
+      const SizedBox(height: AppConstants.sectionGapS),
+      EvalGraph(
+        whiteShares: _whiteShares(game),
+        theme: appModel.theme,
+        height: _graphHeight,
+        position: state._position(game),
+        onPositionChanged: pick,
+      ),
       const SizedBox(height: AppConstants.sectionGapM),
       state._playbackBar(game),
       const SizedBox(height: AppConstants.sectionGapM),
@@ -669,20 +685,43 @@ class _Parts {
   }
 
   static const double _moveListHeight = 220;
+  static const double _graphHeight = 56;
 
-  /// The game on the board, its moves filling the column.
-  List<Widget> game({bool expandMoves = false}) => [
-    if (shown != null)
-      state._summaryPanel(
-        context,
-        appModel,
-        live,
-        boards,
-        shown,
-        status: false,
-      ),
-    ..._board(expandMoves: expandMoves),
+  /// Maharajah_ui's PositionEvaluation.logisticK: centipawns to an expected
+  /// result (lichess's value for chess is 0.00368).
+  static const double _logisticK = 0.00375;
+
+  /// White's expected result in every position of [game] for EvalGraph: the
+  /// start is level, each move's is what its engine said from White's side
+  /// (a mate the whole of it), a move without a score leaves a gap.
+  static List<double?> _whiteShares(LiveGame game) => [
+    if (game.moves.isNotEmpty) 0.5,
+    for (var i = 0; i < game.moves.length; ++i)
+      switch (game.whiteScore(i)) {
+        null => null,
+        Score(mate: final mate?) => mate > 0 ? 1.0 : 0.0,
+        final s => 1 / (1 + exp(-_logisticK * (s.cp ?? 0))),
+      },
   ];
+
+  /// What the game on the board is at: its number and round, the last move
+  /// or the result. On the wide page it stands in the left column, under the
+  /// tournament's status.
+  Widget? gamePanel() => shown == null
+      ? null
+      : state._summaryPanel(
+          context,
+          appModel,
+          live,
+          boards,
+          shown,
+          status: false,
+        );
+
+  /// The game on the board: the clocks, the playback bar, its moves filling
+  /// the column.
+  List<Widget> game({bool expandMoves = false}) =>
+      _board(expandMoves: expandMoves, leadingGap: false);
 
   /// Everything one under the other: the game first, then the tournament.
   List<Widget> combined() => [
@@ -892,8 +931,7 @@ Color _tournamentSurface(AppTheme theme, Color base) =>
 /// The two players over Maharajah_ui's Timers (one TimerWidget per side, white
 /// first), the side to move's clock running; under each clock what that
 /// engine said about its last move up to the position on the board: the
-/// evaluation from White's side with who it favours, then the depth and how
-/// long it thought.
+/// depth and how long it thought. The evaluation is EvalGraph's, under both.
 class _Clocks extends StatelessWidget {
   const _Clocks({
     required this.game,
@@ -920,8 +958,7 @@ class _Clocks extends StatelessWidget {
         Widget side(bool white) {
           final toMove = game.finished == null && game.whiteToMove == white;
           final last = game.lastMoveOf(white: white, count: position);
-          final score = last == null ? null : game.whiteScore(last);
-          final depth = score?.depth;
+          final depth = last == null ? null : game.moves[last].score?.depth;
           return Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -990,28 +1027,6 @@ class _Clocks extends StatelessWidget {
                 const SizedBox(height: 6),
                 SizedBox(
                   height: lineHeight,
-                  child: score == null
-                      ? const SizedBox.shrink()
-                      : Row(
-                          children: [
-                            Text(
-                              score.format(),
-                              style: TextStyle(
-                                color: theme.foreground,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(child: _Verdict(score: score)),
-                          ],
-                        ),
-                ),
-                SizedBox(
-                  height: lineHeight,
                   child: last == null
                       ? const SizedBox.shrink()
                       : FittedBox(
@@ -1061,46 +1076,6 @@ Widget _sideDot(AppTheme theme, bool white) => Container(
 
 /// "4.45" for a think time; whole tenths past ten seconds.
 String formatSeconds(int ms) => (ms / 1000).toStringAsFixed(ms < 10000 ? 2 : 1);
-
-/// Who a score from White's side favours, as a small chip in that side's
-/// colour: "White is better", "Black is better" or "Equal".
-class _Verdict extends StatelessWidget {
-  const _Verdict({required this.score});
-
-  final Score score;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.select((AppModel model) => model.theme);
-    final sign = score.sign;
-    final (text, face, ink) = switch (sign) {
-      > 0 => (l10n.evalWhiteBetter, AppColors.white, AppColors.black),
-      < 0 => (l10n.evalBlackBetter, AppColors.black, AppColors.white),
-      _ => (l10n.evalLevel, theme.surfaceShade, theme.foreground),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: face,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: theme.panelBorder),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          text,
-          maxLines: 1,
-          style: TextStyle(
-            color: ink,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// The standings in TournamentResultsCompactCard's panel: one line per
 /// engine, best first.

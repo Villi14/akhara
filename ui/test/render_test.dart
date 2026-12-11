@@ -21,6 +21,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maharajah_shared_ui/views/components/shared/eval_graph.dart';
 import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
 import 'package:material_ui/material_ui.dart' show LicensePage;
 
@@ -81,10 +82,14 @@ void main() {
     expect(find.text('1.'), findsOneWidget);
     expect(find.text('e4'), findsOneWidget);
     // under the move: evaluation from White's side · think time (no depth
-    // given); under White's clock the same, with who it favours
+    // given); under the clocks the evaluation as a graph, no text
     expect(find.text('+0.31 · 0.81 s'), findsOneWidget);
-    expect(find.text('+0.31'), findsOneWidget);
-    expect(find.text('White is better'), findsOneWidget);
+    expect(find.text('White is better'), findsNothing);
+    final graph = find.byType(EvalGraph);
+    expect(graph, findsOneWidget);
+    final shares = tester.widget<EvalGraph>(graph).whiteShares;
+    expect(shares.first, 0.5);
+    expect(shares.last, greaterThan(0.5));
     FenBoard board() => tester.widget<FenBoard>(find.byType(FenBoard));
     expect(board().lastMove, 'e2e4');
     // a move back: the start, nothing marked; pause shows play
