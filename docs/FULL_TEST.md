@@ -196,15 +196,13 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 
 | Date | System | CPU | Compilers and tools | Engines | Result |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | release binaries (`linux-x64-avx2`): Fairy-Stockfish `akhara-2`, Stockfish 18, Pikafish 2026-09-06, Maharajah 1.6.0, Fairy-Max `de2556f`, Sjaak II 1.4.1 | all passed in 20 minutes; three lab scenarios needed their second attempt (below) |
 
-No full run of this script yet (2026-12-11): the releases `akhara-2`, `v1.6.0` and
-`lab-engines-2` were still being built. The first runs are planned on Ubuntu 26.04,
-macOS and Windows.
+On the Linux run three scenarios passed only at their second attempt:
+`tournaments/round_robin` (Fairy-Stockfish at Skill 5 lost on time at `1+0.05`),
+`variant_engines/shatranj` (Sjaak II claimed a draw by insufficient material, which
+akhara judged a false claim) and `variants/compound_army` (Black, whose army of
+archbishops and a chancellor has no queen, promoted with `a2a1q`, judged illegal). The
+last two are being looked into.
 
-The suites themselves were run in the app window on 2026-12-11 (`bash lab/lab app all`,
-Ubuntu 26.04.1 LTS, Linux 7.0.0, Intel Xeon E5-2680 v4 (28 threads), GCC 15.2.0, Clang
-22.1.2, CMake 4.2.3, Flutter 3.50.1 / Dart 3.14.0, engines built from source as in
-`--build-all`): 41 scenarios passed, 5 failed, 3 skipped, in 16 minutes. The failures
-in `variants/base17`, `variant_engines/makruk` and `tournaments/sprt` were fixed in the
-suites and the test. `endings/adjudicated_draw` (no game reached the draw rule) and
-`variant_engines/chess960` (Stockfish lost on time once) are still open.
+macOS and Windows: not run yet.
