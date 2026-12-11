@@ -332,7 +332,13 @@ get_sjaak() {
   tar -xzf "$tarball" -C "$dir"
   [[ -d "$dir/SjaakII" ]] || die "the Sjaak II tarball has no SjaakII/"
   # Its CMakeLists asks for a CMake older than 3.5, which CMake 4 refuses by default.
-  run_logged sjaak-configure ${CMAKE_ENV[@]+"${CMAKE_ENV[@]}"} cmake ${CMAKE_GEN[@]+"${CMAKE_GEN[@]}"} \
+  # On Windows it builds with MinGW's gcc, as in lab-engines.yml: its flags are gcc's, its
+  # find_library(m) finds no libm there (M_LIB is the path of libm.a), and the install prefix
+  # goes into an unquoted -DDATADIR, so it must have no spaces (not "Program Files (x86)").
+  local gen=()
+  [[ $OS == windows ]] && gen=(-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+    -DM_LIB="$(cygpath -m "$(gcc -print-file-name=libm.a)")" -DCMAKE_INSTALL_PREFIX=C:/sjaakii)
+  run_logged sjaak-configure cmake ${gen[@]+"${gen[@]}"} \
     -S "$dir/SjaakII" -B "$dir/SjaakII/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
   run_logged sjaak cmake --build "$dir/SjaakII/build" --target sjaakii -j"$JOBS"
   stamp sjaak "$sum"

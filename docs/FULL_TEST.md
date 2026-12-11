@@ -53,7 +53,8 @@ any test failed.
 
    `ARCH` is the fastest one the CPU supports (`x86-64-avx2`, `x86-64-sse41-popcnt`,
    `apple-silicon`, `armv8`). `ENGINE_ARCH=…` sets it by hand. On Windows the `make`-built
-   engines need MinGW (`COMP=mingw`), and the CMake projects use MSVC with Ninja. An engine
+   engines need MinGW (`COMP=mingw`), and so does Sjaak II (gcc with Ninja); the other CMake
+   projects use MSVC with Ninja. An engine
    already downloaded or built from the same source is not fetched again (`--rebuild`
    rebuilds). Every version can be changed with an environment variable, such as
    `MAHARAJAH_RELEASE=v1.5.0` or `STOCKFISH_REF=master` (see the top of the script).
