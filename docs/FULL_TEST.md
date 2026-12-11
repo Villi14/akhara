@@ -37,8 +37,9 @@ any test failed.
    | Pikafish 2026-09-06, Fairy-Max 5.0b (`de2556f`), Sjaak II 1.4.1 | [Villi14/akhara `lab-engines-2`](https://github.com/Villi14/akhara/releases/tag/lab-engines-2) | this repository's `.github/workflows/lab-engines.yml`, from their sources |
 
    Binaries exist for Linux x64, macOS (Apple silicon and Intel) and Windows x64.
-   Maharajah also has ARM64 builds for Linux and Windows. An engine without a binary for
-   the system is built from source, as with `--build-all`.
+   Maharajah also has ARM64 builds for Linux and Windows, and Pikafish, Fairy-Max and
+   Sjaak II for Linux ARM64. An engine without a binary for the system (on Linux ARM64:
+   Fairy-Stockfish and Stockfish) is built from source, as with `--build-all`.
 
    `--build-all` builds every engine from source instead:
 
@@ -153,7 +154,8 @@ The binaries the script downloads are built on GitHub's runners:
 
 | Release | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Fairy-Stockfish `akhara-1`, `lab-engines-2` | Ubuntu 24.04, GCC (x64, x64-avx2) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
+| Fairy-Stockfish `akhara-1` | Ubuntu 24.04, GCC (x64, x64-avx2) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
+| `lab-engines-2` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
 | Maharajah `v1.6.0` | Ubuntu 24.04 (x64, x64-avx2, arm64) | macOS 15, Apple silicon and Intel, deployment target 13.3 | Windows (x64, x64-avx2, arm64) |
 | Stockfish `sf_18` | the Stockfish project's builds | | |
 

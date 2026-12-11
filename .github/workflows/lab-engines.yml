@@ -29,6 +29,7 @@ jobs:
           # one: Fairy-Max and Sjaak II, built once per system
           - { os: ubuntu-24.04, target: linux-x64, arch: x86-64-sse41-popcnt, comp: gcc, one: true }
           - { os: ubuntu-24.04, target: linux-x64-avx2, arch: x86-64-avx2, comp: gcc, one: false }
+          - { os: ubuntu-24.04-arm, target: linux-arm64, arch: armv8, comp: gcc, one: true }
           - { os: macos-15, target: macos-arm64, arch: apple-silicon, comp: clang, one: true }
           - { os: macos-15-intel, target: macos-x64, arch: x86-64-sse41-popcnt, comp: clang, one: true }
           - { os: windows-2022, target: windows-x64, arch: x86-64-sse41-popcnt, comp: mingw, one: true }
