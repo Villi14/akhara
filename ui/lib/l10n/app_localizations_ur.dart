@@ -986,10 +986,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'جائزہ سفید کی طرف سے: + سفید بہتر، − سیاہ بہتر۔ ہر چال کے نیچے: جائزہ · گہرائی · سوچنے کا وقت۔';
-
-  @override
   String get about => 'تعارف';
 
   @override

@@ -1921,12 +1921,6 @@ abstract class AppLocalizations {
   /// **'{seconds} s'**
   String evalSeconds(String seconds);
 
-  /// No description provided for @evalLegend.
-  ///
-  /// In en, this message translates to:
-  /// **'Evaluation from White\'s side: + White is better, − Black is better. Under each move: evaluation · depth · think time.'**
-  String get evalLegend;
-
   /// No description provided for @about.
   ///
   /// In en, this message translates to:

@@ -992,10 +992,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Ocena z perspektywy białych: + lepiej białe, − lepiej czarne. Pod każdym ruchem: ocena · głębokość · czas namysłu.';
-
-  @override
   String get about => 'O aplikacji';
 
   @override

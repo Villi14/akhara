@@ -959,9 +959,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get evalLegend => '평가는 백 기준: + 백 우세, − 흑 우세. 각 수 아래: 평가 · 깊이 · 생각 시간.';
-
-  @override
   String get about => '정보';
 
   @override

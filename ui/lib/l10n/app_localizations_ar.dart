@@ -982,10 +982,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'التقييم من جهة الأبيض: + الأبيض أفضل، − الأسود أفضل. تحت كل نقلة: التقييم · العمق · وقت التفكير.';
-
-  @override
   String get about => 'حول';
 
   @override

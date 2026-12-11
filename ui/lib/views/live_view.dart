@@ -339,19 +339,24 @@ class _LiveViewState extends State<LiveView> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // the standings first, then where the
+                            // tournament and the game on the board are; the
+                            // room left over above the buttons
                             column([
-                              parts.status(),
-                              if (parts.gamePanel() case final panel?) ...[
-                                const SizedBox(
-                                  height: AppConstants.sectionGapM,
-                                ),
-                                panel,
-                              ],
-                              const SizedBox(height: AppConstants.sectionGapM),
                               Expanded(
-                                child: _scroll(
-                                  parts.tournament(withFinished: false),
-                                ),
+                                child: _scroll([
+                                  ...parts.tournament(withFinished: false),
+                                  const SizedBox(
+                                    height: AppConstants.sectionGapM,
+                                  ),
+                                  parts.status(),
+                                  if (parts.gamePanel() case final panel?) ...[
+                                    const SizedBox(
+                                      height: AppConstants.sectionGapM,
+                                    ),
+                                    panel,
+                                  ],
+                                ]),
                               ),
                               const SizedBox(height: AppConstants.sectionGapM),
                               _LiveButtons(appModel: appModel, live: live),
@@ -1411,47 +1416,48 @@ class _LiveMoveListState extends State<_LiveMoveList> {
     _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
   }
 
-  /// One move: its SAN, then evaluation · depth · time on the line under it.
-  Widget _cell(AppTheme theme, AppLocalizations l10n, int index) {
+  /// One move on one line: its SAN, then the evaluation from White's side
+  /// (the depth and the think time of the position on the board are under the
+  /// clocks).
+  Widget _cell(AppTheme theme, int index) {
     final game = widget.game;
     final move = game.moves[index];
     final current = widget.browsing && index == widget.position - 1;
     final later = index >= widget.position;
     final score = game.whiteScore(index);
-    final depth = score?.depth;
-    final info = [
-      if (score != null) score.format(),
-      if (depth != null) '$depth',
-      l10n.evalSeconds(formatSeconds(move.timeMs)),
-    ].join(' · ');
-    Widget content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          move.san,
-          maxLines: 1,
-          softWrap: false,
-          style: TextStyle(
-            fontSize: AppConstants.gameMoveListFontSize,
-            fontFamily: 'Montserrat',
-            fontWeight: current ? FontWeight.w700 : FontWeight.w600,
-            color: theme.foregroundStrong,
-          ),
-        ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            info,
+    Widget content = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            move.san,
             maxLines: 1,
+            softWrap: false,
             style: TextStyle(
-              fontSize: 11,
-              color: theme.mutedText,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontSize: AppConstants.gameMoveListFontSize,
+              fontFamily: 'Montserrat',
+              fontWeight: current ? FontWeight.w700 : FontWeight.w600,
+              color: theme.foregroundStrong,
             ),
           ),
-        ),
-      ],
+          if (score != null) ...[
+            const SizedBox(width: 6),
+            Text(
+              score.format(),
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 12,
+                color: theme.mutedText,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
     if (later) content = Opacity(opacity: 0.45, child: content);
     return MouseRegion(
@@ -1501,28 +1507,21 @@ class _LiveMoveListState extends State<_LiveMoveList> {
       final number = firstNumber + (i + (blackStarts ? 1 : 0)) ~/ 2;
       rows.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.only(bottom: 1),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 34,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text('$number.', style: numberStyle),
-                ),
-              ),
+              SizedBox(width: 34, child: Text('$number.', style: numberStyle)),
               Expanded(
                 child: i < 0
                     ? Padding(
-                        padding: const EdgeInsets.fromLTRB(5, 3, 0, 0),
+                        padding: const EdgeInsetsDirectional.only(start: 5),
                         child: Text('…', style: numberStyle),
                       )
-                    : _cell(theme, l10n, i),
+                    : _cell(theme, i),
               ),
               Expanded(
                 child: i + 1 < count
-                    ? _cell(theme, l10n, i + 1)
+                    ? _cell(theme, i + 1)
                     : const SizedBox.shrink(),
               ),
             ],
@@ -1583,23 +1582,6 @@ class _LiveMoveListState extends State<_LiveMoveList> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppConstants.gameMoveListPaddingHorizontal,
-                    AppConstants.gameMoveListPaddingVertical,
-                    AppConstants.gameMoveListPaddingHorizontal,
-                    6,
-                  ),
-                  child: Text(
-                    l10n.evalLegend,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: theme.mutedText,
-                      height: 1.3,
-                    ),
-                  ),
-                ),
-                Container(height: 1, color: theme.panelBorder),
                 Expanded(
                   child: SingleChildScrollView(
                     controller: _scrollController,

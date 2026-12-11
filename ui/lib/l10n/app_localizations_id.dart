@@ -993,10 +993,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Evaluasi dari sisi Putih: + Putih lebih baik, − Hitam lebih baik. Di bawah setiap langkah: evaluasi · kedalaman · waktu berpikir.';
-
-  @override
   String get about => 'Tentang';
 
   @override

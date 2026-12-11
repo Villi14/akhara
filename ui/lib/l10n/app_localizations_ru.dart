@@ -996,10 +996,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Оценка со стороны белых: + лучше белым, − лучше чёрным. Под каждым ходом: оценка · глубина · время на ход.';
-
-  @override
   String get about => 'О приложении';
 
   @override

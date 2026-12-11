@@ -987,10 +987,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'মূল্যায়ন সাদার দিক থেকে: + সাদা ভালো, − কালো ভালো। প্রতিটি চালের নিচে: মূল্যায়ন · গভীরতা · ভাবার সময়।';
-
-  @override
   String get about => 'পরিচিতি';
 
   @override

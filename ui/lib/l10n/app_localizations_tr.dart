@@ -988,10 +988,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Beyazın tarafından değerlendirme: + beyaz daha iyi, − siyah daha iyi. Her hamlenin altında: değerlendirme · derinlik · düşünme süresi.';
-
-  @override
   String get about => 'Hakkında';
 
   @override

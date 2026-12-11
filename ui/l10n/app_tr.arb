@@ -299,7 +299,6 @@
   "evalLevel": "Eşit",
   "evalDepth": "derinlik {depth}",
   "evalSeconds": "{seconds} sn",
-  "evalLegend": "Beyazın tarafından değerlendirme: + beyaz daha iyi, − siyah daha iyi. Her hamlenin altında: değerlendirme · derinlik · düşünme süresi.",
   "about": "Hakkında",
   "aboutLicenseTitle": "Lisans",
   "aboutLicenseBody": "Akhara, GNU General Public License sürüm 3 altında özgür bir yazılımdır. Onu kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz; kopyalar ve değiştirilmiş sürümler aynı lisans altında kalır. Hiçbir garanti verilmez.",

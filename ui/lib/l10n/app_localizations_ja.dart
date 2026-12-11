@@ -959,9 +959,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get evalLegend => '評価は白から見た値です：＋は白が優勢、−は黒が優勢。各手の下：評価 · 深さ · 思考時間。';
-
-  @override
   String get about => 'このアプリについて';
 
   @override

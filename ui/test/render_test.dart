@@ -81,9 +81,10 @@ void main() {
     expect(find.byIcon(CupertinoIcons.back), findsOneWidget);
     expect(find.text('1.'), findsOneWidget);
     expect(find.text('e4'), findsOneWidget);
-    // under the move: evaluation from White's side · think time (no depth
-    // given); under the clocks the evaluation as a graph, no text
-    expect(find.text('+0.31 · 0.81 s'), findsOneWidget);
+    // beside the move its evaluation from White's side, no caption over the
+    // list; under the clocks the evaluation as a graph, no text
+    expect(find.text('+0.31'), findsOneWidget);
+    expect(find.textContaining('Under each move'), findsNothing);
     expect(find.text('White is better'), findsNothing);
     final graph = find.byType(EvalGraph);
     expect(graph, findsOneWidget);

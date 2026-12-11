@@ -1005,10 +1005,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Évaluation du point de vue des Blancs : + les Blancs sont mieux, − les Noirs sont mieux. Sous chaque coup : évaluation · profondeur · temps de réflexion.';
-
-  @override
   String get about => 'À propos';
 
   @override

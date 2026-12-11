@@ -993,10 +993,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Оцінка з боку білих: + краще білим, − краще чорним. Під кожним ходом: оцінка · глибина · час на хід.';
-
-  @override
   String get about => 'Про застосунок';
 
   @override

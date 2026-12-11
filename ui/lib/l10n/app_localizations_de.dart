@@ -998,10 +998,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Bewertung aus Sicht von Weiß: + Weiß steht besser, − Schwarz steht besser. Unter jedem Zug: Bewertung · Tiefe · Bedenkzeit.';
-
-  @override
   String get about => 'Über';
 
   @override

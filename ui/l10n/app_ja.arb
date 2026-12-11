@@ -299,7 +299,6 @@
   "evalLevel": "互角",
   "evalDepth": "深さ {depth}",
   "evalSeconds": "{seconds} 秒",
-  "evalLegend": "評価は白から見た値です：＋は白が優勢、−は黒が優勢。各手の下：評価 · 深さ · 思考時間。",
   "about": "このアプリについて",
   "aboutLicenseTitle": "ライセンス",
   "aboutLicenseBody": "AkharaはGNU General Public License バージョン3のもとで公開されている自由ソフトウェアです。使用、研究、共有、改変ができます。複製や改変版も同じライセンスのもとに置かれます。いかなる保証もありません。",

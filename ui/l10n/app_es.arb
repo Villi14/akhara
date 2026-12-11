@@ -299,7 +299,6 @@
   "evalLevel": "Igualdad",
   "evalDepth": "profundidad {depth}",
   "evalSeconds": "{seconds} s",
-  "evalLegend": "Evaluación desde el lado de las blancas: + mejor las blancas, − mejor las negras. Bajo cada jugada: evaluación · profundidad · tiempo de reflexión.",
   "about": "Acerca de",
   "aboutLicenseTitle": "Licencia",
   "aboutLicenseBody": "Akhara es software libre bajo la GNU General Public License, versión 3. Puede usarlo, estudiarlo, compartirlo y modificarlo; las copias y las versiones modificadas siguen bajo la misma licencia. Se ofrece sin ninguna garantía.",

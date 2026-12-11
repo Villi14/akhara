@@ -381,7 +381,6 @@
   "evalLevel": "Equal",
   "evalDepth": "depth {depth}",
   "evalSeconds": "{seconds} s",
-  "evalLegend": "Evaluation from White's side: + White is better, − Black is better. Under each move: evaluation · depth · think time.",
   "@evalDepth": {
     "placeholders": {
       "depth": {

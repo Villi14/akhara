@@ -987,10 +987,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'मूल्यांकन सफ़ेद की ओर से: + सफ़ेद बेहतर, − काला बेहतर। हर चाल के नीचे: मूल्यांकन · गहराई · सोचने का समय।';
-
-  @override
   String get about => 'परिचय';
 
   @override

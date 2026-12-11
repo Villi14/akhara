@@ -990,10 +990,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Evaluation from White\'s side: + White is better, − Black is better. Under each move: evaluation · depth · think time.';
-
-  @override
   String get about => 'About';
 
   @override

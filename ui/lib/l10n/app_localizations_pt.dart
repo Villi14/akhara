@@ -997,10 +997,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get evalLegend =>
-      'Avaliação do lado das brancas: + brancas melhor, − pretas melhor. Sob cada lance: avaliação · profundidade · tempo de reflexão.';
-
-  @override
   String get about => 'Sobre';
 
   @override
