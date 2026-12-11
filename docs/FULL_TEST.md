@@ -39,7 +39,8 @@ any test failed.
    Binaries exist for Linux x64, macOS (Apple silicon and Intel) and Windows x64.
    Linux ARM64 has them too, except Stockfish, and Maharajah also has an ARM64 build for
    Windows. An engine without a binary for the system (on Linux ARM64: Stockfish; on
-   Apple silicon: Fairy-Stockfish, whose `akhara-2` build got no runner) is built from
+   Apple silicon: Fairy-Stockfish, Pikafish, Fairy-Max and Sjaak II, whose builds in
+   `akhara-2` and `lab-engines-2` got no runner) is built from
    source, as with `--build-all`. `akhara-2` and `lab-engines-2` are pre-releases until
    the full test has passed on Linux, macOS and Windows.
 
