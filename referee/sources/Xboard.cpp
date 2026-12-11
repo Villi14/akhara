@@ -286,7 +286,7 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
   for(size_t i = 0; i < moves.size(); ++i) {
     const std::string san = rules->san(moves[i]);
     if(san.empty()) throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot replay " + moves[i]);
-    if(i >= xboard_.moves.size()) send((xboard_.usermove ? "usermove " : "") + (xboard_.san ? san : moves[i]));
+    if(i >= xboard_.moves.size()) send((xboard_.usermove ? "usermove " : "") + (xboard_.san ? san : shift_move_ranks(moves[i], config_.first_rank - 1)));
     rules->play(moves[i]);
   }
   xboard_.moves = moves;
@@ -311,7 +311,8 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
     if(word == "move") {
       std::string text;
       if(!(in >> text)) throw EngineError(EngineError::Kind::protocol, config_.name + ": malformed '" + *line + "'");
-      const std::string uci = rules->to_uci(text);
+      // coordinates in the engine's rank numbering; SAN carries Fairy-Stockfish's
+      const std::string uci = rules->to_uci(xboard_.san ? text : shift_move_ranks(text, 1 - config_.first_rank));
       result.move = uci.empty() ? text : uci;
       xboard_.moves.push_back(result.move);
       return result;

@@ -114,6 +114,10 @@ file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 # scriptable UCI engine the core tests play against
 add_executable(akhara_fake_engine tests/fake_engine/FakeEngine.cpp)
 target_link_libraries(akhara_fake_engine PRIVATE akhara_core)
+# Akhara Sparring: a small alpha-beta UCI engine that plays all 17 pieces, for real games
+# in the lab (lab/suites) next to Fairy-Stockfish
+add_executable(akhara_sparring sparring/Sparring.cpp)
+target_link_libraries(akhara_sparring PRIVATE akhara_referee)
 
 add_executable(akhara_referee_tests ${TEST_SOURCES})
 target_link_libraries(akhara_referee_tests PRIVATE akhara_core GTest::gtest_main)

@@ -1,3 +1,4 @@
+#include <cctype>
 #include "Engine.h"
 
 #include <chrono>
@@ -627,6 +628,26 @@ void Engine::new_game(const int timeout_ms) {
   wait_for("readyok", timeout_ms);
 }
 
+std::string shift_move_ranks(const std::string& move, const int delta) {
+  if(delta == 0) return move;
+  std::string out;
+  for(size_t i = 0; i < move.size();) {
+    const char c = move[i];
+    const bool file = c >= 'a' && c <= 'z';
+    if(file && i + 1 < move.size() && std::isdigit(static_cast<unsigned char>(move[i + 1]))) {
+      size_t end = i + 1;
+      while(end < move.size() && std::isdigit(static_cast<unsigned char>(move[end]))) ++end;
+      out += c;
+      out += std::to_string(std::stoi(move.substr(i + 1, end - i - 1)) + delta);
+      i = end;
+    } else {
+      out += c;
+      ++i;
+    }
+  }
+  return out;
+}
+
 BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>& moves, const int white_ms,
                     const int black_ms, const int white_increment_ms, const int black_increment_ms,
                     const int timeout_ms) {
@@ -635,7 +656,7 @@ BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>
   std::string position = "position fen " + start_fen;
   if(!moves.empty()) {
     position += " moves";
-    for(const auto& move : moves) position += ' ' + move;
+    for(const auto& move : moves) position += ' ' + shift_move_ranks(move, config_.first_rank - 1);
   }
   send(position);
   send("go wtime " + std::to_string(white_ms) + " btime " + std::to_string(black_ms) + " winc " +
@@ -658,6 +679,7 @@ BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>
       in >> keyword >> result.move;
       if(keyword != "bestmove" || result.move.empty())
         throw EngineError(EngineError::Kind::protocol, config_.name + ": malformed '" + *line + "'");
+      result.move = shift_move_ranks(result.move, 1 - config_.first_rank);
       return result;
     }
   }

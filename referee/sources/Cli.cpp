@@ -26,11 +26,13 @@ Engines (at least two):
                              (xboard: "option NAME=VALUE")
                       variant=NAME  xboard: "variant NAME" every game
                              (UCI engines: option.UCI_Variant=NAME)
+                      ranks=0|1  number of the first rank in the engine's
+                             moves (default 1; 0: Pikafish, UCCI engines)
                       tc=S[+I]  own time control (default: --tc)
                       restart=on|off  new process for every game (default off:
                              the process is kept, and replaced after a failure)
                       debug  echo this engine's protocol traffic to stderr
-  --each FIELDS       dir=, proto=, variant=, option.*, tc=, restart= or debug
+  --each FIELDS       dir=, proto=, variant=, ranks=, option.*, tc=, restart= or debug
                       for every engine; an engine's own fields win
 
 Game:
@@ -135,6 +137,10 @@ bool apply_engine_field(EngineConfig& engine, const std::string& word, const std
     engine.protocol = value == "xboard" ? Protocol::xboard : Protocol::uci;
   }
   else if(key == "variant") engine.variant = value;
+  else if(key == "ranks") {
+    if(value != "0" && value != "1") throw std::invalid_argument(option + ": ranks= takes 0 or 1, got '" + value + "'");
+    engine.first_rank = value == "0" ? 0 : 1;
+  }
   else if(key == "tc") engine.tc = parse_tc(value);
   else if(key == "restart") {
     if(value != "on" && value != "off") throw std::invalid_argument(option + ": restart= takes on or off, got '" + value + "'");
@@ -294,7 +300,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     EngineConfig engine;
     for(const auto& word : each)
       if(!apply_engine_field(engine, word, "--each"))
-        throw std::invalid_argument("--each: only dir=, proto=, variant=, option.*, tc=, restart= and debug");
+        throw std::invalid_argument("--each: only dir=, proto=, variant=, ranks=, option.*, tc=, restart= and debug");
     for(const auto& word : fields) apply_own_field(engine, word);
     cli.engines.push_back(std::move(engine));
   }

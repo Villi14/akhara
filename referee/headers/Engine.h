@@ -36,6 +36,10 @@ struct EngineConfig {
   // xboard: "variant V" after every "new" (empty = none, orthodox chess); UCI engines take
   // option.UCI_Variant instead
   std::string variant;
+  // the number of the board's first rank in the engine's moves: 1 (Fairy-Stockfish, UCI)
+  // or 0 (Pikafish and the UCCI xiangqi engines, "h2e2" for Fairy-Stockfish's "h3e3");
+  // akhara translates the moves it sends and receives
+  int first_rank{ 1 };
   // echo the engine traffic to stderr
   bool debug{ };
   // own time control; empty = the tournament's
@@ -50,6 +54,10 @@ struct EngineConfig {
 // other character (so C:\engines\fsf.exe stays as written). Throws std::invalid_argument
 // on an open quote.
 std::vector<std::string> split_command(const std::string& command);
+
+// A move in coordinates ("h3e3", "a10a9", "e7e8q", "P@e4") with every square's rank
+// number moved by `delta` ("h3e3", -1 -> "h2e2"); text without squares ("0000") unchanged.
+std::string shift_move_ranks(const std::string& move, int delta);
 
 // The engine's evaluation from the side to move's point of view, from its last
 // "info ... score" line of a search. Mate scores are folded into centipawns as

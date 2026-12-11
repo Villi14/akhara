@@ -1248,3 +1248,14 @@ TEST(core_cli, json_and_probe) {
   EXPECT_THROW(parse_cli({ "--probe", "dir=/tmp" }), std::invalid_argument);
   EXPECT_THROW(parse_cli({ "--probe", "cmd=./a", "--engine", "name=A", "cmd=./a" }), std::invalid_argument);
 }
+
+TEST(EngineNotation, ShiftMoveRanks) {
+  EXPECT_EQ(akhara::shift_move_ranks("h3e3", -1), "h2e2");
+  EXPECT_EQ(akhara::shift_move_ranks("h2e2", 1), "h3e3");
+  EXPECT_EQ(akhara::shift_move_ranks("a10a9", -1), "a9a8");
+  EXPECT_EQ(akhara::shift_move_ranks("a0a1", 1), "a1a2");
+  EXPECT_EQ(akhara::shift_move_ranks("e7e8q", -1), "e6e7q");
+  EXPECT_EQ(akhara::shift_move_ranks("P@e4", -1), "P@e3");
+  EXPECT_EQ(akhara::shift_move_ranks("0000", -1), "0000");
+  EXPECT_EQ(akhara::shift_move_ranks("e2e4", 0), "e2e4");
+}

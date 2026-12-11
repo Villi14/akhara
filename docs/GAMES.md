@@ -44,6 +44,8 @@ piece).
 | Chess960 | chess | shuffled back rank | ❌ needs 960 castling | ✅ `UCI_Chess960` | ❌ |
 | Maharajah960 | Maharajah | shuffled back rank, no castling | ✅ | ✅ | ✅ |
 
+Besides Fairy-Stockfish, the Base 17 has one engine: Akhara Sparring (`referee/sparring`,
+a small alpha-beta engine on the referee's move generator, for the lab's real games).
 The Maharajah engine column says whether its pieces are enough; it has no Chess960
 castling (no `UCI_Chess960` in MaharajahCXX), and Akhara never modifies MaharajahCXX.
 
