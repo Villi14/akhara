@@ -214,6 +214,8 @@ fixed in Akhara:
   scores two bare kings as a draw by insufficient material.
 - `tournaments/round_robin`: Fairy-Stockfish at Skill 5 lost on time at `1+0.05` while
   other games ran beside it; the scenarios at `1+0.05` (and `maharajah/round_robin`)
-  allow 200 ms over the clock, like `variant_engines`.
+  allow 200 ms over the clock, like `variant_engines`. A later run failed its first
+  attempt with an illegal move: its openings (`armies.fen`) hold variant sides too, so it
+  now plays Fairy-Stockfish as `akhara17sides` as well.
 
 macOS and Windows: not run yet.
