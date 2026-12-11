@@ -347,6 +347,8 @@ get_sjaak() {
   local gen=()
   [[ $OS == windows ]] && gen=(-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
     -DM_LIB="$(cygpath -m "$(gcc -print-file-name=libm.a)")" -DCMAKE_INSTALL_PREFIX=C:/sjaakii)
+  # its SSE 4.2 is on by default, with no check of the CPU: gcc on ARM refuses -msse4.2
+  [[ "$(uname -m)" == x86_64 ]] || gen+=(-DWANT_SSE42=OFF)
   run_logged sjaak-configure cmake ${gen[@]+"${gen[@]}"} \
     -S "$dir/SjaakII" -B "$dir/SjaakII/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
   run_logged sjaak cmake --build "$dir/SjaakII/build" --target sjaakii -j"$JOBS"

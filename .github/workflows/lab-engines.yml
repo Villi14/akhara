@@ -3,7 +3,8 @@ name: Lab engines
 # Binaries of the third-party engines the lab and tools/full_test.sh play that publish none
 # of their own on GitHub: Fairy-Max (H.G. Muller), Sjaak II (Evert Glebbeek) and Pikafish
 # (built from its release tag, packed as .tar.gz / .zip). Pushing a tag lab-engines-*
-# builds them and publishes a release; run by hand, they stay the run's artifacts.
+# builds them and makes a draft release (published by hand once checked); run by hand, they
+# stay the run's artifacts.
 # Stockfish, Maharajah and Akhara's Fairy-Stockfish come from their own releases.
 on:
   workflow_dispatch:
@@ -91,6 +92,8 @@ jobs:
           # its find_library(m) finds no libm there, the path of MinGW's libm.a (a bare m or -lm is taken for a file);
           # the install prefix goes into an unquoted -DDATADIR, so it must have no spaces (not "Program Files (x86)")
           gen=(); [[ "$RUNNER_OS" == Windows ]] && gen=(-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DM_LIB="$(cygpath -m "$(gcc -print-file-name=libm.a)")" -DCMAKE_INSTALL_PREFIX=C:/sjaakii)
+          # its SSE 4.2 is on by default, with no check of the CPU: gcc on ARM refuses -msse4.2
+          [[ "$(uname -m)" == x86_64 ]] || gen+=(-DWANT_SSE42=OFF)
           cmake "${gen[@]}" -S SjaakII -B SjaakII/build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_EXE_LINKER_FLAGS="$STATIC"
           cmake --build SjaakII/build --target sjaakii -j4
@@ -132,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --prerelease \
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --prerelease --draft \
             --title "Lab engines ($GITHUB_REF_NAME)" \
             --notes "Third-party engines for Akhara's lab and tools/full_test.sh, built from their sources by .github/workflows/lab-engines.yml. They are not part of Akhara.
 
