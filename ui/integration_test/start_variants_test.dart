@@ -24,7 +24,9 @@ import 'package:akhara_ui/l10n/app_localizations.dart';
 import 'package:akhara_ui/model/app_model.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/live_view.dart';
+import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
+import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:flutter/widgets.dart' show Navigator, NavigatorState, Scrollable;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -288,11 +290,23 @@ void main() {
         await _playing(tester, app, errors);
         final window = Offset.zero & size;
         final board = tester.getRect(find.byType(FenBoard));
-        final panel = tester.getRect(find.byType(Scrollable).first);
+        // the scrolling parts: the tournament's column, the move list, the finished games
+        final parts = [
+          for (final e in find.byType(Scrollable).evaluate())
+            if (e.renderObject case final RenderBox box) box.localToGlobal(Offset.zero) & box.size,
+        ];
         expect(board.width, greaterThan(size.height * 0.5), reason: 'the board is the main thing');
         expect(window.contains(board.topLeft) && window.contains(board.bottomRight - const Offset(1, 1)), isTrue);
-        expect(panel.left, greaterThanOrEqualTo(board.right), reason: 'the panel beside the board');
-        expect(panel.right, lessThanOrEqualTo(size.width));
+        expect(
+          parts.any((r) => r.left >= 0 && r.right <= board.left && r.top < board.bottom),
+          isTrue,
+          reason: 'the tournament beside the board, on the left',
+        );
+        expect(
+          parts.any((r) => r.left >= board.right && r.right <= size.width && r.top < board.bottom),
+          isTrue,
+          reason: 'the game beside the board, on the right',
+        );
         expectNoClippedText(tester);
         await _shoot(tester, engines, 'window_${label}_uk');
         await _stop(tester, app, l10n, errors);
@@ -321,7 +335,8 @@ void main() {
       final live = await _playing(tester, app, errors);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
-      expect(find.byType(TournamentView), findsOneWidget);
+      // back to the setup's second step, Game settings, where Start tournament was
+      expect(find.byType(TournamentGameView), findsOneWidget);
       expect(find.text(l10n.tournamentRunning), findsOneWidget);
       final moves = live.running.values.first.moves.length;
       await tester.tap(find.widgetWithText(RoundedButton, l10n.liveGames));

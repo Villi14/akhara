@@ -70,7 +70,9 @@ void main() {
       await waitFor(tester, () => live.running.values.any((g) => g.moves.isNotEmpty), 'the first move');
       expect(statusLine(l10n.statusRunning, l10n, live.finished.length, live.totalGames), findsOneWidget);
       final first = live.running.values.first;
-      expect(find.text('1. ${first.moves.first.san}'), findsOneWidget);
+      // the move list: the number and the move are apart ("1." · "d4" and its score)
+      expect(find.text('1.'), findsOneWidget);
+      expect(find.text(first.moves.first.san), findsOneWidget);
 
       await waitFor(tester, () => live.done, 'the end of the tournament', minutes: 15);
       await waitFor(tester, () => !app.running, 'akhara to exit');
