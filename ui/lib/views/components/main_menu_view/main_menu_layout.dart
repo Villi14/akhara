@@ -194,11 +194,6 @@ class MainMenuContent extends StatelessWidget {
                     SizedBox(height: aboutDesktopOffset),
                     Consumer<AppModel>(
                       builder: (context, appModel, child) =>
-                          MainMenuLiveButton(appModel: appModel),
-                    ),
-                    const SizedBox(height: AppConstants.sectionGapS),
-                    Consumer<AppModel>(
-                      builder: (context, appModel, child) =>
                           MainMenuAboutButton(appModel: appModel),
                     ),
                   ],
@@ -217,7 +212,6 @@ class MainMenuContent extends StatelessWidget {
                   builder: (context, appModel, child) => MainMenuButtons(
                     appModel,
                     includeSettingsButton: false,
-                    includeLiveButton: false,
                     includeAboutButton: false,
                   ),
                 ),
@@ -241,30 +235,8 @@ class MainMenuContent extends StatelessWidget {
   }
 }
 
-/// Live games, under the stats on the wide layout.
-class MainMenuLiveButton extends StatelessWidget {
-  const MainMenuLiveButton({super.key, required this.appModel});
-
-  final AppModel appModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = appModel.theme;
-    return RoundedButton(
-      l10n.liveGames,
-      height: 44,
-      fontSize: AppConstants.buttonFontSize,
-      leading: AppIcons.styledWinRate(size: 28, iconSize: 18),
-      backgroundColor: theme.panelBackground,
-      borderColor: theme.panelBorder,
-      onPressed: () => MainMenuRoutes.openLive(context),
-    );
-  }
-}
-
-/// About, under Live games on the wide layout, as in Maharajah_ui's left
-/// column.
+/// About, under the stats on the wide layout, as in Maharajah_ui's left
+/// column; Live games is in the right one, under Tournament and Engines.
 class MainMenuAboutButton extends StatelessWidget {
   const MainMenuAboutButton({super.key, required this.appModel});
 
