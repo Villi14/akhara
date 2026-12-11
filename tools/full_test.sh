@@ -4,8 +4,8 @@
 # (referee, CLI, Akhara Sparring) and run all of the app's integration tests in the app
 # window. What it does, what it needs, and where it was checked: docs/FULL_TEST.md.
 #
-#   bash tools/full_test.sh [--build-all] [--rebuild] [--skip-build] [--dir=DIR] [--jobs=N]
-#                           [--tests=a,b] [--suite=S] [--only=a,b]
+#   bash tools/full_test.sh [--build-all] [--drafts] [--rebuild] [--skip-build] [--dir=DIR]
+#                           [--jobs=N] [--tests=a,b] [--suite=S] [--only=a,b]
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,7 +37,7 @@ SJAAK_SHA256="${SJAAK_SHA256:-acd4e76b3f31d19fe83d39a8eb652b11c47b189ff5f9dc4daa
 
 DIR="$(dirname "$REPO")/akhara-deps"
 JOBS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
-BUILD_ALL=0 REBUILD=0 SKIP_BUILD=0
+BUILD_ALL=0 DRAFTS=0 REBUILD=0 SKIP_BUILD=0
 TESTS="live_game,start_variants,fsf_variants,lab_suites"
 SUITE=all ONLY=""
 
@@ -45,6 +45,7 @@ usage() { sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 for arg in "$@"; do
   case "$arg" in
     --build-all) BUILD_ALL=1 ;;
+    --drafts) DRAFTS=1 ;;
     --rebuild) REBUILD=1 ;;
     --skip-build) SKIP_BUILD=1 ;;
     --dir=*) DIR="${arg#--dir=}" ;;
@@ -121,6 +122,10 @@ check_tools() {
     windows)
       for tool in cl ninja cygpath powershell; do command -v "$tool" >/dev/null || missing+=("$tool"); done ;;
   esac
+  if ((DRAFTS)); then
+    if ! command -v gh >/dev/null; then missing+=("gh, GitHub's CLI (for --drafts)")
+    elif ! gh auth status >/dev/null 2>&1; then missing+=("a GitHub login for gh (gh auth login, for --drafts)"); fi
+  fi
   if ((BUILD_ALL)); then
     command -v make >/dev/null || missing+=("make (for --build-all)")
     [[ $OS == windows ]] && ! command -v gcc >/dev/null && missing+=("MinGW gcc (for --build-all)")
@@ -172,7 +177,14 @@ download() {
   file="$DOWNLOADS/$(basename "$url")"
   if fresh "$name" "$url" "$dest/$binary"; then echo "up to date: $url"; return 0; fi
   if [[ ! -f "$file" ]]; then
-    curl -fsSL -o "$file.part" "$url" || { rm -f "$file.part"; return 1; }
+    local re='^https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/([^/]+)$'
+    if ((DRAFTS)) && [[ "$url" =~ $re ]]; then
+      # a draft release has no public URL yet: gh fetches its files with the user's login
+      gh release download "${BASH_REMATCH[2]}" -R "${BASH_REMATCH[1]}" -p "${BASH_REMATCH[3]}" \
+        -O "$file.part" --clobber 2>/dev/null || { rm -f "$file.part"; return 1; }
+    else
+      curl -fsSL -o "$file.part" "$url" || { rm -f "$file.part"; return 1; }
+    fi
     mv "$file.part" "$file"
   fi
   rm -rf "$dest"
@@ -415,6 +427,7 @@ check_tools
 ARCH="$(engine_arch)"
 mode="release binaries for $PLATFORM"
 ((BUILD_ALL)) && mode="built from source, ARCH=$ARCH"
+((DRAFTS && !BUILD_ALL)) && mode="$mode, draft releases too (gh)"
 step "Akhara full test: $REPO; engines in $ENGINES ($mode); $JOBS jobs; logs in $LOGS"
 
 get_fsf

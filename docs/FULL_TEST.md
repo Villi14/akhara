@@ -84,12 +84,24 @@ any test failed.
 | Option | Meaning |
 | --- | --- |
 | `--build-all` | build every engine from source instead of downloading it |
+| `--drafts` | download with `gh release download` (needs `gh auth login`), which also reaches draft releases: to check new binaries before their release is published. Without it a draft's files are not found and the engine is built from source |
 | `--rebuild` | fetch and build the engines again |
 | `--skip-build` | do not build akhara again |
 | `--dir=DIR` | work directory for engines, downloads and logs (`../akhara-deps`) |
 | `--jobs=N` | parallel build jobs (all CPU threads) |
 | `--tests=a,b` | only these tests: `live_game`, `start_variants`, `fsf_variants`, `lab_suites` |
 | `--suite=S`, `--only=a,b` | for `lab_suites`: one suite, and some of its scenarios |
+
+To check the binaries of releases still in draft (`akhara-2`, `lab-engines-2`) on a new
+system:
+
+```sh
+gh auth login
+bash tools/full_test.sh --drafts
+```
+
+An engine built from source in an earlier run (when its draft could not be downloaded) is
+then downloaded and played instead.
 
 For example, to play the Chess960 scenarios again:
 
