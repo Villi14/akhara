@@ -38,8 +38,10 @@ any test failed.
 
    Binaries exist for Linux x64, macOS (Apple silicon and Intel) and Windows x64.
    Linux ARM64 has them too, except Stockfish, and Maharajah also has an ARM64 build for
-   Windows. An engine without a binary for the system (on Linux ARM64: Stockfish) is
-   built from source, as with `--build-all`.
+   Windows. An engine without a binary for the system (on Linux ARM64: Stockfish; on
+   Apple silicon: Fairy-Stockfish, whose `akhara-2` build got no runner) is built from
+   source, as with `--build-all`. `akhara-2` and `lab-engines-2` are pre-releases until
+   the full test has passed on Linux, macOS and Windows.
 
    `--build-all` builds every engine from source instead:
 
@@ -92,8 +94,8 @@ any test failed.
 | `--tests=a,b` | only these tests: `live_game`, `start_variants`, `fsf_variants`, `lab_suites` |
 | `--suite=S`, `--only=a,b` | for `lab_suites`: one suite, and some of its scenarios |
 
-To check the binaries of releases still in draft (`akhara-2`, `lab-engines-2`) on a new
-system:
+To check the binaries of a release still in draft (only its repository's maintainers see
+one) on a new system:
 
 ```sh
 gh auth login
