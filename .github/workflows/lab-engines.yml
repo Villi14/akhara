@@ -78,8 +78,9 @@ jobs:
           echo "$SJAAK_SHA256  sjaak.tar.gz" | sha256sum -c 2>/dev/null || echo "$SJAAK_SHA256  sjaak.tar.gz" | shasum -a 256 -c
           tar -xzf sjaak.tar.gz
           # its CMakeLists asks for a CMake older than 3.5, which CMake 4 refuses by default
-          # Windows: MinGW's gcc with Ninja ("MinGW Makefiles" refuses a PATH with Git's sh.exe)
-          gen=(); [[ "$RUNNER_OS" == Windows ]] && gen=(-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++)
+          # Windows: MinGW's gcc with Ninja ("MinGW Makefiles" refuses a PATH with Git's sh.exe);
+          # its find_library(m) finds no libm there, MinGW's -lm is enough
+          gen=(); [[ "$RUNNER_OS" == Windows ]] && gen=(-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DM_LIB=m)
           cmake "${gen[@]}" -S SjaakII -B SjaakII/build -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_EXE_LINKER_FLAGS="$STATIC"
           cmake --build SjaakII/build --target sjaakii -j4
