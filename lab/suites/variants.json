@@ -225,14 +225,14 @@
     },
     {
       "id": "base17",
-      "description": "The 17-piece base (all nine new pieces on the board), Fairy-Stockfish at full strength against Skill Level 10.",
-      "fen": "tmackzgh/xyuwfpnb/8/8/8/8/XYUWFPNB/TMACKZGH w - - 0 1 Vv",
+      "description": "The 17-piece base (all nine new pieces on the board), Fairy-Stockfish at full strength against Skill Level 10, both with the per-side rules (akhara17sides): the pawns on f2 and f7 may double-step (field 8) and Fairy-Stockfish knows it.",
+      "fen": "tmackzgh/xyuwfpnb/8/8/8/8/XYUWFPNB/TMACKZGH w - - 0 1 Vv f2f7",
       "engines": [
         {
-          "engine": "fsf"
+          "engine": "fsf-17sides"
         },
         {
-          "engine": "fsf",
+          "engine": "fsf-17sides",
           "name": "Fairy-Stockfish (Skill 10)",
           "options": {
             "Skill Level": "10"

@@ -204,7 +204,9 @@ List<String> _check(LiveTournament live, Expectation expect) {
   final out = <String>[
     if (live.error != null) 'error: ${live.error}',
     if (live.cancelled) 'cancelled',
-    if (live.finished.length != live.totalGames) '${live.finished.length} of ${live.totalGames} games finished',
+    // an SPRT that decides stops the tournament before its last round
+    if (live.finished.length != live.totalGames && live.sprt?.decision == null)
+      '${live.finished.length} of ${live.totalGames} games finished',
   ];
   final ends = [for (final g in live.finished) g.finished!.termination];
   if (expect.allEndIn.isNotEmpty) {

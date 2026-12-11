@@ -55,7 +55,7 @@
     },
     {
       "id": "makruk",
-      "description": "Makruk (Thai chess): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "description": "Makruk (Thai chess): Fairy-Stockfish, Fairy-Max, Sjaak II. Makruk has counting rules and no fifty-move rule (Fairy-Stockfish: countingRule makruk, nMoveRule 0), but Fairy-Max and Sjaak II claim a fifty-move draw (Sjaak II's limit comes with its makruk and has no option): akhara scores such a claim as false, so false_claim is an expected ending here.",
       "variant": "makruk",
       "engines": [
         {
@@ -100,7 +100,8 @@
           "adjudicated_draw",
           "adjudicated_resign",
           "resignation",
-          "variant_rule"
+          "variant_rule",
+          "false_claim"
         ]
       }
     },
