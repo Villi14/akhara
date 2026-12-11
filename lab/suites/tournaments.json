@@ -7,8 +7,8 @@
       "description": "Maharajah and two Fairy-Stockfish strengths, every army opening once each way, two games at a time.",
       "engines": [
         {"engine": "maharajah"},
-        {"engine": "fsf"},
-        {"engine": "fsf", "name": "Fairy-Stockfish (Skill 5)", "options": {"Skill Level": "5"}}
+        {"engine": "fsf-17sides"},
+        {"engine": "fsf-17sides", "name": "Fairy-Stockfish (Skill 5)", "options": {"Skill Level": "5"}}
       ],
       "openings": "openings/armies.fen",
       "args": ["--rounds", "4", "--tc", "1+0.05", "--timemargin", "200", "--maxmoves", "30", "--concurrency", "2", "--pgnout", "/dev/null"],
