@@ -1,0 +1,178 @@
+# Full test: engines, akhara, every integration test
+
+`tools/full_test.sh` takes a machine with the build tools and Flutter from nothing to a
+full run of the app's integration tests in the app window. It downloads every engine the
+tests play (or builds them from source), builds akhara and runs the referee's tests, then
+runs every test in `ui/integration_test/`, including all of the lab's suites
+(`lab/suites`).
+
+```sh
+git clone --recurse-submodules https://github.com/Villi14/akhara.git
+cd akhara
+bash tools/full_test.sh
+```
+
+It runs on Linux, macOS and Windows (in Git Bash, see below). The tests need a desktop
+session, because they open the app window and play the games in it. The systems it was
+checked on, with the time each step took, are listed under
+[Where it was checked](#where-it-was-checked).
+
+The script stops at the first failed step before the tests. It runs all the tests even
+when one of them fails, prints a summary with the failed lab scenarios and exits with 1 if
+any test failed.
+
+## What the script does
+
+1. **Checks the machine.** It looks for the tools listed below and, on Linux, a desktop
+   session. If anything is missing, it names it and stops before doing anything.
+2. **Gets the engines.** Everything goes into a work directory outside the repository,
+   `../akhara-deps` by default (`--dir=DIR`). The engines are release binaries from
+   GitHub, picked for the system and the CPU (with AVX2 or without):
+
+   | Engine | Release | Built by |
+   | --- | --- | --- |
+   | Fairy-Stockfish, Akhara's fork (`largeboards=yes all=yes`) | [Villi14/Fairy-Stockfish `akhara-1`](https://github.com/Villi14/Fairy-Stockfish/releases/tag/akhara-1) | the fork's `.github/workflows/akhara-release.yml` |
+   | Maharajah 1.6.0 | [Villi14/MaharajahCXX `v1.6.0`](https://github.com/Villi14/MaharajahCXX/releases/tag/v1.6.0) | MaharajahCXX's `release.yml` |
+   | Stockfish 18 | [official-stockfish/Stockfish `sf_18`](https://github.com/official-stockfish/Stockfish/releases/tag/sf_18) | the Stockfish project |
+   | Pikafish 2026-09-06, Fairy-Max 5.0b (`de2556f`), Sjaak II 1.4.1 | [Villi14/akhara `lab-engines-1`](https://github.com/Villi14/akhara/releases/tag/lab-engines-1) | this repository's `.github/workflows/lab-engines.yml`, from their sources |
+
+   Binaries exist for Linux x64, macOS (Apple silicon and Intel) and Windows x64.
+   Maharajah also has ARM64 builds for Linux and Windows. An engine without a binary for
+   the system is built from source, as with `--build-all`.
+
+   `--build-all` builds every engine from source instead:
+
+   | Engine | Source | Build |
+   | --- | --- | --- |
+   | Fairy-Stockfish | [Villi14/Fairy-Stockfish](https://github.com/Villi14/Fairy-Stockfish), the commit of `referee/third_party/fairy-stockfish` | `make build ARCH=… largeboards=yes all=yes` |
+   | Maharajah | [Villi14/MaharajahCXX](https://github.com/Villi14/MaharajahCXX) `v1.6.0` | CMake, Release, `-DMAHARAJAH_BUILD_TESTS=OFF` |
+   | Stockfish | [official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish) `sf_18` | `make build ARCH=…`, downloads its network |
+   | Pikafish | [official-pikafish/Pikafish](https://github.com/official-pikafish/Pikafish) `Pikafish-2026-09-06` | `make build ARCH=…`, downloads `pikafish.nnue` |
+   | Fairy-Max | `http://hgm.nubati.net/git/fairymax.git` (H.G. Muller's git) `de2556f` | `make fairymax CFLAGS="-O2 -std=gnu89 -w"` |
+   | Sjaak II | Debian's source tarball `sjaakii_1.4.1.orig.tar.gz` (sha256 checked) | CMake, Release, `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` |
+
+   `ARCH` is the fastest one the CPU supports (`x86-64-avx2`, `x86-64-sse41-popcnt`,
+   `apple-silicon`, `armv8`). `ENGINE_ARCH=…` sets it by hand. On Windows the `make`-built
+   engines need MinGW (`COMP=mingw`), and the CMake projects use MSVC with Ninja. An engine
+   already downloaded or built from the same source is not fetched again (`--rebuild`
+   rebuilds). Every version can be changed with an environment variable, such as
+   `MAHARAJAH_RELEASE=v1.5.0` or `STOCKFISH_REF=master` (see the top of the script).
+
+3. **Builds akhara.** It runs `git submodule update --init`, then builds `referee/` in
+   Release (`akhara`, `akhara_sparring`, `akhara_fake_engine`, the referee's tests) and runs
+   `ctest`. Then it runs `dart pub get` in `lab/` and `flutter pub get` in `ui/`.
+   `--skip-build` leaves the existing build as it is.
+4. **Runs the integration tests.** Each one runs as
+   `flutter test integration_test/<name>_test.dart -d linux` (`-d macos`, `-d windows`).
+   Every engine's path is passed in its variable from `lab/lib/workspace.dart`
+   (`AKHARA_BIN`, `AKHARA_LAB_MAHARAJAH`, `AKHARA_LAB_FSF` and so on). The log lists the
+   engines' names and versions before the tests.
+
+   | Test | What it plays |
+   | --- | --- |
+   | `live_game` | Maharajah against Fairy-Stockfish, a whole tournament, then Stop in the middle of one |
+   | `start_variants` | every way of starting a tournament from the main menu |
+   | `fsf_variants` | two Fairy-Stockfish in xiangqi, shogi, capablanca and Maharajah's rules |
+   | `lab_suites` | every lab suite: `base17`, `endings`, `faults`, `maharajah`, `tournaments`, `variant_engines`, `variants` |
+
+   The logs go to `<dir>/logs/`, and the lab's reports to `lab/build/reports/app/`.
+
+### Options
+
+| Option | Meaning |
+| --- | --- |
+| `--build-all` | build every engine from source instead of downloading it |
+| `--rebuild` | fetch and build the engines again |
+| `--skip-build` | do not build akhara again |
+| `--dir=DIR` | work directory for engines, downloads and logs (`../akhara-deps`) |
+| `--jobs=N` | parallel build jobs (all CPU threads) |
+| `--tests=a,b` | only these tests: `live_game`, `start_variants`, `fsf_variants`, `lab_suites` |
+| `--suite=S`, `--only=a,b` | for `lab_suites`: one suite, and some of its scenarios |
+
+For example, to play the Chess960 scenarios again:
+
+```sh
+bash tools/full_test.sh --skip-build --tests=lab_suites \
+  --suite=variant_engines --only=chess960,chess960_xboard
+```
+
+## What the machine needs
+
+On every system: git, curl, CMake 3.25 or newer, a C++23 compiler for akhara, and Flutter
+(stable channel) with Dart and a working desktop setup (`flutter doctor`). Network access
+for the releases and the Dart packages. About 3 GB of disk space.
+
+- **Linux.** A C++ compiler (GCC 14+ or Clang 18+), plus clang, ninja, pkg-config and the
+  GTK 3 headers for Flutter's desktop build. On Ubuntu:
+
+  ```sh
+  sudo apt install git curl build-essential cmake ninja-build clang pkg-config libgtk-3-dev
+  ```
+
+  A desktop session (X11 or Wayland), or `xvfb-run bash tools/full_test.sh` without a
+  screen. `--build-all` also needs `make` (in build-essential).
+- **macOS.** Xcode (for Flutter's macOS build) with its command line tools, CMake
+  (`brew install cmake`) and CocoaPods. The bash 3.2 that comes with macOS is enough.
+- **Windows.**
+  - Visual Studio 2022 with "Desktop development with C++". It provides `cl` for akhara
+    and Flutter, and CMake and Ninja.
+  - [Git for Windows](https://git-scm.com/download/win), for git, Git Bash and curl.
+  - Flutter for Windows.
+
+  Open "x64 Native Tools Command Prompt for VS 2022" and start Git Bash from it, so that
+  `cl`, `cmake`, `ninja` and Flutter stay on `PATH`:
+
+  ```bat
+  "C:\Program Files\Git\bin\bash.exe" -l
+  ```
+
+  Then run `bash tools/full_test.sh` in the repository. `--build-all` also needs MinGW
+  gcc and make for the engines; [MSYS2](https://www.msys2.org) provides them
+  (`winget install MSYS2.MSYS2`, then `pacman -S --needed make mingw-w64-x86_64-gcc`).
+  For it, start `C:\msys64\msys2_shell.cmd -mingw64 -use-full-path -here` from the same
+  prompt instead of Git Bash. If the clone complains about long paths, run
+  `git config --global core.longpaths true`.
+
+## Known differences between the engines' rules
+
+`lab_suites` plays independent engines under Fairy-Stockfish's rules. Where an engine
+plays a variant by other rules, the suite says so:
+
+- **Makruk.** Fairy-Max and Sjaak II claim a fifty-move draw, but makruk has counting
+  rules instead (Fairy-Stockfish: `countingRule = makruk`, `nMoveRule = 0`). Akhara scores
+  the claim as a false claim and the claiming engine loses. `false_claim` is therefore an
+  expected ending of `variant_engines/makruk`. Sjaak II's limit is built into its makruk
+  and cannot be switched off.
+
+## Where it was checked
+
+### The release binaries
+
+The binaries the script downloads are built on GitHub's runners:
+
+| Release | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| Fairy-Stockfish `akhara-1`, `lab-engines-1` | Ubuntu 24.04, GCC (x64, x64-avx2) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
+| Maharajah `v1.6.0` | Ubuntu 24.04 (x64, x64-avx2, arm64) | macOS 15, Apple silicon and Intel, deployment target 13.3 | Windows (x64, x64-avx2, arm64) |
+| Stockfish `sf_18` | the Stockfish project's builds | | |
+
+The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
+
+### Full runs
+
+<!-- one row per run: from the script's log (its "Engines" step and Summary) -->
+
+| Date | System | CPU | Compilers and tools | Engines | Result |
+| --- | --- | --- | --- | --- | --- |
+
+No full run of this script yet (2026-12-11): the releases `akhara-1`, `v1.6.0` and
+`lab-engines-1` were still being built. The first runs are planned on Ubuntu 26.04,
+macOS and Windows.
+
+The suites themselves were run in the app window on 2026-12-11 (`bash lab/lab app all`,
+Ubuntu 26.04.1 LTS, Linux 7.0.0, Intel Xeon E5-2680 v4 (28 threads), GCC 15.2.0, Clang
+22.1.2, CMake 4.2.3, Flutter 3.50.1 / Dart 3.14.0, engines built from source as in
+`--build-all`): 41 scenarios passed, 5 failed, 3 skipped, in 16 minutes. The failures
+in `variants/base17`, `variant_engines/makruk` and `tournaments/sprt` were fixed in the
+suites and the test. `endings/adjudicated_draw` (no game reached the draw rule) and
+`variant_engines/chess960` (Stockfish lost on time once) are still open.
