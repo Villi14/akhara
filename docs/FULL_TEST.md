@@ -160,6 +160,20 @@ plays a variant by other rules, the suite says so:
   the claim as a false claim and the claiming engine loses. `false_claim` is therefore an
   expected ending of `variant_engines/makruk`. Sjaak II's limit is built into its makruk
   and cannot be switched off.
+- **Seirawan, Fairy-Max.** Fairy-Max 5.0b (`de2556f`) rejects some legal moves in
+  seirawan. After `b1c3e d7d5 g1f3h d5d4 c3e4 f7f5 e4g5 e7e5 c2c4 e5e4 d2d3 f8b4h c1d2
+  e4f3 g1f3 b8c6 f3h5 g7g6 h5f4 h7h6 g5f3 b4d6 f4h3 g6g5 h3g1 g5g4 c4c5 d6c5 b2b4 c6b4
+  f3e5 d8f6e d1a4 c7c6 e5g4 f6d6 g4e5 b7b5 a4b3 c8e6 b3b2 d6e5 d2b4 c5b4 b2b4 f8b4 b1b4
+  e5c5 b4b1 d8d5 g1f3 d5c3 f3h5 e8d7 h5f4 c3c2 e1d1 e6a2 a1a2 c2a2 d1e1 a8e8 f2f3 c5c2
+  b1d1 g8f6 h1g1 c2d1 e1d1 f6d5 f4g6 d5c3 d1e1 e8e2` (FEN
+  `7r/p2k4/2p3Hp/1p3p2/3p4/2nP1P2/e3r1PP/4KBR1[] w - - 0 38`), White's only legal move
+  is `f1e2` (the bishop takes the checking rook), which Fairy-Stockfish allows. Fairy-Max
+  answers "Illegal move" to it and claims "0-1 {Black mates}". In all 73 positions before,
+  it accepts every move Fairy-Stockfish allows, so its board is the same: the bishop on f1
+  has not moved yet (it could still gate a piece in), which seems to be the cause. In a
+  game Fairy-Max claims mates that are not, or calls its opponent's legal move illegal (an
+  engine failure). `variant_engines/seirawan` therefore plays Fairy-Stockfish against
+  Sjaak II only.
 
 ## Where it was checked
 
