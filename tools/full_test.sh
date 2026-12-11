@@ -16,7 +16,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Release binaries (the default):
 STOCKFISH_RELEASE="${STOCKFISH_RELEASE:-sf_18}"             # official-stockfish/Stockfish
 MAHARAJAH_RELEASE="${MAHARAJAH_RELEASE:-v1.6.0}"            # Villi14/MaharajahCXX
-FSF_RELEASE="${FSF_RELEASE:-akhara-1}"                      # Villi14/Fairy-Stockfish (Akhara's fork)
+FSF_RELEASE="${FSF_RELEASE:-akhara-2}"                      # Villi14/Fairy-Stockfish (Akhara's fork)
 LAB_ENGINES_RELEASE="${LAB_ENGINES_RELEASE:-lab-engines-2}" # Villi14/akhara: Pikafish, Fairy-Max, Sjaak II
 # Sources (--build-all, and any engine without a binary for this system):
 FSF_URL="${FSF_URL:-https://github.com/Villi14/Fairy-Stockfish.git}"

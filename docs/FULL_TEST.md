@@ -31,15 +31,15 @@ any test failed.
 
    | Engine | Release | Built by |
    | --- | --- | --- |
-   | Fairy-Stockfish, Akhara's fork (`largeboards=yes all=yes`) | [Villi14/Fairy-Stockfish `akhara-1`](https://github.com/Villi14/Fairy-Stockfish/releases/tag/akhara-1) | the fork's `.github/workflows/akhara-release.yml` |
+   | Fairy-Stockfish, Akhara's fork (`largeboards=yes all=yes`) | [Villi14/Fairy-Stockfish `akhara-2`](https://github.com/Villi14/Fairy-Stockfish/releases/tag/akhara-2) | the fork's `.github/workflows/akhara-release.yml` |
    | Maharajah 1.6.0 | [Villi14/MaharajahCXX `v1.6.0`](https://github.com/Villi14/MaharajahCXX/releases/tag/v1.6.0) | MaharajahCXX's `release.yml` |
    | Stockfish 18 | [official-stockfish/Stockfish `sf_18`](https://github.com/official-stockfish/Stockfish/releases/tag/sf_18) | the Stockfish project |
    | Pikafish 2026-09-06, Fairy-Max 5.0b (`de2556f`), Sjaak II 1.4.1 | [Villi14/akhara `lab-engines-2`](https://github.com/Villi14/akhara/releases/tag/lab-engines-2) | this repository's `.github/workflows/lab-engines.yml`, from their sources |
 
    Binaries exist for Linux x64, macOS (Apple silicon and Intel) and Windows x64.
-   Maharajah also has ARM64 builds for Linux and Windows, and Pikafish, Fairy-Max and
-   Sjaak II for Linux ARM64. An engine without a binary for the system (on Linux ARM64:
-   Fairy-Stockfish and Stockfish) is built from source, as with `--build-all`.
+   Linux ARM64 has them too, except Stockfish, and Maharajah also has an ARM64 build for
+   Windows. An engine without a binary for the system (on Linux ARM64: Stockfish) is
+   built from source, as with `--build-all`.
 
    `--build-all` builds every engine from source instead:
 
@@ -154,7 +154,7 @@ The binaries the script downloads are built on GitHub's runners:
 
 | Release | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Fairy-Stockfish `akhara-1` | Ubuntu 24.04, GCC (x64, x64-avx2) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
+| Fairy-Stockfish `akhara-2` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
 | `lab-engines-2` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
 | Maharajah `v1.6.0` | Ubuntu 24.04 (x64, x64-avx2, arm64) | macOS 15, Apple silicon and Intel, deployment target 13.3 | Windows (x64, x64-avx2, arm64) |
 | Stockfish `sf_18` | the Stockfish project's builds | | |
@@ -168,7 +168,7 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 | Date | System | CPU | Compilers and tools | Engines | Result |
 | --- | --- | --- | --- | --- | --- |
 
-No full run of this script yet (2026-12-11): the releases `akhara-1`, `v1.6.0` and
+No full run of this script yet (2026-12-11): the releases `akhara-2`, `v1.6.0` and
 `lab-engines-2` were still being built. The first runs are planned on Ubuntu 26.04,
 macOS and Windows.
 
