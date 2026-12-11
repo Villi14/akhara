@@ -3,8 +3,8 @@ name: Lab engines
 # Binaries of the third-party engines the lab and tools/full_test.sh play that publish none
 # of their own on GitHub: Fairy-Max (H.G. Muller), Sjaak II (Evert Glebbeek) and Pikafish
 # (built from its release tag, packed as .tar.gz / .zip). Pushing a tag lab-engines-*
-# builds them and makes a draft release (published by hand once checked); run by hand, they
-# stay the run's artifacts.
+# builds them and publishes a pre-release (anyone can download it; marked a full release
+# once checked on every system); run by hand, they stay the run's artifacts.
 # Stockfish, Maharajah and Akhara's Fairy-Stockfish come from their own releases.
 on:
   workflow_dispatch:
@@ -135,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --prerelease --draft \
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --prerelease \
             --title "Lab engines ($GITHUB_REF_NAME)" \
             --notes "Third-party engines for Akhara's lab and tools/full_test.sh, built from their sources by .github/workflows/lab-engines.yml. They are not part of Akhara.
 
