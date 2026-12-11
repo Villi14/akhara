@@ -209,7 +209,7 @@
     },
     {
       "id": "seirawan",
-      "description": "Seirawan chess (hawk and elephant gated in from the hand): Fairy-Stockfish, Fairy-Max, Sjaak II.",
+      "description": "Seirawan chess (hawk and elephant gated in from the hand): Fairy-Stockfish, Fairy-Max, Sjaak II. Fairy-Max now and then claims a mate that is not one (about 1 game in 4); akhara rejects the claim and gives the game to the other side (false_claim).",
       "variant": "seirawan",
       "engines": [
         {
@@ -254,7 +254,8 @@
           "adjudicated_draw",
           "adjudicated_resign",
           "resignation",
-          "variant_rule"
+          "variant_rule",
+          "false_claim"
         ]
       }
     },

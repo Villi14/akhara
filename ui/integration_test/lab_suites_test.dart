@@ -24,6 +24,7 @@ import 'package:akhara_ui/core/settings.dart';
 import 'package:akhara_ui/l10n/app_localizations.dart';
 import 'package:akhara_ui/main.dart';
 import 'package:akhara_ui/model/app_model.dart';
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -62,25 +63,38 @@ void main() {
             final missing = ws.missing({for (final e in scenario.engines) e.kind});
             if (missing.isNotEmpty) fail('missing:\n${missing.join('\n')}');
             final clock = Stopwatch()..start();
-            final app = await _open(tester, ws, scenario);
-            await startFromMenu(tester, l10n);
-            final live = app.live!;
-            await waitFor(
-              tester,
-              () => live.done && !app.running,
-              'the end of the tournament',
-              minutes: (scenario.timeoutSeconds / 60).ceil(),
-            );
-            await tester.pump();
-            final problems = _check(live, scenario.expect);
+            // as lab_runner: a scenario that hangs on the engines' choices (a false claim,
+            // a time loss) is played again, up to its attempts
+            late LiveTournament live;
+            var problems = <String>[];
+            for (var attempt = 1; attempt <= scenario.attempts; ++attempt) {
+              // the last attempt's app out of the tree, so the next one starts fresh
+              if (attempt > 1) await tester.pumpWidget(const SizedBox.shrink());
+              final app = await _open(tester, ws, scenario);
+              await startFromMenu(tester, l10n);
+              live = app.live!;
+              await waitFor(
+                tester,
+                () => live.done && !app.running,
+                'the end of the tournament',
+                minutes: (scenario.timeoutSeconds / 60).ceil(),
+              );
+              await tester.pump();
+              problems = _check(live, scenario.expect);
+              // ignore: avoid_print
+              print(
+                '${problems.isEmpty ? 'PASS' : 'FAIL'} ${suite.name}/${scenario.id}'
+                ' (attempt $attempt/${scenario.attempts})\n${_standingsText(live)}'
+                '${problems.isEmpty ? '' : '\n     ${problems.join('\n     ')}'}',
+              );
+              await linger(tester, seconds: 3);
+              if (problems.isEmpty) break;
+            }
             results.putIfAbsent(suite.name, () => []).add(_Result(scenario, live, problems, clock.elapsed.inSeconds));
-            // ignore: avoid_print
-            print('${problems.isEmpty ? 'PASS' : 'FAIL'} ${suite.name}/${scenario.id}\n${_standingsText(live)}');
-            await linger(tester, seconds: 3);
             expect(problems, isEmpty);
           },
           skip: why != null,
-          timeout: Timeout(Duration(seconds: scenario.timeoutSeconds + 120)),
+          timeout: Timeout(Duration(seconds: scenario.attempts * (scenario.timeoutSeconds + 120))),
         );
       }
     });
