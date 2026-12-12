@@ -368,6 +368,9 @@ get_sjaak() {
     -DM_LIB="$(cygpath -m "$(gcc -print-file-name=libm.a)")" -DCMAKE_INSTALL_PREFIX=C:/sjaakii)
   # its SSE 4.2 is on by default, with no check of the CPU: gcc on ARM refuses -msse4.2
   [[ "$(uname -m)" == x86_64 ]] || gen+=(-DWANT_SSE42=OFF)
+  # Windows gives an exe 2 MB of stack by default, and Sjaak II overflows it (0xC00000FD) at
+  # "variant capablanca" and on every board wider than 8 files: ask for 64 MB
+  [[ $OS == windows ]] && gen+=(-DCMAKE_EXE_LINKER_FLAGS=-Wl,--stack,67108864)
   run_logged sjaak-configure cmake ${gen[@]+"${gen[@]}"} \
     -S "$dir/SjaakII" -B "$dir/SjaakII/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
   run_logged sjaak cmake --build "$dir/SjaakII/build" --target sjaakii -j"$JOBS"
