@@ -34,15 +34,13 @@ any test failed.
    | Fairy-Stockfish, Akhara's fork (`largeboards=yes all=yes`) | [Villi14/Fairy-Stockfish `akhara-2`](https://github.com/Villi14/Fairy-Stockfish/releases/tag/akhara-2) | the fork's `.github/workflows/akhara-release.yml` |
    | Maharajah 1.6.0 | [Villi14/MaharajahCXX `v1.6.0`](https://github.com/Villi14/MaharajahCXX/releases/tag/v1.6.0) | MaharajahCXX's `release.yml` |
    | Stockfish 18 | [official-stockfish/Stockfish `sf_18`](https://github.com/official-stockfish/Stockfish/releases/tag/sf_18) | the Stockfish project |
-   | Pikafish 2026-09-06, Fairy-Max 5.0b (`de2556f`), Sjaak II 1.4.1 | [Villi14/akhara `lab-engines-2`](https://github.com/Villi14/akhara/releases/tag/lab-engines-2) | this repository's `.github/workflows/lab-engines.yml`, from their sources |
+   | Pikafish 2026-09-06, Fairy-Max 5.0b (`de2556f`), Sjaak II 1.4.1 | [Villi14/akhara `lab-engines-3`](https://github.com/Villi14/akhara/releases/tag/lab-engines-3) | this repository's `.github/workflows/lab-engines.yml`, from their sources |
 
    Binaries exist for Linux x64, macOS (Apple silicon and Intel) and Windows x64.
    Linux ARM64 has them too, except Stockfish, and Maharajah also has an ARM64 build for
    Windows. An engine without a binary for the system (on Linux ARM64: Stockfish; on
-   Apple silicon: Fairy-Stockfish, Pikafish, Fairy-Max and Sjaak II, whose builds in
-   `akhara-2` and `lab-engines-2` got no runner) is built from
-   source, as with `--build-all`. `akhara-2` and `lab-engines-2` are pre-releases until
-   the full test has passed on Linux, macOS and Windows.
+   Apple silicon: Fairy-Stockfish, whose build in `akhara-2` got no runner) is built from
+   source, as with `--build-all`. `akhara-2` and `lab-engines-3` are pre-releases.
 
    `--build-all` builds every engine from source instead:
 
@@ -214,7 +212,7 @@ The binaries the script downloads are built on GitHub's runners:
 | Release | Linux | macOS | Windows |
 | --- | --- | --- | --- |
 | Fairy-Stockfish `akhara-2` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
-| `lab-engines-2` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
+| `lab-engines-3` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
 | Maharajah `v1.6.0` | Ubuntu 24.04 (x64, x64-avx2, arm64) | macOS 15, Apple silicon and Intel, deployment target 13.3 | Windows (x64, x64-avx2, arm64) |
 | Stockfish `sf_18` | the Stockfish project's builds | | |
 
@@ -234,8 +232,9 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 On Windows, Sjaak II from `lab-engines-2` has the default 2 MB stack and overflows it
 (0xC00000FD) on every board wider than 8 files. For this run its exe was patched with
 `editbin /STACK:67108864`, so an untouched release still fails `variant_engines` there.
-`tools/full_test.sh` and `lab-engines.yml` now link it with a 64 MB stack; a release built
-since then does not need the patch. `variant_engines/seirawan` passed at its second
+`tools/full_test.sh` and `lab-engines.yml` now link it with a 64 MB stack; `lab-engines-3`
+(2026-12-12) is built so, and with the patch for its SIGBUS (`tools/sjaakii-1.4.1.patch`).
+It replaces `lab-engines-2`. `variant_engines/seirawan` passed at its second
 attempt: Sjaak II had lost the first on time. The three scenarios the app cannot play
 (`faults/start_failure`, `faults/cancelled`, `maharajah/self_play`) passed in the CLI
 (`bash lab/lab run`).
