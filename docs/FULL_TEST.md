@@ -228,6 +228,16 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | release binaries (`linux-x64-avx2`): Fairy-Stockfish `akhara-2`, Stockfish 18, Pikafish 2026-09-06, Maharajah 1.6.0, Fairy-Max `de2556f`, Sjaak II 1.4.1 | all passed in 20 minutes; three lab scenarios needed their second attempt (below) |
 | 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | the same | after the fixes below (`74910e2`): all passed (the lab suites in 15 minutes), every lab scenario at its first attempt |
+| 2026-12-12 | Windows 11 Pro 10.0.26300, x64 (Git Bash, `tools/vsbash.cmd`) | Intel Xeon E5-2680 v4, 28 threads | Visual Studio 2026 (MSVC 14.52), CMake 4.4.4, Flutter 3.50.1 | release binaries (`windows-x64-avx2`), the same versions; Sjaak II's exe given a 64 MB stack by hand (below) | all passed (the lab suites in 16 minutes); one lab scenario needed its second attempt (below) |
+
+On Windows, Sjaak II from `lab-engines-2` has the default 2 MB stack and overflows it
+(0xC00000FD) on every board wider than 8 files. For this run its exe was patched with
+`editbin /STACK:67108864`, so an untouched release still fails `variant_engines` there.
+`tools/full_test.sh` and `lab-engines.yml` now link it with a 64 MB stack; a release built
+since then does not need the patch. `variant_engines/seirawan` passed at its second
+attempt: Sjaak II had lost the first on time. The three scenarios the app cannot play
+(`faults/start_failure`, `faults/cancelled`, `maharajah/self_play`) passed in the CLI
+(`bash lab/lab run`).
 
 On the first Linux run three scenarios passed only at their second attempt, each since
 fixed in Akhara:
@@ -248,4 +258,4 @@ fixed in Akhara:
   attempt with an illegal move: its openings (`armies.fen`) hold variant sides too, so it
   now plays Fairy-Stockfish as `akhara17sides` as well.
 
-macOS and Windows: not run yet.
+macOS: no full run recorded yet.
