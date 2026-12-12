@@ -48,6 +48,8 @@ jobs:
 
           - Linux: AppImage for x86_64 and arm64 (aarch64); glibc 2.39 or newer (Ubuntu 24.04+, Debian 13, Fedora 40+). \`chmod +x\` it and run it.
           - Windows: x64 zip with the Visual C++ runtime; unzip and run Akhara.exe (Windows 10 or newer).
-          - macOS: zip of Akhara.app for Apple silicon and Intel (macOS 12 or newer). Not signed: open it with right click > Open the first time.
+          - macOS: zip of Akhara.app for Apple silicon and Intel (macOS 12 or newer). Not signed with an Apple developer certificate, so macOS blocks it the first time:
+            - macOS 15 or newer: open Akhara and close the warning, then go to System Settings > Privacy & Security, scroll down to the message about Akhara and press Open Anyway.
+            - macOS 12 to 14: right click Akhara.app > Open, then Open again.
 
           Pre-release: marked a full release once tools/full_test.sh has passed on Linux, macOS and Windows. Engines are not included: Akhara runs the UCI or xboard engines you add."
