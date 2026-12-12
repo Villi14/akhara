@@ -795,7 +795,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get protoXb2 =>
-      'versão do protocolo; o Akhara envia 2 e espera features 2 s';
+      'versão do protocolo; o Akhara envia 2 e espera features 2 s; nenhuma: versão 1';
 
   @override
   String get protoXb3 => 'resposta a uma feature; o Akhara aceita todas';
@@ -808,7 +808,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get protoXb6 =>
-      'fazer os lances recebidos sem pensar; o Akhara mantém aqui o motor';
+      'fazer os lances recebidos sem pensar; o Akhara mantém aqui um motor de versão 2';
 
   @override
   String get protoXb7 => 'pensar e jogar pelo lado a jogar';

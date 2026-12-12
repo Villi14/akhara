@@ -183,6 +183,14 @@ for the releases and the Dart packages. About 3 GB of disk space.
   prompt instead of Git Bash. If the clone complains about long paths, run
   `git config --global core.longpaths true`.
 
+## While it runs
+
+Keep the mouse off the app window. The tests send their own pointer events, and the real
+mouse hovering over the window clashes with them: Flutter reports "unexpectedly has a
+HitTestResult associated with it" (`!_hitTests.containsKey(event.pointer)`) and the test
+fails although its games were right (the log says `PASS` for the scenario). Run that test
+again with `--skip-build --tests=…`.
+
 ## Known differences between the engines' rules
 
 `lab_suites` plays independent engines under Fairy-Stockfish's rules. Where an engine
@@ -193,6 +201,10 @@ plays a variant by other rules, the suite says so:
   the claim as a false claim and the claiming engine loses. `false_claim` is therefore an
   expected ending of `variant_engines/makruk`. Sjaak II's limit is built into its makruk
   and cannot be switched off.
+- **MicroChess.** It searches to a fixed depth and never looks at the clock: most moves
+  take well under a second, but one took 14 s on an Apple M2 Pro. `variant_engines/chess_xboard1`
+  therefore gives it `1200+1`. It speaks xboard protocol version 1, without `setboard`, so
+  it plays only from the start position, and it gives no scores.
 - **Seirawan, Fairy-Max.** Fairy-Max 5.0b (`de2556f`) rejects some legal moves in
   seirawan. After `b1c3e d7d5 g1f3h d5d4 c3e4 f7f5 e4g5 e7e5 c2c4 e5e4 d2d3 f8b4h c1d2
   e4f3 g1f3 b8c6 f3h5 g7g6 h5f4 h7h6 g5f3 b4d6 f4h3 g6g5 h3g1 g5g4 c4c5 d6c5 b2b4 c6b4
@@ -233,6 +245,7 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 | 2026-12-11 | Ubuntu 26.04.1 LTS, Linux 7.0.0, x64 (GNOME, Wayland) | Intel Xeon E5-2680 v4, 28 threads | GCC 15.2.0, Clang 22.1.2, CMake 4.2.3, Flutter 3.50.1 | the same | after the fixes below (`74910e2`): all passed (the lab suites in 15 minutes), every lab scenario at its first attempt |
 | 2026-12-12 | Windows 11 Pro 10.0.26300, x64 (Git Bash, `tools/vsbash.cmd`) | Intel Xeon E5-2680 v4, 28 threads | Visual Studio 2026 (MSVC 14.52), CMake 4.4.4, Flutter 3.50.1 | release binaries (`windows-x64-avx2`), the same versions; Sjaak II's exe given a 64 MB stack by hand (below) | all passed (the lab suites in 16 minutes); one lab scenario needed its second attempt (below) |
 | not recorded | macOS Golden Gate 27.2.1 | not recorded | Flutter 3.50.1 | not recorded | all passed |
+| 2026-12-12 | macOS Golden Gate 27.2.1, after `full_test_clean.sh --all` | Apple M2 Pro, 12 cores | Apple clang 21.0.0, CMake 4.4.4, Flutter 3.50.1 | release binaries (`macos-arm64`): Stockfish 18, Pikafish 2026-09-06, Maharajah 1.6.0, Fairy-Max `de2556f`, Sjaak II 1.4.1 (`lab-engines-3`); from source: Fairy-Stockfish `47326c5`, MicroChess `eb470d4` | `722cfae`, the first run with MicroChess: all passed in 20 minutes (the lab suites in 16); one lab scenario needed its second attempt (below) |
 
 On Windows, Sjaak II from `lab-engines-2` has the default 2 MB stack and overflows it
 (0xC00000FD) on every board wider than 8 files. For this run its exe was patched with
@@ -243,6 +256,13 @@ It replaces `lab-engines-2`. `variant_engines/seirawan` passed at its second
 attempt: Sjaak II had lost the first on time. The three scenarios the app cannot play
 (`faults/start_failure`, `faults/cancelled`, `maharajah/self_play`) passed in the CLI
 (`bash lab/lab run`).
+
+On the macOS run of 2026-12-12 `variant_engines/shatranj` passed at its second attempt: a
+game of the first ended with the illegal move `@@@@`. It is Sjaak II's: with a bare king
+and mate in two against it, it searched to depth 60 with no move in its line and sent
+`move @@@@` (seen again in 1 of 144 games played to find it). Akhara scores it as an
+illegal move, and Sjaak II loses a game that was lost. The three scenarios the app cannot
+play were not part of that run: the suite `faults` passed in the CLI.
 
 On the first Linux run three scenarios passed only at their second attempt, each since
 fixed in Akhara:

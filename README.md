@@ -3,8 +3,9 @@
 Engine-vs-engine arena for the 17-piece base: every piece made of the three ways to move
 orthogonally (none, one step W, slide R), three diagonally (none, F, B) and the knight's
 jump N or not (3 × 3 × 2 − 1 = 17). Akhara runs matches and tournaments between engines;
-it does not play itself. Status: referee done, tournament core + CLI working (macOS, Linux; Windows written, tested by CI), desktop app for macOS, Windows and Linux with the CLI built in. Plan and decisions:
-[docs/PLAN.md](docs/PLAN.md).
+it does not play itself. Status: the referee, the tournament core with its CLI, and the
+desktop app with the CLI built in work on macOS, Windows and Linux (where each was checked:
+[docs/FULL_TEST.md](docs/FULL_TEST.md#full-runs)). Plan and decisions: [docs/PLAN.md](docs/PLAN.md).
 
 Parts (one repo): `referee/` (rules); a match/tournament runner with a command-line
 interface in C++ next to the referee; `ui/`, a desktop UI in
@@ -70,8 +71,9 @@ bash tools/full_test.sh
   [docs/FULL_TEST.md, "What the machine needs"](docs/FULL_TEST.md#what-the-machine-needs).
 - **The engines:** Maharajah, Akhara's Fairy-Stockfish, Stockfish, Pikafish, Fairy-Max and
   Sjaak II, as release binaries for the system (Linux x64 and arm64, macOS Apple silicon
-  and Intel, Windows x64), and MicroChess, always built from source. They go into `../akhara-deps`, outside the repository; one
-  without a binary for the system is built from source. `--build-all` builds them all.
+  and Intel, Windows x64), and MicroChess, always built from source. They go into
+  `../akhara-deps`, outside the repository; one without a binary for the system is built
+  from source. `--build-all` builds them all.
 - **The tests:** `live_game`, `start_variants`, `fsf_variants` and `lab_suites` (every
   scenario of `lab/suites`). It runs them all even when one fails, then prints a summary
   and exits with 1 if any failed. About half an hour on a recent desktop, most of it the
@@ -144,6 +146,12 @@ are not told the variant: give them `option.UCI_Variant=` (and `option.VariantPa
 `variant=` for xboard. The engine needs a large-board build (`largeboards=yes`) for games
 wider or taller than 8.
 
+An xboard engine may speak protocol version 2 or 1; akhara finds out at the start (an
+engine that sends no features takes about 4 s to start). A version 1 engine, such as
+[MicroChess](https://github.com/maksimKorzh/MicroChess), gets no options and plays only
+from the game's start position, so no `--fen` or `--openings`. MicroChess also ignores the
+clock (it searches to a fixed depth): give it a long one of its own, `tc=1200+1`.
+
 `--json` prints events as JSON lines (the UI's protocol); `--probe cmd=… --json` lists an
 engine's UCI options. `--tc` is seconds + increment (`tc=` on an engine overrides it). `--sprt elo0=0 elo1=5`
 with two engines stops once the test decides. `--help` lists every option. Opening lines are FENs (with
@@ -175,8 +183,9 @@ play (a test engine, a stop after some moves) are skipped.
 Suites: `maharajah` (Maharajah against itself, Fairy-Stockfish with Maharajah's rules,
 Akhara Sparring, Stockfish), `base17` (all 17 pieces: Akhara Sparring against
 Fairy-Stockfish), `variant_engines` (Fairy-Stockfish, Fairy-Max, Sjaak II and Pikafish in
-shatranj, makruk, capablanca, gothic, seirawan, knightmate, spartan, courier, xiangqi and Chess960 (`fischerandom`, Stockfish too);
-an orthodox round robin; MicroChess over xboard protocol 1), and the older `variants`, `endings`, `faults`, `tournaments`.
+shatranj, makruk, capablanca, gothic, seirawan, knightmate, spartan, courier, xiangqi and
+Chess960 (`fischerandom`, Stockfish too); an orthodox round robin; MicroChess over xboard
+protocol 1), and the older `variants`, `endings`, `faults`, `tournaments`.
 
 **Akhara Sparring** (`referee/sparring`, target `akhara_sparring`) is a small alpha-beta
 UCI engine on the referee's move generator, with a hand-written evaluation (no network):

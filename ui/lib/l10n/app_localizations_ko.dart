@@ -766,7 +766,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get protoXb1 => 'xboard 모드로 전환';
 
   @override
-  String get protoXb2 => '프로토콜 버전; Akhara는 2를 보내고 feature를 2초 기다림';
+  String get protoXb2 => '프로토콜 버전; Akhara는 2를 보내고 feature를 2초 기다림; 없으면 버전 1';
 
   @override
   String get protoXb3 => 'feature에 대한 응답; Akhara는 모두 수락';
@@ -778,7 +778,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get protoXb5 => '이 변형으로 대국';
 
   @override
-  String get protoXb6 => '받은 수만 두고 생각하지 않음; Akhara는 엔진을 여기 둠';
+  String get protoXb6 => '받은 수만 두고 생각하지 않음; Akhara는 버전 2 엔진을 여기 둠';
 
   @override
   String get protoXb7 => '둘 차례인 쪽으로 생각하고 둠';

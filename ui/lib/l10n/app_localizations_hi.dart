@@ -787,7 +787,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get protoXb2 =>
-      'प्रोटोकॉल संस्करण; Akhara 2 भेजता है और features के लिए 2 सेकंड रुकता है';
+      'प्रोटोकॉल संस्करण; Akhara 2 भेजता है और features के लिए 2 सेकंड रुकता है; न मिलें तो संस्करण 1';
 
   @override
   String get protoXb3 => 'feature का उत्तर; Akhara सभी स्वीकार करता है';
@@ -800,7 +800,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get protoXb6 =>
-      'दी गई चालें चलें, सोचें नहीं; Akhara इंजन को यहीं रखता है';
+      'दी गई चालें चलें, सोचें नहीं; Akhara संस्करण 2 के इंजन को यहीं रखता है';
 
   @override
   String get protoXb7 => 'जिसकी बारी है उसके लिए सोचें और चलें';

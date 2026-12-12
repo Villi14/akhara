@@ -794,7 +794,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get protoXb2 =>
-      'версия протокола; Akhara отправляет 2 и ждёт features 2 с';
+      'версия протокола; Akhara отправляет 2 и ждёт features 2 с; нет — версия 1';
 
   @override
   String get protoXb3 => 'ответ на feature; Akhara принимает каждую';
@@ -807,7 +807,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get protoXb6 =>
-      'выполнять полученные ходы, не думать; Akhara держит движок здесь';
+      'выполнять полученные ходы, не думать; Akhara держит здесь движок версии 2';
 
   @override
   String get protoXb7 => 'думать и ходить за сторону, чей ход';

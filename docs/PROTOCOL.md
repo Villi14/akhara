@@ -6,7 +6,7 @@ object has `"event"`. Fields may be added later; readers ignore unknown ones.
 
 ## Probe an engine
 
-`akhara --probe cmd=COMMAND [dir=DIR] [option.NAME=VALUE ...] --json` → one line, exit 0:
+`akhara --probe cmd=COMMAND [dir=DIR] [proto=uci|xboard] [option.NAME=VALUE ...] --json` → one line, exit 0:
 
 ```json
 {"event":"engine","name":"Fairy-Stockfish 250726","author":"Fabian Fichter","options":[
@@ -19,7 +19,8 @@ object has `"event"`. Fields may be added later; readers ignore unknown ones.
 `default` is always a string (`"<empty>"` reads as `""`; a string option's default runs to
 the end of the line). `min`/`max` only for spin, `vars` only for combo. Options given with
 `option.` are set before `isready` (needed when e.g. `VariantPath` changes the
-`UCI_Variant` list). On failure: `{"event":"error","message":"..."}`, exit 1.
+`UCI_Variant` list). An xboard engine of protocol version 1 has no way to give its name or
+options: `name` and `author` are `""`, `options` is empty. On failure: `{"event":"error","message":"..."}`, exit 1.
 
 ## List the variants
 
@@ -48,7 +49,7 @@ paused tournament. Events in order:
 | `seed` | `seed` (only with `order=random`, before the schedule) |
 | `tournament_started` | `schedule`: `[{game, round, white, black, fen}]` (`white`/`black` index the `--engine` list) |
 | `game_started` | `game`, `round` (string), `white`, `black` (names), `fen`, `white_tc`, `black_tc` (`"10+0.1"`), `white_clock_ms`, `black_clock_ms` |
-| `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move: Akhara FEN, or the variant's), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
+| `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move: Akhara FEN, or the variant's), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`: the engine gave none, as MicroChess never does), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
 | `game_finished` | `game`, `result` (`1-0`, `0-1`, `1/2-1/2`), `termination` (code below), `reason` (text), `detail`, `pgn` (the game as written to `--pgnout`) |
 | `game_cancelled` | `game` |
 | `game_paused` | `game` (it waits for `resume`; the side to move's clock stands still) |

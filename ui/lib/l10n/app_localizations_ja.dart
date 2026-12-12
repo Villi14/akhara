@@ -766,7 +766,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get protoXb1 => 'xboard モードに切り替え';
 
   @override
-  String get protoXb2 => 'プロトコル版。Akhara は 2 を送り feature を 2 秒待つ';
+  String get protoXb2 => 'プロトコル版。Akhara は 2 を送り feature を 2 秒待つ。なければ版 1';
 
   @override
   String get protoXb3 => 'feature への応答。Akhara はすべて受け入れる';
@@ -778,7 +778,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get protoXb5 => 'このバリアントで対局';
 
   @override
-  String get protoXb6 => '与えられた手を指すだけで考えない。Akhara はエンジンをここに置く';
+  String get protoXb6 => '与えられた手を指すだけで考えない。Akhara は版 2 のエンジンをここに置く';
 
   @override
   String get protoXb7 => '手番側として考えて指す';

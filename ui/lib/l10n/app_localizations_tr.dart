@@ -788,7 +788,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get protoXb2 =>
-      'protokol sürümü; Akhara 2 gönderir ve features için 2 sn bekler';
+      'protokol sürümü; Akhara 2 gönderir ve features için 2 sn bekler; yoksa sürüm 1';
 
   @override
   String get protoXb3 => 'bir feature\'a yanıt; Akhara hepsini kabul eder';
@@ -801,7 +801,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get protoXb6 =>
-      'verilen hamleleri yap, düşünme; Akhara motoru burada tutar';
+      'verilen hamleleri yap, düşünme; Akhara sürüm 2 motoru burada tutar';
 
   @override
   String get protoXb7 => 'sıra kimdeyse onun için düşün ve oyna';

@@ -792,7 +792,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get protoXb2 =>
-      'versi protokol; Akhara mengirim 2 dan menunggu features 2 dtk';
+      'versi protokol; Akhara mengirim 2 dan menunggu features 2 dtk; tanpa itu: versi 1';
 
   @override
   String get protoXb3 => 'jawaban atas feature; Akhara menerima semuanya';
@@ -805,7 +805,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get protoXb6 =>
-      'jalankan langkah yang diberikan, jangan berpikir; Akhara menahan mesin di sini';
+      'jalankan langkah yang diberikan, jangan berpikir; Akhara menahan mesin versi 2 di sini';
 
   @override
   String get protoXb7 => 'berpikir dan melangkah untuk pihak yang giliran';

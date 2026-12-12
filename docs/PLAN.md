@@ -1,4 +1,4 @@
-# Akhara — plan (current state, 2026-12-01)
+# Akhara — plan (current state, 2026-12-12)
 
 Engine-vs-engine tournament runner for the 17-piece base, in the spirit of cutechess-cli /
 XBoard's tourney manager. Akhara never plays: it runs engines, referees, records. **No new
@@ -297,16 +297,22 @@ Next in (c):
   pass as protocol 1 and hang the tournament), with none in 2 s more it is protocol 1
   (since 2026-12-12, for MicroChess): no options, no `setboard` (the variant's start position
   only), not kept in `force` mode: it answers the opponent's move itself, `go` only starts
-  the game, and `a7a8` without a letter promotes to a queen. Every engine of a tournament speaks the same protocol (referee
-  and app check it before the first game). A protocol 2 engine stays in
-  force mode: `new`/`variant`/`force`/`post`/`easy`, at its first move `level` + `setboard` (not for
-  the orthodox start), then `force`, the unseen moves (`usermove`, SAN after `san=1`),
+  the game, and `a7a8` without a letter promotes to a queen. Every engine of a tournament
+  speaks the same protocol (referee and app check it before the first game). A protocol 2
+  engine stays in force mode: `new`/`variant`/`force`/`post`/`easy`, at its first move
+  `level` + `setboard` (not for the orthodox start), then `force`, the unseen moves
+  (`usermove`, SAN after `san=1`),
   `time`/`otim` (centiseconds), `go`; waits for `move` (coordinates, O-O, SAN translated).
   `resign` = `resignation`; a result claimed instead of a move = `false_claim` (FSF claimed
   draws in variant K v K that the referee played on), unless every legal move reaches
   that result at once (`Rules::forced_end`). Checked: FSF over xboard vs FSF over
   UCI, 40 games of armies.fen at 3+0, even. FSF reads `level`'s increment as an integer, so
   0.05 s increments reach it as 0 (it then plays faster than over UCI).
+- MicroChess (xboard protocol 1) in the lab and the full test (2026-12-12):
+  `variant_engines/chess_xboard1`. Always built from source: its repository has no licence,
+  so `lab-engines` cannot carry the binary. It gives no scores; a move without one keeps
+  the last share in the evaluation graph (`LiveGame.whiteShares`), so the line is the
+  opponent's view, and there is none when no engine gives scores.
 - Letter to H.G. Muller (chessvariants.com, maintains XBoard/WinBoard) once Akhara can be
   shown: XBetza for the variant pawn, his letters for the nine pieces, KingSlayer/Fairy-Max
   in Akhara. Owner writes it; no claims beyond what the owner knows.

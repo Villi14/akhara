@@ -1546,7 +1546,7 @@ abstract class AppLocalizations {
   /// No description provided for @protoXb2.
   ///
   /// In en, this message translates to:
-  /// **'protocol version; Akhara sends 2 and waits 2 s for features'**
+  /// **'protocol version; Akhara sends 2 and waits 2 s for features; none: version 1'**
   String get protoXb2;
 
   /// No description provided for @protoXb3.
@@ -1570,7 +1570,7 @@ abstract class AppLocalizations {
   /// No description provided for @protoXb6.
   ///
   /// In en, this message translates to:
-  /// **'make the moves given, do not think; Akhara keeps the engine here'**
+  /// **'make the moves given, do not think; Akhara keeps a version 2 engine here'**
   String get protoXb6;
 
   /// No description provided for @protoXb7.
