@@ -86,6 +86,24 @@ bash tools/full_test.sh --skip-build --tests=live_game,start_variants
 bash tools/full_test.sh --skip-build --tests=lab_suites --suite=variant_engines --only=chess960
 ```
 
+`tools/full_test_clean.sh` removes the engines, their builds and the downloads from
+`../akhara-deps` (`--all`: also the logs and akhara's own builds). It lists what goes and
+asks first. Do not run it before every full test: the script keeps what it fetched and
+built, and fetches or builds an engine again by itself when its version, source or patch
+changes. Clean up:
+
+- before a run that must show the test works on a clean machine: before a release is
+  marked full, or after a change to how `full_test.sh` gets the engines;
+- when an engine looks stale or broken (a bad download, a build changed by hand).
+  `full_test.sh --rebuild` unpacks and builds every engine again too, but from the
+  archives already in `../akhara-deps/downloads`, so a bad download needs the clean-up;
+- when the tests are done and the disk space is wanted back.
+
+```sh
+bash tools/full_test_clean.sh --dry-run   # what would go
+bash tools/full_test_clean.sh && bash tools/full_test.sh   # a full test from scratch
+```
+
 All the options, what each step does, and the systems it was checked on:
 [docs/FULL_TEST.md](docs/FULL_TEST.md).
 

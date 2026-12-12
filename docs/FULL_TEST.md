@@ -113,6 +113,36 @@ bash tools/full_test.sh --skip-build --tests=lab_suites \
   --suite=variant_engines --only=chess960,chess960_xboard
 ```
 
+### Cleaning up
+
+`tools/full_test_clean.sh` removes what the full test left behind. It lists what it will
+remove with the sizes, and asks before removing anything.
+
+```sh
+bash tools/full_test_clean.sh            # the engines, their builds and the downloads
+bash tools/full_test_clean.sh --all      # also the logs and akhara's own builds
+```
+
+| Option | Removes |
+| --- | --- |
+| (none) | `<dir>/engines` (release binaries and engines built from source), `<dir>/downloads`, `<dir>/MaharajahCXX` |
+| `--logs` | also `<dir>/logs` |
+| `--akhara` | also `referee/build`, `ui/build` and `lab/build` (the lab's reports) |
+| `--all` | the whole `<dir>`, and the same as `--akhara` |
+| `--dir=DIR` | the work directory, as in `full_test.sh` (`../akhara-deps`) |
+| `--dry-run` | nothing: it only lists what would go |
+| `--yes` | the same, without asking |
+
+It removes a directory only if it has `full_test.sh`'s `engines/`, `downloads/` or
+`logs/`, and never the repository itself. The next `full_test.sh` downloads and builds
+everything again.
+
+It is not needed before every run: `full_test.sh` fetches or builds an engine again by
+itself when its version, source or patch changes. Clean up before a run that must show the
+test works on a clean machine (before a release is marked full, or after a change to how
+the script gets the engines), when an engine looks stale or broken, or to get the disk
+space back.
+
 ## What the machine needs
 
 On every system: git, curl, CMake 3.25 or newer, a C++23 compiler for akhara, and Flutter
