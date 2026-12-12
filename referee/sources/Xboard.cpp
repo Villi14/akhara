@@ -1,6 +1,7 @@
-// The xboard/CECP side of Engine (protocol version 2; an engine that sends no features is
-// taken for one that does not speak xboard): handshake, new game, and a move asked in force mode. The UCI side and the
-// process layer are in Engine.cpp.
+// The xboard/CECP side of Engine: handshake, new game, and a move asked in force mode
+// (protocol version 2) or by sending the opponent's move (version 1: an engine that sends
+// no features and does not answer "uci"). The UCI side and the process layer are in
+// Engine.cpp.
 
 #include "Rules.h"
 #include "Constants.h"
@@ -184,23 +185,31 @@ void Engine::start_xboard(const int timeout_ms) {
   send("xboard");
   send("protover 2");
   // protocol version 2 engines answer at once; one that says done=0 may take the whole
-  // timeout. One that sends no feature within 2 s does not speak xboard (a UCI engine
-  // answers "Unknown command" or nothing; version 1 engines, which cannot be told from it,
-  // are not supported): it would never move, and its games would hang
+  // timeout. One that sends no feature within 2 s is a version 1 engine or a UCI engine set
+  // to xboard by mistake, which would never move: "uci" tells them apart, only the latter
+  // answers uciok (within 2 s more; a late feature still makes it version 2)
   constexpr int features_ms = 2000;
   long long deadline = now_ms() + std::min(timeout_ms, features_ms);
-  bool asked_for_time = false, any_feature = false;
+  bool asked_for_time = false, any_feature = false, asked_uci = false;
   while(true) {
     auto line = read_line(deadline);
     if(!line) {
       if(asked_for_time)
         throw EngineError(EngineError::Kind::timed_out, config_.name + ": no feature done=1 within " + std::to_string(timeout_ms) + " ms");
-      if(!any_feature)
-        throw EngineError(EngineError::Kind::protocol,
-                          config_.name + ": does not speak xboard (no feature after protover 2 within " +
-                            std::to_string(std::min(timeout_ms, features_ms)) + " ms); set its protocol to UCI");
-      break;
+      if(any_feature) break;
+      if(asked_uci) {
+        // version 1 has neither options nor ping
+        xboard_.version = 1;
+        return;
+      }
+      asked_uci = true;
+      send("uci");
+      deadline = now_ms() + std::min(timeout_ms, features_ms);
+      continue;
     }
+    if(asked_uci && !any_feature && *line == "uciok")
+      throw EngineError(EngineError::Kind::protocol,
+                        config_.name + ": does not speak xboard (no feature after protover 2, but uciok after uci); set its protocol to UCI");
     bool done = false;
     const auto features = parse_feature_line(*line);
     if(!features.empty()) any_feature = true;
@@ -248,7 +257,8 @@ void Engine::new_game_xboard(const int timeout_ms) {
   }
   send("new");
   if(!config_.variant.empty()) send("variant " + config_.variant);
-  send("force");
+  // a version 1 engine is left to answer the moves it gets (go_xboard)
+  if(xboard_.version > 1) send("force");
   send("post");
   send("easy");
   ping(timeout_ms);
@@ -280,9 +290,19 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
     xboard_.start_fen = start_fen;
   }
 
-  // the moves the engine has not seen, in force mode (after its own move it would think on
-  // the opponent's)
-  send("force");
+  const int own_ms = white_to_move ? white_ms : black_ms, other_ms = white_to_move ? black_ms : white_ms;
+  const auto send_clocks = [&] {
+    send("time " + std::to_string(std::max(own_ms, 0) / 10));
+    send("otim " + std::to_string(std::max(other_ms, 0) / 10));
+  };
+  // Version 2: the moves the engine has not seen in force mode (after its own move it would
+  // think on the opponent's), then go. Version 1, as xboard itself plays: the opponent's
+  // move alone, which the engine answers; simple engines (MicroChess) have no force mode
+  // and would move twice. Go only starts the game, or follows several moves at once.
+  const size_t unseen = moves.size() - xboard_.moves.size();
+  const bool answers_move = xboard_.version == 1 && unseen == 1;
+  if(answers_move) send_clocks();
+  else if(xboard_.version > 1 || unseen > 1) send("force");
   for(size_t i = 0; i < moves.size(); ++i) {
     const std::string san = rules->san(moves[i]);
     if(san.empty()) throw EngineError(EngineError::Kind::protocol, config_.name + ": cannot replay " + moves[i]);
@@ -291,10 +311,10 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
   }
   xboard_.moves = moves;
 
-  const int own_ms = white_to_move ? white_ms : black_ms, other_ms = white_to_move ? black_ms : white_ms;
-  send("time " + std::to_string(std::max(own_ms, 0) / 10));
-  send("otim " + std::to_string(std::max(other_ms, 0) / 10));
-  send("go");
+  if(!answers_move) {
+    send_clocks();
+    send("go");
+  }
 
   BestMove result;
   const long long deadline = now_ms() + timeout_ms;
@@ -312,7 +332,10 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
       std::string text;
       if(!(in >> text)) throw EngineError(EngineError::Kind::protocol, config_.name + ": malformed '" + *line + "'");
       // coordinates in the engine's rank numbering; SAN carries Fairy-Stockfish's
-      const std::string uci = rules->to_uci(xboard_.san ? text : shift_move_ranks(text, 1 - config_.first_rank));
+      const std::string written = xboard_.san ? text : shift_move_ranks(text, 1 - config_.first_rank);
+      std::string uci = rules->to_uci(written);
+      // version 1 engines that only promote to a queen may leave the letter out ("a7a8")
+      if(uci.empty() && xboard_.version == 1) uci = rules->to_uci(written + 'q');
       result.move = uci.empty() ? text : uci;
       xboard_.moves.push_back(result.move);
       return result;

@@ -109,8 +109,8 @@ All the options, what each step does, and the systems it was checked on:
 
 ## Tournament core and CLI
 
-`referee/` also builds `akhara_core` and the `akhara` CLI: UCI and xboard (CECP, `proto=xboard`)
-engines as child processes (one protocol for every engine of a tournament),
+`referee/` also builds `akhara_core` and the `akhara` CLI: UCI and xboard (CECP 2 and 1,
+`proto=xboard`) engines as child processes (one protocol for every engine of a tournament),
 every move checked by the referee, clocks (per engine if wanted), adjudication, round
 robin and gauntlet, opening files (in order or shuffled by seed), games in parallel,
 SPRT, PGN in SAN, live standings with Elo ± error. Engine processes are kept between

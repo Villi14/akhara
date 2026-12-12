@@ -292,11 +292,14 @@ Next in (c):
 
 - xboard (CECP) — DONE 2026-12-04 (`sources/Xboard.cpp`, `proto=xboard`, `variant=`; the
   app's engine editor has Protocol and Variant, the docs a Protocols chapter listing both
-  protocols' commands). Protocol 2 only: an engine that sends no feature within 2 s does
-  not speak xboard and fails to start (a UCI engine set to xboard used to pass as protocol 1
-  and hang the tournament); every engine of a tournament speaks the same protocol (referee
-  and app check it before the first game). The engine stays in force
-  mode: `new`/`variant`/`force`/`post`/`easy`, at its first move `level` + `setboard` (not for
+  protocols' commands). An engine that sends no feature within 2 s is asked `uci`: with
+  `uciok` it does not speak xboard and fails to start (a UCI engine set to xboard used to
+  pass as protocol 1 and hang the tournament), with none in 2 s more it is protocol 1
+  (since 2026-12-12, for MicroChess): no options, no `setboard` (the variant's start position
+  only), not kept in `force` mode: it answers the opponent's move itself, `go` only starts
+  the game, and `a7a8` without a letter promotes to a queen. Every engine of a tournament speaks the same protocol (referee
+  and app check it before the first game). A protocol 2 engine stays in
+  force mode: `new`/`variant`/`force`/`post`/`easy`, at its first move `level` + `setboard` (not for
   the orthodox start), then `force`, the unseen moves (`usermove`, SAN after `san=1`),
   `time`/`otim` (centiseconds), `go`; waits for `move` (coordinates, O-O, SAN translated).
   `resign` = `resignation`; a result claimed instead of a move = `false_claim` (FSF claimed

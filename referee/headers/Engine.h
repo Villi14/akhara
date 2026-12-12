@@ -16,8 +16,9 @@ struct TimeControl {
   bool operator==(const TimeControl&) const = default;
 };
 
-// The protocol an engine speaks: UCI, or xboard/CECP version 2 (an engine that answers
-// protover 2 with no feature fails to start: it does not speak xboard).
+// The protocol an engine speaks: UCI, or xboard/CECP version 2 or 1 (found at the start: a
+// version 1 engine answers protover 2 with no feature; one that then answers "uci" with
+// uciok does not speak xboard and fails to start).
 enum class Protocol { uci, xboard };
 
 [[nodiscard]] inline const char* protocol_name(const Protocol protocol) { return protocol == Protocol::xboard ? "xboard" : "UCI"; }
@@ -31,7 +32,8 @@ struct EngineConfig {
   std::string directory;
   Protocol protocol{ Protocol::uci };
   // options in the order given: UCI "setoption name N value V" after uciok, xboard
-  // "option N=V" after the features (a check option's true/false sent as 1/0)
+  // "option N=V" after the features (a check option's true/false sent as 1/0; not sent to
+  // version 1 engines, which have no options)
   std::vector<std::pair<std::string, std::string>> options;
   // xboard: "variant V" after every "new" (empty = none, orthodox chess); UCI engines take
   // option.UCI_Variant instead
@@ -120,7 +122,7 @@ class Engine {
 
   // spawns the process and runs uci / setoption / isready (xboard: xboard / protover 2,
   // the features, option, ping); EngineError start_failed when the engine does not answer
-  // in its protocol (no uciok; no feature after protover 2)
+  // in its protocol (no uciok; xboard: no feature after protover 2, but uciok after uci)
   void start(int timeout_ms = 10000);
   // ucinewgame / isready (xboard: new, variant, force, post, easy, ping)
   void new_game(int timeout_ms = 10000);
@@ -129,7 +131,8 @@ class Engine {
   // xboard: the engine stays in force mode; the first call of a game sends level and
   // setboard (none for the orthodox start position), every call the moves it has not seen
   // (usermove when the engine asked for it, SAN when it asked for san=1), time, otim and go,
-  // and waits for "move"
+  // and waits for "move". A version 1 engine is not in force mode: it gets time, otim and
+  // the opponent's move, which it answers, and go only to start the game
   BestMove go(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms,
               int black_ms, int white_increment_ms, int black_increment_ms, int timeout_ms);
   // The referee of the games to come (GameConfig::variant): xboard engines get their moves
@@ -167,6 +170,8 @@ class Engine {
   // xboard features the engine asked for and the game as the engine knows it
   struct Xboard {
     bool setboard{ }, usermove{ }, san{ }, ping{ }, reuse{ true };
+    // 1: no features, no ping, no setboard; not kept in force mode
+    int version{ 2 };
     int pings{ };
     int games{ };
     // a game set up by new_game waits for level and setboard at its first go

@@ -20,7 +20,9 @@
 //   xboard only:
 //   --san                   feature san=1: moves in and out in SAN
 //   --no-usermove           feature usermove=0 (moves arrive bare)
-//   --no-features           answer protover with nothing (as a silent non-xboard engine)
+//   --v1                    protocol version 1: no features, ping or setboard, bare moves
+//   --no-force              ignore "force": answer every move (as MicroChess)
+//   --no-promotion-letter   write promotions as e7e8
 //   --resign-at N           answer the Nth go with "resign"
 //   --claim-at N            answer the Nth go with "1/2-1/2 {Draw}"
 //   --claim TEXT            the claim of --claim-at instead (e.g. "1-0 {Bare king}")
@@ -48,7 +50,7 @@ int main(int argc, char** argv) {
   unsigned seed = 1;
   int illegal_at = 0, crash_at = 0, hang_at = 0, sleep_ms = 0;
   bool report_score = false, report_mate = false, no_uciok = false, uci_only = false;
-  bool san = false, usermove = true, features = true;
+  bool san = false, usermove = true, v1 = false, no_force = false, promotion_letter = true;
   int resign_at = 0, claim_at = 0;
   std::string reply, claim = "1/2-1/2 {Draw}";
   int score = 0;
@@ -74,7 +76,9 @@ int main(int argc, char** argv) {
     else if(arg == "--name") name = next();
     else if(arg == "--san") san = true;
     else if(arg == "--no-usermove") usermove = false;
-    else if(arg == "--no-features") features = false;
+    else if(arg == "--v1") { v1 = true; usermove = false; }
+    else if(arg == "--no-force") no_force = true;
+    else if(arg == "--no-promotion-letter") promotion_letter = false;
     else if(arg == "--resign-at") resign_at = std::stoi(next());
     else if(arg == "--claim-at") claim_at = std::stoi(next());
     else if(arg == "--claim") claim = next();
@@ -149,6 +153,7 @@ int main(int argc, char** argv) {
     std::string written = answer;
     const int move = board.parse_move(answer);
     if(san && move) written = akhara::to_san(board, move);
+    if(!promotion_letter) written = written.substr(0, 4);
     if(!reply.empty()) {
       written = reply;
       reply.clear();
@@ -167,12 +172,12 @@ int main(int argc, char** argv) {
     else if(command == "xboard") xboard = true;
     else if(xboard) {
       if(command == "protover") {
-        if(!features) continue;
+        if(v1) continue;
         std::cout << "feature myname=\"" << name << "\" setboard=1 usermove=" << usermove << " san=" << san
                   << " ping=1 option=\"Hash -spin 16 1 1024\" option=\"Use NNUE -check 1\""
                   << " option=\"Style -combo Solid /// *Normal\" option=\"EvalFile -file my net.nnue\"" << std::endl;
         std::cout << "feature done=1" << std::endl;
-      } else if(command == "ping") {
+      } else if(command == "ping" && !v1) {
         std::string n;
         in >> n;
         std::cout << "pong " << n << std::endl;
@@ -181,8 +186,8 @@ int main(int argc, char** argv) {
         script_index = 0;
         go_count = 0;
         force = false;
-      } else if(command == "force") force = true;
-      else if(command == "setboard") {
+      } else if(command == "force") force = !no_force;
+      else if(command == "setboard" && !v1) {
         std::string fen, word;
         while(in >> word) fen += (fen.empty() ? "" : " ") + word;
         if(!board.parse_fen(fen)) { std::cout << "tellusererror Illegal position" << std::endl; }

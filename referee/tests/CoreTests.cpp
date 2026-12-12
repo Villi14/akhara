@@ -676,17 +676,65 @@ TEST(core_xboard, bare_moves_without_usermove_feature) {
 // Regression: a UCI engine set to xboard was taken for a protocol version 1 engine; the
 // tournament started, the engine never moved, and the live board stood still.
 TEST(core_xboard, engine_that_does_not_speak_xboard_fails_to_start) {
-  for(const std::string args : { "--uci-only", "--no-features" }) {
-    Engine engine(fake_xboard("Uci", args));
-    try {
-      engine.start();
-      ADD_FAILURE() << args << ": started";
-    } catch(const EngineError& e) {
-      EXPECT_EQ(e.kind(), EngineError::Kind::start_failed) << args;
-      EXPECT_NE(std::string(e.what()).find("does not speak xboard"), std::string::npos) << e.what();
-    }
-    EXPECT_FALSE(engine.running()) << args;
+  Engine engine(fake_xboard("Uci", "--uci-only"));
+  try {
+    engine.start();
+    ADD_FAILURE() << "started";
+  } catch(const EngineError& e) {
+    EXPECT_EQ(e.kind(), EngineError::Kind::start_failed);
+    EXPECT_NE(std::string(e.what()).find("does not speak xboard"), std::string::npos) << e.what();
   }
+  EXPECT_FALSE(engine.running());
+}
+
+// Regression: MicroChess (protocol version 1, no force mode) was refused at the start; in
+// force mode it would answer the opponent's move and then move for the opponent at go.
+TEST(core_xboard, version_1_engine_answers_the_opponents_moves) {
+  const auto log = temp_path("xboard_v1.log");
+  auto config = fake_xboard("Micro", "--v1 --no-force --log " + log);
+  config.options = { { "Hash", "64" } };
+  Engine micro(config), other(fake("Other"));
+  auto record = play_game(micro, other, quick_game(3));
+  EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
+  ASSERT_EQ(record.uci_moves.size(), 6u);
+  const auto lines = lines_of(log);
+  EXPECT_EQ(std::vector<std::string>(lines.begin(), lines.begin() + std::min<size_t>(lines.size(), 10)),
+            (std::vector<std::string>{ "xboard", "protover 2", "uci", "new", "post", "easy", "level 0 0:05 0.05", "time 500",
+                                       "otim 500", "go" }));
+  ASSERT_GE(lines.size(), 13u);
+  EXPECT_EQ(lines[10].rfind("time ", 0), 0u);
+  EXPECT_EQ(lines[11].rfind("otim ", 0), 0u);
+  EXPECT_EQ(lines[12], record.uci_moves[1]);
+  EXPECT_EQ(sent_lines(log, { "go" }).size(), 1u);
+
+  // the kept process plays the next game, now as Black: never told to go
+  record = play_game(other, micro, quick_game(2));
+  EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
+  EXPECT_EQ(record.uci_moves.size(), 4u);
+  EXPECT_EQ(sent_lines(log, { "go" }).size(), 1u);
+  EXPECT_EQ(sent_lines(log, { "xboard" }).size(), 1u);
+  EXPECT_TRUE(sent_lines(log, { "force", "ping", "option", "setboard" }).empty());
+}
+
+TEST(core_xboard, version_1_promotion_without_a_letter_is_a_queen) {
+  const std::string script = " --no-promotion-letter --script h2h4,h4g5,g5h6,h6h7,h7g8q";
+  const auto black = fake("B", "--script g7g5,h7h6,a7a6,a6a5");
+  auto record = play_game(fake_xboard("W", "--v1" + script), black, quick_game(5));
+  EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
+  ASSERT_GE(record.uci_moves.size(), 9u);
+  EXPECT_EQ(record.uci_moves[8], "h7g8q");
+  // version 2 spells the piece out
+  record = play_game(fake_xboard("W", script), black, quick_game(5));
+  EXPECT_EQ(record.termination, Termination::illegal_move);
+  EXPECT_EQ(record.detail, "h7g8");
+}
+
+TEST(core_xboard, version_1_engine_cannot_start_from_a_position) {
+  auto config = quick_game(2);
+  config.start_fen = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
+  const auto record = play_game(fake_xboard("W", "--v1"), fake("B"), config);
+  EXPECT_EQ(record.termination, Termination::engine_failure);
+  EXPECT_NE(record.detail.find("cannot start from a position"), std::string::npos) << record.detail;
 }
 
 TEST(core_xboard, uci_engine_that_does_not_speak_uci_fails_to_start) {

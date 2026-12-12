@@ -20,7 +20,7 @@ Engines (at least two):
                              ("cmd=./fsf --flag"); run without a shell, in dir=
                       dir=   working directory (a relative cmd is resolved there)
                       proto=uci|xboard  the engine's protocol (default uci);
-                             xboard = CECP version 2, moves e2e4/e7e8q;
+                             xboard = CECP version 2 or 1, moves e2e4/e7e8q;
                              every engine of a tournament the same
                       option.NAME=VALUE  engine option, sent in the order given
                              (xboard: "option NAME=VALUE")
