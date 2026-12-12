@@ -6,7 +6,8 @@
 #
 #   (default)  <dir>/engines (binaries and source builds), <dir>/downloads, <dir>/MaharajahCXX
 #   --logs     also <dir>/logs
-#   --akhara   also akhara's builds: referee/build, ui/build, lab/build (the lab's reports)
+#   --akhara   also akhara's builds: referee/build, ui/build (and Flutter's cache of it),
+#              lab/build (the lab's reports)
 #   --all      all of it: the whole <dir>, and --akhara
 #   --dir=DIR  full_test.sh's work directory (../akhara-deps)
 #   --dry-run  only show what would go
@@ -17,7 +18,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIR="$(dirname "$REPO")/akhara-deps"
 LOGS=0 AKHARA=0 ALL=0 DRY=0 YES=0
 
-usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 for arg in "$@"; do
   case "$arg" in
     --logs) LOGS=1 ;;
@@ -50,7 +51,10 @@ if [[ -d "$DIR" ]]; then
     ((LOGS)) && targets+=("$DIR/logs")
   fi
 fi
-((AKHARA)) && targets+=("$REPO/referee/build" "$REPO/ui/build" "$REPO/lab/build")
+# flutter_build goes with ui/build: its stamps would tell Flutter that build/native_assets is
+# still there, and the next Linux build fails in CMake's install
+((AKHARA)) && targets+=("$REPO/referee/build" "$REPO/ui/build"
+  "$REPO/ui/.dart_tool/flutter_build" "$REPO/lab/build")
 
 existing=()
 for t in ${targets[@]+"${targets[@]}"}; do [[ -e "$t" ]] && existing+=("$t"); done

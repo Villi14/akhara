@@ -127,7 +127,7 @@ bash tools/full_test_clean.sh --all      # also the logs and akhara's own builds
 | --- | --- |
 | (none) | `<dir>/engines` (release binaries and engines built from source), `<dir>/downloads`, `<dir>/MaharajahCXX` |
 | `--logs` | also `<dir>/logs` |
-| `--akhara` | also `referee/build`, `ui/build` and `lab/build` (the lab's reports) |
+| `--akhara` | also `referee/build`, `ui/build` with Flutter's cache of it (`ui/.dart_tool/flutter_build`), and `lab/build` (the lab's reports) |
 | `--all` | the whole `<dir>`, and the same as `--akhara` |
 | `--dir=DIR` | the work directory, as in `full_test.sh` (`../akhara-deps`) |
 | `--dry-run` | nothing: it only lists what would go |
