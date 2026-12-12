@@ -671,7 +671,7 @@ class _Parts {
       _Clocks(game: game, clock: live.clock, position: state._position(game)),
       const SizedBox(height: AppConstants.sectionGapS),
       EvalGraph(
-        whiteShares: _whiteShares(game),
+        whiteShares: game.whiteShares,
         theme: appModel.theme,
         height: _graphHeight,
         position: state._position(game),
@@ -691,23 +691,6 @@ class _Parts {
 
   static const double _moveListHeight = 220;
   static const double _graphHeight = 56;
-
-  /// Maharajah_ui's PositionEvaluation.logisticK: centipawns to an expected
-  /// result (lichess's value for chess is 0.00368).
-  static const double _logisticK = 0.00375;
-
-  /// White's expected result in every position of [game] for EvalGraph: the
-  /// start is level, each move's is what its engine said from White's side
-  /// (a mate the whole of it), a move without a score leaves a gap.
-  static List<double?> _whiteShares(LiveGame game) => [
-    if (game.moves.isNotEmpty) 0.5,
-    for (var i = 0; i < game.moves.length; ++i)
-      switch (game.whiteScore(i)) {
-        null => null,
-        Score(mate: final mate?) => mate > 0 ? 1.0 : 0.0,
-        final s => 1 / (1 + exp(-_logisticK * (s.cp ?? 0))),
-      },
-  ];
 
   /// What the game on the board is at: its number and round, the last move
   /// or the result. On the wide page it stands in the left column, under the

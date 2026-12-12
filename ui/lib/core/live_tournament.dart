@@ -1,5 +1,7 @@
 // The tournament as the UI shows it, built from akhara's events.
 
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import 'protocol.dart';
@@ -70,6 +72,32 @@ class LiveGame {
     if (score == null) return null;
     return playedByWhite(index) ? score : score.flipped;
   }
+
+  /// Maharajah_ui's PositionEvaluation.logisticK: centipawns to an expected
+  /// result (lichess's value for chess is 0.00368).
+  static const double _logisticK = 0.00375;
+
+  /// White's expected result (0..1) after move [index], as its engine sees it.
+  double? _whiteShare(int index) => switch (whiteScore(index)) {
+    null => null,
+    Score(mate: final mate?) => mate > 0 ? 1.0 : 0.0,
+    final s => 1 / (1 + exp(-_logisticK * (s.cp ?? 0))),
+  };
+
+  /// White's expected result in every position for the evaluation graph, the
+  /// start (even) first. The two engines take turns and see the same position
+  /// differently, so each move's share is the mean of its own and the move
+  /// before it: one of each engine, without the saw's teeth between them. A
+  /// mate is shown at once.
+  List<double?> get whiteShares => [
+    if (moves.isNotEmpty) 0.5,
+    for (var i = 0; i < moves.length; ++i)
+      switch ((_whiteShare(i), i == 0 ? null : _whiteShare(i - 1))) {
+        (final share?, final before?) when whiteScore(i)!.mate == null =>
+          (share + before) / 2,
+        (final share, _) => share,
+      },
+  ];
 
   /// The index of each side's last move among the first [count] moves.
   int? lastMoveOf({required bool white, int? count}) {

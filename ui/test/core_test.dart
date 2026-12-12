@@ -367,6 +367,47 @@ void main() {
   });
 
   group('live tournament', () {
+    test(
+      "the graph's shares: the mean of both engines' views, a mate at once",
+      () {
+        final game = LiveGame(
+          const GameStarted(
+            game: 1,
+            round: '1',
+            white: 'A',
+            black: 'B',
+            fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+            whiteTc: '10+0',
+            blackTc: '10+0',
+            whiteClockMs: 10000,
+            blackClockMs: 10000,
+          ),
+          DateTime(2026),
+        );
+        expect(game.whiteShares, isEmpty);
+        // each engine's own score: White's says +200, Black's says the game is even
+        for (final score in const [
+          Score(cp: 200),
+          Score(cp: 0),
+          Score(cp: 200),
+          null,
+          Score(cp: 200),
+          Score(mate: -3),
+        ]) {
+          game.moves.add(LiveMove('', '', '', score, 0));
+        }
+        final shares = game.whiteShares;
+        final alone = shares[1]!; // the first move has none before it
+        expect(alone, closeTo(0.679, 0.001));
+        expect(shares[0], 0.5);
+        expect(shares[2], closeTo((alone + 0.5) / 2, 1e-9));
+        expect(shares[3], shares[2]); // no teeth between the two engines
+        expect(shares[4], isNull);
+        expect(shares[5], alone); // after a gap it stands alone too
+        expect(shares[6], 1.0); // Black is mated: White's win, not a mean
+      },
+    );
+
     test('events build games, standings and clocks', () {
       var now = DateTime(2026, 12, 1, 12);
       final live = LiveTournament(['A', 'B'], clock: () => now);
