@@ -70,7 +70,7 @@ bash tools/full_test.sh
   [docs/FULL_TEST.md, "What the machine needs"](docs/FULL_TEST.md#what-the-machine-needs).
 - **The engines:** Maharajah, Akhara's Fairy-Stockfish, Stockfish, Pikafish, Fairy-Max and
   Sjaak II, as release binaries for the system (Linux x64 and arm64, macOS Apple silicon
-  and Intel, Windows x64). They go into `../akhara-deps`, outside the repository; one
+  and Intel, Windows x64), and MicroChess, always built from source. They go into `../akhara-deps`, outside the repository; one
   without a binary for the system is built from source. `--build-all` builds them all.
 - **The tests:** `live_game`, `start_variants`, `fsf_variants` and `lab_suites` (every
   scenario of `lab/suites`). It runs them all even when one fails, then prints a summary
@@ -176,7 +176,7 @@ Suites: `maharajah` (Maharajah against itself, Fairy-Stockfish with Maharajah's 
 Akhara Sparring, Stockfish), `base17` (all 17 pieces: Akhara Sparring against
 Fairy-Stockfish), `variant_engines` (Fairy-Stockfish, Fairy-Max, Sjaak II and Pikafish in
 shatranj, makruk, capablanca, gothic, seirawan, knightmate, spartan, courier, xiangqi and Chess960 (`fischerandom`, Stockfish too);
-an orthodox round robin), and the older `variants`, `endings`, `faults`, `tournaments`.
+an orthodox round robin; MicroChess over xboard protocol 1), and the older `variants`, `endings`, `faults`, `tournaments`.
 
 **Akhara Sparring** (`referee/sparring`, target `akhara_sparring`) is a small alpha-beta
 UCI engine on the referee's move generator, with a hand-written evaluation (no network):
@@ -192,6 +192,7 @@ The other engines are built from source outside the repository, by default in
 | Fairy-Stockfish | a copy of `referee/third_party/fairy-stockfish` | `make build ARCH=x86-64-avx2 largeboards=yes all=yes` in `src/` |
 | Fairy-Max 5.0b | `git clone http://hgm.nubati.net/git/fairymax.git` | `make fairymax CFLAGS="-O2 -std=gnu89 -w"` |
 | Sjaak II 1.4.1 | `deb.debian.org/debian/pool/main/s/sjaakii/sjaakii_1.4.1.orig.tar.gz` | `cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5` |
+| MicroChess | `git clone https://github.com/maksimKorzh/MicroChess.git microchess` | `cc -O3 -w MicroChess.c -o MicroChess` |
 | Pikafish | `github.com/official-pikafish/Pikafish` | `make build ARCH=x86-64-avx2` in `src/` (downloads its network) |
 | Stockfish | any build | at `engines/stockfish/stockfish` |
 

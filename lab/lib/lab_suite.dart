@@ -14,6 +14,7 @@ const engineKinds = {
   'sparring': 'Akhara Sparring (referee/sparring): small alpha-beta engine, all 17 pieces, UCI',
   'fairymax': "Fairy-Max (H.G. Muller): xboard, the variants of its fmax.ini (\"variant\" names one)",
   'sjaak': 'Sjaak II (Evert Glebbeek): xboard, many built-in variants',
+  'microchess': 'MicroChess (Maksim Korzh): xboard protocol version 1, orthodox chess from the start position, fixed depth',
   'pikafish': 'Pikafish: UCI, xiangqi only',
   'stockfish': 'Stockfish: UCI, orthodox chess only',
   'fake': "Akhara's scriptable test engine (referee/tests/fake_engine), \"args\" passed on",
@@ -39,7 +40,7 @@ const terminations = {
 };
 
 /// Kinds that speak only xboard; the others speak UCI unless "proto" says otherwise.
-const _xboardKinds = {'fairymax', 'sjaak'};
+const _xboardKinds = {'fairymax', 'sjaak', 'microchess'};
 
 class LabEngine {
   LabEngine({
@@ -89,6 +90,7 @@ class LabEngine {
         'sparring' => 'Akhara Sparring',
         'fairymax' => 'Fairy-Max',
         'sjaak' => 'Sjaak II',
+        'microchess' => 'MicroChess',
         'pikafish' => 'Pikafish',
         'stockfish' => 'Stockfish',
         'fake' => 'FakeEngine',
@@ -111,6 +113,7 @@ class LabEngine {
       'sparring' => (quoted(ws.sparring), null, null),
       'fairymax' => ('${quoted(ws.fairymax)} ${quoted(ws.fairymaxIni)}', null, null),
       'sjaak' => (quoted(ws.sjaak), null, null),
+      'microchess' => (quoted(ws.microchess), null, null),
       'pikafish' => (quoted(ws.pikafish), null, null),
       'stockfish' => (quoted(ws.stockfish), null, null),
       'fake' => ([quoted(ws.fake), ...args].join(' '), null, null),
@@ -277,6 +280,9 @@ class Suite {
       for (final e in s.engines) {
         if (e.proto != 'uci' && e.proto != 'xboard') out.add('$at: proto "${e.proto}"');
         if (_xboardKinds.contains(e.kind) && e.proto != 'xboard') out.add('$at: ${e.kind} speaks only xboard');
+        if (e.kind == 'microchess' && (s.variant ?? s.fen ?? s.openings) != null) {
+          out.add('$at: microchess plays only chess from the start position');
+        }
       }
       if (s.variantFile != null && s.variant == null) out.add('$at: variantFile without variant');
       if (s.variantFile != null && !File('${ws.repo.path}/${s.variantFile}').existsSync())

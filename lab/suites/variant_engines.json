@@ -1,6 +1,6 @@
 {
   "name": "variant_engines",
-  "description": "Tournaments between independent variant engines in Fairy-Stockfish's built-in variants, judged by Fairy-Stockfish's rules inside akhara: Fairy-Stockfish, Fairy-Max (H.G. Muller) and Sjaak II (Evert Glebbeek) over xboard, Pikafish over UCI in xiangqi, Chess960 (fischerandom) with Stockfish and over xboard, and an orthodox round robin of Stockfish, Fairy-Stockfish, Maharajah and Akhara Sparring. Engines from lib/workspace.dart's AKHARA_LAB_ENGINES. Every game must end by the game's rules or adjudication.",
+  "description": "Tournaments between independent variant engines in Fairy-Stockfish's built-in variants, judged by Fairy-Stockfish's rules inside akhara: Fairy-Stockfish, Fairy-Max (H.G. Muller) and Sjaak II (Evert Glebbeek) over xboard, Pikafish over UCI in xiangqi, Chess960 (fischerandom) with Stockfish and over xboard, an orthodox round robin of Stockfish, Fairy-Stockfish, Maharajah and Akhara Sparring, and MicroChess (xboard protocol version 1). Engines from lib/workspace.dart's AKHARA_LAB_ENGINES. Every game must end by the game's rules or adjudication.",
   "scenarios": [
     {
       "id": "shatranj",
@@ -551,6 +551,59 @@
           "max_moves",
           "adjudicated_draw",
           "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "chess_xboard1",
+      "description": "Orthodox chess over xboard with a protocol version 1 engine: MicroChess (no features, no force mode, fixed depth 6, so it gets a long clock) against Fairy-Stockfish, Fairy-Max and Sjaak II, from the start position.",
+      "engines": [
+        {
+          "engine": "microchess",
+          "tc": "1200+1"
+        },
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fairymax"
+        },
+        {
+          "engine": "sjaak"
+        }
+      ],
+      "args": [
+        "--tournament",
+        "gauntlet",
+        "--rounds",
+        "1",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "60",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 2400,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "resignation"
         ]
       }
     },

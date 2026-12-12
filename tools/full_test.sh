@@ -34,6 +34,9 @@ FAIRYMAX_URL="${FAIRYMAX_URL:-http://hgm.nubati.net/git/fairymax.git}"
 FAIRYMAX_REF="${FAIRYMAX_REF:-de2556f0d479db635e21c219260e733d96e00686}"
 SJAAK_URL="${SJAAK_URL:-https://deb.debian.org/debian/pool/main/s/sjaakii/sjaakii_1.4.1.orig.tar.gz}"
 SJAAK_SHA256="${SJAAK_SHA256:-acd4e76b3f31d19fe83d39a8eb652b11c47b189ff5f9dc4daaeea631dde492d1}"
+# always from source: it has no licence, so Akhara's lab-engines release cannot carry it
+MICROCHESS_URL="${MICROCHESS_URL:-https://github.com/maksimKorzh/MicroChess.git}"
+MICROCHESS_REF="${MICROCHESS_REF:-eb470d4efe8a758f2a0fa8058cc094db400199f7}"
 
 DIR="$(dirname "$REPO")/akhara-deps"
 JOBS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
@@ -377,6 +380,22 @@ get_sjaak() {
   stamp sjaak "$sum"
 }
 
+# --- MicroChess: xboard protocol version 1, one C file -------------------------------------
+
+get_microchess() {
+  local dir="$ENGINES/microchess" head
+  step "MicroChess from source, ${MICROCHESS_REF:0:7}"
+  head="$(git_at "$MICROCHESS_URL" "$MICROCHESS_REF" "$dir")"
+  BIN_MICROCHESS="$dir/MicroChess$EXE"
+  fresh microchess "$head" "$BIN_MICROCHESS" && { echo "up to date"; return; }
+  # cl's options with a dash: Git Bash would take /O2 for a path
+  if [[ $OS == windows ]]; then (cd "$dir" && run_logged microchess cl -nologo -O2 -w -Fe:MicroChess.exe MicroChess.c)
+  else run_logged microchess cc -O3 -w -o "$BIN_MICROCHESS" "$dir/MicroChess.c"; fi
+  # it has no features or name to ask for: a first move shows that it runs
+  printf 'new\ngo\nquit\n' | "$BIN_MICROCHESS" | grep -q '^move ' || die "$BIN_MICROCHESS does not move"
+  stamp microchess "$head"
+}
+
 # --- Maharajah -----------------------------------------------------------------------------
 
 get_maharajah() {
@@ -468,6 +487,7 @@ get_stockfish
 get_pikafish
 get_fairymax
 get_sjaak
+get_microchess
 get_maharajah
 ((SKIP_BUILD == 1)) || build_akhara
 
@@ -483,6 +503,7 @@ binaries=(
   AKHARA_LAB_PIKAFISH "$BIN_PIKAFISH"
   AKHARA_LAB_FAIRYMAX "$BIN_FAIRYMAX"
   AKHARA_LAB_SJAAK "$BIN_SJAAK"
+  AKHARA_LAB_MICROCHESS "$BIN_MICROCHESS"
 )
 for ((i = 0; i < ${#binaries[@]}; i += 2)); do
   bin="${binaries[i + 1]}"
@@ -505,6 +526,7 @@ step "Engines"
   printf '  %-18s %s\n' "Maharajah" "$(printf 'uci\nquit\n' | "$BIN_MAHARAJAH" | grep -m1 '^id name' | cut -c9-)"
   printf '  %-18s %s\n' "Fairy-Max" "$BIN_FAIRYMAX"
   printf '  %-18s %s\n' "Sjaak II" "$BIN_SJAAK"
+  printf '  %-18s %s\n' "MicroChess" "$BIN_MICROCHESS"
 } 2>/dev/null || true
 # Pikafish loads its network at isready, so "uci" alone does not show a wrong one: it says
 # so and exits, and every xiangqi game of the lab ends in an engine failure.

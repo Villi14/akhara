@@ -40,7 +40,9 @@ any test failed.
    Linux ARM64 has them too, except Stockfish, and Maharajah also has an ARM64 build for
    Windows. An engine without a binary for the system (on Linux ARM64: Stockfish; on
    Apple silicon: Fairy-Stockfish, whose build in `akhara-2` got no runner) is built from
-   source, as with `--build-all`. `akhara-2` and `lab-engines-3` are pre-releases.
+   source, as with `--build-all`. [MicroChess](https://github.com/maksimKorzh/MicroChess)
+   (`eb470d4`) is always built from source: it has no licence, so `lab-engines` cannot carry
+   it; it is one C file. `akhara-2` and `lab-engines-3` are pre-releases.
 
    `--build-all` builds every engine from source instead:
 
@@ -52,6 +54,9 @@ any test failed.
    | Pikafish | [official-pikafish/Pikafish](https://github.com/official-pikafish/Pikafish) `Pikafish-2026-09-06` | `make build ARCH=…`, with the `pikafish.nnue` of the tag's release archive `Pikafish.2026-09-06.7z` (sha256 checked; `make` alone fetches `master-net`, which fits only Pikafish's master) |
    | Fairy-Max | `http://hgm.nubati.net/git/fairymax.git` (H.G. Muller's git) `de2556f` | `make fairymax CFLAGS="-O2 -std=gnu89 -w"` |
    | Sjaak II | Debian's source tarball `sjaakii_1.4.1.orig.tar.gz` (sha256 checked) | CMake, Release, `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` |
+
+   MicroChess is built the same way with or without `--build-all`: `cc -O3 -w`, or `cl -O2`
+   on Windows.
 
    `ARCH` is the fastest one the CPU supports (`x86-64-avx2`, `x86-64-sse41-popcnt`,
    `apple-silicon`, `armv8`). `ENGINE_ARCH=…` sets it by hand. On Windows the `make`-built

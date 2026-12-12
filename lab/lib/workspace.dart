@@ -14,6 +14,7 @@ import 'dart:io';
 ///   AKHARA_LAB_FAIRYMAX   Fairy-Max, xboard    (engines/fairymax/fairymax; reads fmax.ini beside it
 ///                         in data/, or AKHARA_LAB_FAIRYMAX_INI)
 ///   AKHARA_LAB_SJAAK      Sjaak II, xboard     (engines/sjaakii/SjaakII/build/sjaakii)
+///   AKHARA_LAB_MICROCHESS MicroChess, xboard 1 (engines/microchess/MicroChess)
 ///   AKHARA_LAB_PIKAFISH   Pikafish, xiangqi    (engines/pikafish/src/pikafish, pikafish.nnue beside it)
 ///   AKHARA_LAB_STOCKFISH  Stockfish, chess     (engines/stockfish/stockfish)
 class Workspace {
@@ -28,12 +29,13 @@ class Workspace {
     required this.fairymax,
     required this.fairymaxIni,
     required this.sjaak,
+    required this.microchess,
     required this.pikafish,
     required this.stockfish,
   });
 
   final Directory lab;
-  final String akhara, fake, maharajah, fsf, sparring, engines, fairymax, fairymaxIni, sjaak, pikafish, stockfish;
+  final String akhara, fake, maharajah, fsf, sparring, engines, fairymax, fairymaxIni, sjaak, microchess, pikafish, stockfish;
 
   /// The executable of each engine kind that runs one (see lab_suite.dart's engineKinds),
   /// with the environment variable that moves it.
@@ -46,6 +48,7 @@ class Workspace {
     'sparring': (sparring, 'AKHARA_LAB_SPARRING (cmake --build referee/build)'),
     'fairymax': (fairymax, 'AKHARA_LAB_FAIRYMAX'),
     'sjaak': (sjaak, 'AKHARA_LAB_SJAAK'),
+    'microchess': (microchess, 'AKHARA_LAB_MICROCHESS'),
     'pikafish': (pikafish, 'AKHARA_LAB_PIKAFISH'),
     'stockfish': (stockfish, 'AKHARA_LAB_STOCKFISH'),
     'fake': (fake, 'AKHARA_FAKE_ENGINE (cmake --build referee/build)'),
@@ -80,6 +83,7 @@ class Workspace {
       fairymax: fairymax,
       fairymaxIni: pick('AKHARA_LAB_FAIRYMAX_INI', '${File(fairymax).parent.path}/data/fmax.ini'),
       sjaak: pick('AKHARA_LAB_SJAAK', '$engines/sjaakii/SjaakII/build/sjaakii'),
+      microchess: pick('AKHARA_LAB_MICROCHESS', '$engines/microchess/MicroChess'),
       pikafish: pick('AKHARA_LAB_PIKAFISH', '$engines/pikafish/src/pikafish'),
       stockfish: pick('AKHARA_LAB_STOCKFISH', '$engines/stockfish/stockfish'),
     );
@@ -107,6 +111,7 @@ class Workspace {
       (fairymaxIni, r'$FAIRYMAX_INI'),
       (fairymax, r'$FAIRYMAX'),
       (sjaak, r'$SJAAK'),
+      (microchess, r'$MICROCHESS'),
       (pikafish, r'$PIKAFISH'),
       (stockfish, r'$STOCKFISH'),
       (engines, r'$ENGINES'),
