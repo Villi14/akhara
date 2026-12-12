@@ -88,16 +88,23 @@ class LiveGame {
   /// start (even) first. The two engines take turns and see the same position
   /// differently, so each move's share is the mean of its own and the move
   /// before it: one of each engine, without the saw's teeth between them. A
-  /// mate is shown at once.
-  List<double?> get whiteShares => [
-    if (moves.isNotEmpty) 0.5,
-    for (var i = 0; i < moves.length; ++i)
-      switch ((_whiteShare(i), i == 0 ? null : _whiteShare(i - 1))) {
+  /// mate is shown at once. A move without a score keeps the last share: an
+  /// engine that gives none (MicroChess) leaves the line to its opponent.
+  /// Null before the first score, so two such engines draw no line.
+  List<double?> get whiteShares {
+    final shares = <double?>[if (moves.isNotEmpty) 0.5];
+    double? last;
+    for (var i = 0; i < moves.length; ++i) {
+      last = switch ((_whiteShare(i), i == 0 ? null : _whiteShare(i - 1))) {
         (final share?, final before?) when whiteScore(i)!.mate == null =>
           (share + before) / 2,
-        (final share, _) => share,
-      },
-  ];
+        (final share?, _) => share,
+        (null, _) => last,
+      };
+      shares.add(last);
+    }
+    return shares;
+  }
 
   /// The index of each side's last move among the first [count] moves.
   int? lastMoveOf({required bool white, int? count}) {

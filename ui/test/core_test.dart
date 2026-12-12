@@ -402,11 +402,53 @@ void main() {
         expect(shares[0], 0.5);
         expect(shares[2], closeTo((alone + 0.5) / 2, 1e-9));
         expect(shares[3], shares[2]); // no teeth between the two engines
-        expect(shares[4], isNull);
-        expect(shares[5], alone); // after a gap it stands alone too
+        expect(shares[4], shares[3]); // no score: the last share stays
+        expect(shares[5], alone); // after a move without one it stands alone
         expect(shares[6], 1.0); // Black is mated: White's win, not a mean
       },
     );
+
+    // Regression: against MicroChess, which prints no scores, every second share
+    // was null, and the graph, which joins neighbours only, drew nothing.
+    test("the graph's shares when one engine, or both, give no score", () {
+      LiveGame play(List<Score?> scores) {
+        final game = LiveGame(
+          const GameStarted(
+            game: 1,
+            round: '1',
+            white: 'MicroChess',
+            black: 'B',
+            fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+            whiteTc: '10+0',
+            blackTc: '10+0',
+            whiteClockMs: 10000,
+            blackClockMs: 10000,
+          ),
+          DateTime(2026),
+        );
+        for (final score in scores) {
+          game.moves.add(LiveMove('', '', '', score, 0));
+        }
+        return game;
+      }
+
+      final shares = play(const [
+        null,
+        Score(cp: 0),
+        null,
+        Score(cp: -200),
+        null,
+      ]).whiteShares;
+      expect(shares.take(4), [0.5, null, 0.5, 0.5]);
+      expect(shares[4], closeTo(0.679, 0.001)); // Black's -200 is White's +200
+      expect(shares[5], shares[4]);
+      expect(play(const [null, null, null]).whiteShares, [
+        0.5,
+        null,
+        null,
+        null,
+      ]);
+    });
 
     test('events build games, standings and clocks', () {
       var now = DateTime(2026, 12, 1, 12);
