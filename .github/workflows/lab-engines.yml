@@ -42,6 +42,11 @@ jobs:
     env:
       TARGET: ${{ matrix.target }}
     steps:
+      # Akhara's patches for the engines (tools/*.patch); the engines build next to it
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools
+          path: akhara
       - name: Tools
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -87,6 +92,8 @@ jobs:
           curl -fsSL -o sjaak.tar.gz "$SJAAK_URL"
           echo "$SJAAK_SHA256  sjaak.tar.gz" | sha256sum -c 2>/dev/null || echo "$SJAAK_SHA256  sjaak.tar.gz" | shasum -a 256 -c
           tar -xzf sjaak.tar.gz
+          # its playmove() reads in front of an array, and dies in a later game (the patch says why)
+          patch -s -p1 -d SjaakII < akhara/tools/sjaakii-1.4.1.patch
           # its CMakeLists asks for a CMake older than 3.5, which CMake 4 refuses by default
           # Windows: MinGW's gcc with Ninja ("MinGW Makefiles" refuses a PATH with Git's sh.exe);
           # its find_library(m) finds no libm there, the path of MinGW's libm.a (a bare m or -lm is taken for a file);

@@ -352,10 +352,13 @@ get_sjaak() {
   sum="$(sha256 "$tarball")"
   [[ "$sum" == "$SJAAK_SHA256" ]] || die "$tarball: sha256 $sum, expected $SJAAK_SHA256"
   BIN_SJAAK="$dir/SjaakII/build/sjaakii$EXE"
+  sum="$sum-$(sha256 "$REPO/tools/sjaakii-1.4.1.patch")"   # a changed patch rebuilds it
   fresh sjaak "$sum" "$BIN_SJAAK" && { echo "up to date"; return; }
   rm -rf "$dir/SjaakII"
   tar -xzf "$tarball" -C "$dir"
   [[ -d "$dir/SjaakII" ]] || die "the Sjaak II tarball has no SjaakII/"
+  # its playmove() reads in front of an array, and dies in a later game (the patch says why)
+  patch -s -p1 -d "$dir/SjaakII" < "$REPO/tools/sjaakii-1.4.1.patch"
   # Its CMakeLists asks for a CMake older than 3.5, which CMake 4 refuses by default.
   # On Windows it builds with MinGW's gcc, as in lab-engines.yml: its flags are gcc's, its
   # find_library(m) finds no libm there (M_LIB is the path of libm.a), and the install prefix

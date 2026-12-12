@@ -1,0 +1,19 @@
+Sjaak II 1.4.1: playmove() compares the castling state with ui[moves_played-1], but
+makemove() has just saved the state before this move in ui[moves_played]. On the first
+move of a game that reads ui[-1], in front of the array: when realloc puts the array at
+the start of its pages (a later game in the same process, on macOS arm64) the read hits
+unmapped memory and Sjaak dies with SIGBUS. Later moves compared with the state one move
+too old, so a lost castling right was hashed twice. Applied by tools/full_test.sh and
+.github/workflows/lab-engines.yml with patch -p1 in SjaakII/.
+
+--- a/include/game.h
++++ b/include/game.h
+@@ -2010,7 +2010,7 @@
+
+       for (int c = SHORT; c<NUM_CASTLE_MOVES; c++) {
+          bitboard_t<kind> mask = movegen.castle_mask[c][next_side[board.side_to_move]];
+-         if ((board.init & mask) != (ui[moves_played-1].init & mask)) {
++         if ((board.init & mask) != (ui[moves_played].init & mask)) {
+             board.hash ^= flag_key[next_side[board.side_to_move]][c];
+             board.board_hash ^= flag_key[next_side[board.side_to_move]][c];
+          }
