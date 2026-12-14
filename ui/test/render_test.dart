@@ -18,6 +18,7 @@ import 'package:akhara_ui/views/settings_view.dart';
 import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,47 @@ import 'package:material_ui/material_ui.dart' show LicensePage;
 import 'support/harness.dart';
 
 void main() {
+  // A long name used to be scaled down to one line, too small to read.
+  for (final size in const [Size(1500, 900), Size(1100, 750)]) {
+    testWidgets('long engine names keep their size, on two lines ($size)', (tester) async {
+      await tester.runAsync(loadFonts);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const names = ['Maharajah (level 3, no NNUE)', 'KingSlayer'];
+      const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+      final app = TestModel();
+      final live = app.live = LiveTournament(names);
+      for (var game = 1; game <= 2; ++game) {
+        live.apply(
+          GameStarted(
+            game: game,
+            round: '$game',
+            white: names[game - 1],
+            black: names[2 - game],
+            fen: fen,
+            whiteTc: '60+1',
+            blackTc: '60+1',
+            whiteClockMs: 60000,
+            blackClockMs: 60000,
+          ),
+        );
+      }
+      await tester.pumpWidget(AppProviders(app, home: const LiveView()));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      final shown = find.text(names[0]);
+      expect(shown, findsAtLeastNWidgets(3), reason: 'clocks, standings, games');
+      for (final element in shown.evaluate()) {
+        final paragraph = element.renderObject! as RenderParagraph;
+        // the size on the screen, whatever scales the text
+        final scale = paragraph.getTransformTo(null).entry(0, 0);
+        expect(paragraph.text.style!.fontSize! * scale, greaterThanOrEqualTo(11));
+        expect(paragraph.didExceedMaxLines, isFalse);
+      }
+    });
+  }
+
   testWidgets('live page renders games of the 17-piece base', (tester) async {
     await tester.runAsync(loadFonts);
     tester.view.physicalSize = const Size(1500, 900);

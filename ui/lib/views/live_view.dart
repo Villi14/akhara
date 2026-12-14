@@ -78,6 +78,29 @@ TextStyle _fitLines(
   return style.copyWith(fontSize: size * 0.6);
 }
 
+/// An engine's name: a long one goes on a second line, and only one that two
+/// lines cannot hold gets smaller.
+class _EngineName extends StatelessWidget {
+  const _EngineName(this.name, {required this.style, this.textAlign});
+
+  final String name;
+  final TextStyle style;
+  final TextAlign? textAlign;
+
+  static const int maxLines = 2;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Text(
+      name,
+      style: _fitLines(context, name, style, maxLines, constraints.maxWidth),
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: textAlign,
+    ),
+  );
+}
+
 class _LiveViewState extends State<LiveView> {
   // Maharajah_ui's TournamentView sizes.
   static const double _compactPanelPadding = 12;
@@ -829,7 +852,7 @@ class _FinishedGamesCard extends StatelessWidget {
   }
 
   /// A line of the bottom table: number, White, result, Black, how it ended;
-  /// a long cell gets smaller, not cut.
+  /// a long name takes two lines, another long cell gets smaller, not cut.
   Widget _tableRow(BuildContext context, AppTheme theme, LiveGame g) {
     final finished = g.finished;
     final style = _style(theme, g);
@@ -847,17 +870,17 @@ class _FinishedGamesCard extends StatelessWidget {
     return _tappable(
       theme,
       g,
-      SizedBox(
-        height: 20,
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 20),
         child: Row(
           children: [
             SizedBox(width: 44, child: cell('#${g.number}', style)),
             Expanded(
               flex: 3,
-              child: cell(
+              child: _EngineName(
                 g.white,
-                strong,
-                alignment: AlignmentDirectional.centerEnd,
+                style: strong,
+                textAlign: TextAlign.end,
               ),
             ),
             SizedBox(
@@ -868,7 +891,7 @@ class _FinishedGamesCard extends StatelessWidget {
                 alignment: AlignmentDirectional.center,
               ),
             ),
-            Expanded(flex: 3, child: cell(g.black, strong)),
+            Expanded(flex: 3, child: _EngineName(g.black, style: strong)),
             const SizedBox(width: AppConstants.sectionGapM),
             Expanded(flex: 4, child: cell(how, style)),
           ],
@@ -940,112 +963,125 @@ class _Clocks extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
     final lineHeight = MediaQuery.textScalerOf(context).scale(18);
-    return Ticking(
-      builder: (context) {
-        final (whiteMs, blackMs) = game.clocksAt(clock());
-        Widget side(bool white) {
-          final toMove = game.finished == null && game.whiteToMove == white;
-          final last = game.lastMoveOf(white: white, count: position);
-          final depth = last == null ? null : game.moves[last].score?.depth;
-          return Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // fixed heights: the bold name of the side to move (scaled
-                // down when long) and the lines under the clock would
-                // otherwise move everything below on every move
-                SizedBox(
-                  height: lineHeight,
-                  child: Row(
-                    children: [
-                      _sideDot(theme, white),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        // a long name gets smaller, not cut
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            white ? game.white : game.black,
-                            maxLines: 1,
-                            style: TextStyle(
-                              color: toMove
-                                  ? theme.foreground
-                                  : theme.mutedText,
-                              fontSize: 13,
-                              fontWeight: toMove
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: 40,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        AppConstants.timerBorderRadius,
-                      ),
-                      color: toMove
-                          ? GamePalette.of(theme).tab
-                          : theme.panelBackground,
-                      border: Border.all(
-                        color: theme.panelBorder,
-                        width: AppConstants.adaptivePanelBorderWidth(context),
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        formatClock(white ? whiteMs : blackMs),
-                        style: TextStyle(
-                          color: theme.foreground,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: lineHeight,
-                  child: last == null
-                      ? const SizedBox.shrink()
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            [
-                              if (depth != null) l10n.evalDepth(depth),
-                              l10n.evalSeconds(
-                                formatSeconds(game.moves[last].timeMs),
-                              ),
-                            ].join(' · '),
-                            maxLines: 1,
-                            style: TextStyle(
-                              color: theme.mutedText,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                ),
-              ],
-            ),
-          );
-        }
+    const dotSpace = 16.0;
+    TextStyle nameStyle(bool toMove) => TextStyle(
+      color: toMove ? theme.foreground : theme.mutedText,
+      fontSize: 13,
+      fontWeight: toMove ? FontWeight.w700 : FontWeight.w500,
+    );
+    // Two lines for both names when one of them needs two in bold, whoever is
+    // to move: the same height for the whole game.
+    double nameHeight(BuildContext context, double width) {
+      final nameWidth = (width - AppConstants.timersGap) / 2 - dotSpace;
+      final oneLine = [game.white, game.black].every(
+        (name) =>
+            _fitLines(context, name, nameStyle(true), 1, nameWidth).fontSize ==
+            nameStyle(true).fontSize,
+      );
+      return oneLine ? lineHeight : lineHeight * _EngineName.maxLines;
+    }
 
-        return Row(
-          children: [
-            side(true),
-            const SizedBox(width: AppConstants.timersGap),
-            side(false),
-          ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final namesHeight = nameHeight(context, constraints.maxWidth);
+        return Ticking(
+          builder: (context) {
+            final (whiteMs, blackMs) = game.clocksAt(clock());
+            Widget side(bool white) {
+              final toMove = game.finished == null && game.whiteToMove == white;
+              final last = game.lastMoveOf(white: white, count: position);
+              final depth = last == null ? null : game.moves[last].score?.depth;
+              return Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // fixed heights: the bold name of the side to move and the
+                    // lines under the clock would otherwise move everything below
+                    // on every move
+                    SizedBox(
+                      height: namesHeight,
+                      child: Row(
+                        children: [
+                          _sideDot(theme, white),
+                          const SizedBox(width: dotSpace - 10),
+                          Expanded(
+                            child: _EngineName(
+                              white ? game.white : game.black,
+                              style: nameStyle(toMove),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 40,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.timerBorderRadius,
+                          ),
+                          color: toMove
+                              ? GamePalette.of(theme).tab
+                              : theme.panelBackground,
+                          border: Border.all(
+                            color: theme.panelBorder,
+                            width: AppConstants.adaptivePanelBorderWidth(
+                              context,
+                            ),
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            formatClock(white ? whiteMs : blackMs),
+                            style: TextStyle(
+                              color: theme.foreground,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: lineHeight,
+                      child: last == null
+                          ? const SizedBox.shrink()
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                [
+                                  if (depth != null) l10n.evalDepth(depth),
+                                  l10n.evalSeconds(
+                                    formatSeconds(game.moves[last].timeMs),
+                                  ),
+                                ].join(' · '),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: theme.mutedText,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Row(
+              children: [
+                side(true),
+                const SizedBox(width: AppConstants.timersGap),
+                side(false),
+              ],
+            );
+          },
         );
       },
     );
@@ -1104,19 +1140,21 @@ class _StandingsCard extends StatelessWidget {
         for (final (i, c) in cells.indexed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
-            // a long name gets smaller, not cut
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: i == 1
-                  ? AlignmentDirectional.centerStart
-                  : AlignmentDirectional.centerEnd,
-              child: Text(
-                c,
-                maxLines: 1,
-                textAlign: i == 1 ? TextAlign.start : TextAlign.end,
-                style: style(strong: !header && i == 1, header: header),
-              ),
-            ),
+            child: i == 1
+                ? _EngineName(
+                    c,
+                    style: style(strong: !header, header: header),
+                  )
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      c,
+                      maxLines: 1,
+                      textAlign: TextAlign.end,
+                      style: style(header: header),
+                    ),
+                  ),
           ),
       ],
     );
@@ -1147,6 +1185,8 @@ class _StandingsCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Table(
+            // the numbers beside the middle of a name on two lines
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             columnWidths: const {
               0: IntrinsicColumnWidth(),
               1: FlexColumnWidth(),
