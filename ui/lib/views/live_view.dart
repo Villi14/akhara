@@ -945,13 +945,15 @@ class _Clocks extends StatelessWidget {
     final theme = context.select((AppModel model) => model.theme);
     final lineHeight = MediaQuery.textScalerOf(context).scale(18);
     const dotSpace = 16.0;
+    // Only the colour tells who is to move: another weight would change the
+    // width of the name and make it jump on every move.
     TextStyle nameStyle(bool toMove) => TextStyle(
-      color: toMove ? theme.foreground : theme.mutedText,
+      color: toMove ? theme.selectedGold : theme.mutedText,
       fontSize: 13,
-      fontWeight: toMove ? FontWeight.w700 : FontWeight.w500,
+      fontWeight: FontWeight.w700,
     );
-    // Two lines for both names when one of them needs two in bold, whoever is
-    // to move: the same height for the whole game.
+    // Two lines for both names when one of them needs two: the same height for
+    // both sides.
     double nameHeight(BuildContext context, double width) {
       final nameWidth = (width - AppConstants.timersGap) / 2 - dotSpace;
       final oneLine = [game.white, game.black].every(
@@ -976,9 +978,8 @@ class _Clocks extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // fixed heights: the bold name of the side to move and the
-                    // lines under the clock would otherwise move everything below
-                    // on every move
+                    // fixed heights: the lines under the clock would otherwise
+                    // move everything below on every move
                     SizedBox(
                       height: namesHeight,
                       child: Row(

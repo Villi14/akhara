@@ -72,6 +72,64 @@ void main() {
     });
   }
 
+  testWidgets('a move changes only the colour of the names over the clocks', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const names = ['Maharajah (level 4, no NNUE)', 'KingSlayer'];
+    final app = TestModel();
+    final live = app.live = LiveTournament(names);
+    live.apply(
+      GameStarted(
+        game: 1,
+        round: '1',
+        white: names[0],
+        black: names[1],
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        whiteTc: '60+1',
+        blackTc: '60+1',
+        whiteClockMs: 60000,
+        blackClockMs: 60000,
+      ),
+    );
+    await tester.pumpWidget(AppProviders(app, home: const LiveView()));
+    await tester.pump(const Duration(milliseconds: 300));
+    final clocks = find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Clocks');
+    List<(Rect, TextStyle)> look() => [
+      for (final name in names)
+        () {
+          final text = find.descendant(of: clocks, matching: find.text(name));
+          return (tester.getRect(text), tester.renderObject<RenderParagraph>(text).text.style!);
+        }(),
+    ];
+    final before = look();
+    live.apply(
+      const MovePlayed(
+        game: 1,
+        ply: 1,
+        uci: 'e2e4',
+        san: 'e4',
+        fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 -',
+        score: null,
+        timeMs: 812,
+        whiteClockMs: 60188,
+        blackClockMs: 60000,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    final after = look();
+    for (var side = 0; side < 2; ++side) {
+      expect(after[side].$1, before[side].$1, reason: 'the name stays in place');
+      expect(after[side].$2.fontWeight, before[side].$2.fontWeight);
+      expect(after[side].$2.fontSize, before[side].$2.fontSize);
+      expect(after[side].$2.color, isNot(before[side].$2.color));
+    }
+    // the colours swap with the side to move
+    expect(after[0].$2.color, before[1].$2.color);
+    expect(after[1].$2.color, before[0].$2.color);
+  });
+
   testWidgets('live page renders games of the 17-piece base', (tester) async {
     await tester.runAsync(loadFonts);
     tester.view.physicalSize = const Size(1500, 900);
