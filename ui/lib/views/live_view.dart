@@ -78,16 +78,21 @@ TextStyle _fitLines(
   return style.copyWith(fontSize: size * 0.6);
 }
 
-/// An engine's name: a long one goes on a second line, and only one that two
-/// lines cannot hold gets smaller.
+/// An engine's name: a long one goes on a second line, and only one that
+/// [maxLines] cannot hold gets smaller.
 class _EngineName extends StatelessWidget {
-  const _EngineName(this.name, {required this.style, this.textAlign});
+  const _EngineName(
+    this.name, {
+    required this.style,
+    this.textAlign,
+    this.maxLines = 2,
+  });
 
   final String name;
   final TextStyle style;
   final TextAlign? textAlign;
 
-  static const int maxLines = 2;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -944,31 +949,65 @@ class _Clocks extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
     final lineHeight = MediaQuery.textScalerOf(context).scale(18);
-    const dotSpace = 16.0;
+    const dotSpace = 14.0;
+    const slotPadding = EdgeInsets.symmetric(horizontal: 5, vertical: 4);
     // The amber Maharajah_ui marks the player to move with. Only the colour
     // tells: another weight would change the width of the name and make it
     // jump on every move.
     final toMoveColor = theme.legible(kPlaybackPauseAccent);
     TextStyle nameStyle(bool toMove) => TextStyle(
       color: toMove ? toMoveColor : theme.mutedText,
-      fontSize: 13,
+      fontSize: AppConstants.gamePlayerLabelFontSize,
       fontWeight: FontWeight.w700,
     );
-    // Two lines for both names when one of them needs two: the same height for
-    // both sides.
-    double nameHeight(BuildContext context, double width) {
-      final nameWidth = (width - AppConstants.timersGap) / 2 - dotSpace;
-      final oneLine = [game.white, game.black].every(
+    // Maharajah_ui's player label (_PlayerInlineLabel): both sides in the same
+    // faint slot, the side to move an amber face with a hard lip under it. No
+    // fade: engines move faster than one would run.
+    BoxDecoration nameSlot(bool toMove) => BoxDecoration(
+      color: Color.alphaBlend(
+        toMove
+            ? kPlaybackPauseAccent.withValues(alpha: 0.22)
+            : theme.foreground.withValues(alpha: 0.04),
+        theme.panelBackground.withValues(alpha: 1),
+      ),
+      borderRadius: BorderRadius.circular(AppConstants.gameControlButtonRadius),
+      border: Border.all(
+        color: toMove
+            ? kPlaybackPauseAccent.withValues(alpha: 0.7)
+            : theme.foreground.withValues(alpha: 0.08),
+      ),
+      boxShadow: [
+        if (toMove)
+          BoxShadow(
+            color: shiftLightness(kPlaybackPauseAccent, -0.32),
+            offset: const Offset(0, 2),
+          ),
+      ],
+    );
+    // As many lines for both names as the longer one needs to keep its size:
+    // the same height for both sides. Three at most, in the narrow column.
+    int nameLines(BuildContext context, double width) {
+      final nameWidth =
+          (width - AppConstants.timersGap) / 2 -
+          dotSpace -
+          slotPadding.horizontal -
+          2; // the border
+      final style = nameStyle(true);
+      bool fits(int lines) => [game.white, game.black].every(
         (name) =>
-            _fitLines(context, name, nameStyle(true), 1, nameWidth).fontSize ==
-            nameStyle(true).fontSize,
+            _fitLines(context, name, style, lines, nameWidth).fontSize ==
+            style.fontSize,
       );
-      return oneLine ? lineHeight : lineHeight * _EngineName.maxLines;
+      return fits(1)
+          ? 1
+          : fits(2)
+          ? 2
+          : 3;
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final namesHeight = nameHeight(context, constraints.maxWidth);
+        final lines = nameLines(context, constraints.maxWidth);
         return Ticking(
           builder: (context) {
             final (whiteMs, blackMs) = game.clocksAt(clock());
@@ -982,8 +1021,10 @@ class _Clocks extends StatelessWidget {
                   children: [
                     // fixed heights: the lines under the clock would otherwise
                     // move everything below on every move
-                    SizedBox(
-                      height: namesHeight,
+                    Container(
+                      height: lineHeight * lines + slotPadding.vertical + 2,
+                      padding: slotPadding,
+                      decoration: nameSlot(toMove),
                       child: Row(
                         children: [
                           _sideDot(theme, white),
@@ -992,12 +1033,13 @@ class _Clocks extends StatelessWidget {
                             child: _EngineName(
                               white ? game.white : game.black,
                               style: nameStyle(toMove),
+                              maxLines: lines,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
                     SizedBox(
                       height: 40,
                       child: DecoratedBox(

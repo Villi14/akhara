@@ -30,8 +30,8 @@ import 'support/harness.dart';
 
 void main() {
   // A long name used to be scaled down to one line, too small to read.
-  for (final size in const [Size(1500, 900), Size(1100, 750)]) {
-    testWidgets('long engine names keep their size, on two lines ($size)', (tester) async {
+  for (final size in const [Size(1500, 900), Size(1100, 750), Size(1024, 800)]) {
+    testWidgets('long engine names keep their size, on more lines ($size)', (tester) async {
       await tester.runAsync(loadFonts);
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -103,7 +103,7 @@ void main() {
           return (tester.getRect(text), tester.renderObject<RenderParagraph>(text).text.style!);
         }(),
     ];
-    // the frames of the two clocks, left to right
+    // the frames of the name slots and the clocks
     List<Color> frames() => [
       for (final box in tester.widgetList<DecoratedBox>(find.descendant(of: clocks, matching: find.byType(DecoratedBox))))
         if (box.decoration case BoxDecoration(border: final Border border, borderRadius: BorderRadius())) border.top.color,
@@ -132,9 +132,12 @@ void main() {
       expect(after[side].$2.color, isNot(before[side].$2.color));
     }
     // the colours swap with the side to move
-    expect(framesBefore[0], before[0].$2.color, reason: 'the running clock is framed in the colour of the name');
-    expect(framesBefore[1], isNot(framesBefore[0]));
-    expect(frames(), framesBefore.reversed);
+    // each side's name slot and clock: [white's, white's, black's, black's]
+    expect(framesBefore, hasLength(4));
+    expect(framesBefore[1], before[0].$2.color, reason: 'the running clock is framed in the colour of the name');
+    expect(framesBefore[3], isNot(framesBefore[1]));
+    expect(framesBefore[2], isNot(framesBefore[0]));
+    expect(frames(), [...framesBefore.skip(2), ...framesBefore.take(2)]);
     expect(after[0].$2.color, before[1].$2.color);
     expect(after[1].$2.color, before[0].$2.color);
   });
