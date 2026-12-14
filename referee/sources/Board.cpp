@@ -102,7 +102,9 @@ bool Board::is_draw() const {
 }
 
 bool Board::is_insufficient_material() const {
-  if(!state.standard_rules)
+  // by the pieces on the board now, not by standard_rules (which is the start position's):
+  // once the compound pieces are gone, a dead position is dead in a variant game too
+  if(state.has_fairy_pieces())
     return false;
 
   const auto count = [&](const Pieces piece) { return count_bits(state.bitboards[piece]); };

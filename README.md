@@ -231,7 +231,9 @@ unmoved variant pawn).
   both groups. Moves carry 6-bit piece fields (`headers/Move.h`).
 - Rules for them as for A/C/M: without FEN field 7 a side holding one plays variant
   rules (no castling, compound promotions, double step from field 8), and the fifty-move
-  and insufficient-material rules are off. Pawns never promote to the nine.
+  rule is off for the whole game. Insufficient material goes by the pieces on the board now:
+  once the non-chess pieces are gone, king and bishop against king is a draw. Pawns never
+  promote to the nine.
 - Tests (`referee/tests`): MaharajahCXX's perft cases unchanged; perft of positions
   with the nine counted by Fairy-Stockfish 250726 (`referee/fsf/akhara17.ini`); mobility,
   corner, centre, colour binding and diameter of all 17 against the table in the

@@ -180,7 +180,7 @@ class FsfRules final : public Rules {
       if(value == sf::VALUE_DRAW) return GameEnd{ Outcome::draw, Termination::repetition, { } };
       return GameEnd{ outcome(value), Termination::variant_rule, "repetition (perpetual check or chase)" };
     }
-    if(bare_kings() || (sf::has_insufficient_material(sf::WHITE, position_) && sf::has_insufficient_material(sf::BLACK, position_)))
+    if(bare_kings() || dead_position() || (sf::has_insufficient_material(sf::WHITE, position_) && sf::has_insufficient_material(sf::BLACK, position_)))
       return GameEnd{ Outcome::draw, Termination::insufficient_material, { } };
     return std::nullopt;
   }
@@ -188,14 +188,27 @@ class FsfRules final : public Rules {
   // Kings alone on the board, nothing in hand, no flag to reach: no piece can ever be
   // added and no king can be taken, a dead draw. FSF's has_insufficient_material says no
   // more in a variant with an extinction rule: in shatranj two kings bared one after the
-  // other play on to the seventy-move rule. Not in the Maharajah game's per-side rules,
-  // which have no draw rules (as Akhara's own referee).
+  // other play on to the seventy-move rule. The Maharajah game's per-side rules have
+  // dead_position instead.
   bool bare_kings() const {
     if(!position_.standard_rules()) return false;
     for(const sf::Color color : { sf::WHITE, sf::BLACK })
       if(!position_.count(color, sf::KING) || position_.count_in_hand(color, sf::ALL_PIECES) || position_.flag_region(color))
         return false;
     return !position_.captures_to_hand() && !position_.free_drops() && position_.pieces() == position_.pieces(sf::KING);
+  }
+
+  // The Maharajah game from a position with non-chess pieces: FSF's has_insufficient_material
+  // is off for the whole game there (standard_rules is the start position's), but with kings
+  // and at most one minor piece left, or kings and bishops of one square colour, nobody can
+  // mate any more (as Board::is_insufficient_material).
+  bool dead_position() const {
+    if(position_.standard_rules()) return false;
+    const sf::Bitboard bishops = position_.pieces(sf::BISHOP);
+    const sf::Bitboard minors = bishops | position_.pieces(sf::KNIGHT);
+    if(position_.pieces() != (position_.pieces(sf::KING) | minors)) return false;
+    return !sf::more_than_one(minors) ||
+           (minors == bishops && (!(bishops & sf::DarkSquares) || !(bishops & ~sf::DarkSquares)));
   }
 
   // the legal move `uci` names, or MOVE_NONE; under the lock

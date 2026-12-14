@@ -460,6 +460,37 @@ TEST(rules, the_unmoved_pawns_letter_is_described_as_a_pawn) {
   EXPECT_EQ(letters_of_pawns("maharajah"), "P");
 }
 
+// KingSlayer - Maharajah, 2026-12-14: king and bishop against king went on for 4500 plies to a
+// time forfeit, because the game had begun with an archbishop. Dead is what is on the board.
+TEST(rules, a_dead_position_ends_a_game_that_began_with_compound_pieces) {
+  (void)load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini");
+  struct Case {
+    const char* fen;  // Black to move takes the archbishop on d7
+    bool dead;
+  };
+  for(const std::string variant : { "", "maharajah", "maharajahd" }) {
+    const auto rules = make_rules(variant);
+    for(const auto& [fen, dead] : { Case{ "4k3/3A4/8/8/8/8/8/4K3 b - - 0 1", true },         // K - K
+                                    Case{ "4k3/3A4/8/8/8/8/1b6/4K3 b - - 0 1", true },       // K - KB
+                                    Case{ "4k3/3A4/8/8/8/8/1N6/4K3 b - - 0 1", true },       // KN - K
+                                    Case{ "4k3/3A4/8/8/8/8/1b1B4/4K3 b - - 0 1", true },     // bishops of one colour
+                                    Case{ "4k3/3A4/8/8/8/8/1bB5/4K3 b - - 0 1", false },     // of both colours
+                                    Case{ "4k3/3A4/8/8/8/8/1n1B4/4K3 b - - 0 1", false },    // KB - KN
+                                    Case{ "4k3/3A4/8/8/8/8/1R6/4K3 b - - 0 1", false },      // KR - K
+                                    Case{ "4k3/3A4/8/8/8/8/1P6/4K3 b - - 0 1", false } }) {  // KP - K
+      const std::string start = std::string(fen) + (variant == "maharajahd" ? " QRBNACMqrbn" : "");
+      ASSERT_FALSE(rules->set_fen(start)) << variant << ' ' << start;
+      EXPECT_FALSE(rules->game_end()) << variant << ' ' << start;
+      ASSERT_TRUE(rules->play("e8d7")) << variant << ' ' << start;
+      const auto end = rules->game_end();
+      ASSERT_EQ(end.has_value(), dead) << variant << ' ' << start;
+      if(!end) continue;
+      EXPECT_EQ(end->outcome, Outcome::draw);
+      EXPECT_EQ(end->termination, Termination::insufficient_material);
+    }
+  }
+}
+
 TEST(rules, fsf_akhara17_in_unmoved_letters_agrees_with_the_referee) {
   const auto loaded = load_variant_file(AKHARA_VARIANTS_DIR "/akhara17.ini");
   ASSERT_TRUE(contains(loaded, "akhara17d"));
