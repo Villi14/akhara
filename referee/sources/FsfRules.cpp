@@ -15,6 +15,8 @@
 #include "uci.h"
 #include "variant.h"
 
+#include <algorithm>
+#include <cctype>
 #include <deque>
 #include <fstream>
 #include <mutex>
@@ -94,6 +96,15 @@ class FsfRules final : public Rules {
       if(letter == ' ') continue;
       const auto info = sf::pieceMap.find(type);
       game.pieces.push_back({ letter, sf::piece_name(type), info != sf::pieceMap.end() ? info->second->betza : std::string() });
+    }
+    // unmovedPawnChar: an unmoved pawn has a letter of its own in the FEN (D), but it is a pawn
+    if(variant_->unmovedPawnChar) {
+      const auto pawn = std::find_if(game.pieces.begin(), game.pieces.end(), [](const auto& piece) { return piece.name == "pawn"; });
+      if(pawn != game.pieces.end()) {
+        auto unmoved = *pawn;
+        unmoved.letter = static_cast<char>(std::toupper(static_cast<unsigned char>(variant_->unmovedPawnChar)));
+        game.pieces.push_back(unmoved);
+      }
     }
     return game;
   }

@@ -447,6 +447,19 @@ TEST(rules, fsf_maharajah_in_unmoved_letters_agrees_with_the_referee) {
   cross_check("maharajahd", "....PPPNBRQACM", 20261211, 400, true);
 }
 
+// The app draws a letter by the piece it stands for: D is a pawn, not a piece of its own.
+TEST(rules, the_unmoved_pawns_letter_is_described_as_a_pawn) {
+  (void)load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini");
+  const auto letters_of_pawns = [](const std::string& variant) {
+    std::string letters;
+    for(const auto& piece : make_rules(variant)->describe().pieces)
+      if(piece.name == "pawn") letters += piece.letter;
+    return letters;
+  };
+  EXPECT_EQ(letters_of_pawns("maharajahd"), "PD");
+  EXPECT_EQ(letters_of_pawns("maharajah"), "P");
+}
+
 TEST(rules, fsf_akhara17_in_unmoved_letters_agrees_with_the_referee) {
   const auto loaded = load_variant_file(AKHARA_VARIANTS_DIR "/akhara17.ini");
   ASSERT_TRUE(contains(loaded, "akhara17d"));

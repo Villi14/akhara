@@ -207,6 +207,15 @@ void main() {
       expect(pieceAsset('A'), 'assets/pieces/derived/archbishop_white.svg');
     });
 
+    test('an unmoved pawn (D) looks like any pawn', () {
+      const game = GameInfo(variant: 'maharajahd', boardStyle: 'fairy', pieces: [
+        PieceInfo('P', 'pawn', 'fmWfceF'),
+        PieceInfo('D', 'pawn', 'fmWfceF'),
+      ]);
+      expect(pieceAsset('D', game), pieceAsset('P', game));
+      expect(pieceAsset('d', game), 'assets/pieces/commons/pawn_black.svg');
+    });
+
     test('xiangqi pieces are discs, shogi pieces images', () {
       const xiangqi = GameInfo(variant: 'xiangqi', boardStyle: 'xiangqi', pieces: [PieceInfo('R', 'rook', 'R')]);
       expect(pieceAsset('R', xiangqi), isNull);
