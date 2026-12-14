@@ -43,7 +43,7 @@ The app (with the `akhara` CLI inside) runs on:
 
 The apps are on the [releases page](https://github.com/Villi14/akhara/releases) (a tag
 `v<version>` builds and publishes them: `.github/workflows/release.yml`); CI also keeps
-them as artifacts of every run on `main`. The current one, `v0.1.3`, is a
+them as artifacts of every run on `main`. The current one, `v0.1.4`, is a
 pre-release.
 
 A problem: write to chess.maharajah@gmail.com what you did, what happened and what you

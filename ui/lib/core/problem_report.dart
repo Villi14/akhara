@@ -5,7 +5,7 @@
 import 'dart:io';
 
 /// The app's version, as ui/pubspec.yaml has it (test/problem_report_test.dart checks).
-const appVersion = '0.1.3';
+const appVersion = '0.1.4';
 
 /// Where problem reports go.
 const problemReportAddress = 'chess.maharajah@gmail.com';

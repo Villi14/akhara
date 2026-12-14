@@ -12,14 +12,17 @@ import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/model/appearance_model.dart';
 import 'package:maharajah_shared_ui/shared_ui_host.dart';
+import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart';
 import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_delegates.dart';
+import 'launch.dart';
 import 'model/app_model.dart';
 import 'views/components/settings_view/board_preview.dart';
+import 'views/live_view.dart';
 import 'views/main_menu_view.dart';
 import 'views/onboarding_view.dart';
 import 'views/settings_view.dart';
@@ -34,9 +37,28 @@ List<String>? debugFontFamilyFallback;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final dir = await getApplicationSupportDirectory();
-  final app = await AppModel.load(File('${dir.path}/settings.json'));
+  final environment = Platform.environment;
+  final settings =
+      launchSettings(environment) ??
+      '${(await getApplicationSupportDirectory()).path}/settings.json';
+  final app = await AppModel.load(File(settings));
   runApp(AppProviders(app));
+  if (launchStart(environment)) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startTournament(app));
+  }
+}
+
+/// Starts the tournament and opens its games, as the Start button does.
+Future<void> _startTournament(AppModel app) async {
+  try {
+    await app.start();
+    appNavigatorKey.currentState?.push(
+      CupertinoPageRoute(builder: (context) => const LiveView()),
+    );
+  } catch (e) {
+    final context = appNavigatorKey.currentState?.overlay?.context;
+    if (context != null && context.mounted) showStatusOverlay(context, '$e');
+  }
 }
 
 class AppProviders extends StatefulWidget {
