@@ -955,9 +955,9 @@ class _Clocks extends StatelessWidget {
     // tells: another weight would change the width of the name and make it
     // jump on every move.
     final toMoveColor = theme.legible(kPlaybackPauseAccent);
-    // The plate and the frames at 30% of Maharajah_ui's strength: here the
+    // The plate and the frames at 15% of Maharajah_ui's strength: here the
     // side to move changes many times a second. The name keeps its full colour.
-    const highlight = 0.3;
+    const highlight = 0.15;
     TextStyle nameStyle(bool toMove) => TextStyle(
       color: toMove ? toMoveColor : theme.mutedText,
       fontSize: AppConstants.gamePlayerLabelFontSize,
