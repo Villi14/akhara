@@ -134,7 +134,7 @@ void main() {
     // the colours swap with the side to move
     // each side's name slot and clock: [white's, white's, black's, black's]
     expect(framesBefore, hasLength(4));
-    expect(framesBefore[1], before[0].$2.color, reason: 'the running clock is framed in the colour of the name');
+    expect(framesBefore[1].withValues(alpha: 1), before[0].$2.color, reason: 'the running clock is framed in the colour of the name');
     expect(framesBefore[3], isNot(framesBefore[1]));
     expect(framesBefore[2], isNot(framesBefore[0]));
     expect(frames(), [...framesBefore.skip(2), ...framesBefore.take(2)]);

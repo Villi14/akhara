@@ -955,6 +955,9 @@ class _Clocks extends StatelessWidget {
     // tells: another weight would change the width of the name and make it
     // jump on every move.
     final toMoveColor = theme.legible(kPlaybackPauseAccent);
+    // The plate and the frames at 30% of Maharajah_ui's strength: here the
+    // side to move changes many times a second. The name keeps its full colour.
+    const highlight = 0.3;
     TextStyle nameStyle(bool toMove) => TextStyle(
       color: toMove ? toMoveColor : theme.mutedText,
       fontSize: AppConstants.gamePlayerLabelFontSize,
@@ -966,20 +969,23 @@ class _Clocks extends StatelessWidget {
     BoxDecoration nameSlot(bool toMove) => BoxDecoration(
       color: Color.alphaBlend(
         toMove
-            ? kPlaybackPauseAccent.withValues(alpha: 0.22)
+            ? kPlaybackPauseAccent.withValues(alpha: 0.22 * highlight)
             : theme.foreground.withValues(alpha: 0.04),
         theme.panelBackground.withValues(alpha: 1),
       ),
       borderRadius: BorderRadius.circular(AppConstants.gameControlButtonRadius),
       border: Border.all(
         color: toMove
-            ? kPlaybackPauseAccent.withValues(alpha: 0.7)
+            ? kPlaybackPauseAccent.withValues(alpha: 0.7 * highlight)
             : theme.foreground.withValues(alpha: 0.08),
       ),
       boxShadow: [
         if (toMove)
           BoxShadow(
-            color: shiftLightness(kPlaybackPauseAccent, -0.32),
+            color: shiftLightness(
+              kPlaybackPauseAccent,
+              -0.32,
+            ).withValues(alpha: highlight),
             offset: const Offset(0, 2),
           ),
       ],
@@ -1050,7 +1056,9 @@ class _Clocks extends StatelessWidget {
                           color: theme.panelBackground,
                           // painted inside the box: a wider one moves nothing
                           border: Border.all(
-                            color: toMove ? toMoveColor : theme.panelBorder,
+                            color: toMove
+                                ? toMoveColor.withValues(alpha: highlight)
+                                : theme.panelBorder,
                             width: toMove
                                 ? AppConstants.timerBorderWidth
                                 : AppConstants.adaptivePanelBorderWidth(
