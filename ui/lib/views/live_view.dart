@@ -945,10 +945,12 @@ class _Clocks extends StatelessWidget {
     final theme = context.select((AppModel model) => model.theme);
     final lineHeight = MediaQuery.textScalerOf(context).scale(18);
     const dotSpace = 16.0;
-    // Only the colour tells who is to move: another weight would change the
-    // width of the name and make it jump on every move.
+    // The amber Maharajah_ui marks the player to move with. Only the colour
+    // tells: another weight would change the width of the name and make it
+    // jump on every move.
+    final toMoveColor = theme.legible(kPlaybackPauseAccent);
     TextStyle nameStyle(bool toMove) => TextStyle(
-      color: toMove ? theme.selectedGold : theme.mutedText,
+      color: toMove ? toMoveColor : theme.mutedText,
       fontSize: 13,
       fontWeight: FontWeight.w700,
     );
@@ -1003,14 +1005,15 @@ class _Clocks extends StatelessWidget {
                           borderRadius: BorderRadius.circular(
                             AppConstants.timerBorderRadius,
                           ),
-                          color: toMove
-                              ? GamePalette.of(theme).tab
-                              : theme.panelBackground,
+                          color: theme.panelBackground,
+                          // painted inside the box: a wider one moves nothing
                           border: Border.all(
-                            color: theme.panelBorder,
-                            width: AppConstants.adaptivePanelBorderWidth(
-                              context,
-                            ),
+                            color: toMove ? toMoveColor : theme.panelBorder,
+                            width: toMove
+                                ? AppConstants.timerBorderWidth
+                                : AppConstants.adaptivePanelBorderWidth(
+                                    context,
+                                  ),
                           ),
                         ),
                         child: Center(

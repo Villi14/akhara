@@ -103,6 +103,12 @@ void main() {
           return (tester.getRect(text), tester.renderObject<RenderParagraph>(text).text.style!);
         }(),
     ];
+    // the frames of the two clocks, left to right
+    List<Color> frames() => [
+      for (final box in tester.widgetList<DecoratedBox>(find.descendant(of: clocks, matching: find.byType(DecoratedBox))))
+        if (box.decoration case BoxDecoration(border: final Border border, borderRadius: BorderRadius())) border.top.color,
+    ];
+    final framesBefore = frames();
     final before = look();
     live.apply(
       const MovePlayed(
@@ -126,6 +132,9 @@ void main() {
       expect(after[side].$2.color, isNot(before[side].$2.color));
     }
     // the colours swap with the side to move
+    expect(framesBefore[0], before[0].$2.color, reason: 'the running clock is framed in the colour of the name');
+    expect(framesBefore[1], isNot(framesBefore[0]));
+    expect(frames(), framesBefore.reversed);
     expect(after[0].$2.color, before[1].$2.color);
     expect(after[1].$2.color, before[0].$2.color);
   });
