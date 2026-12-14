@@ -6,8 +6,10 @@ import 'package:flutter/widgets.dart';
 String formatClock(int ms) {
   if (ms < 0) ms = 0;
   final minutes = ms ~/ 60000;
-  final seconds = (ms % 60000) / 1000;
-  return '$minutes:${seconds.toStringAsFixed(1).padLeft(4, '0')}';
+  // whole tenths, cut and not rounded: 59.97 s would show as 0:60.0
+  final tenths = ms % 60000 ~/ 100;
+  final seconds = '${tenths ~/ 10}'.padLeft(2, '0');
+  return '$minutes:$seconds.${tenths % 10}';
 }
 
 /// Keeps a widget redrawing at [interval] (for running clocks).

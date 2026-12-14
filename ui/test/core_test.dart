@@ -162,6 +162,8 @@ void main() {
       expect(HSLColor.fromColor(walnut.latestMove).hue, inInclusiveRange(200, 280));
       expect(formatClock(65300), '1:05.3');
       expect(formatClock(-5), '0:00.0');
+      expect(formatClock(59970), '0:59.9', reason: 'never 0:60.0');
+      expect(formatClock(60000), '1:00.0');
     });
   });
 
