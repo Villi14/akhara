@@ -362,24 +362,22 @@ class _LiveViewState extends State<LiveView> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // the standings first, then where the
-                            // tournament and the game on the board are; the
-                            // room left over above the buttons
+                            // the tables, scrolling when there are many
+                            // engines; under them, always in sight, where the
+                            // tournament and the game on the board are, and
+                            // the buttons
                             column([
                               Expanded(
                                 child: _scroll([
                                   ...parts.tournament(withFinished: false),
-                                  const SizedBox(
-                                    height: AppConstants.sectionGapM,
-                                  ),
-                                  parts.status(),
-                                  if (parts.gamePanel() case final panel?) ...[
-                                    const SizedBox(
-                                      height: AppConstants.sectionGapM,
-                                    ),
-                                    panel,
-                                  ],
                                 ]),
+                              ),
+                              const SizedBox(height: AppConstants.sectionGapM),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: topHeight * 0.3,
+                                ),
+                                child: parts.summary(),
                               ),
                               const SizedBox(height: AppConstants.sectionGapM),
                               _LiveButtons(appModel: appModel, live: live),
@@ -429,10 +427,8 @@ class _LiveViewState extends State<LiveView> {
     AppModel appModel,
     LiveTournament live,
     List<LiveGame> boards,
-    LiveGame? shown, {
-    bool status = true,
-    bool game = true,
-  }) {
+    LiveGame? shown,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final theme = appModel.theme;
     final statusText = live.done
@@ -501,55 +497,54 @@ class _LiveViewState extends State<LiveView> {
         boxShadow: panelShadows,
       ),
       padding: const EdgeInsets.all(_compactPanelPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (status) ...[
+      // a long error scrolls where the height is limited
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             lines(
               '$statusText · ${l10n.gamesProgress(live.finished.length, total)}',
               bodyStyle,
               1,
             ),
             if (live.seed != null)
-              lines(l10n.seedValue(live.seed!), bodyStyle, 1)
-            else if (steady)
-              lines('', bodyStyle, 1),
-          ],
-          if (game && shown != null) ...[
-            if (status) const SizedBox(height: AppConstants.sectionGapS),
-            lines(
-              l10n.gameAndRound(shown.number, shown.round),
-              TextStyle(
-                color: theme.foreground,
-                fontSize: _compactBodySize,
-                fontWeight: FontWeight.w700,
+              lines(l10n.seedValue(live.seed!), bodyStyle, 1),
+            if (shown != null) ...[
+              const SizedBox(height: AppConstants.sectionGapS),
+              lines(
+                l10n.gameAndRound(shown.number, shown.round),
+                TextStyle(
+                  color: theme.foreground,
+                  fontSize: _compactBodySize,
+                  fontWeight: FontWeight.w700,
+                ),
+                1,
               ),
-              1,
-            ),
-            lines(
-              finishedText ??
-                  (last == null
-                      ? l10n.startPosition
-                      : l10n.moveInfo(
-                          (shown.moves.length + 1) ~/ 2,
-                          last.san,
-                          last.timeMs,
-                        )),
-              bodyStyle,
-              2,
-            ),
-          ],
-          if (status && live.error != null) ...[
-            const SizedBox(height: AppConstants.sectionGapS),
-            Text(
-              live.error!,
-              style: const TextStyle(
-                color: AppColors.engineUnavailable,
-                fontSize: _compactBodySize,
+              lines(
+                finishedText ??
+                    (last == null
+                        ? l10n.startPosition
+                        : l10n.moveInfo(
+                            (shown.moves.length + 1) ~/ 2,
+                            last.san,
+                            last.timeMs,
+                          )),
+                bodyStyle,
+                2,
               ),
-            ),
+            ],
+            if (live.error != null) ...[
+              const SizedBox(height: AppConstants.sectionGapS),
+              Text(
+                live.error!,
+                style: const TextStyle(
+                  color: AppColors.engineUnavailable,
+                  fontSize: _compactBodySize,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -643,11 +638,11 @@ class _Parts {
   static const _titleSize = _LiveViewState._compactCardTitleSize;
   static const _bodySize = _LiveViewState._compactBodySize;
 
-  /// Status and progress.
-  Widget status() =>
-      state._summaryPanel(context, appModel, live, boards, shown, game: false);
+  /// What the tournament and the game on the board are at, in one panel.
+  Widget summary() =>
+      state._summaryPanel(context, appModel, live, boards, shown);
 
-  /// Standings, SPRT and (unless they have their own strip) the finished
+  /// Standings with the Elo, SPRT and (unless they have their own strip) the finished
   /// games.
   List<Widget> tournament({bool withFinished = true}) => [
     _StandingsCard(live: live, titleSize: _titleSize, bodySize: _bodySize),
@@ -715,20 +710,6 @@ class _Parts {
   static const double _moveListHeight = 220;
   static const double _graphHeight = 56;
 
-  /// What the game on the board is at: its number and round, the last move
-  /// or the result. On the wide page it stands in the left column, under the
-  /// tournament's status.
-  Widget? gamePanel() => shown == null
-      ? null
-      : state._summaryPanel(
-          context,
-          appModel,
-          live,
-          boards,
-          shown,
-          status: false,
-        );
-
   /// The game on the board: the clocks, the playback bar, its moves filling
   /// the column.
   List<Widget> game({bool expandMoves = false}) =>
@@ -736,7 +717,7 @@ class _Parts {
 
   /// Everything one under the other: the game first, then the tournament.
   List<Widget> combined() => [
-    state._summaryPanel(context, appModel, live, boards, shown),
+    summary(),
     ..._board(),
     const SizedBox(height: AppConstants.sectionGapM),
     ...tournament(),
@@ -1102,7 +1083,8 @@ Widget _sideDot(AppTheme theme, bool white) => Container(
 String formatSeconds(int ms) => (ms / 1000).toStringAsFixed(ms < 10000 ? 2 : 1);
 
 /// The standings in TournamentResultsCompactCard's panel: one line per
-/// engine, best first.
+/// engine, best first. The Elo and its margin have a second table under the
+/// first: beside the points they left the names too little room.
 class _StandingsCard extends StatelessWidget {
   const _StandingsCard({
     required this.live,
@@ -1118,11 +1100,12 @@ class _StandingsCard extends StatelessWidget {
       p == p.roundToDouble() ? '${p.toInt()}' : p.toStringAsFixed(1);
 
   static String _elo(Standing s) {
-    if (s.elo == null) return '–';
-    final e = s.elo!.round();
-    return '${e >= 0 ? '+' : ''}$e'
-        '${s.margin != null ? ' ±${s.margin!.round()}' : ''}';
+    final e = s.elo?.round();
+    return e == null ? '–' : '${e >= 0 ? '+' : ''}$e';
   }
+
+  static String _margin(Standing s) =>
+      s.elo == null || s.margin == null ? '–' : '±${s.margin!.round()}';
 
   @override
   Widget build(BuildContext context) {
@@ -1159,6 +1142,23 @@ class _StandingsCard extends StatelessWidget {
       ],
     );
 
+    Widget table(List<String> titles, List<String> Function(Standing) cells) =>
+        Table(
+          // the numbers beside the middle of a name on two lines
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          columnWidths: const {
+            0: IntrinsicColumnWidth(),
+            1: FlexColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: IntrinsicColumnWidth(),
+          },
+          children: [
+            row(['#', l10n.engine, ...titles], header: true),
+            for (final (i, s) in ranked.indexed)
+              row(['${i + 1}', s.name, ...cells(s)]),
+          ],
+        );
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -1184,34 +1184,12 @@ class _StandingsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Table(
-            // the numbers beside the middle of a name on two lines
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            columnWidths: const {
-              0: IntrinsicColumnWidth(),
-              1: FlexColumnWidth(),
-              2: IntrinsicColumnWidth(),
-              3: IntrinsicColumnWidth(),
-              4: IntrinsicColumnWidth(),
-            },
-            children: [
-              row([
-                '#',
-                l10n.engine,
-                l10n.pointsShort,
-                l10n.winDrawLossShort,
-                'Elo',
-              ], header: true),
-              for (final (i, s) in ranked.indexed)
-                row([
-                  '${i + 1}',
-                  s.name,
-                  _points(s.points),
-                  '${s.wins}-${s.draws}-${s.losses}',
-                  _elo(s),
-                ]),
-            ],
-          ),
+          table([
+            l10n.pointsShort,
+            l10n.winDrawLossShort,
+          ], (s) => [_points(s.points), '${s.wins}-${s.draws}-${s.losses}']),
+          const SizedBox(height: AppConstants.sectionGapS),
+          table(const ['Elo', '±'], (s) => [_elo(s), _margin(s)]),
         ],
       ),
     );

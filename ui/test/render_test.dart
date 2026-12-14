@@ -59,7 +59,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
       final shown = find.text(names[0]);
-      expect(shown, findsAtLeastNWidgets(3), reason: 'clocks, standings, games');
+      expect(shown, findsAtLeastNWidgets(4), reason: 'clocks, standings, Elo, games');
       for (final element in shown.evaluate()) {
         final paragraph = element.renderObject! as RenderParagraph;
         // the size on the screen, whatever scales the text
@@ -67,6 +67,8 @@ void main() {
         expect(paragraph.text.style!.fontSize! * scale, greaterThanOrEqualTo(11));
         expect(paragraph.didExceedMaxLines, isFalse);
       }
+      // the Elo has its own table, under the standings
+      expect(tester.getTopLeft(find.text('±')).dy, greaterThan(tester.getBottomLeft(find.text('W-D-L')).dy));
     });
   }
 
