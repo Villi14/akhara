@@ -1,6 +1,6 @@
 {
   "name": "maharajah",
-  "description": "Maharajah in its own game (Akhara's referee, the per-side rules of FEN fields 7/8) over the four armies of openings/armies.fen: against itself with two seeds, against Fairy-Stockfish playing Maharajah's rules (referee/fsf/maharajah.ini), against Akhara Sparring, a round robin of all of them, and orthodox chess against Stockfish. Every game must end by the rules or adjudication: an illegal move, a crash or a lost clock fails the scenario.",
+  "description": "Maharajah in its own game (Akhara's referee, the per-side rules of FEN fields 7/8) over the four armies of openings/armies.fen: against itself with two seeds, against Fairy-Stockfish playing Maharajah's rules (referee/fsf/maharajah.ini), also in H. G. Muller's notation (maharajahd, openings/armies_d.fen) over UCI and xboard, against Akhara Sparring, a round robin of all of them, and orthodox chess against Stockfish. Every game must end by the rules or adjudication: an illegal move, a crash or a lost clock fails the scenario.",
   "scenarios": [
     {
       "id": "self_play",
@@ -68,6 +68,104 @@
         }
       ],
       "openings": "openings/armies.fen",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "maharajahd",
+      "description": "The same game in H. G. Muller's notation (variant maharajahd of referee/fsf/maharajah.ini, judged by Fairy-Stockfish): unmoved pawns D / d and the promotion list in field 7, the four armies of openings/armies_d.fen; Maharajah against Fairy-Stockfish over UCI, every army twice.",
+      "variant": "maharajahd",
+      "variantFile": "referee/fsf/maharajah.ini",
+      "engines": [
+        {
+          "engine": "maharajah"
+        },
+        {
+          "engine": "fsf"
+        }
+      ],
+      "openings": "openings/armies_d.fen",
+      "args": [
+        "--rounds",
+        "4",
+        "--tc",
+        "2+0.05",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--resign",
+        "movecount=3",
+        "score=1000",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign"
+        ]
+      }
+    },
+    {
+      "id": "maharajahd_xboard",
+      "description": "The same game in H. G. Muller's notation (variant maharajahd of referee/fsf/maharajah.ini, judged by Fairy-Stockfish): unmoved pawns D / d and the promotion list in field 7, the four armies of openings/armies_d.fen; Maharajah against Fairy-Stockfish over xboard (variant maharajahd), every army twice.",
+      "variant": "maharajahd",
+      "variantFile": "referee/fsf/maharajah.ini",
+      "engines": [
+        {
+          "engine": "maharajah",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fsf",
+          "proto": "xboard"
+        }
+      ],
+      "openings": "openings/armies_d.fen",
       "args": [
         "--rounds",
         "4",

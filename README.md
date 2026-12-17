@@ -181,11 +181,12 @@ the games move by move, checks them as `run` does and writes the results to
 play (a test engine, a stop after some moves) are skipped.
 
 Suites: `maharajah` (Maharajah against itself, Fairy-Stockfish with Maharajah's rules,
-Akhara Sparring, Stockfish), `base17` (all 17 pieces: Akhara Sparring against
-Fairy-Stockfish), `variant_engines` (Fairy-Stockfish, Fairy-Max, Sjaak II and Pikafish in
-shatranj, makruk, capablanca, gothic, seirawan, knightmate, spartan, courier, xiangqi and
-Chess960 (`fischerandom`, Stockfish too); an orthodox round robin; MicroChess over xboard
-protocol 1), and the older `variants`, `endings`, `faults`, `tournaments`.
+also as `maharajahd` over UCI and xboard, Akhara Sparring, Stockfish), `base17` (all 17
+pieces: Akhara Sparring against Fairy-Stockfish), `variant_engines` (Fairy-Stockfish,
+Fairy-Max, Sjaak II and Pikafish in shatranj, makruk, capablanca, gothic, seirawan,
+knightmate, spartan, courier, xiangqi and Chess960 (`fischerandom`, Stockfish and
+Maharajah too); an orthodox round robin; MicroChess over xboard protocol 1), and the
+older `variants`, `endings`, `faults`, `tournaments`.
 
 **Akhara Sparring** (`referee/sparring`, target `akhara_sparring`) is a small alpha-beta
 UCI engine on the referee's move generator, with a hand-written evaluation (no network):

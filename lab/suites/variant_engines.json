@@ -1,6 +1,6 @@
 {
   "name": "variant_engines",
-  "description": "Tournaments between independent variant engines in Fairy-Stockfish's built-in variants, judged by Fairy-Stockfish's rules inside akhara: Fairy-Stockfish, Fairy-Max (H.G. Muller) and Sjaak II (Evert Glebbeek) over xboard, Pikafish over UCI in xiangqi, Chess960 (fischerandom) with Stockfish and over xboard, an orthodox round robin of Stockfish, Fairy-Stockfish, Maharajah and Akhara Sparring, and MicroChess (xboard protocol version 1). Engines from lib/workspace.dart's AKHARA_LAB_ENGINES. Every game must end by the game's rules or adjudication.",
+  "description": "Tournaments between independent variant engines in Fairy-Stockfish's built-in variants, judged by Fairy-Stockfish's rules inside akhara: Fairy-Stockfish, Fairy-Max (H.G. Muller) and Sjaak II (Evert Glebbeek) over xboard, Pikafish over UCI in xiangqi, Chess960 (fischerandom) with Stockfish, Maharajah and over xboard, an orthodox round robin of Stockfish, Fairy-Stockfish, Maharajah and Akhara Sparring, and MicroChess (xboard protocol version 1). Engines from lib/workspace.dart's AKHARA_LAB_ENGINES. Every game must end by the game's rules or adjudication.",
   "scenarios": [
     {
       "id": "shatranj",
@@ -675,6 +675,116 @@
         },
         {
           "engine": "sjaak"
+        }
+      ],
+      "openings": "openings/chess960.fen",
+      "args": [
+        "--rounds",
+        "6",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ],
+        "san": [
+          "^O-O"
+        ]
+      }
+    },
+    {
+      "id": "chess960_maharajah",
+      "description": "Chess960 over UCI (fischerandom) on the six start positions of openings/chess960.fen: Maharajah against Fairy-Stockfish, both with UCI_Chess960; some game castles.",
+      "variant": "fischerandom",
+      "engines": [
+        {
+          "engine": "maharajah",
+          "options": {
+            "UCI_Chess960": "true"
+          }
+        },
+        {
+          "engine": "fsf",
+          "options": {
+            "UCI_Chess960": "true"
+          }
+        }
+      ],
+      "openings": "openings/chess960.fen",
+      "args": [
+        "--rounds",
+        "6",
+        "--tc",
+        "2+0.05",
+        "--timemargin",
+        "200",
+        "--maxmoves",
+        "100",
+        "--concurrency",
+        "4",
+        "--pgnout",
+        "/dev/null"
+      ],
+      "timeoutSeconds": 1200,
+      "attempts": 2,
+      "expect": {
+        "events": [
+          "standings",
+          "tournament_finished"
+        ],
+        "allEndIn": [
+          "checkmate",
+          "stalemate",
+          "repetition",
+          "fifty_moves",
+          "insufficient_material",
+          "max_moves",
+          "adjudicated_draw",
+          "adjudicated_resign",
+          "resignation",
+          "variant_rule"
+        ],
+        "san": [
+          "^O-O"
+        ]
+      }
+    },
+    {
+      "id": "chess960_maharajah_xboard",
+      "description": "Chess960 over xboard (variant fischerandom): Maharajah against Fairy-Stockfish on the same six positions, castling as the king onto its rook; some game castles.",
+      "variant": "fischerandom",
+      "engines": [
+        {
+          "engine": "maharajah",
+          "proto": "xboard"
+        },
+        {
+          "engine": "fsf",
+          "proto": "xboard"
         }
       ],
       "openings": "openings/chess960.fen",
