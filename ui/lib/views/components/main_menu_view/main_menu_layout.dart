@@ -8,8 +8,8 @@ import 'package:maharajah_shared_ui/views/components/shared/background_glows.dar
 import 'package:maharajah_shared_ui/views/components/shared/bottom_padding.dart';
 import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
 import 'package:maharajah_shared_ui/views/components/shared/desktop_top_actions.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
-import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/screen_header.dart';
 import 'package:provider/provider.dart';
 
@@ -246,9 +246,8 @@ class MainMenuAboutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = appModel.theme;
-    return RoundedButton(
+    return MenuButton(
       l10n.about,
-      height: 44,
       fontSize: AppConstants.buttonFontSize,
       leading: AppIcons.styledAbout(size: 28, iconSize: 18),
       backgroundColor: theme.panelBackground,
@@ -362,8 +361,10 @@ class MainMenuStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Grows with the buttons beside it.
+    final scale = desktopButtonScale(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 11 * scale),
       decoration: BoxDecoration(
         color: theme.panelBackground,
         border: Border.all(
@@ -378,7 +379,10 @@ class MainMenuStatCard extends StatelessWidget {
           final showIcon = constraints.maxWidth >= 150;
           return Row(
             children: [
-              if (showIcon) ...[icon, const SizedBox(width: 9)],
+              if (showIcon) ...[
+                ScaledCoin(size: 30, scale: scale, child: icon),
+                const SizedBox(width: 9),
+              ],
               Expanded(
                 child: MainMenuStatLabel(
                   label,

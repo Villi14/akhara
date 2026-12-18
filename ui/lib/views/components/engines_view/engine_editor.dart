@@ -7,7 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
-import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart';
 import 'package:provider/provider.dart';
 
@@ -188,13 +188,12 @@ class _EngineEditorState extends State<EngineEditor> {
         ),
         const SizedBox(height: AppConstants.sectionGapM),
         Builder(
-          builder: (buttonContext) => RoundedButton(
+          builder: (buttonContext) => MenuButton(
             _probing
                 ? l10n.readingOptions
                 : engine.advertised.isEmpty
                 ? l10n.readOptions
                 : l10n.readOptionsAgain,
-            menuHeight: true,
             fontSize: AppConstants.gameActionButtonFontSize,
             leading: _probing
                 ? const CupertinoActivityIndicator()

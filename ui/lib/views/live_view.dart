@@ -23,8 +23,8 @@ import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart'
 import 'package:maharajah_shared_ui/views/components/shared/eval_graph.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_segmented_control.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
-import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/screen_header.dart';
 import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart';
 import 'package:provider/provider.dart';
@@ -1348,26 +1348,24 @@ class _LiveButtons extends StatelessWidget {
       theme.panelBackground,
     );
     final showLabels = !isPhoneViewport(context);
-    final stop = RoundedButton(
+    final stop = MenuButton(
       l10n.stop,
       faceColor: appModel.running ? GamePalette.danger : null,
       backgroundColor: surfaceColor,
       borderColor: theme.panelBorder,
       textColor: theme.foreground,
-      menuHeight: true,
       fontSize: AppConstants.gameActionButtonFontSize,
       leading: AppIcons.styledExit(size: 28, iconSize: 18),
       showLabel: showLabels,
       onPressed: appModel.running ? appModel.stop : null,
     );
     final paused = appModel.paused;
-    final hold = RoundedButton(
+    final hold = MenuButton(
       paused ? l10n.resumeTournament : l10n.pauseTournament,
       faceColor: paused ? GamePalette.coinEmerald : null,
       backgroundColor: surfaceColor,
       borderColor: theme.panelBorder,
       textColor: theme.foreground,
-      menuHeight: true,
       fontSize: AppConstants.gameActionButtonFontSize,
       leading: paused
           ? AppIcons.styledResume(size: 28, iconSize: 16)
@@ -1380,12 +1378,11 @@ class _LiveButtons extends StatelessWidget {
           : appModel.pause,
     );
     final save = Builder(
-      builder: (buttonContext) => RoundedButton(
+      builder: (buttonContext) => MenuButton(
         l10n.savePgn,
         backgroundColor: surfaceColor,
         borderColor: theme.panelBorder,
         textColor: theme.foreground,
-        menuHeight: true,
         fontSize: AppConstants.gameActionButtonFontSize,
         leading: AppIcons.styledSavedGames(size: 28, iconSize: 18),
         showLabel: showLabels,

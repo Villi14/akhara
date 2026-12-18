@@ -11,6 +11,7 @@ import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/views/components/shared/background_glows.dart';
 import 'package:maharajah_shared_ui/views/components/shared/bottom_padding.dart';
 import 'package:maharajah_shared_ui/views/components/shared/desktop_top_actions.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
 import 'package:maharajah_shared_ui/views/components/shared/screen_header.dart';
 import 'package:maharajah_shared_ui/views/components/shared/wide_split_layout.dart';
@@ -95,9 +96,6 @@ class SplitScreen extends StatelessWidget {
     );
   }
 
-  // Room under the content for the floating action: its 44 and a gap.
-  static const _floatingActionRoom = 44.0 + AppConstants.sectionGapM;
-
   Widget _scroll(BuildContext context, Widget child) => ShadowRoom(
     child: SingleChildScrollView(
       clipBehavior: Clip.none,
@@ -106,9 +104,9 @@ class SplitScreen extends StatelessWidget {
           ? child
           : Padding(
               padding: EdgeInsets.only(
+                // Room for the floating action: its height and a gap.
                 bottom:
-                    _floatingActionRoom *
-                    MediaQuery.textScalerOf(context).scale(1.0),
+                    44 * desktopButtonScale(context) + AppConstants.sectionGapM,
               ),
               child: child,
             ),

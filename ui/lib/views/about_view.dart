@@ -8,7 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
-import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:material_ui/material_ui.dart'
     show LicensePage, Theme, ThemeData;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -65,10 +65,9 @@ class AboutView extends StatelessWidget {
             child: _AboutText(theme: theme, text: l10n.aboutLicenseBody),
           ),
           const SizedBox(height: AppConstants.sectionGapL),
-          RoundedButton(
+          MenuButton(
             l10n.thirdPartyLicenses,
             key: licensesButtonKey,
-            menuHeight: true,
             fontSize: AppConstants.buttonFontSize,
             leading: AppIcons.styledNotices(size: 28, iconSize: 18),
             backgroundColor: theme.panelBackground,
@@ -85,10 +84,9 @@ class AboutView extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.sectionGapL),
           Builder(
-            builder: (buttonContext) => RoundedButton(
+            builder: (buttonContext) => MenuButton(
               l10n.writeLetter,
               key: writeLetterKey,
-              menuHeight: true,
               fontSize: AppConstants.buttonFontSize,
               leading: AppIcons.styledSupport(size: 28, iconSize: 18),
               backgroundColor: theme.panelBackground,
@@ -98,10 +96,9 @@ class AboutView extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.sectionGapS),
           Builder(
-            builder: (buttonContext) => RoundedButton(
+            builder: (buttonContext) => MenuButton(
               l10n.writeLetterWithPgn,
               key: writeWithPgnKey,
-              menuHeight: true,
               fontSize: AppConstants.buttonFontSize,
               leading: AppIcons.styledSavedGames(size: 28, iconSize: 18),
               backgroundColor: theme.panelBackground,

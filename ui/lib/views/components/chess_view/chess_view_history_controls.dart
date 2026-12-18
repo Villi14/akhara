@@ -9,6 +9,7 @@ import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_theme_of.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 
 import '../../../l10n/app_localizations.dart';
 
@@ -141,7 +142,7 @@ class _PlaybackTileState extends State<PlaybackTile>
       child: widget.iconBuilder(
         color: GamePalette.labelOn(colors.face)
             .withValues(alpha: enabled ? 1 : 0.45),
-        size: AppConstants.gameControlIconSize,
+        size: AppConstants.gameControlIconSize * desktopButtonScale(context),
       ),
     );
 
@@ -149,7 +150,8 @@ class _PlaybackTileState extends State<PlaybackTile>
     // pause, threat and hint apart, the face and its lip make it a button.
     // The tappable button spans the whole tile, as the flat one did.
     return SizedBox(
-      height: AppConstants.gameControlButtonHeight,
+      height:
+          AppConstants.gameControlButtonHeight * desktopButtonScale(context),
       child: CupertinoButton(
         key: widget.buttonKey,
         padding: EdgeInsets.zero,

@@ -6,6 +6,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart';
 import 'package:provider/provider.dart';
@@ -117,14 +118,17 @@ class _TournamentGameViewState extends State<TournamentGameView> {
     return SplitScreen(
       title: l10n.gameSettings,
       trailing: SizedBox(
-        width: 200,
+        width: 200 * desktopButtonScale(context),
         child: Builder(
           builder: (buttonContext) => RoundedButton(
             running ? l10n.liveGames : l10n.startTournament,
-            height: 44,
+            height: 44 * desktopButtonScale(context),
             maxLines: 1,
             faceColor: problem == null || running ? GamePalette.gold : null,
-            leading: AppIcons.styledEditorStart(size: 30, iconSize: 18),
+            leading: AppIcons.styledEditorStart(
+              size: 30 * desktopButtonScale(context),
+              iconSize: 18 * desktopButtonScale(context),
+            ),
             leadingGap: 7,
             horizontalPadding: 10,
             padVertically: false,

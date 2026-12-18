@@ -6,6 +6,7 @@ import 'package:maharajah_shared_ui/model/app_colors.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
 import 'package:maharajah_shared_ui/views/components/shared/custom_alert_dialog.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
 import 'package:provider/provider.dart';
@@ -81,12 +82,15 @@ class _EnginesViewState extends State<EnginesView> {
       title: l10n.engines,
       leftFlexWidth: 340,
       trailing: SizedBox(
-        width: 200,
+        width: 200 * desktopButtonScale(context),
         child: RoundedButton(
           l10n.addEngine,
-          height: 44,
+          height: 44 * desktopButtonScale(context),
           maxLines: 1,
-          leading: AppIcons.styledSetupPresetAdd(size: 30, iconSize: 18),
+          leading: AppIcons.styledSetupPresetAdd(
+            size: 30 * desktopButtonScale(context),
+            iconSize: 18 * desktopButtonScale(context),
+          ),
           leadingGap: 7,
           horizontalPadding: 10,
           padVertically: false,

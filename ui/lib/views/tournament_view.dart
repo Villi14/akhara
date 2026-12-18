@@ -6,6 +6,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
 import 'package:provider/provider.dart';
@@ -64,15 +65,21 @@ class _TournamentViewState extends State<TournamentView> {
     return SplitScreen(
       title: l10n.tournament,
       trailing: SizedBox(
-        width: 200,
+        width: 200 * desktopButtonScale(context),
         child: RoundedButton(
           running ? l10n.liveGames : l10n.next,
-          height: 44,
+          height: 44 * desktopButtonScale(context),
           maxLines: 1,
           faceColor: problem == null || running ? GamePalette.gold : null,
           leading: running
-              ? AppIcons.styledEditorStart(size: 30, iconSize: 18)
-              : AppIcons.styledEditorContinue(size: 30, iconSize: 18),
+              ? AppIcons.styledEditorStart(
+                  size: 30 * desktopButtonScale(context),
+                  iconSize: 18 * desktopButtonScale(context),
+                )
+              : AppIcons.styledEditorContinue(
+                  size: 30 * desktopButtonScale(context),
+                  iconSize: 18 * desktopButtonScale(context),
+                ),
           leadingGap: 7,
           horizontalPadding: 10,
           padVertically: false,
@@ -115,13 +122,10 @@ class _TournamentViewState extends State<TournamentView> {
                 ),
                 SettingsRowFrame(
                   showDivider: false,
-                  child: SettingsRowLabel(
-                    switch (_t.format) {
-                      TournamentFormat.roundRobin => l10n.roundRobinHint,
-                      TournamentFormat.gauntlet => l10n.gauntletHint,
-                    },
-                    dimmed: true,
-                  ),
+                  child: SettingsRowLabel(switch (_t.format) {
+                    TournamentFormat.roundRobin => l10n.roundRobinHint,
+                    TournamentFormat.gauntlet => l10n.gauntletHint,
+                  }, dimmed: true),
                 ),
               ],
             ),

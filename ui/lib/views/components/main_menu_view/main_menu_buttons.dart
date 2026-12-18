@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
-import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../model/app_model.dart';
@@ -33,10 +33,9 @@ class MainMenuButtons extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          RoundedButton(
+          MenuButton(
             l10n.tournament,
             faceColor: GamePalette.gold,
-            menuHeight: true,
             fontSize: AppConstants.buttonFontSize,
             leading: AppIcons.styledGames(size: 28, iconSize: 18),
             backgroundColor: theme.panelBackground,
@@ -44,9 +43,8 @@ class MainMenuButtons extends StatelessWidget {
             onPressed: () => MainMenuRoutes.openTournament(context),
           ),
           const SizedBox(height: AppConstants.sectionGapS),
-          RoundedButton(
+          MenuButton(
             l10n.engines,
-            menuHeight: true,
             fontSize: AppConstants.buttonFontSize,
             leading: AppIcons.styledNetwork(size: 28, iconSize: 18),
             backgroundColor: theme.panelBackground,
@@ -55,9 +53,8 @@ class MainMenuButtons extends StatelessWidget {
           ),
           if (includeLiveButton) ...[
             const SizedBox(height: AppConstants.sectionGapS),
-            RoundedButton(
+            MenuButton(
               l10n.liveGames,
-              menuHeight: true,
               fontSize: AppConstants.buttonFontSize,
               leading: AppIcons.styledWinRate(size: 28, iconSize: 18),
               backgroundColor: theme.panelBackground,
@@ -67,9 +64,8 @@ class MainMenuButtons extends StatelessWidget {
           ],
           if (includeAboutButton) ...[
             const SizedBox(height: AppConstants.sectionGapS),
-            RoundedButton(
+            MenuButton(
               l10n.about,
-              menuHeight: true,
               fontSize: AppConstants.buttonFontSize,
               leading: AppIcons.styledAbout(size: 28, iconSize: 18),
               backgroundColor: theme.panelBackground,
@@ -79,9 +75,8 @@ class MainMenuButtons extends StatelessWidget {
           ],
           if (includeSettingsButton) ...[
             const SizedBox(height: AppConstants.sectionGapS),
-            RoundedButton(
+            MenuButton(
               l10n.settings,
-              menuHeight: true,
               fontSize: AppConstants.buttonFontSize,
               leading: AppIcons.styledSettings(size: 28, iconSize: 18),
               backgroundColor: theme.panelBackground,

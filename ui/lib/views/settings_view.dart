@@ -14,6 +14,7 @@ import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart'
 import 'package:maharajah_shared_ui/views/components/shared/custom_alert_dialog.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_segmented_control.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
 import 'package:maharajah_shared_ui/views/components/shared/screen_header.dart';
 import 'package:maharajah_shared_ui/views/components/shared/wide_split_layout.dart';
@@ -323,6 +324,10 @@ class _QuickSelectBlockState extends State<_QuickSelectBlock> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final segmentPadding = EdgeInsets.symmetric(
+      vertical: 8 + 14 * (desktopButtonScale(context) - 1),
+      horizontal: 10,
+    );
     final picker = switch (_segment) {
       _LeftSettingsSegment.ui => const AppThemePicker(),
       _LeftSettingsSegment.board => const BoardThemePicker(),
@@ -339,11 +344,11 @@ class _QuickSelectBlockState extends State<_QuickSelectBlock> {
             groupValue: _segment,
             children: {
               _LeftSettingsSegment.ui: Padding(
-                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                padding: segmentPadding,
                 child: Text(l10n.uiSection),
               ),
               _LeftSettingsSegment.board: Padding(
-                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                padding: segmentPadding,
                 child: Text(l10n.boardSection),
               ),
             },

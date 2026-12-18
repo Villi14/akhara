@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_segmented_control.dart';
+import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
 import 'package:provider/provider.dart';
 
@@ -119,7 +120,10 @@ class TournamentSegmentedControl<T extends Object> extends StatelessWidget {
         children: {
           for (final option in options)
             option: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+              padding: EdgeInsets.symmetric(
+                vertical: 10 + 14 * (desktopButtonScale(context) - 1),
+                horizontal: 8,
+              ),
               child: Text(
                 labelBuilder(option),
                 style: TextStyle(
