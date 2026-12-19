@@ -1,6 +1,7 @@
 {
   "@@locale": "ru",
   "boardSection": "Доска",
+  "piecesSection": "Фигуры",
   "cancel": "Отмена",
   "classic": "Классика",
   "contrast": "Контраст",

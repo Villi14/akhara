@@ -1,6 +1,7 @@
 {
   "@@locale": "pt",
   "boardSection": "Tabuleiro",
+  "piecesSection": "Peças",
   "cancel": "Cancelar",
   "classic": "Clássico",
   "contrast": "Contraste",

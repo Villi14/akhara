@@ -1,6 +1,6 @@
 // The model the views read through provider, as Maharajah_ui's AppModel is: the
 // shared widgets (maharajah_shared_ui) read it as an AppearanceModel (theme,
-// board theme, language), over Akhara's own state (AppController: engines,
+// board theme, piece set, language), over Akhara's own state (AppController: engines,
 // tournament, the akhara run).
 
 import 'dart:io';
@@ -10,6 +10,7 @@ import 'package:maharajah_shared_ui/model/app_languages.dart';
 import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/model/appearance_model.dart';
 import 'package:maharajah_shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/model/piece_themes.dart';
 
 import '../core/app_controller.dart';
 import '../core/settings.dart';
@@ -52,6 +53,22 @@ class AppModel extends AppController implements AppearanceModel {
     save();
   }
 
+  @override
+  String get pieceTheme => pieceThemes[pieceThemeIndex];
+
+  @override
+  int get pieceThemeIndex {
+    final idx = pieceThemes.indexOf(settings.pieceTheme);
+    return idx >= 0 ? idx : 0;
+  }
+
+  @override
+  void setPieceTheme(int index) {
+    if (index < 0 || index >= pieceThemes.length) return;
+    settings.pieceTheme = pieceThemes[index];
+    save();
+  }
+
   /// The language picked in Settings, or empty to follow the system.
   @override
   String get languageCode => settings.languageCode;
@@ -76,11 +93,12 @@ class AppModel extends AppController implements AppearanceModel {
     await save();
   }
 
-  /// Theme, board and language back to Maharajah_ui's defaults; engines, the
+  /// Theme, board, pieces and language back to Maharajah_ui's defaults; engines, the
   /// tournament setup and the akhara path stay.
   Future<void> resetSettingsToDefaults() async {
     settings.themeName = defaultThemeName;
     settings.boardTheme = defaultBoardThemeName;
+    settings.pieceTheme = defaultPieceTheme;
     settings.languageCode = '';
     await save();
   }

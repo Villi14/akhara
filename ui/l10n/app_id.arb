@@ -1,6 +1,7 @@
 {
   "@@locale": "id",
   "boardSection": "Papan",
+  "piecesSection": "Buah",
   "cancel": "Batal",
   "classic": "Klasik",
   "contrast": "Kontras",

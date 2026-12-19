@@ -15,6 +15,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boardSection => 'Échiquier';
 
   @override
+  String get piecesSection => 'Pièces';
+
+  @override
   String get cancel => 'Annuler';
 
   @override

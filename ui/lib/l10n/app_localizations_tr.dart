@@ -15,6 +15,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get boardSection => 'Tahta';
 
   @override
+  String get piecesSection => 'Taşlar';
+
+  @override
   String get cancel => 'İptal';
 
   @override

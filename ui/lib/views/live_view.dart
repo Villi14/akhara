@@ -264,6 +264,7 @@ class _LiveViewState extends State<LiveView> {
             lastMove: lastPlayed?.uci,
             inCheck: lastPlayed?.givesCheck ?? false,
             theme: appModel.boardTheme,
+            pieceTheme: appModel.pieceTheme,
           );
     final parts = _Parts(this, context, appModel, live, boards, shown);
 

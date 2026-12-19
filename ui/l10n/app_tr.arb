@@ -1,6 +1,7 @@
 {
   "@@locale": "tr",
   "boardSection": "Tahta",
+  "piecesSection": "Taşlar",
   "cancel": "İptal",
   "classic": "Klasik",
   "contrast": "Kontrast",

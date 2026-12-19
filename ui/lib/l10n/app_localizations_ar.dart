@@ -15,6 +15,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get boardSection => 'الرقعة';
 
   @override
+  String get piecesSection => 'القطع';
+
+  @override
   String get cancel => 'إلغاء';
 
   @override

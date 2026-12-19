@@ -186,8 +186,9 @@ A piece is three separate things.
   letter per kind. A limit of the engines, not of the format.
 - **Checks on a game file:** two abbreviations equal, more than 26 kinds, an unknown
   Betza: the file is rejected.
-- **Images (UI only).** `ui/assets/pieces/` has all 17 pieces of the base: `commons/` from
-  Wikimedia Commons, `derived/` (WN, FN, BW, RF, BWN, RFN) made from Commons parts. A game
+- **Images (UI only).** All 17 pieces of the base, in four sets: nine from
+  `maharajah_shared_ui`, the other nine (W, F, WFN, WN, FN, BW, RF, BWN, RFN) in
+  `ui/assets/pieces/`, drawn in the same styles. A game
   is offered in the UI only if every piece has an image. Later maybe: a disc with the
   author's abbreviation for pieces without one.
 

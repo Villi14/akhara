@@ -1,6 +1,7 @@
 {
   "@@locale": "ko",
   "boardSection": "보드",
+  "piecesSection": "기물",
   "cancel": "취소",
   "classic": "클래식",
   "contrast": "고대비",

@@ -133,6 +133,12 @@ abstract class AppLocalizations {
   /// **'Board'**
   String get boardSection;
 
+  /// No description provided for @piecesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get piecesSection;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

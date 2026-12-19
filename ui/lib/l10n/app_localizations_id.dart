@@ -15,6 +15,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get boardSection => 'Papan';
 
   @override
+  String get piecesSection => 'Buah';
+
+  @override
   String get cancel => 'Batal';
 
   @override

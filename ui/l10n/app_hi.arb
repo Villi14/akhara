@@ -1,6 +1,7 @@
 {
   "@@locale": "hi",
   "boardSection": "बोर्ड",
+  "piecesSection": "मोहरे",
   "cancel": "रद्द करें",
   "classic": "क्लासिक",
   "contrast": "कंट्रास्ट",

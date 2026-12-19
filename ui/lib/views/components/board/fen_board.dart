@@ -2,7 +2,7 @@
 // (mistake_puzzles_view/mistake_puzzle_board.dart) with its
 // EditorNotationOverlay, fed from a FEN instead of a puzzle session, for any
 // board up to 12 x 10 and, in games with drops, the pieces in hand. Piece
-// images: Wikimedia Commons (assets/pieces/README.md).
+// images: maharajah_shared_ui's sets and Akhara's own (assets/pieces/README.md).
 
 import 'dart:math';
 
@@ -10,12 +10,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:maharajah_shared_ui/model/app_colors.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/model/piece_themes.dart';
 import 'package:maharajah_shared_ui/views/components/shared/board_frame_relief.dart';
 import 'package:maharajah_shared_ui/views/components/shared/board_tile_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/protocol.dart';
-import 'piece_bounds.dart';
 
 /// A FEN's board: [files] x [ranks] squares row by row from the top, each a
 /// piece (its letter, or "+" and the letter of a promoted piece) or null, and
@@ -103,77 +103,77 @@ List<int> moveSquares(String uci, {int files = 8, int ranks = 8}) {
   ];
 }
 
-/// The image of each FEN letter (uppercase): Wikimedia Commons files, and the
-/// six pieces Commons lacks drawn from them (assets/pieces/README.md,
-/// tool/compose_pieces.py).
+/// The image of each FEN letter (uppercase): the nine pieces of
+/// maharajah_shared_ui's sets (themedPieces), and the nine only Akhara has, drawn
+/// in each set's style (assets/pieces/README.md, tool/compose_pieces.py).
 const pieceImages = {
-  'K': 'commons/king',
-  'Q': 'commons/queen',
-  'R': 'commons/rook',
-  'B': 'commons/bishop',
-  'N': 'commons/knight',
-  'P': 'commons/pawn',
-  'A': 'derived/archbishop', // BN (CSS inlined)
-  'C': 'commons/chancellor', // RN
-  'M': 'derived/amazon', // QN (CSS inlined)
-  'W': 'commons/wazir',
-  'F': 'commons/ferz',
-  'Z': 'commons/centaur', // WFN
-  'X': 'derived/wn',
-  'Y': 'derived/fn',
-  'H': 'derived/bw',
-  'G': 'derived/rf',
-  'U': 'derived/bwn',
-  'T': 'derived/rfn',
+  'K': 'king',
+  'Q': 'queen',
+  'R': 'rook',
+  'B': 'bishop',
+  'N': 'knight',
+  'P': 'pawn',
+  'A': 'archbishop', // BN
+  'C': 'chancellor', // RN
+  'M': 'amazon', // QN
+  'W': 'wazir',
+  'F': 'ferz',
+  'Z': 'centaur', // WFN
+  'X': 'wn',
+  'Y': 'fn',
+  'H': 'bw',
+  'G': 'rf',
+  'U': 'bwn',
+  'T': 'rfn',
 };
 
 /// A Fairy-Stockfish piece's image by its name, for the pieces whose moves the
 /// image shows (a xiangqi horse is no knight: it has none).
 const _imageByName = {
-  'pawn': 'commons/pawn',
-  'king': 'commons/king',
-  'queen': 'commons/queen',
-  'rook': 'commons/rook',
-  'bishop': 'commons/bishop',
-  'knight': 'commons/knight',
-  'archbishop': 'derived/archbishop',
-  'chancellor': 'commons/chancellor',
-  'amazon': 'derived/amazon',
-  'wazir': 'commons/wazir',
-  'fers': 'commons/ferz',
-  'centaur': 'commons/centaur',
-  'dragonHorse': 'derived/bw',
-  'bers': 'derived/rf',
+  'pawn': 'pawn',
+  'king': 'king',
+  'queen': 'queen',
+  'rook': 'rook',
+  'bishop': 'bishop',
+  'knight': 'knight',
+  'archbishop': 'archbishop',
+  'chancellor': 'chancellor',
+  'amazon': 'amazon',
+  'wazir': 'wazir',
+  'fers': 'ferz',
+  'centaur': 'centaur',
+  'dragonHorse': 'bw',
+  'bers': 'rf',
 };
 
 /// ... and by its moves (Betza), for the variant files' own pieces.
 const _imageByBetza = {
-  'Q': 'commons/queen',
-  'R': 'commons/rook',
-  'B': 'commons/bishop',
-  'N': 'commons/knight',
-  'BN': 'derived/archbishop',
-  'NB': 'derived/archbishop',
-  'RN': 'commons/chancellor',
-  'NR': 'commons/chancellor',
-  'QN': 'derived/amazon',
-  'NQ': 'derived/amazon',
-  'W': 'commons/wazir',
-  'F': 'commons/ferz',
-  'WN': 'derived/wn',
-  'NW': 'derived/wn',
-  'FN': 'derived/fn',
-  'NF': 'derived/fn',
-  'WFN': 'commons/centaur',
-  'FWN': 'commons/centaur',
-  'KN': 'commons/centaur',
-  'NK': 'commons/centaur',
-  'BW': 'derived/bw',
-  'WB': 'derived/bw',
-  'RF': 'derived/rf',
-  'FR': 'derived/rf',
-  'BWN': 'derived/bwn',
-  'RFN': 'derived/rfn',
+  'Q': 'queen',
+  'R': 'rook',
+  'B': 'bishop',
+  'N': 'knight',
+  'BN': 'archbishop',
+  'NB': 'archbishop',
+  'RN': 'chancellor',
+  'NR': 'chancellor',
+  'QN': 'amazon',
+  'NQ': 'amazon',
+  'W': 'wazir',
+  'F': 'ferz',
+  'WN': 'wn',
+  'NW': 'wn',
+  'FN': 'fn',
+  'NF': 'fn',
+  'WFN': 'centaur',
+  'FWN': 'centaur',
+  'KN': 'centaur',
+  'NK': 'centaur',
+  'BW': 'bw',
+  'WB': 'bw',
+  'RF': 'rf',
+  'FR': 'rf',
+  'BWN': 'bwn',
+  'RFN': 'rfn',
 };
 
 /// Shogi's pieces (Ryoko set, Wikimedia Commons; assets/pieces/README.md) by the
@@ -234,11 +234,17 @@ String? pieceImageKey(String letter, [GameInfo? game]) {
   return null;
 }
 
-/// Asset of a FEN letter's image, or null for a letter drawn as such.
-String? pieceAsset(String letter, [GameInfo? game]) {
+/// Asset of a FEN letter's image in the piece set [pieceTheme], or null for a
+/// letter drawn as such.
+String? pieceAsset(String letter, String pieceTheme, [GameInfo? game]) {
   final image = pieceImageKey(letter, game);
   if (image == null) return null;
-  return 'assets/pieces/${image}_${letter.toUpperCase() == letter ? 'white' : 'black'}.svg';
+  final white = letter.toUpperCase() == letter;
+  if (themedPieces.contains(image)) {
+    return pieceThemeAssetPath(pieceTheme, image, white: white);
+  }
+  return 'assets/pieces/${formatPieceTheme(pieceTheme)}/'
+      '${image}_${white ? 'white' : 'black'}.svg';
 }
 
 /// The square of the king of the side to move in [fen], or null.
@@ -266,6 +272,7 @@ class FenBoard extends StatelessWidget {
     super.key,
     required this.fen,
     required this.theme,
+    required this.pieceTheme,
     this.game = GameInfo.akhara,
     this.lastMove,
     this.inCheck = false,
@@ -276,6 +283,9 @@ class FenBoard extends StatelessWidget {
 
   final String fen;
   final BoardTheme theme;
+
+  /// The piece set, one of pieceThemes.
+  final String pieceTheme;
   final GameInfo game;
   final String? lastMove;
   final bool inCheck;
@@ -374,6 +384,7 @@ class FenBoard extends StatelessWidget {
                   Center(
                     child: FenPieceImage(
                       letter: piece,
+                      pieceTheme: pieceTheme,
                       size: pieceSize,
                       game: game,
                       turned: flipped,
@@ -499,6 +510,7 @@ class FenBoard extends StatelessWidget {
                     if ((p.toUpperCase() == p) == white) p,
                 ],
                 size: tile * _handRow,
+                pieceTheme: pieceTheme,
                 game: game,
                 turned: flipped,
               ),
@@ -521,12 +533,14 @@ class FenHand extends StatelessWidget {
     super.key,
     required this.pieces,
     required this.size,
+    required this.pieceTheme,
     required this.game,
     this.turned = false,
   });
 
   final List<String> pieces;
   final double size;
+  final String pieceTheme;
   final GameInfo game;
   final bool turned;
 
@@ -549,6 +563,7 @@ class FenHand extends StatelessWidget {
                 FenPieceImage(
                   letter: letter,
                   size: pieceSize,
+                  pieceTheme: pieceTheme,
                   game: game,
                   turned: turned,
                 ),
@@ -719,20 +734,19 @@ class FenPieceImage extends StatelessWidget {
     super.key,
     required this.letter,
     required this.size,
+    required this.pieceTheme,
     this.game,
     this.turned = false,
   });
 
   final String? letter;
   final double size;
+  final String pieceTheme;
   final GameInfo? game;
   final bool turned;
 
   static const _discFace = Color(0xFFF4DFB5);
   static const _red = Color(0xFFB71C1C);
-
-  /// piece_bounds measures in a 45 x 45 square, the Commons pieces' own.
-  static const double _imageUnits = 45;
 
   @override
   Widget build(BuildContext context) {
@@ -762,38 +776,14 @@ class FenPieceImage extends StatelessWidget {
         ),
       );
     }
-    final image = pieceImageKey(letter, game);
-    final asset = pieceAsset(letter, game);
-    final bounds = pieceBounds[image];
-    if (asset != null && bounds != null) {
-      // Maharajah_ui's pieces fill their square; a Commons image keeps a
-      // margin, so it is grown until its drawing fills [size] (piece_bounds).
-      final scale = size / bounds.side;
-      final full = _imageUnits * scale;
-      return SizedBox(
+    final asset = pieceAsset(letter, pieceTheme, game);
+    if (asset != null) {
+      return SvgPicture.asset(
+        asset,
         width: size,
         height: size,
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          minWidth: full,
-          maxWidth: full,
-          minHeight: full,
-          maxHeight: full,
-          child: Transform.translate(
-            offset: Offset(
-              size / 2 - bounds.cx * scale,
-              size / 2 - bounds.cy * scale,
-            ),
-            child: SvgPicture.asset(
-              asset,
-              width: full,
-              height: full,
-              fit: BoxFit.contain,
-              placeholderBuilder: (context) =>
-                  SizedBox(width: full, height: full),
-            ),
-          ),
-        ),
+        fit: BoxFit.contain,
+        placeholderBuilder: (context) => SizedBox(width: size, height: size),
       );
     }
     final white = letter.toUpperCase() == letter;

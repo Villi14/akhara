@@ -1,6 +1,7 @@
 {
   "@@locale": "ja",
   "boardSection": "盤",
+  "piecesSection": "駒",
   "cancel": "キャンセル",
   "classic": "クラシック",
   "contrast": "コントラスト",

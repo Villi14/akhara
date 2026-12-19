@@ -15,6 +15,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get boardSection => 'Brett';
 
   @override
+  String get piecesSection => 'Figuren';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

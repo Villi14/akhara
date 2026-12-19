@@ -12,7 +12,8 @@ class BoardPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final preview = context.select(
-      (AppModel model) => (boardTheme: model.boardTheme),
+      (AppModel model) =>
+          (pieceTheme: model.pieceTheme, boardTheme: model.boardTheme),
     );
     // Maharajah_ui's six pieces, as FEN letters of Akhara's piece images.
     const pieceByCell = <int, String>{
@@ -54,12 +55,12 @@ class BoardPreview extends StatelessWidget {
                 padding: const EdgeInsets.all(
                   AppConstants.piecePreviewPieceInset,
                 ),
-                // Grown to fill the inset as Maharajah_ui's own pieces do.
                 child: LayoutBuilder(
                   builder: (context, constraints) => Center(
                     child: FenPieceImage(
                       letter: pieceByCell[index],
                       size: constraints.biggest.shortestSide,
+                      pieceTheme: preview.pieceTheme,
                     ),
                   ),
                 ),

@@ -15,6 +15,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get boardSection => 'Дошка';
 
   @override
+  String get piecesSection => 'Фігури';
+
+  @override
   String get cancel => 'Скасувати';
 
   @override

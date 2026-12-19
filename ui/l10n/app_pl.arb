@@ -1,6 +1,7 @@
 {
   "@@locale": "pl",
   "boardSection": "Szachownica",
+  "piecesSection": "Figury",
   "cancel": "Anuluj",
   "classic": "Klasyczny",
   "contrast": "Kontrast",

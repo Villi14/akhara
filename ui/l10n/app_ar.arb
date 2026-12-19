@@ -1,6 +1,7 @@
 {
   "@@locale": "ar",
   "boardSection": "الرقعة",
+  "piecesSection": "القطع",
   "cancel": "إلغاء",
   "classic": "كلاسيكي",
   "contrast": "تباين",

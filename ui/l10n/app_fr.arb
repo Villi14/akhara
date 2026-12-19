@@ -1,6 +1,7 @@
 {
   "@@locale": "fr",
   "boardSection": "Échiquier",
+  "piecesSection": "Pièces",
   "cancel": "Annuler",
   "classic": "Classique",
   "contrast": "Contraste",

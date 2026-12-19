@@ -267,11 +267,12 @@ clocks, standings, SPRT, PGN. The game is Akhara's 17-piece base or any Fairy-St
 variant (built in, or from a variants.ini): the engines get `UCI_Variant`/`VariantPath`, the
 board takes the variant's size (up to 12 × 10) and hands, its pieces drawn by what they
 are (name and Betza), others by their letter. Check in the app window:
-`integration_test/fsf_variants_test.dart` (xiangqi, shogi, capablanca, Maharajah). Board, themes, font and icon follow the Maharajah app; piece
-images from Wikimedia Commons ([ui/assets/pieces/README.md](ui/assets/pieces/README.md)).
+`integration_test/fsf_variants_test.dart` (xiangqi, shogi, capablanca, Maharajah). Board, themes, font and icon follow the Maharajah app; the
+pieces too, in four sets, with Akhara's own nine drawn in the same styles
+([ui/assets/pieces/README.md](ui/assets/pieces/README.md)).
 
-The theme, colours, icons, board frame, buttons, dialogs and the theme / board / language
-pickers are the `maharajah_shared_ui` package
+The theme, colours, icons, board frame, buttons, piece sets, dialogs and the theme / board /
+piece / language pickers are the `maharajah_shared_ui` package
 ([Villi14/maharajah_shared_ui](https://github.com/Villi14/maharajah_shared_ui), by git tag
 in `ui/pubspec.yaml`), which the Maharajah app uses too; screens and models are `ui/`'s own.
 
@@ -285,5 +286,5 @@ It comes with no warranty. GPL-3, so that Fairy-Stockfish (GPL-3) can be built i
 referee as the rules authority for any `variants.ini` game.
 
 The referee derives from MaharajahCXX (MIT, same author; GPL-3 here). Piece images: see
-`ui/assets/pieces/README.md` (BSD / CC0 / CC BY-SA); Montserrat font (SIL OFL), backdrop
+`ui/assets/pieces/README.md` (BSD / OFL; shogi CC BY-SA) and maharajah_shared_ui's README; Montserrat font (SIL OFL), backdrop
 textures and board images: from maharajah_shared_ui (its README).

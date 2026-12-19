@@ -1,6 +1,7 @@
 {
   "@@locale": "uk",
   "boardSection": "Дошка",
+  "piecesSection": "Фігури",
   "cancel": "Скасувати",
   "classic": "Класика",
   "contrast": "Контраст",

@@ -15,6 +15,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get boardSection => 'Szachownica';
 
   @override
+  String get piecesSection => 'Figury';
+
+  @override
   String get cancel => 'Anuluj';
 
   @override

@@ -15,6 +15,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get boardSection => 'বোর্ড';
 
   @override
+  String get piecesSection => 'ঘুঁটি';
+
+  @override
   String get cancel => 'বাতিল';
 
   @override

@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "boardSection": "Board",
+  "piecesSection": "Pieces",
   "cancel": "Cancel",
   "classic": "Classic",
   "contrast": "Contrast",

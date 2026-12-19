@@ -192,6 +192,9 @@ class _MoveDiagramState extends State<MoveDiagram> {
                     child: FenPieceImage(
                       letter: _selected.letter,
                       size: tileSize * AppConstants.editorBoardPieceScale,
+                      pieceTheme: context.select(
+                        (AppModel model) => model.pieceTheme,
+                      ),
                     ),
                   ),
                 ),
@@ -274,6 +277,7 @@ class _TabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = OnboardingChoiceFace.labelColor(context, selected: selected);
     final hairline = AppConstants.adaptiveHairlineBorderWidth(context);
+    final pieceTheme = context.select((AppModel model) => model.pieceTheme);
 
     return CupertinoButton(
       padding: EdgeInsets.zero,
@@ -294,7 +298,11 @@ class _TabButton extends StatelessWidget {
             children: [
               // The piece in its own colours, not a silhouette as Maharajah's
               // tabs draw theirs: the composite pieces read only in colour.
-              FenPieceImage(letter: piece.letter, size: hideLabel ? 26 : 22),
+              FenPieceImage(
+                letter: piece.letter,
+                size: hideLabel ? 26 : 22,
+                pieceTheme: pieceTheme,
+              ),
               if (!hideLabel) ...[
                 const SizedBox(width: 8),
                 Text(

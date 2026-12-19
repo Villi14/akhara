@@ -15,6 +15,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardSection => '보드';
 
   @override
+  String get piecesSection => '기물';
+
+  @override
   String get cancel => '취소';
 
   @override

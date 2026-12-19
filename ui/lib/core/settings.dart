@@ -4,6 +4,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:maharajah_shared_ui/model/piece_themes.dart';
+
 import 'protocol.dart';
 
 class EngineEntry {
@@ -338,6 +340,9 @@ class AppSettings {
   /// board theme name (Maharajah_ui's boardThemeList)
   String boardTheme;
 
+  /// piece set name (maharajah_shared_ui's pieceThemes)
+  String pieceTheme;
+
   /// the language picked in Settings, or empty to follow the system
   String languageCode;
 
@@ -350,6 +355,7 @@ class AppSettings {
     this.akharaPath = '',
     this.themeName = defaultThemeName,
     this.boardTheme = defaultBoardThemeName,
+    this.pieceTheme = defaultPieceTheme,
     this.languageCode = '',
     this.hasSeenOnboarding = false,
     List<EngineEntry>? engines,
@@ -361,6 +367,7 @@ class AppSettings {
     akharaPath: j['akharaPath'] as String? ?? '',
     themeName: j['themeName'] as String? ?? defaultThemeName,
     boardTheme: j['boardTheme'] as String? ?? defaultBoardThemeName,
+    pieceTheme: j['pieceTheme'] as String? ?? defaultPieceTheme,
     languageCode: j['languageCode'] as String? ?? '',
     hasSeenOnboarding: j['hasSeenOnboarding'] == true,
     engines: [
@@ -376,6 +383,7 @@ class AppSettings {
     'akharaPath': akharaPath,
     'themeName': themeName,
     'boardTheme': boardTheme,
+    'pieceTheme': pieceTheme,
     'languageCode': languageCode,
     'hasSeenOnboarding': hasSeenOnboarding,
     'engines': [for (final e in engines) e.toJson()],

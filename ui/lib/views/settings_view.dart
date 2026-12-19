@@ -7,6 +7,7 @@ import 'package:maharajah_shared_ui/model/app_themes.dart';
 import 'package:maharajah_shared_ui/views/components/settings_view/app_theme_picker.dart';
 import 'package:maharajah_shared_ui/views/components/settings_view/board_theme_picker.dart';
 import 'package:maharajah_shared_ui/views/components/settings_view/language_picker.dart';
+import 'package:maharajah_shared_ui/views/components/settings_view/piece_theme_picker.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_theme_of.dart';
 import 'package:maharajah_shared_ui/views/components/shared/background_glows.dart';
 import 'package:maharajah_shared_ui/views/components/shared/bottom_padding.dart';
@@ -273,8 +274,7 @@ class _MobileSettingsLayout extends StatelessWidget {
   }
 }
 
-// Maharajah_ui's Pieces tab is left out: Akhara has one piece set (Commons).
-enum _LeftSettingsSegment { ui, board }
+enum _LeftSettingsSegment { ui, board, pieces }
 
 class _SettingsSection extends StatelessWidget {
   final String title;
@@ -331,6 +331,7 @@ class _QuickSelectBlockState extends State<_QuickSelectBlock> {
     final picker = switch (_segment) {
       _LeftSettingsSegment.ui => const AppThemePicker(),
       _LeftSettingsSegment.board => const BoardThemePicker(),
+      _LeftSettingsSegment.pieces => const PieceThemePicker(),
     };
 
     return Column(
@@ -350,6 +351,10 @@ class _QuickSelectBlockState extends State<_QuickSelectBlock> {
               _LeftSettingsSegment.board: Padding(
                 padding: segmentPadding,
                 child: Text(l10n.boardSection),
+              ),
+              _LeftSettingsSegment.pieces: Padding(
+                padding: segmentPadding,
+                child: Text(l10n.piecesSection),
               ),
             },
             onValueChanged: (value) {

@@ -8,11 +8,13 @@ import 'package:akhara_ui/core/protocol.dart';
 import 'package:akhara_ui/core/settings.dart';
 import 'package:akhara_ui/model/app_model.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
-import 'package:akhara_ui/views/components/board/piece_bounds.dart';
 import 'package:akhara_ui/views/components/live_view/ticking.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maharajah_shared_ui/model/board_themes.dart';
+import 'package:maharajah_shared_ui/model/piece_themes.dart';
 
 void main() {
   group('protocol', () {
@@ -109,6 +111,7 @@ void main() {
       final file = File('${dir.path}/settings.json');
       final s = AppSettings(
         boardTheme: 'Wood',
+        pieceTheme: 'Noto',
         themeName: 'Walnut',
         languageCode: 'uk',
         engines: [
@@ -119,6 +122,7 @@ void main() {
       await s.save(file);
       final back = await AppSettings.load(file);
       expect(back.boardTheme, 'Wood');
+      expect(back.pieceTheme, 'Noto');
       expect(back.themeName, 'Walnut');
       expect(back.languageCode, 'uk');
       expect(back.engines.single.options, {'Hash': '64'});
@@ -136,24 +140,11 @@ void main() {
       expect(squares[squareIndex('e4')!], 'P');
       expect(squares[squareIndex('e2')!], isNull);
       expect(parseFenBoard('8/8/8/8/8/8/8/W6t w - - 0 1 -')[56], 'W');
-      expect(pieceAsset('K'), 'assets/pieces/commons/king_white.svg');
-      expect(pieceAsset('f'), 'assets/pieces/commons/ferz_black.svg');
-      expect(pieceAsset('M'), 'assets/pieces/derived/amazon_white.svg');
-      expect(pieceAsset('u'), 'assets/pieces/derived/bwn_black.svg');
-      expect(pieceAsset('D'), isNull);
-      // every letter of the referee's FEN has an image, and the file exists
-      for (final letter in 'PNBRQACMKWFXYZHGUT'.split('')) {
-        for (final l in [letter, letter.toLowerCase()]) {
-          expect(File(pieceAsset(l)!).existsSync(), isTrue, reason: l);
-        }
-      }
-      // each image has the square around its drawing, so it fills its square
-      // as Maharajah_ui's pieces do
-      for (final image in pieceImages.values) {
-        final bounds = pieceBounds[image];
-        expect(bounds, isNotNull, reason: image);
-        expect(bounds!.side, inInclusiveRange(20, 45), reason: image);
-      }
+      expect(pieceAsset('K', 'Classic'), 'packages/maharajah_shared_ui/assets/images/pieces/classic/king_white.svg');
+      expect(pieceAsset('f', 'Classic'), 'assets/pieces/classic/ferz_black.svg');
+      expect(pieceAsset('M', 'Classic'), 'packages/maharajah_shared_ui/assets/images/pieces/classic/amazon_white.svg');
+      expect(pieceAsset('u', 'Classic'), 'assets/pieces/classic/bwn_black.svg');
+      expect(pieceAsset('D', 'Classic'), isNull);
       expect(kingToMoveSquare('4k3/8/8/8/8/8/8/4K3 b - - 0 1'), squareIndex('e8'));
       expect(kingToMoveSquare('4k3/8/8/8/8/8/8/4K3 w - - 0 1'), squareIndex('e1'));
       // Maharajah_ui's walnut board: the last move turned blue-violet, about 0.36 opaque
@@ -166,6 +157,31 @@ void main() {
       expect(formatClock(60000), '1:00.0');
     });
   });
+
+  for (final theme in pieceThemes) {
+    test('every piece of the referee has an image filling its square: $theme', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      for (final letter in 'PNBRQACMKWFXYZHGUT'.split('')) {
+        for (final l in [letter, letter.toLowerCase()]) {
+          final path = pieceAsset(l, theme)!;
+          final info = await vg.loadPicture(SvgStringLoader(await rootBundle.loadString(path)), null);
+          expect(info.size, const Size(72, 72), reason: path);
+          final image = await info.picture.toImage(72, 72);
+          final data = (await image.toByteData())!;
+          final rows = [
+            for (var y = 0; y < 72; y++)
+              if ([for (var x = 0; x < 72; x++) data.getUint8((y * 72 + x) * 4 + 3)].any((a) => a > 25)) y,
+          ];
+          image.dispose();
+          info.picture.dispose();
+          // the sets' own pieces are tested in maharajah_shared_ui
+          if (path.startsWith('assets/')) {
+            expect(rows.last - rows.first + 1, greaterThanOrEqualTo(69), reason: path);
+          }
+        }
+      }
+    });
+  }
 
   group('variants', () {
     test('game and variants events', () {
@@ -196,15 +212,15 @@ void main() {
         PieceInfo('N', 'horse', 'nN'),
         PieceInfo('Z', 'customPiece1', 'NB'),
       ]);
-      expect(pieceAsset('r', xiangqi), 'assets/pieces/commons/rook_black.svg');
-      expect(pieceAsset('A', xiangqi), 'assets/pieces/commons/ferz_white.svg');
+      expect(pieceAsset('r', 'Classic', xiangqi), 'packages/maharajah_shared_ui/assets/images/pieces/classic/rook_black.svg');
+      expect(pieceAsset('A', 'Classic', xiangqi), 'assets/pieces/classic/ferz_white.svg');
       // a horse is not a knight, a letter Akhara knows is not the variant's
-      expect(pieceAsset('N', xiangqi), isNull);
-      expect(pieceAsset('M', xiangqi), isNull);
-      expect(pieceAsset('z', xiangqi), 'assets/pieces/derived/archbishop_black.svg');
-      expect(pieceAsset('+P', xiangqi), isNull);
+      expect(pieceAsset('N', 'Classic', xiangqi), isNull);
+      expect(pieceAsset('M', 'Classic', xiangqi), isNull);
+      expect(pieceAsset('z', 'Classic', xiangqi), 'packages/maharajah_shared_ui/assets/images/pieces/classic/archbishop_black.svg');
+      expect(pieceAsset('+P', 'Classic', xiangqi), isNull);
       // Akhara's own game keeps its letters
-      expect(pieceAsset('A'), 'assets/pieces/derived/archbishop_white.svg');
+      expect(pieceAsset('A', 'Classic'), 'packages/maharajah_shared_ui/assets/images/pieces/classic/archbishop_white.svg');
     });
 
     test('an unmoved pawn (D) looks like any pawn', () {
@@ -212,13 +228,13 @@ void main() {
         PieceInfo('P', 'pawn', 'fmWfceF'),
         PieceInfo('D', 'pawn', 'fmWfceF'),
       ]);
-      expect(pieceAsset('D', game), pieceAsset('P', game));
-      expect(pieceAsset('d', game), 'assets/pieces/commons/pawn_black.svg');
+      expect(pieceAsset('D', 'Classic', game), pieceAsset('P', 'Classic', game));
+      expect(pieceAsset('d', 'Classic', game), 'packages/maharajah_shared_ui/assets/images/pieces/classic/pawn_black.svg');
     });
 
     test('xiangqi pieces are discs, shogi pieces images', () {
       const xiangqi = GameInfo(variant: 'xiangqi', boardStyle: 'xiangqi', pieces: [PieceInfo('R', 'rook', 'R')]);
-      expect(pieceAsset('R', xiangqi), isNull);
+      expect(pieceAsset('R', 'Classic', xiangqi), isNull);
       expect(shogiAsset('R', xiangqi), isNull);
       const shogi = GameInfo(variant: 'shogi', boardStyle: 'shogi', pieces: [
         PieceInfo('P', 'shogiPawn', 'fW'),
@@ -299,17 +315,23 @@ void main() {
       expect(model.theme.name, 'Ocean');
       expect(model.boardTheme.name, 'Mahogany');
       expect(model.locale, isNull);
+      expect(model.pieceTheme, 'Classic Gradient');
+      model.settings.pieceTheme = 'nope';
       model.settings.boardTheme = 'nope';
       model.settings.themeName = 'nope';
       expect(model.boardThemeIndex, 0);
+      expect(model.pieceThemeIndex, 0);
       expect(model.themeIndex, 0);
       await model.setLanguageCode('uk');
       expect(model.locale?.languageCode, 'uk');
       await model.setLanguageCode('xx'); // a language this build does not offer
       expect(model.locale, isNull);
       model.setBoardTheme(1);
+      model.setPieceTheme(3);
+      expect(model.pieceTheme, 'Noto');
       await model.resetSettingsToDefaults();
       expect(model.boardTheme.name, 'Mahogany');
+      expect(model.pieceTheme, 'Classic Gradient');
       expect(model.languageCode, '');
       await dir.delete(recursive: true);
     });

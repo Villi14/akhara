@@ -15,6 +15,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get boardSection => 'बोर्ड';
 
   @override
+  String get piecesSection => 'मोहरे';
+
+  @override
   String get cancel => 'रद्द करें';
 
   @override

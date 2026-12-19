@@ -17,7 +17,7 @@ import 'package:akhara_ui/views/onboarding_view.dart';
 import 'package:akhara_ui/views/settings_view.dart';
 import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoPicker;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -299,6 +299,15 @@ void main() {
       if (name == 'engines') {
         await tester.tap(find.text('Fairy-Stockfish'));
         await settle(tester);
+      }
+      if (name == 'settings') {
+        // the Pieces tab: turning the wheel changes the set, the preview with it
+        await tester.tap(find.text('Pieces'));
+        await settle(tester);
+        tester.widget<CupertinoPicker>(find.byType(CupertinoPicker)).scrollController!.jumpToItem(3);
+        await settle(tester);
+        expect(app.pieceTheme, 'Noto');
+        expect(tester.widget<FenPieceImage>(find.byType(FenPieceImage).first).pieceTheme, 'Noto');
       }
       if (name == 'main_menu') {
         // About, in the left column under Live games

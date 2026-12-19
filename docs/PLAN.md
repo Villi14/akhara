@@ -24,9 +24,9 @@ Akhara.** Origin: `docs/ideas/engine_arena_17_pieces_2026-12-01.md` in the Mahar
   languages (Maharajah_ui `l10n/`: en ar bn de es fr hi id ja ko pl pt ru tr uk ur,
   gen-l10n as in its `l10n.yaml`). Not "in the spirit of": reuse its widgets/components
   and colours, only the content (engines, tournament, live games) is Akhara's.
-- Piece images: **all** from Wikimedia Commons
-  <https://commons.wikimedia.org/wiki/Template:SVG_chess_pieces> (owner, 2026-12-01);
-  CC BY-SA allowed (owner, 2026-12-01), besides BSD/CC0/MIT.
+- Piece images: Maharajah_ui's piece sets, from `maharajah_shared_ui`; the pieces only
+  Akhara has in the same styles, kept here (owner, 2026-12-19; was: all from Wikimedia
+  Commons, 2026-12-01). CC BY-SA allowed (owner, 2026-12-01), besides BSD/CC0/MIT.
 
 ## Steps
 
@@ -195,9 +195,7 @@ TSan clean):
   `views/components/shared/settings_rows.dart`, frame `split_screen.dart`. Board
   `views/components/board/fen_board.dart` = Maharajah's ChessBoardWidget frame with its
   Flame board's drawing (pieces in tileSize - 10, last-move and check colours worked out
-  from the theme as `ChessGame._updatePaints` does), fed by a FEN. Commons pieces keep a
-  margin Maharajah's don't: `tool/piece_bounds.py` measures each drawing
-  (`piece_bounds.dart`) and the board grows it to fill its square. Live view on a wide window (owner, 2026-12-02: "four parts,
+  from the theme as `ChessGame._updatePaints` does), fed by a FEN. Live view on a wide window (owner, 2026-12-02: "four parts,
   like VSCode, stretched proportionally; the board is only a demonstration"): tournament
   (status, standings, SPRT, Stop / Save PGN pinned) | board | game
   (picker, clocks, TournamentPlaybackBar, Move History filling the column), and the
@@ -228,35 +226,21 @@ TSan clean):
   text inside CupertinoButton (language row, reset) show as boxes: the test loads only
   Montserrat.
 
-**Piece images — DONE (all 17 from Commons).** `ui/assets/pieces/commons/` = unmodified
-Commons files under descriptive names; `ui/assets/pieces/derived/` = made by
-`ui/tool/compose_pieces.py` (run: `python3 tool/compose_pieces.py assets/pieces/commons
-assets/pieces/derived` in `ui/`). Licences and authors per file:
-`ui/assets/pieces/README.md`. Mapping (`pieceImages` in `ui/lib/views/components/board/fen_board.dart`):
+**Piece images — four sets (owner, 2026-12-19).** Classic Gradient (default), Classic, Noto
+Gradient and Noto, picked in Settings, Pieces, as in Maharajah_ui. K Q R B N P A C M are
+`maharajah_shared_ui`'s (`pieceThemeAssetPath`, shared with Maharajah_ui); the nine pieces only
+Akhara has are in `ui/assets/pieces/<set>/`, drawn in each set's style by
+`ui/tool/compose_pieces.py`. How to run it, the list and the licences:
+`ui/assets/pieces/README.md`. Mapping: `pieceImages` in
+`ui/lib/views/components/board/fen_board.dart`. (Until then all 17 were Wikimedia Commons files
+or made from them.)
 
-| FEN | Betza | Image |
-| --- | --- | --- |
-| K Q R B N P | | Cburnett (BSD) |
-| A | BN | archbishop (CC BY-SA 3.0; CSS-inlined copy) |
-| C | RN | chancellor (CC BY-SA 3.0) |
-| M | QN | amazon (white BY-SA 4.0, black CC0; CSS-inlined copy) |
-| W / F | W / F | wazir / ferz (CC0) |
-| Z | WFN | centaur (white BY-SA 4.0, black CC0) |
-| X Y H G U T | WN FN BW RF BWN RFN | knight / knight / bishop / rook / archbishop / chancellor made smaller at the foot of the square, a wazir (+) or ferz (×) in front of it at the top centre (owner's choice, 2026-12-03; was a small mark in the top-left corner, 2026-12-01) |
+The sets have no piece moving like WN, FN, BW, RF, BWN or RFN, hence the composites: the base
+piece made smaller at the foot of the square, the disc of a wazir (+) or ferz (×) behind it at
+the top centre (owner's choice, 2026-12-19; in front of it from 2026-12-03, a small mark in
+the top-left corner from 2026-12-01).
 
-Commons has no piece moving like WN, FN, BW, RF, BWN or RFN (its Dragon is a knight-based
-problem piece, Mann/Commoner = non-royal WF, the rest other leapers/riders), hence the
-composites, drawn the way Commons combines pieces itself (archbishop = knight with the
-bishop's base).
-
-Pitfalls: (1) macOS file names ignore case and Commons names pieces by case
-(`Chess_alt45` archbishop vs `Chess_Alt45` amazon). (2) upload.wikimedia.org answers 429
-to an anonymous curl User-Agent: send a descriptive one (tool name + contact URL), as
-Wikimedia's policy asks. (3) Licences from the API's `prop=categories`; `LicenseShortName`
-shows only the first of several. (4) flutter_svg ignores `<style>`: Commons files that
-style through CSS classes (archbishop, black amazon) get copies with the CSS inlined
-(`inline_styles` in the tool); `ui/test/render_test.dart --update-goldens` shows the
-result.
+flutter_svg ignores `<style>`: the images style through attributes only.
 
 Next in (c):
 

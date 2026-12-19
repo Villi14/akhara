@@ -1,6 +1,7 @@
 {
   "@@locale": "de",
   "boardSection": "Brett",
+  "piecesSection": "Figuren",
   "cancel": "Abbrechen",
   "classic": "Klassisch",
   "contrast": "Kontrast",

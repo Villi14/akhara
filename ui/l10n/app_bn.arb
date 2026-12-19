@@ -1,6 +1,7 @@
 {
   "@@locale": "bn",
   "boardSection": "বোর্ড",
+  "piecesSection": "ঘুঁটি",
   "cancel": "বাতিল",
   "classic": "ক্লাসিক",
   "contrast": "কনট্রাস্ট",

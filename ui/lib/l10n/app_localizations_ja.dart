@@ -15,6 +15,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get boardSection => '盤';
 
   @override
+  String get piecesSection => '駒';
+
+  @override
   String get cancel => 'キャンセル';
 
   @override

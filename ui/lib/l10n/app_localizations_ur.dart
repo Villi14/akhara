@@ -15,6 +15,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get boardSection => 'بورڈ';
 
   @override
+  String get piecesSection => 'مہرے';
+
+  @override
   String get cancel => 'منسوخ';
 
   @override
