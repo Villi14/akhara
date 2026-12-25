@@ -672,6 +672,146 @@ class AppLocalizationsPl extends AppLocalizations {
       'Każdy silnik mówi UCI albo xboard (CECP), zgodnie z polem Protokół; ruchy w obie strony zapisuje się współrzędnymi (e2e4, e7e8q, e1g1). Wszystkie polecenia obu protokołów: pełna kropka oznacza, że Akhara ich używa, pusta — że nie.';
 
   @override
+  String get guideTermsTab => 'Pojęcia';
+
+  @override
+  String get guideTermsTitle => 'Słowa z meczów silników prostym językiem.';
+
+  @override
+  String get guideTermsBody =>
+      'Co znaczą ustawienia, tabela i pasek testu oraz według jakich zasad szachów kończy się partia.';
+
+  @override
+  String get termSprt =>
+      'Sekwencyjny test ilorazu prawdopodobieństw: mecz dwóch silników, który kończy się, gdy tylko wynik jest jasny, a nie po ustalonej liczbie partii.';
+
+  @override
+  String get termHypotheses =>
+      'Dwie odpowiedzi, między którymi wybiera test. H0: pierwszy silnik jest silniejszy od drugiego tylko o elo0; H1: o elo1.';
+
+  @override
+  String get termBounds =>
+      'Granice w Elo dla pierwszego silnika. [0, 5] pyta, czy nowa wersja zyskuje; [-5, 0], czy nie jest słabsza. Im bliżej siebie granice, tym więcej partii potrzeba.';
+
+  @override
+  String get termErrors =>
+      'Dopuszczalne prawdopodobieństwa błędnego werdyktu: alpha — przyjąć H1, gdy prawdziwa jest H0; beta — przyjąć H0, gdy prawdziwa jest H1. 0.05 to 5%.';
+
+  @override
+  String get termLlr =>
+      'Logarytm ilorazu wiarygodności: jak mocno partie przemawiają za H1 przeciw H0. Na górnej granicy przyjmuje się H1, na dolnej H0; przy alpha i beta 0.05 są to ±2.94. Pokazuje to pasek w Partiach na żywo.';
+
+  @override
+  String get termRounds =>
+      'Przy SPRT to najdłuższy możliwy mecz. Jeśli skończą się przed osiągnięciem granicy, test nie daje werdyktu.';
+
+  @override
+  String get termElo =>
+      'Różnica siły obliczona z wyniku: 0 to równe 50%, +100 około 64%, +200 około 76%. W tabeli — względem rywali silnika w tym turnieju.';
+
+  @override
+  String get termMargin =>
+      'Błąd Elo przy ufności 95%. Dopóki jest większy od samego Elo, wynik nie pokazuje jeszcze, kto jest silniejszy.';
+
+  @override
+  String get termWdl =>
+      'Wygrane, remisy i porażki. Wygrana to 1 punkt, remis ½.';
+
+  @override
+  String get termLos =>
+      'Prawdopodobieństwo przewagi: szansa, że silnik jest silniejszy od rywali, według jego wygranych i porażek. Podaje je wiersz poleceń akhara.';
+
+  @override
+  String get termTimeControl =>
+      'Czas każdego silnika. 10+0.1 to 10 sekund na partię i 0.1 więcej za każdy ruch.';
+
+  @override
+  String get termTimeMargin =>
+      'O ile silnik może przekroczyć swój czas, zanim przegra na czas.';
+
+  @override
+  String get termOpenings =>
+      'Pozycje, od których zaczynają się partie, by się różniły. Każdą gra się dwa razy z zamianą kolorów, więc żaden silnik na niej nie zyskuje.';
+
+  @override
+  String get termAdjudication =>
+      'Wcześniejsze zakończenie partii według ocen samych silników: remis, gdy oba widzą równość, porażka tego, który uważa swoją pozycję za przegraną.';
+
+  @override
+  String get termCp =>
+      'Centypion, setna część piona: ocena 150 to przewaga półtora piona.';
+
+  @override
+  String get termNnue =>
+      'Mała sieć neuronowa, którą silnik ocenia pozycje na procesorze. Bez niej silnik używa oceny napisanej ręcznie, jeśli ją ma.';
+
+  @override
+  String get termDepthName => 'Głębokość';
+
+  @override
+  String get termDepth =>
+      'Ile półruchów naprzód policzył silnik. Półruch to ruch jednej strony.';
+
+  @override
+  String get termFen =>
+      'Pozycja w jednym wierszu tekstu: figury, strona na posunięciu, prawa do roszady. EPD to to samo z uwagami, do list debiutów.';
+
+  @override
+  String get termPgn =>
+      'Tekstowy format partii: gracze, wynik i ruchy. Czyta go każdy program szachowy.';
+
+  @override
+  String get termsChessTitle => 'Zasady szachów';
+
+  @override
+  String get termStalemateName => 'Pat';
+
+  @override
+  String get termStalemate =>
+      'Strona na posunięciu nie ma dozwolonego ruchu i nie jest szachowana: remis.';
+
+  @override
+  String get termRepetitionName => 'Trzykrotne powtórzenie';
+
+  @override
+  String get termRepetition => 'Ta sama pozycja powstaje po raz trzeci: remis.';
+
+  @override
+  String get termFiftyName => 'Zasada pięćdziesięciu ruchów';
+
+  @override
+  String get termFifty =>
+      'Pięćdziesiąt ruchów każdej strony bez bicia i bez ruchu pionem: remis.';
+
+  @override
+  String get termMaterialName => 'Niewystarczający materiał';
+
+  @override
+  String get termMaterial =>
+      'Żadna strona nie ma już figur, by dać mata, na przykład król przeciw królowi: remis.';
+
+  @override
+  String get termPromotionName => 'Promocja';
+
+  @override
+  String get termPromotion =>
+      'Pion, który dojdzie do ostatniej linii, staje się inną figurą.';
+
+  @override
+  String get termCastlingName => 'Roszada';
+
+  @override
+  String get termCastling =>
+      'Król i wieża ruszają się razem, jeśli żadne się jeszcze nie ruszyło, nic między nimi nie stoi i król nie przechodzi przez szach.';
+
+  @override
+  String get termEnPassantName => 'Bicie w przelocie';
+
+  @override
+  String get termEnPassant =>
+      'Piona, który właśnie ruszył o dwa pola, można zbić tak, jakby ruszył o jedno, ale tylko w następnym ruchu.';
+
+  @override
   String get protoUciToEngine => 'UCI: do silnika';
 
   @override

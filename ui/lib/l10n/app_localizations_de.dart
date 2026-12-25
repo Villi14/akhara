@@ -675,6 +675,148 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jede Engine spricht UCI oder xboard (CECP), wie unter Protokoll eingestellt; Züge gehen in beide Richtungen in Koordinaten (e2e4, e7e8q, e1g1). Alle Befehle beider Protokolle: ein gefüllter Punkt heißt, Akhara nutzt ihn, ein leerer, nicht.';
 
   @override
+  String get guideTermsTab => 'Begriffe';
+
+  @override
+  String get guideTermsTitle =>
+      'Die Wörter der Engine-Matches, einfach erklärt.';
+
+  @override
+  String get guideTermsBody =>
+      'Was die Einstellungen, die Tabelle und der Testbalken bedeuten und nach welchen Schachregeln eine Partie endet.';
+
+  @override
+  String get termSprt =>
+      'Sequenzieller Quotiententest: ein Match zweier Engines, das endet, sobald das Ergebnis klar ist, statt nach einer festen Zahl von Partien.';
+
+  @override
+  String get termHypotheses =>
+      'Die zwei Antworten, zwischen denen der Test wählt. H0: Die erste Engine ist nur um elo0 stärker als die zweite; H1: um elo1.';
+
+  @override
+  String get termBounds =>
+      'Die Grenzen in Elo für die erste Engine. [0, 5] fragt, ob eine neue Version stärker ist; [-5, 0], ob sie nicht schwächer ist. Je enger die Grenzen, desto mehr Partien sind nötig.';
+
+  @override
+  String get termErrors =>
+      'Die zugelassenen Wahrscheinlichkeiten eines falschen Urteils: alpha, H1 anzunehmen, obwohl H0 stimmt; beta, H0 anzunehmen, obwohl H1 stimmt. 0.05 sind 5 %.';
+
+  @override
+  String get termLlr =>
+      'Logarithmisches Likelihood-Verhältnis: wie stark die Partien für H1 und gegen H0 sprechen. An der oberen Grenze wird H1 angenommen, an der unteren H0; bei alpha und beta von 0.05 liegen sie bei ±2.94. Der Balken unter Live-Partien zeigt es.';
+
+  @override
+  String get termRounds =>
+      'Beim SPRT die längste Dauer des Matches. Sind sie vor Erreichen einer Grenze zu Ende, gibt es kein Urteil.';
+
+  @override
+  String get termElo =>
+      'Unterschied der Spielstärke, aus dem Ergebnis berechnet: 0 sind ausgeglichene 50 %, +100 etwa 64 %, +200 etwa 76 %. In der Tabelle gegenüber den Gegnern der Engine in diesem Turnier.';
+
+  @override
+  String get termMargin =>
+      'Der Fehler der Elo bei 95 % Konfidenz. Solange er größer ist als die Elo selbst, zeigt das Ergebnis noch nicht, wer stärker ist.';
+
+  @override
+  String get termWdl =>
+      'Siege, Remis und Niederlagen. Ein Sieg zählt 1 Punkt, ein Remis ½.';
+
+  @override
+  String get termLos =>
+      'Überlegenheitswahrscheinlichkeit: die Chance, dass die Engine stärker ist als ihre Gegner, nach Siegen und Niederlagen. Die Kommandozeile von akhara gibt sie aus.';
+
+  @override
+  String get termTimeControl =>
+      'Die Zeit jeder Engine. 10+0.1 heißt 10 Sekunden für die Partie und 0.1 mehr für jeden Zug.';
+
+  @override
+  String get termTimeMargin =>
+      'Wie weit eine Engine ihre Uhr überziehen darf, bevor sie durch Zeit verliert.';
+
+  @override
+  String get termOpenings =>
+      'Stellungen, mit denen die Partien beginnen, damit sie sich unterscheiden. Jede wird zweimal mit vertauschten Farben gespielt, sodass keine Engine davon profitiert.';
+
+  @override
+  String get termAdjudication =>
+      'Vorzeitiges Ende einer Partie nach den Bewertungen der Engines: Remis, wenn beide Ausgleich sehen, Verlust für die, die ihre Stellung als verloren ansieht.';
+
+  @override
+  String get termCp =>
+      'Centipawn, ein Hundertstel Bauer: Eine Bewertung von 150 ist ein Vorteil von anderthalb Bauern.';
+
+  @override
+  String get termNnue =>
+      'Ein kleines neuronales Netz, mit dem eine Engine Stellungen auf dem Prozessor bewertet. Ohne es nutzt sie ihre von Hand geschriebene Bewertung, falls sie eine hat.';
+
+  @override
+  String get termDepthName => 'Tiefe';
+
+  @override
+  String get termDepth =>
+      'Wie viele Halbzüge die Engine vorausgerechnet hat. Ein Halbzug ist der Zug einer Seite.';
+
+  @override
+  String get termFen =>
+      'Eine Stellung in einer Textzeile: die Figuren, wer am Zug ist, Rochaderechte. EPD ist dasselbe mit Anmerkungen, für Listen von Eröffnungen.';
+
+  @override
+  String get termPgn =>
+      'Textformat für Partien: Spieler, Ergebnis und Züge. Jedes Schachprogramm liest es.';
+
+  @override
+  String get termsChessTitle => 'Schachregeln';
+
+  @override
+  String get termStalemateName => 'Patt';
+
+  @override
+  String get termStalemate =>
+      'Die Seite am Zug hat keinen legalen Zug und steht nicht im Schach: Remis.';
+
+  @override
+  String get termRepetitionName => 'Dreifache Stellungswiederholung';
+
+  @override
+  String get termRepetition =>
+      'Dieselbe Stellung entsteht zum dritten Mal: Remis.';
+
+  @override
+  String get termFiftyName => '50-Züge-Regel';
+
+  @override
+  String get termFifty =>
+      'Fünfzig Züge jeder Seite ohne Schlagen und ohne Bauernzug: Remis.';
+
+  @override
+  String get termMaterialName => 'Ungenügendes Material';
+
+  @override
+  String get termMaterial =>
+      'Keine Seite hat noch genug Figuren zum Mattsetzen, etwa König gegen König: Remis.';
+
+  @override
+  String get termPromotionName => 'Umwandlung';
+
+  @override
+  String get termPromotion =>
+      'Ein Bauer, der die letzte Reihe erreicht, wird zu einer anderen Figur.';
+
+  @override
+  String get termCastlingName => 'Rochade';
+
+  @override
+  String get termCastling =>
+      'König und Turm ziehen zusammen, wenn beide noch nicht gezogen haben, nichts zwischen ihnen steht und der König nicht durch ein Schach zieht.';
+
+  @override
+  String get termEnPassantName => 'En passant';
+
+  @override
+  String get termEnPassant =>
+      'Ein Bauer, der gerade einen Doppelschritt gemacht hat, kann geschlagen werden, als wäre er nur ein Feld gezogen, aber nur im unmittelbar nächsten Zug.';
+
+  @override
   String get protoUciToEngine => 'UCI: an die Engine';
 
   @override

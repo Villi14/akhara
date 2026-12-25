@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -93,8 +93,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -102,9 +101,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1314,6 +1311,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each engine speaks UCI or xboard (CECP), as set in its Protocol; moves go both ways in coordinates (e2e4, e7e8q, e1g1). Every command of both protocols: a filled dot marks what Akhara uses, a hollow one what it does not.'**
   String get guideProtocolsBody;
+
+  /// No description provided for @guideTermsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get guideTermsTab;
+
+  /// No description provided for @guideTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The words of engine matches, in plain language.'**
+  String get guideTermsTitle;
+
+  /// No description provided for @guideTermsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the settings, the standings and the test bar mean, and the chess rules that end a game.'**
+  String get guideTermsBody;
+
+  /// No description provided for @termSprt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequential probability ratio test: a match of two engines that stops as soon as the result is clear, instead of after a fixed number of games.'**
+  String get termSprt;
+
+  /// No description provided for @termHypotheses.
+  ///
+  /// In en, this message translates to:
+  /// **'The two answers the test chooses between. H0: the first engine is stronger than the second by elo0 only; H1: by elo1.'**
+  String get termHypotheses;
+
+  /// No description provided for @termBounds.
+  ///
+  /// In en, this message translates to:
+  /// **'The bounds, in Elo, for the first engine. [0, 5] asks whether a new version gains; [-5, 0], whether it is no weaker. The closer the bounds, the more games it takes.'**
+  String get termBounds;
+
+  /// No description provided for @termErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'The accepted chances of a wrong verdict: alpha, of taking H1 when H0 is true; beta, of taking H0 when H1 is true. 0.05 is 5%.'**
+  String get termErrors;
+
+  /// No description provided for @termLlr.
+  ///
+  /// In en, this message translates to:
+  /// **'Log-likelihood ratio: how strongly the games speak for H1 against H0. At the upper bound H1 is accepted, at the lower one H0; with alpha and beta of 0.05 they are ±2.94. The bar in Live games shows it.'**
+  String get termLlr;
+
+  /// No description provided for @termRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'With SPRT, the most the match can last. If they run out before a bound is reached, the test has no verdict.'**
+  String get termRounds;
+
+  /// No description provided for @termElo.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference in strength, worked out from the score: 0 is an even 50%, +100 about 64%, +200 about 76%. In the standings, against the engine\'s opponents in this tournament.'**
+  String get termElo;
+
+  /// No description provided for @termMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'The error of the Elo, at 95% confidence. While it is larger than the Elo itself, the result does not yet show who is stronger.'**
+  String get termMargin;
+
+  /// No description provided for @termWdl.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins, draws and losses. A win is 1 point, a draw ½.'**
+  String get termWdl;
+
+  /// No description provided for @termLos.
+  ///
+  /// In en, this message translates to:
+  /// **'Likelihood of superiority: the chance that the engine is stronger than its opponents, from its wins and losses. The akhara command line prints it.'**
+  String get termLos;
+
+  /// No description provided for @termTimeControl.
+  ///
+  /// In en, this message translates to:
+  /// **'The time each engine has. 10+0.1 is 10 seconds for the game and 0.1 more for every move.'**
+  String get termTimeControl;
+
+  /// No description provided for @termTimeMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'How far an engine may overstep its clock before it loses on time.'**
+  String get termTimeMargin;
+
+  /// No description provided for @termOpenings.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions the games start from, so that they differ. Each is played twice with colours swapped, so neither engine gains from it.'**
+  String get termOpenings;
+
+  /// No description provided for @termAdjudication.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending a game early by the engines\' own scores: a draw when both see equality, a loss for the one that sees its position as lost.'**
+  String get termAdjudication;
+
+  /// No description provided for @termCp.
+  ///
+  /// In en, this message translates to:
+  /// **'Centipawn, a hundredth of a pawn: a score of 150 is an advantage of a pawn and a half.'**
+  String get termCp;
+
+  /// No description provided for @termNnue.
+  ///
+  /// In en, this message translates to:
+  /// **'A small neural network an engine evaluates positions with, on the processor. Without it the engine uses its hand-written evaluation, if it has one.'**
+  String get termNnue;
+
+  /// No description provided for @termDepthName.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get termDepthName;
+
+  /// No description provided for @termDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'How many plies ahead the engine has searched. A ply is a move by one side.'**
+  String get termDepth;
+
+  /// No description provided for @termFen.
+  ///
+  /// In en, this message translates to:
+  /// **'A position in one line of text: the pieces, the side to move, castling rights. EPD is the same with notes added, used for lists of openings.'**
+  String get termFen;
+
+  /// No description provided for @termPgn.
+  ///
+  /// In en, this message translates to:
+  /// **'Text format for games: the players, the result and the moves. Every chess program reads it.'**
+  String get termPgn;
+
+  /// No description provided for @termsChessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chess rules'**
+  String get termsChessTitle;
+
+  /// No description provided for @termStalemateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Stalemate'**
+  String get termStalemateName;
+
+  /// No description provided for @termStalemate.
+  ///
+  /// In en, this message translates to:
+  /// **'The side to move has no legal move and is not in check: a draw.'**
+  String get termStalemate;
+
+  /// No description provided for @termRepetitionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Threefold repetition'**
+  String get termRepetitionName;
+
+  /// No description provided for @termRepetition.
+  ///
+  /// In en, this message translates to:
+  /// **'The same position occurs for the third time: a draw.'**
+  String get termRepetition;
+
+  /// No description provided for @termFiftyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fifty-move rule'**
+  String get termFiftyName;
+
+  /// No description provided for @termFifty.
+  ///
+  /// In en, this message translates to:
+  /// **'Fifty moves by each side without a capture or a pawn move: a draw.'**
+  String get termFifty;
+
+  /// No description provided for @termMaterialName.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient material'**
+  String get termMaterialName;
+
+  /// No description provided for @termMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither side has the pieces left to checkmate, for example king against king: a draw.'**
+  String get termMaterial;
+
+  /// No description provided for @termPromotionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion'**
+  String get termPromotionName;
+
+  /// No description provided for @termPromotion.
+  ///
+  /// In en, this message translates to:
+  /// **'A pawn that reaches the last rank becomes another piece.'**
+  String get termPromotion;
+
+  /// No description provided for @termCastlingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Castling'**
+  String get termCastlingName;
+
+  /// No description provided for @termCastling.
+  ///
+  /// In en, this message translates to:
+  /// **'The king and a rook move together, if neither has moved, nothing stands between them and the king does not pass through check.'**
+  String get termCastling;
+
+  /// No description provided for @termEnPassantName.
+  ///
+  /// In en, this message translates to:
+  /// **'En passant'**
+  String get termEnPassantName;
+
+  /// No description provided for @termEnPassant.
+  ///
+  /// In en, this message translates to:
+  /// **'A pawn that has just made a double step can be captured as if it had made a single one, on the very next move only.'**
+  String get termEnPassant;
 
   /// No description provided for @protoUciToEngine.
   ///

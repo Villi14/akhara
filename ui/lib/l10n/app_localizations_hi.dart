@@ -668,6 +668,145 @@ class AppLocalizationsHi extends AppLocalizations {
       'हर इंजन अपनी प्रोटोकॉल सेटिंग के अनुसार UCI या xboard (CECP) बोलता है; चालें दोनों ओर निर्देशांकों में लिखी जाती हैं (e2e4, e7e8q, e1g1)। दोनों प्रोटोकॉल के सभी कमांड: भरा बिंदु — Akhara इसका उपयोग करता है, खाली — नहीं।';
 
   @override
+  String get guideTermsTab => 'शब्दावली';
+
+  @override
+  String get guideTermsTitle => 'इंजन मुकाबलों के शब्द, सरल भाषा में।';
+
+  @override
+  String get guideTermsBody =>
+      'सेटिंग्स, तालिका और परीक्षण की पट्टी का अर्थ, और शतरंज के वे नियम जिनसे खेल समाप्त होता है।';
+
+  @override
+  String get termSprt =>
+      'अनुक्रमिक प्रायिकता अनुपात परीक्षण: दो इंजनों का मुकाबला, जो तय संख्या में खेलों के बाद नहीं, बल्कि परिणाम स्पष्ट होते ही रुक जाता है।';
+
+  @override
+  String get termHypotheses =>
+      'वे दो उत्तर जिनमें से परीक्षण चुनता है। H0: पहला इंजन दूसरे से केवल elo0 जितना मज़बूत है; H1: elo1 जितना।';
+
+  @override
+  String get termBounds =>
+      'पहले इंजन के लिए Elo में सीमाएँ। [0, 5] पूछता है कि नया संस्करण बेहतर हुआ या नहीं; [-5, 0] पूछता है कि वह कमज़ोर तो नहीं। सीमाएँ जितनी पास, उतने अधिक खेल चाहिए।';
+
+  @override
+  String get termErrors =>
+      'गलत निर्णय की स्वीकृत संभावनाएँ: alpha, H0 सही होने पर H1 मानना; beta, H1 सही होने पर H0 मानना। 0.05 यानी 5%।';
+
+  @override
+  String get termLlr =>
+      'लॉग-संभाविता अनुपात: खेल H0 के मुकाबले H1 का कितना समर्थन करते हैं। ऊपरी सीमा पर H1 और निचली पर H0 स्वीकार होता है; alpha और beta 0.05 हों तो ये ±2.94 हैं। लाइव खेल की पट्टी इसे दिखाती है।';
+
+  @override
+  String get termRounds =>
+      'SPRT में मुकाबले की अधिकतम लंबाई। सीमा तक पहुँचने से पहले ये समाप्त हो जाएँ, तो परीक्षण का कोई निर्णय नहीं होता।';
+
+  @override
+  String get termElo =>
+      'स्कोर से निकाला गया ताकत का अंतर: 0 यानी बराबर 50%, +100 लगभग 64%, +200 लगभग 76%। तालिका में, इस टूर्नामेंट के प्रतिद्वंद्वियों की तुलना में।';
+
+  @override
+  String get termMargin =>
+      '95% विश्वास पर Elo की त्रुटि। जब तक यह स्वयं Elo से बड़ी है, परिणाम नहीं बताता कि कौन मज़बूत है।';
+
+  @override
+  String get termWdl => 'जीत, ड्रॉ और हार। जीत का 1 अंक, ड्रॉ का ½।';
+
+  @override
+  String get termLos =>
+      'श्रेष्ठता की संभावना: जीत और हार के आधार पर इंजन के अपने प्रतिद्वंद्वियों से मज़बूत होने की संभावना। इसे akhara की कमांड लाइन दिखाती है।';
+
+  @override
+  String get termTimeControl =>
+      'हर इंजन का समय। 10+0.1 यानी खेल के लिए 10 सेकंड और हर चाल पर 0.1 सेकंड और।';
+
+  @override
+  String get termTimeMargin =>
+      'समय से हारने से पहले इंजन अपनी घड़ी से कितना आगे जा सकता है।';
+
+  @override
+  String get termOpenings =>
+      'वे स्थितियाँ जिनसे खेल शुरू होते हैं, ताकि खेल अलग-अलग हों। हर एक रंग बदलकर दो बार खेली जाती है, इसलिए किसी इंजन को लाभ नहीं मिलता।';
+
+  @override
+  String get termAdjudication =>
+      'इंजनों के अपने मूल्यांकन से खेल जल्दी समाप्त करना: दोनों बराबरी देखें तो ड्रॉ, जो अपनी स्थिति हारी हुई माने उसकी हार।';
+
+  @override
+  String get termCp =>
+      'सेंटीपॉन, प्यादे का सौवाँ हिस्सा: 150 का मूल्यांकन डेढ़ प्यादे की बढ़त है।';
+
+  @override
+  String get termNnue =>
+      'एक छोटा न्यूरल नेटवर्क जिससे इंजन प्रोसेसर पर स्थितियों का मूल्यांकन करता है। इसके बिना इंजन हाथ से लिखा मूल्यांकन इस्तेमाल करता है, यदि उसके पास हो।';
+
+  @override
+  String get termDepthName => 'गहराई';
+
+  @override
+  String get termDepth =>
+      'इंजन ने कितनी अर्ध-चालें आगे तक गणना की। अर्ध-चाल एक पक्ष की चाल है।';
+
+  @override
+  String get termFen =>
+      'एक पंक्ति के पाठ में स्थिति: मोहरे, किसकी चाल है, कैसलिंग के अधिकार। EPD वही है, टिप्पणियों के साथ, ओपनिंग की सूचियों के लिए।';
+
+  @override
+  String get termPgn =>
+      'खेलों का पाठ प्रारूप: खिलाड़ी, परिणाम और चालें। हर शतरंज प्रोग्राम इसे पढ़ता है।';
+
+  @override
+  String get termsChessTitle => 'शतरंज के नियम';
+
+  @override
+  String get termStalemateName => 'स्टेलमेट';
+
+  @override
+  String get termStalemate =>
+      'जिसकी चाल है उसके पास कोई वैध चाल नहीं और उसे शह भी नहीं: ड्रॉ।';
+
+  @override
+  String get termRepetitionName => 'तीन बार दोहराव';
+
+  @override
+  String get termRepetition => 'वही स्थिति तीसरी बार आती है: ड्रॉ।';
+
+  @override
+  String get termFiftyName => 'पचास चालों का नियम';
+
+  @override
+  String get termFifty =>
+      'दोनों पक्षों की पचास-पचास चालें बिना किसी मोहरे को मारे और बिना प्यादा चले: ड्रॉ।';
+
+  @override
+  String get termMaterialName => 'अपर्याप्त सामग्री';
+
+  @override
+  String get termMaterial =>
+      'किसी पक्ष के पास मात देने लायक मोहरे नहीं बचे, जैसे राजा बनाम राजा: ड्रॉ।';
+
+  @override
+  String get termPromotionName => 'पदोन्नति';
+
+  @override
+  String get termPromotion =>
+      'अंतिम पंक्ति पर पहुँचा प्यादा दूसरा मोहरा बन जाता है।';
+
+  @override
+  String get termCastlingName => 'कैसलिंग';
+
+  @override
+  String get termCastling =>
+      'राजा और हाथी एक साथ चलते हैं, यदि दोनों पहले न चले हों, बीच में कुछ न हो और राजा शह वाले घर से न गुज़रे।';
+
+  @override
+  String get termEnPassantName => 'एन पासां';
+
+  @override
+  String get termEnPassant =>
+      'जो प्यादा अभी दो घर चला है, उसे ऐसे मारा जा सकता है मानो वह एक घर चला हो, पर केवल ठीक अगली चाल में।';
+
+  @override
   String get protoUciToEngine => 'UCI: इंजन को';
 
   @override

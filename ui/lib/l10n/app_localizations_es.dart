@@ -675,6 +675,148 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cada motor habla UCI o xboard (CECP), según su Protocolo; las jugadas van en ambos sentidos en coordenadas (e2e4, e7e8q, e1g1). Todos los comandos de ambos protocolos: un punto relleno indica que Akhara lo usa; uno hueco, que no.';
 
   @override
+  String get guideTermsTab => 'Términos';
+
+  @override
+  String get guideTermsTitle =>
+      'Las palabras de los matches de motores, en lenguaje sencillo.';
+
+  @override
+  String get guideTermsBody =>
+      'Qué significan los ajustes, la clasificación y la barra del test, y las reglas del ajedrez que terminan una partida.';
+
+  @override
+  String get termSprt =>
+      'Test secuencial de razón de probabilidades: un match de dos motores que se detiene en cuanto el resultado está claro, en vez de tras un número fijo de partidas.';
+
+  @override
+  String get termHypotheses =>
+      'Las dos respuestas entre las que elige el test. H0: el primer motor es más fuerte que el segundo solo en elo0; H1: en elo1.';
+
+  @override
+  String get termBounds =>
+      'Los límites, en Elo, para el primer motor. [0, 5] pregunta si una versión nueva mejora; [-5, 0], si no es más débil. Cuanto más próximos los límites, más partidas hacen falta.';
+
+  @override
+  String get termErrors =>
+      'Las probabilidades admitidas de un veredicto erróneo: alpha, aceptar H1 cuando H0 es cierta; beta, aceptar H0 cuando H1 es cierta. 0.05 es el 5 %.';
+
+  @override
+  String get termLlr =>
+      'Logaritmo de la razón de verosimilitud: con cuánta fuerza las partidas apoyan H1 frente a H0. En el límite superior se acepta H1, en el inferior H0; con alpha y beta de 0.05 son ±2.94. Lo muestra la barra de Partidas en vivo.';
+
+  @override
+  String get termRounds =>
+      'Con SPRT, lo máximo que puede durar el match. Si se acaban antes de alcanzar un límite, el test no da veredicto.';
+
+  @override
+  String get termElo =>
+      'Diferencia de fuerza calculada a partir del resultado: 0 es un 50 % igualado, +100 cerca del 64 %, +200 cerca del 76 %. En la clasificación, frente a los rivales del motor en este torneo.';
+
+  @override
+  String get termMargin =>
+      'El error del Elo, con un 95 % de confianza. Mientras sea mayor que el propio Elo, el resultado aún no muestra quién es más fuerte.';
+
+  @override
+  String get termWdl =>
+      'Victorias, tablas y derrotas. Una victoria vale 1 punto; unas tablas, ½.';
+
+  @override
+  String get termLos =>
+      'Probabilidad de superioridad: la probabilidad de que el motor sea más fuerte que sus rivales, según sus victorias y derrotas. La muestra la línea de comandos de akhara.';
+
+  @override
+  String get termTimeControl =>
+      'El tiempo de cada motor. 10+0.1 son 10 segundos para la partida y 0.1 más por cada jugada.';
+
+  @override
+  String get termTimeMargin =>
+      'Cuánto puede excederse un motor en su reloj antes de perder por tiempo.';
+
+  @override
+  String get termOpenings =>
+      'Posiciones desde las que empiezan las partidas, para que sean distintas. Cada una se juega dos veces con los colores cambiados, así que ningún motor sale beneficiado.';
+
+  @override
+  String get termAdjudication =>
+      'Fin anticipado de una partida según las evaluaciones de los motores: tablas cuando ambos ven igualdad, derrota para el que ve perdida su posición.';
+
+  @override
+  String get termCp =>
+      'Centipeón, la centésima parte de un peón: una evaluación de 150 es una ventaja de peón y medio.';
+
+  @override
+  String get termNnue =>
+      'Pequeña red neuronal con la que un motor evalúa las posiciones en el procesador. Sin ella, el motor usa su evaluación escrita a mano, si la tiene.';
+
+  @override
+  String get termDepthName => 'Profundidad';
+
+  @override
+  String get termDepth =>
+      'Cuántas medias jugadas ha calculado el motor por adelantado. Una media jugada es la de un solo bando.';
+
+  @override
+  String get termFen =>
+      'Una posición en una línea de texto: las piezas, a quién le toca, los derechos de enroque. EPD es lo mismo con anotaciones, para listas de aperturas.';
+
+  @override
+  String get termPgn =>
+      'Formato de texto para partidas: jugadores, resultado y jugadas. Lo lee cualquier programa de ajedrez.';
+
+  @override
+  String get termsChessTitle => 'Reglas del ajedrez';
+
+  @override
+  String get termStalemateName => 'Ahogado';
+
+  @override
+  String get termStalemate =>
+      'El bando al que le toca no tiene jugadas legales y no está en jaque: tablas.';
+
+  @override
+  String get termRepetitionName => 'Triple repetición';
+
+  @override
+  String get termRepetition =>
+      'La misma posición aparece por tercera vez: tablas.';
+
+  @override
+  String get termFiftyName => 'Regla de los cincuenta movimientos';
+
+  @override
+  String get termFifty =>
+      'Cincuenta movimientos de cada bando sin capturas ni movimientos de peón: tablas.';
+
+  @override
+  String get termMaterialName => 'Material insuficiente';
+
+  @override
+  String get termMaterial =>
+      'A ningún bando le quedan piezas para dar mate, por ejemplo rey contra rey: tablas.';
+
+  @override
+  String get termPromotionName => 'Coronación';
+
+  @override
+  String get termPromotion =>
+      'Un peón que llega a la última fila se convierte en otra pieza.';
+
+  @override
+  String get termCastlingName => 'Enroque';
+
+  @override
+  String get termCastling =>
+      'El rey y una torre se mueven juntos, si ninguno se ha movido, no hay nada entre ellos y el rey no pasa por un jaque.';
+
+  @override
+  String get termEnPassantName => 'Captura al paso';
+
+  @override
+  String get termEnPassant =>
+      'Un peón que acaba de avanzar dos casillas puede capturarse como si hubiera avanzado una, solo en la jugada siguiente.';
+
+  @override
   String get protoUciToEngine => 'UCI: al motor';
 
   @override

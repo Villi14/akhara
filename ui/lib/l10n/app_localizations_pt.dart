@@ -676,6 +676,148 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cada motor fala UCI ou xboard (CECP), conforme o seu Protocolo; os lances seguem nos dois sentidos em coordenadas (e2e4, e7e8q, e1g1). Todos os comandos dos dois protocolos: um ponto cheio indica o que o Akhara usa; um vazio, o que não usa.';
 
   @override
+  String get guideTermsTab => 'Termos';
+
+  @override
+  String get guideTermsTitle =>
+      'As palavras das partidas entre motores, em linguagem simples.';
+
+  @override
+  String get guideTermsBody =>
+      'O que significam as configurações, a classificação e a barra do teste, e as regras do xadrez que encerram uma partida.';
+
+  @override
+  String get termSprt =>
+      'Teste sequencial da razão de probabilidades: um match de dois motores que para assim que o resultado fica claro, em vez de após um número fixo de partidas.';
+
+  @override
+  String get termHypotheses =>
+      'As duas respostas entre as quais o teste escolhe. H0: o primeiro motor é mais forte que o segundo apenas em elo0; H1: em elo1.';
+
+  @override
+  String get termBounds =>
+      'Os limites, em Elo, para o primeiro motor. [0, 5] pergunta se uma versão nova melhora; [-5, 0], se não é mais fraca. Quanto mais próximos os limites, mais partidas são necessárias.';
+
+  @override
+  String get termErrors =>
+      'As probabilidades aceitas de um veredito errado: alpha, aceitar H1 quando H0 é verdadeira; beta, aceitar H0 quando H1 é verdadeira. 0.05 é 5%.';
+
+  @override
+  String get termLlr =>
+      'Logaritmo da razão de verossimilhança: com que força as partidas apoiam H1 contra H0. No limite superior aceita-se H1, no inferior H0; com alpha e beta de 0.05 são ±2.94. A barra em Partidas ao vivo mostra-o.';
+
+  @override
+  String get termRounds =>
+      'Com SPRT, o máximo que o match pode durar. Se acabarem antes de se atingir um limite, o teste não dá veredito.';
+
+  @override
+  String get termElo =>
+      'Diferença de força calculada a partir do resultado: 0 é um 50% equilibrado, +100 cerca de 64%, +200 cerca de 76%. Na classificação, em relação aos adversários do motor neste torneio.';
+
+  @override
+  String get termMargin =>
+      'O erro do Elo, com 95% de confiança. Enquanto for maior que o próprio Elo, o resultado ainda não mostra quem é mais forte.';
+
+  @override
+  String get termWdl =>
+      'Vitórias, empates e derrotas. Uma vitória vale 1 ponto; um empate, ½.';
+
+  @override
+  String get termLos =>
+      'Probabilidade de superioridade: a chance de o motor ser mais forte que os adversários, segundo as suas vitórias e derrotas. A linha de comando do akhara mostra-a.';
+
+  @override
+  String get termTimeControl =>
+      'O tempo de cada motor. 10+0.1 são 10 segundos para a partida e mais 0.1 por lance.';
+
+  @override
+  String get termTimeMargin =>
+      'Quanto um motor pode exceder o seu relógio antes de perder por tempo.';
+
+  @override
+  String get termOpenings =>
+      'Posições de onde as partidas começam, para que sejam diferentes. Cada uma é jogada duas vezes com as cores trocadas, para que nenhum motor se beneficie dela.';
+
+  @override
+  String get termAdjudication =>
+      'Fim antecipado de uma partida segundo as avaliações dos motores: empate quando ambos veem igualdade, derrota para o que vê a sua posição como perdida.';
+
+  @override
+  String get termCp =>
+      'Centipeão, um centésimo de peão: uma avaliação de 150 é uma vantagem de um peão e meio.';
+
+  @override
+  String get termNnue =>
+      'Pequena rede neural com que um motor avalia as posições no processador. Sem ela, o motor usa a sua avaliação escrita à mão, se tiver uma.';
+
+  @override
+  String get termDepthName => 'Profundidade';
+
+  @override
+  String get termDepth =>
+      'Quantos meios-lances o motor calculou à frente. Um meio-lance é o lance de um só lado.';
+
+  @override
+  String get termFen =>
+      'Uma posição em uma linha de texto: as peças, quem joga, os direitos de roque. EPD é o mesmo com anotações, para listas de aberturas.';
+
+  @override
+  String get termPgn =>
+      'Formato de texto para partidas: jogadores, resultado e lances. Qualquer programa de xadrez o lê.';
+
+  @override
+  String get termsChessTitle => 'Regras do xadrez';
+
+  @override
+  String get termStalemateName => 'Afogamento';
+
+  @override
+  String get termStalemate =>
+      'O lado que joga não tem lances legais e não está em xeque: empate.';
+
+  @override
+  String get termRepetitionName => 'Tripla repetição';
+
+  @override
+  String get termRepetition =>
+      'A mesma posição ocorre pela terceira vez: empate.';
+
+  @override
+  String get termFiftyName => 'Regra dos cinquenta lances';
+
+  @override
+  String get termFifty =>
+      'Cinquenta lances de cada lado sem captura nem lance de peão: empate.';
+
+  @override
+  String get termMaterialName => 'Material insuficiente';
+
+  @override
+  String get termMaterial =>
+      'Nenhum lado tem peças suficientes para dar mate, por exemplo rei contra rei: empate.';
+
+  @override
+  String get termPromotionName => 'Promoção';
+
+  @override
+  String get termPromotion =>
+      'Um peão que chega à última fileira torna-se outra peça.';
+
+  @override
+  String get termCastlingName => 'Roque';
+
+  @override
+  String get termCastling =>
+      'O rei e uma torre movem-se juntos, se nenhum se moveu, não há nada entre eles e o rei não passa por um xeque.';
+
+  @override
+  String get termEnPassantName => 'Captura en passant';
+
+  @override
+  String get termEnPassant =>
+      'Um peão que acabou de avançar duas casas pode ser capturado como se tivesse avançado uma, apenas no lance seguinte.';
+
+  @override
   String get protoUciToEngine => 'UCI: para o motor';
 
   @override

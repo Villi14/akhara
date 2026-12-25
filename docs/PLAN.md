@@ -317,15 +317,12 @@ Next in (c):
   - Maybe: **normalized Elo** bounds (fishtest since 2020), `model=normalized`, whose bounds
     mean the same at any draw rate.
   - Presets in the UI: "Gain" [0, 5] and "No regression" [-5, 0] (only bounds, no new maths).
-  - **Explanation in the app** (Docs/guide, all 16 languages via `tool/akhara_strings.py`;
-    today only `guideTournamentGamesFive` and `guideLiveResultsOne` mention SPRT): what SPRT
-    is (stops a two-engine match as soon as the result is clear instead of a fixed number of
-    games); H0 and H1 in plain words; what elo0/elo1 mean, with the two presets as examples
-    (does the new version gain ≥ elo1, or is it no weaker); α and β as the chances of a wrong
-    verdict; what the LLR bar shows (the test's way to a bound, ±2.94 at 0.05/0.05); that a
-    narrower gap needs many more games ([0, 10] hundreds of pairs, [0, 2] tens of thousands);
-    trinomial vs pentanomial once both exist; that the rounds are the upper bound, and
-    "inconclusive" when they run out.
+  - **Explanation in the app: done 2026-12-25**, the guide's Terms page
+    (`ui/lib/views/components/onboarding_view/terms_reference.dart`, all 16 languages): SPRT,
+    H0/H1, elo0/elo1, alpha/beta, LLR and the rounds, then Elo and its error, the tournament's
+    words, the engines' and the chess rules. Its strings went straight into `ui/l10n/*.arb`:
+    `tool/akhara_strings.py` lacks the keys added since the guide and stops on them. To add
+    once both exist: trinomial vs pentanomial.
   - Tests: LLR against fishtest's reference numbers for a few W/D/L and pentanomial counts.
 
 ## Working rules carried over from the Maharajah project

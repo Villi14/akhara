@@ -652,6 +652,131 @@ class AppLocalizationsJa extends AppLocalizations {
       '各エンジンはプロトコルの設定に従い UCI または xboard (CECP) で話します。指し手は双方向とも座標です (e2e4、e7e8q、e1g1)。両プロトコルの全コマンド: 塗りつぶしの点は Akhara が使うもの、白抜きの点は使わないものです。';
 
   @override
+  String get guideTermsTab => '用語';
+
+  @override
+  String get guideTermsTitle => 'エンジン対戦の用語をやさしく説明します。';
+
+  @override
+  String get guideTermsBody => '設定、順位表、検定バーの意味と、対局を終わらせるチェスのルールです。';
+
+  @override
+  String get termSprt => '逐次確率比検定。決まった局数ではなく、結果がはっきりした時点で終わる2エンジンの対戦です。';
+
+  @override
+  String get termHypotheses =>
+      '検定が選ぶ2つの答え。H0：1番目のエンジンは2番目よりelo0だけ強い。H1：elo1だけ強い。';
+
+  @override
+  String get termBounds =>
+      '1番目のエンジンに対するEloの境界。[0, 5] は新しい版が強くなったか、[-5, 0] は弱くなっていないかを調べます。境界の間が狭いほど多くの対局が必要です。';
+
+  @override
+  String get termErrors =>
+      '誤った結論を許す確率。alphaはH0が正しいのにH1を採る確率、betaはH1が正しいのにH0を採る確率。0.05は5%です。';
+
+  @override
+  String get termLlr =>
+      '対数尤度比。対局の結果がH0に対してH1をどれだけ支持するかを示します。上の境界でH1、下の境界でH0を採択し、alphaとbetaが0.05なら±2.94です。ライブ対局のバーに表示されます。';
+
+  @override
+  String get termRounds => 'SPRTでは対戦の長さの上限です。境界に達する前に終わると、検定の結論は出ません。';
+
+  @override
+  String get termElo =>
+      '得点率から計算した強さの差。0は互角の50%、+100は約64%、+200は約76%。順位表では、このトーナメントの相手に対する値です。';
+
+  @override
+  String get termMargin => '信頼度95%でのEloの誤差。Eloそのものより大きいうちは、どちらが強いかまだ分かりません。';
+
+  @override
+  String get termWdl => '勝ち、引き分け、負けの数。勝ちは1点、引き分けは½点です。';
+
+  @override
+  String get termLos =>
+      '優越の確率。勝ち数と負け数から見た、そのエンジンが相手より強い確率です。akharaのコマンドラインに表示されます。';
+
+  @override
+  String get termTimeControl => '各エンジンの時間。10+0.1は1局10秒、1手ごとに0.1秒の加算です。';
+
+  @override
+  String get termTimeMargin => '時間切れ負けになるまでに、エンジンが持ち時間を超えてよい長さ。';
+
+  @override
+  String get termOpenings =>
+      '対局に変化をつけるための開始局面。色を入れ替えて2回ずつ指すので、どちらのエンジンも得をしません。';
+
+  @override
+  String get termAdjudication =>
+      'エンジン自身の評価値で対局を早めに終えること。両者が互角と見れば引き分け、自分の負けと見た側の負けです。';
+
+  @override
+  String get termCp => 'センチポーン。ポーンの100分の1で、評価値150はポーン1個半の優勢です。';
+
+  @override
+  String get termNnue =>
+      'エンジンがCPU上で局面を評価する小さなニューラルネットワーク。使わない場合は、あれば手書きの評価関数を使います。';
+
+  @override
+  String get termDepthName => '深さ';
+
+  @override
+  String get termDepth => 'エンジンが何プライ先まで読んだか。1プライは片方の1手です。';
+
+  @override
+  String get termFen =>
+      '局面を1行の文字列で表したもの：駒の配置、手番、キャスリングの権利。EPDはそれに注記を加えたもので、オープニングの一覧に使います。';
+
+  @override
+  String get termPgn => '対局のテキスト形式：対局者、結果、指し手。どのチェスソフトでも読めます。';
+
+  @override
+  String get termsChessTitle => 'チェスのルール';
+
+  @override
+  String get termStalemateName => 'ステイルメイト';
+
+  @override
+  String get termStalemate => '手番の側に合法手がなく、チェックもされていない：引き分け。';
+
+  @override
+  String get termRepetitionName => '同一局面3回';
+
+  @override
+  String get termRepetition => '同じ局面が3回目に現れる：引き分け。';
+
+  @override
+  String get termFiftyName => '50手ルール';
+
+  @override
+  String get termFifty => '駒を取らず、ポーンも動かさずに双方が50手ずつ指す：引き分け。';
+
+  @override
+  String get termMaterialName => '戦力不足';
+
+  @override
+  String get termMaterial => 'どちらにもチェックメイトできる駒が残っていない（例：キング対キング）：引き分け。';
+
+  @override
+  String get termPromotionName => '昇格';
+
+  @override
+  String get termPromotion => '最後の段に達したポーンは別の駒になります。';
+
+  @override
+  String get termCastlingName => 'キャスリング';
+
+  @override
+  String get termCastling =>
+      'キングとルークが同時に動きます。どちらもまだ動いておらず、間に駒がなく、キングが攻撃されているマスを通らないことが条件です。';
+
+  @override
+  String get termEnPassantName => 'アンパッサン';
+
+  @override
+  String get termEnPassant => '2マス進んだばかりのポーンは、1マスだけ進んだものとして取れます。直後の1手に限ります。';
+
+  @override
   String get protoUciToEngine => 'UCI: エンジンへ';
 
   @override

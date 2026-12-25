@@ -672,6 +672,148 @@ class AppLocalizationsId extends AppLocalizations {
       'Setiap mesin berbicara UCI atau xboard (CECP), sesuai Protokol-nya; langkah ke dua arah ditulis dalam koordinat (e2e4, e7e8q, e1g1). Semua perintah kedua protokol: titik penuh menandai yang dipakai Akhara, titik kosong yang tidak.';
 
   @override
+  String get guideTermsTab => 'Istilah';
+
+  @override
+  String get guideTermsTitle =>
+      'Kata-kata dalam pertandingan mesin, dengan bahasa sederhana.';
+
+  @override
+  String get guideTermsBody =>
+      'Arti pengaturan, klasemen, dan bilah uji, serta aturan catur yang mengakhiri permainan.';
+
+  @override
+  String get termSprt =>
+      'Uji rasio peluang berurutan: pertandingan dua mesin yang berhenti begitu hasilnya jelas, bukan setelah jumlah permainan tertentu.';
+
+  @override
+  String get termHypotheses =>
+      'Dua jawaban yang dipilih oleh uji. H0: mesin pertama lebih kuat dari yang kedua hanya sebesar elo0; H1: sebesar elo1.';
+
+  @override
+  String get termBounds =>
+      'Batas dalam Elo untuk mesin pertama. [0, 5] menanyakan apakah versi baru lebih kuat; [-5, 0], apakah tidak lebih lemah. Makin dekat batasnya, makin banyak permainan yang diperlukan.';
+
+  @override
+  String get termErrors =>
+      'Peluang putusan salah yang diterima: alpha, menerima H1 padahal H0 benar; beta, menerima H0 padahal H1 benar. 0.05 berarti 5%.';
+
+  @override
+  String get termLlr =>
+      'Log rasio kemungkinan: seberapa kuat permainan mendukung H1 terhadap H0. Di batas atas H1 diterima, di batas bawah H0; dengan alpha dan beta 0.05 nilainya ±2.94. Bilah di Permainan langsung menunjukkannya.';
+
+  @override
+  String get termRounds =>
+      'Pada SPRT, batas terlama pertandingan. Jika habis sebelum suatu batas tercapai, uji tidak memberi putusan.';
+
+  @override
+  String get termElo =>
+      'Selisih kekuatan yang dihitung dari skor: 0 berarti imbang 50%, +100 sekitar 64%, +200 sekitar 76%. Di klasemen, terhadap lawan-lawan mesin dalam turnamen ini.';
+
+  @override
+  String get termMargin =>
+      'Galat Elo dengan kepercayaan 95%. Selama lebih besar dari Elo itu sendiri, hasilnya belum menunjukkan siapa yang lebih kuat.';
+
+  @override
+  String get termWdl =>
+      'Menang, remis, dan kalah. Menang bernilai 1 poin, remis ½.';
+
+  @override
+  String get termLos =>
+      'Peluang keunggulan: kemungkinan mesin lebih kuat dari lawannya, menurut kemenangan dan kekalahannya. Baris perintah akhara menampilkannya.';
+
+  @override
+  String get termTimeControl =>
+      'Waktu tiap mesin. 10+0.1 berarti 10 detik untuk permainan dan tambahan 0.1 tiap langkah.';
+
+  @override
+  String get termTimeMargin =>
+      'Seberapa jauh mesin boleh melewati waktunya sebelum kalah karena waktu.';
+
+  @override
+  String get termOpenings =>
+      'Posisi awal permainan, agar permainan berbeda-beda. Masing-masing dimainkan dua kali dengan warna ditukar, jadi tidak ada mesin yang diuntungkan.';
+
+  @override
+  String get termAdjudication =>
+      'Mengakhiri permainan lebih awal menurut penilaian mesin sendiri: remis bila keduanya melihat posisi seimbang, kalah bagi yang menilai posisinya kalah.';
+
+  @override
+  String get termCp =>
+      'Centipawn, seperseratus pion: nilai 150 berarti keunggulan satu setengah pion.';
+
+  @override
+  String get termNnue =>
+      'Jaringan saraf kecil yang dipakai mesin untuk menilai posisi di prosesor. Tanpanya, mesin memakai penilaian yang ditulis tangan, jika punya.';
+
+  @override
+  String get termDepthName => 'Kedalaman';
+
+  @override
+  String get termDepth =>
+      'Berapa setengah langkah ke depan yang dihitung mesin. Setengah langkah adalah langkah satu pihak.';
+
+  @override
+  String get termFen =>
+      'Posisi dalam satu baris teks: bidak, giliran, hak rokade. EPD sama dengan tambahan catatan, dipakai untuk daftar pembukaan.';
+
+  @override
+  String get termPgn =>
+      'Format teks untuk permainan: pemain, hasil, dan langkah. Semua program catur membacanya.';
+
+  @override
+  String get termsChessTitle => 'Aturan catur';
+
+  @override
+  String get termStalemateName => 'Buntu (stalemate)';
+
+  @override
+  String get termStalemate =>
+      'Pihak yang mendapat giliran tidak punya langkah sah dan tidak sedang diskak: remis.';
+
+  @override
+  String get termRepetitionName => 'Pengulangan tiga kali';
+
+  @override
+  String get termRepetition =>
+      'Posisi yang sama muncul untuk ketiga kalinya: remis.';
+
+  @override
+  String get termFiftyName => 'Aturan lima puluh langkah';
+
+  @override
+  String get termFifty =>
+      'Lima puluh langkah tiap pihak tanpa memakan bidak dan tanpa langkah pion: remis.';
+
+  @override
+  String get termMaterialName => 'Materi tidak cukup';
+
+  @override
+  String get termMaterial =>
+      'Tidak ada pihak yang punya cukup bidak untuk skakmat, misalnya raja lawan raja: remis.';
+
+  @override
+  String get termPromotionName => 'Promosi';
+
+  @override
+  String get termPromotion =>
+      'Pion yang mencapai baris terakhir berubah menjadi bidak lain.';
+
+  @override
+  String get termCastlingName => 'Rokade';
+
+  @override
+  String get termCastling =>
+      'Raja dan benteng bergerak bersama, jika keduanya belum bergerak, tidak ada bidak di antaranya, dan raja tidak melewati petak yang diserang.';
+
+  @override
+  String get termEnPassantName => 'En passant';
+
+  @override
+  String get termEnPassant =>
+      'Pion yang baru saja maju dua petak dapat dimakan seolah-olah maju satu petak, hanya pada langkah berikutnya.';
+
+  @override
   String get protoUciToEngine => 'UCI: ke mesin';
 
   @override

@@ -672,6 +672,145 @@ class AppLocalizationsBn extends AppLocalizations {
       'প্রতিটি ইঞ্জিন তার প্রোটোকল সেটিং অনুযায়ী UCI বা xboard (CECP) বলে; চাল দুই দিকেই স্থানাঙ্কে লেখা হয় (e2e4, e7e8q, e1g1)। দুই প্রোটোকলের সব কমান্ড: ভরা বিন্দু মানে Akhara এটি ব্যবহার করে, ফাঁপা মানে করে না।';
 
   @override
+  String get guideTermsTab => 'পরিভাষা';
+
+  @override
+  String get guideTermsTitle => 'ইঞ্জিন ম্যাচের শব্দগুলো, সহজ ভাষায়।';
+
+  @override
+  String get guideTermsBody =>
+      'সেটিংস, তালিকা ও পরীক্ষার দণ্ডের অর্থ, এবং দাবার যেসব নিয়মে খেলা শেষ হয়।';
+
+  @override
+  String get termSprt =>
+      'অনুক্রমিক সম্ভাবনা অনুপাত পরীক্ষা: দুটি ইঞ্জিনের ম্যাচ, যা নির্দিষ্ট সংখ্যক খেলার পরে নয়, ফল স্পষ্ট হলেই থামে।';
+
+  @override
+  String get termHypotheses =>
+      'যে দুটি উত্তরের মধ্যে পরীক্ষা বেছে নেয়। H0: প্রথম ইঞ্জিন দ্বিতীয়টির চেয়ে কেবল elo0 পরিমাণ শক্তিশালী; H1: elo1 পরিমাণ।';
+
+  @override
+  String get termBounds =>
+      'প্রথম ইঞ্জিনের জন্য Elo-তে সীমা। [0, 5] জানতে চায় নতুন সংস্করণ শক্তিশালী হয়েছে কি না; [-5, 0], সেটি দুর্বল নয় কি না। সীমা যত কাছাকাছি, তত বেশি খেলা লাগে।';
+
+  @override
+  String get termErrors =>
+      'ভুল সিদ্ধান্তের গৃহীত সম্ভাবনা: alpha, H0 সত্য হলেও H1 গ্রহণ করা; beta, H1 সত্য হলেও H0 গ্রহণ করা। 0.05 মানে 5%।';
+
+  @override
+  String get termLlr =>
+      'লগ-সম্ভাব্যতা অনুপাত: খেলাগুলো H0-এর বিপরীতে H1-কে কতটা সমর্থন করে। উপরের সীমায় H1, নিচের সীমায় H0 গৃহীত হয়; alpha ও beta 0.05 হলে এগুলো ±2.94। লাইভ খেলার দণ্ডটি এটি দেখায়।';
+
+  @override
+  String get termRounds =>
+      'SPRT-তে ম্যাচের সর্বোচ্চ দৈর্ঘ্য। সীমায় পৌঁছানোর আগে শেষ হয়ে গেলে পরীক্ষার কোনো সিদ্ধান্ত হয় না।';
+
+  @override
+  String get termElo =>
+      'স্কোর থেকে হিসাব করা শক্তির পার্থক্য: 0 মানে সমান 50%, +100 প্রায় 64%, +200 প্রায় 76%। তালিকায়, এই টুর্নামেন্টের প্রতিপক্ষদের তুলনায়।';
+
+  @override
+  String get termMargin =>
+      '95% আস্থায় Elo-র ত্রুটি। যতক্ষণ এটি Elo-র চেয়ে বড়, ফল থেকে বোঝা যায় না কে বেশি শক্তিশালী।';
+
+  @override
+  String get termWdl => 'জয়, ড্র ও হার। জয়ে 1 পয়েন্ট, ড্রয়ে ½।';
+
+  @override
+  String get termLos =>
+      'শ্রেষ্ঠত্বের সম্ভাবনা: জয় ও হার অনুযায়ী ইঞ্জিনটির প্রতিপক্ষদের চেয়ে শক্তিশালী হওয়ার সম্ভাবনা। akhara-র কমান্ড লাইন এটি দেখায়।';
+
+  @override
+  String get termTimeControl =>
+      'প্রতিটি ইঞ্জিনের সময়। 10+0.1 মানে খেলার জন্য 10 সেকেন্ড এবং প্রতি চালে আরও 0.1।';
+
+  @override
+  String get termTimeMargin =>
+      'সময়ে হারার আগে ইঞ্জিন তার ঘড়ি কতটা ছাড়াতে পারে।';
+
+  @override
+  String get termOpenings =>
+      'যেসব অবস্থান থেকে খেলা শুরু হয়, যাতে খেলাগুলো আলাদা হয়। প্রতিটি রং বদলে দুবার খেলা হয়, তাই কোনো ইঞ্জিন সুবিধা পায় না।';
+
+  @override
+  String get termAdjudication =>
+      'ইঞ্জিনদের নিজেদের মূল্যায়ন অনুযায়ী খেলা আগে শেষ করা: দুজনেই সমতা দেখলে ড্র, যে নিজের অবস্থান হারা মনে করে তার হার।';
+
+  @override
+  String get termCp =>
+      'সেন্টিপন, বোড়ের একশ ভাগের এক ভাগ: 150 মূল্যায়ন মানে দেড় বোড়ের সুবিধা।';
+
+  @override
+  String get termNnue =>
+      'একটি ছোট নিউরাল নেটওয়ার্ক, যা দিয়ে ইঞ্জিন প্রসেসরে অবস্থান মূল্যায়ন করে। এটি ছাড়া ইঞ্জিন হাতে লেখা মূল্যায়ন ব্যবহার করে, যদি থাকে।';
+
+  @override
+  String get termDepthName => 'গভীরতা';
+
+  @override
+  String get termDepth =>
+      'ইঞ্জিন কত অর্ধ-চাল আগে পর্যন্ত হিসাব করেছে। অর্ধ-চাল হলো এক পক্ষের একটি চাল।';
+
+  @override
+  String get termFen =>
+      'এক লাইনের পাঠ্যে একটি অবস্থান: ঘুঁটি, কার চাল, ক্যাসলিংয়ের অধিকার। EPD একই জিনিস, সঙ্গে টীকা, ওপেনিংয়ের তালিকার জন্য।';
+
+  @override
+  String get termPgn =>
+      'খেলার পাঠ্য বিন্যাস: খেলোয়াড়, ফল ও চাল। সব দাবার প্রোগ্রাম এটি পড়ে।';
+
+  @override
+  String get termsChessTitle => 'দাবার নিয়ম';
+
+  @override
+  String get termStalemateName => 'অচলাবস্থা';
+
+  @override
+  String get termStalemate =>
+      'যার চাল তার কোনো বৈধ চাল নেই, কিন্তু কিস্তিও নেই: ড্র।';
+
+  @override
+  String get termRepetitionName => 'তিনবার পুনরাবৃত্তি';
+
+  @override
+  String get termRepetition => 'একই অবস্থান তৃতীয়বার আসে: ড্র।';
+
+  @override
+  String get termFiftyName => 'পঞ্চাশ চালের নিয়ম';
+
+  @override
+  String get termFifty =>
+      'কোনো ঘুঁটি না মেরে ও বোড়ে না চেলে প্রতি পক্ষের পঞ্চাশ চাল: ড্র।';
+
+  @override
+  String get termMaterialName => 'অপর্যাপ্ত ঘুঁটি';
+
+  @override
+  String get termMaterial =>
+      'মাত করার মতো ঘুঁটি কোনো পক্ষের নেই, যেমন রাজা বনাম রাজা: ড্র।';
+
+  @override
+  String get termPromotionName => 'পদোন্নতি';
+
+  @override
+  String get termPromotion =>
+      'শেষ সারিতে পৌঁছানো বোড়ে অন্য ঘুঁটিতে পরিণত হয়।';
+
+  @override
+  String get termCastlingName => 'ক্যাসলিং';
+
+  @override
+  String get termCastling =>
+      'রাজা ও নৌকা একসঙ্গে চলে, যদি কেউ আগে না চলে থাকে, মাঝখানে কিছু না থাকে এবং রাজা কিস্তির ঘর দিয়ে না যায়।';
+
+  @override
+  String get termEnPassantName => 'আঁ পাসঁ';
+
+  @override
+  String get termEnPassant =>
+      'যে বোড়ে এইমাত্র দুই ঘর এগিয়েছে, তাকে এক ঘর এগিয়েছে ধরে মারা যায়, তবে কেবল ঠিক পরের চালে।';
+
+  @override
   String get protoUciToEngine => 'UCI: ইঞ্জিনে';
 
   @override

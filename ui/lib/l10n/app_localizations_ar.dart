@@ -665,6 +665,145 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتحدث كل محرّك UCI أو xboard (CECP) حسب إعداد البروتوكول، وتُكتب النقلات في الاتجاهين بالإحداثيات (e2e4، e7e8q، e1g1). كل أوامر البروتوكولين: النقطة المملوءة لما يستخدمه Akhara، والفارغة لما لا يستخدمه.';
 
   @override
+  String get guideTermsTab => 'المصطلحات';
+
+  @override
+  String get guideTermsTitle => 'كلمات مباريات المحركات بلغة بسيطة.';
+
+  @override
+  String get guideTermsBody =>
+      'معنى الإعدادات والترتيب وشريط الاختبار، وقواعد الشطرنج التي تنهي المباراة.';
+
+  @override
+  String get termSprt =>
+      'اختبار نسبة الاحتمال التتابعي: مواجهة بين محركين تتوقف فور اتضاح النتيجة، لا بعد عدد ثابت من المباريات.';
+
+  @override
+  String get termHypotheses =>
+      'الجوابان اللذان يختار الاختبار بينهما. H0: المحرك الأول أقوى من الثاني بمقدار elo0 فقط؛ H1: بمقدار elo1.';
+
+  @override
+  String get termBounds =>
+      'الحدّان بوحدة Elo للمحرك الأول. يسأل ‎[0, 5]‎ هل تحسّنت النسخة الجديدة، ويسأل ‎[-5, 0]‎ هل هي ليست أضعف. كلما تقارب الحدّان زاد عدد المباريات اللازم.';
+
+  @override
+  String get termErrors =>
+      'احتمالات الحكم الخاطئ المقبولة: alpha قبول H1 مع أن H0 صحيحة، وbeta قبول H0 مع أن H1 صحيحة. 0.05 تعني 5%.';
+
+  @override
+  String get termLlr =>
+      'لوغاريتم نسبة الأرجحية: مدى دعم المباريات لـ H1 مقابل H0. عند الحد الأعلى تُقبل H1 وعند الأدنى H0؛ ومع alpha وbeta بقيمة 0.05 يكونان ‎±2.94‎. يعرضه الشريط في المباريات المباشرة.';
+
+  @override
+  String get termRounds =>
+      'مع SPRT هي أقصى طول للمواجهة. إن انتهت قبل بلوغ أحد الحدّين فلا حكم للاختبار.';
+
+  @override
+  String get termElo =>
+      'فرق القوة محسوبًا من النتيجة: 0 تعادل بنسبة 50%، و‎+100‎ نحو 64%، و‎+200‎ نحو 76%. وفي الترتيب يكون مقارنةً بخصوم المحرك في هذه البطولة.';
+
+  @override
+  String get termMargin =>
+      'خطأ Elo بثقة 95%. ما دام أكبر من Elo نفسه فالنتيجة لا تُظهر بعدُ مَن الأقوى.';
+
+  @override
+  String get termWdl => 'الفوز والتعادل والخسارة. الفوز نقطة واحدة والتعادل ½.';
+
+  @override
+  String get termLos =>
+      'احتمال التفوق: احتمال أن يكون المحرك أقوى من خصومه بحسب انتصاراته وخسائره. يعرضه سطر أوامر akhara.';
+
+  @override
+  String get termTimeControl =>
+      'الوقت المتاح لكل محرك. ‎10+0.1‎ تعني 10 ثوانٍ للمباراة و0.1 إضافية لكل نقلة.';
+
+  @override
+  String get termTimeMargin =>
+      'مقدار ما يجوز للمحرك أن يتجاوز به ساعته قبل أن يخسر بالوقت.';
+
+  @override
+  String get termOpenings =>
+      'وضعيات تبدأ منها المباريات كي تختلف. تُلعب كل منها مرتين مع تبديل اللونين، فلا يستفيد منها أي محرك.';
+
+  @override
+  String get termAdjudication =>
+      'إنهاء المباراة مبكرًا بحسب تقييمات المحركين: تعادل حين يرى كلاهما التكافؤ، وخسارة لمن يرى وضعيته خاسرة.';
+
+  @override
+  String get termCp =>
+      'سنتي بيدق، جزء من مئة من البيدق: تقييم 150 يعني أفضلية بيدق ونصف.';
+
+  @override
+  String get termNnue =>
+      'شبكة عصبية صغيرة يقيّم بها المحرك الوضعيات على المعالج. ومن دونها يستخدم المحرك تقييمه المكتوب يدويًا إن وُجد.';
+
+  @override
+  String get termDepthName => 'العمق';
+
+  @override
+  String get termDepth =>
+      'عدد أنصاف النقلات التي حسبها المحرك مسبقًا. نصف النقلة هو نقلة طرف واحد.';
+
+  @override
+  String get termFen =>
+      'وضعية في سطر نصي واحد: القطع وصاحب الدور وحقوق التبييت. وEPD هو نفسه مع ملاحظات، ويُستخدم لقوائم الافتتاحيات.';
+
+  @override
+  String get termPgn =>
+      'صيغة نصية للمباريات: اللاعبان والنتيجة والنقلات. يقرؤها كل برنامج شطرنج.';
+
+  @override
+  String get termsChessTitle => 'قواعد الشطرنج';
+
+  @override
+  String get termStalemateName => 'التعادل بالإغلاق';
+
+  @override
+  String get termStalemate =>
+      'صاحب الدور لا يملك نقلة قانونية وليس في كش: تعادل.';
+
+  @override
+  String get termRepetitionName => 'التكرار الثلاثي';
+
+  @override
+  String get termRepetition => 'تتكرر الوضعية نفسها للمرة الثالثة: تعادل.';
+
+  @override
+  String get termFiftyName => 'قاعدة الخمسين نقلة';
+
+  @override
+  String get termFifty =>
+      'خمسون نقلة لكل طرف من دون أسر ومن دون تحريك بيدق: تعادل.';
+
+  @override
+  String get termMaterialName => 'نقص المواد';
+
+  @override
+  String get termMaterial =>
+      'لم يبقَ لأي طرف ما يكفي من القطع للكش مات، مثل ملك ضد ملك: تعادل.';
+
+  @override
+  String get termPromotionName => 'الترقية';
+
+  @override
+  String get termPromotion =>
+      'البيدق الذي يبلغ الصف الأخير يتحول إلى قطعة أخرى.';
+
+  @override
+  String get termCastlingName => 'التبييت';
+
+  @override
+  String get termCastling =>
+      'يتحرك الملك والرخ معًا إن لم يتحرك أي منهما من قبل ولم يكن بينهما شيء ولم يمر الملك بمربع مهدد.';
+
+  @override
+  String get termEnPassantName => 'الأخذ بالتجاوز';
+
+  @override
+  String get termEnPassant =>
+      'البيدق الذي تقدّم خطوتين للتو يمكن أسره كأنه تقدّم خطوة واحدة، في النقلة التالية مباشرة فقط.';
+
+  @override
   String get protoUciToEngine => 'UCI: إلى المحرّك';
 
   @override

@@ -25,6 +25,7 @@ import 'components/onboarding_view/onboarding_layout_components.dart';
 import 'components/onboarding_view/onboarding_models.dart';
 import 'components/onboarding_view/onboarding_widgets.dart';
 import 'components/onboarding_view/protocol_reference.dart';
+import 'components/onboarding_view/terms_reference.dart';
 import 'main_menu_view.dart';
 
 class OnboardingView extends StatefulWidget {
@@ -343,6 +344,13 @@ class _OnboardingViewState extends State<OnboardingView> {
         description: l10n.guideProtocolsBody,
         fullWidthSections: true,
         sections: protocolReference(l10n),
+      ),
+      OnboardingPageData(
+        navLabel: l10n.guideTermsTab,
+        title: l10n.guideTermsTitle,
+        description: l10n.guideTermsBody,
+        fullWidthSections: true,
+        sections: termsReference(l10n),
       ),
     ];
   }
@@ -871,8 +879,13 @@ class _CarouselPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppConstants.sectionGapM),
-                    for (final bullet in section.bullets) ...[
-                      OnboardingPoint(text: bullet, theme: theme),
+                    for (var i = 0; i < section.bullets.length; i++) ...[
+                      OnboardingPoint(
+                        text: section.bullets[i],
+                        theme: theme,
+                        lead: section.leads?[i],
+                        hollow: section.used != null && !section.used![i],
+                      ),
                       const SizedBox(height: AppConstants.sectionGapS),
                     ],
                     const SizedBox(height: AppConstants.sectionGapM),

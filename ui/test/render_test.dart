@@ -347,7 +347,7 @@ void main() {
     expect(find.byType(OnboardingView), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.back), findsNothing);
     expect(find.text('Skip'), findsOneWidget);
-    for (var i = 1; i < 6; i++) {
+    for (var i = 1; i < 7; i++) {
       await tester.tap(find.byKey(ValueKey('onboarding-side-nav-$i')));
       await settle(tester);
       expect(tester.takeException(), isNull);
@@ -395,6 +395,27 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  for (final (layout, size, tab) in [
+    ('wide', const Size(1500, 900), 'onboarding-side-nav-6'),
+    ('phone', const Size(400, 800), 'onboarding-phone-tab-6'),
+  ]) {
+    testWidgets('the Terms page names each term, $layout', (tester) async {
+      await tester.runAsync(loadFonts);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(AppProviders(TestModel(), home: const OnboardingView()));
+      await settle(tester);
+      await tester.ensureVisible(find.byKey(ValueKey(tab)));
+      await settle(tester);
+      await tester.tap(find.byKey(ValueKey(tab)));
+      await settle(tester);
+      for (final term in ['SPRT', 'LLR', 'Elo', 'Stalemate']) {
+        expect(find.textContaining('$term — ', findRichText: true), findsWidgets);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('a piece reaches what its three parts give', () {
     int count(String betza) {

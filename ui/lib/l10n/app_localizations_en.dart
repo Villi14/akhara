@@ -670,6 +670,147 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each engine speaks UCI or xboard (CECP), as set in its Protocol; moves go both ways in coordinates (e2e4, e7e8q, e1g1). Every command of both protocols: a filled dot marks what Akhara uses, a hollow one what it does not.';
 
   @override
+  String get guideTermsTab => 'Terms';
+
+  @override
+  String get guideTermsTitle =>
+      'The words of engine matches, in plain language.';
+
+  @override
+  String get guideTermsBody =>
+      'What the settings, the standings and the test bar mean, and the chess rules that end a game.';
+
+  @override
+  String get termSprt =>
+      'Sequential probability ratio test: a match of two engines that stops as soon as the result is clear, instead of after a fixed number of games.';
+
+  @override
+  String get termHypotheses =>
+      'The two answers the test chooses between. H0: the first engine is stronger than the second by elo0 only; H1: by elo1.';
+
+  @override
+  String get termBounds =>
+      'The bounds, in Elo, for the first engine. [0, 5] asks whether a new version gains; [-5, 0], whether it is no weaker. The closer the bounds, the more games it takes.';
+
+  @override
+  String get termErrors =>
+      'The accepted chances of a wrong verdict: alpha, of taking H1 when H0 is true; beta, of taking H0 when H1 is true. 0.05 is 5%.';
+
+  @override
+  String get termLlr =>
+      'Log-likelihood ratio: how strongly the games speak for H1 against H0. At the upper bound H1 is accepted, at the lower one H0; with alpha and beta of 0.05 they are ±2.94. The bar in Live games shows it.';
+
+  @override
+  String get termRounds =>
+      'With SPRT, the most the match can last. If they run out before a bound is reached, the test has no verdict.';
+
+  @override
+  String get termElo =>
+      'Difference in strength, worked out from the score: 0 is an even 50%, +100 about 64%, +200 about 76%. In the standings, against the engine\'s opponents in this tournament.';
+
+  @override
+  String get termMargin =>
+      'The error of the Elo, at 95% confidence. While it is larger than the Elo itself, the result does not yet show who is stronger.';
+
+  @override
+  String get termWdl => 'Wins, draws and losses. A win is 1 point, a draw ½.';
+
+  @override
+  String get termLos =>
+      'Likelihood of superiority: the chance that the engine is stronger than its opponents, from its wins and losses. The akhara command line prints it.';
+
+  @override
+  String get termTimeControl =>
+      'The time each engine has. 10+0.1 is 10 seconds for the game and 0.1 more for every move.';
+
+  @override
+  String get termTimeMargin =>
+      'How far an engine may overstep its clock before it loses on time.';
+
+  @override
+  String get termOpenings =>
+      'Positions the games start from, so that they differ. Each is played twice with colours swapped, so neither engine gains from it.';
+
+  @override
+  String get termAdjudication =>
+      'Ending a game early by the engines\' own scores: a draw when both see equality, a loss for the one that sees its position as lost.';
+
+  @override
+  String get termCp =>
+      'Centipawn, a hundredth of a pawn: a score of 150 is an advantage of a pawn and a half.';
+
+  @override
+  String get termNnue =>
+      'A small neural network an engine evaluates positions with, on the processor. Without it the engine uses its hand-written evaluation, if it has one.';
+
+  @override
+  String get termDepthName => 'Depth';
+
+  @override
+  String get termDepth =>
+      'How many plies ahead the engine has searched. A ply is a move by one side.';
+
+  @override
+  String get termFen =>
+      'A position in one line of text: the pieces, the side to move, castling rights. EPD is the same with notes added, used for lists of openings.';
+
+  @override
+  String get termPgn =>
+      'Text format for games: the players, the result and the moves. Every chess program reads it.';
+
+  @override
+  String get termsChessTitle => 'Chess rules';
+
+  @override
+  String get termStalemateName => 'Stalemate';
+
+  @override
+  String get termStalemate =>
+      'The side to move has no legal move and is not in check: a draw.';
+
+  @override
+  String get termRepetitionName => 'Threefold repetition';
+
+  @override
+  String get termRepetition =>
+      'The same position occurs for the third time: a draw.';
+
+  @override
+  String get termFiftyName => 'Fifty-move rule';
+
+  @override
+  String get termFifty =>
+      'Fifty moves by each side without a capture or a pawn move: a draw.';
+
+  @override
+  String get termMaterialName => 'Insufficient material';
+
+  @override
+  String get termMaterial =>
+      'Neither side has the pieces left to checkmate, for example king against king: a draw.';
+
+  @override
+  String get termPromotionName => 'Promotion';
+
+  @override
+  String get termPromotion =>
+      'A pawn that reaches the last rank becomes another piece.';
+
+  @override
+  String get termCastlingName => 'Castling';
+
+  @override
+  String get termCastling =>
+      'The king and a rook move together, if neither has moved, nothing stands between them and the king does not pass through check.';
+
+  @override
+  String get termEnPassantName => 'En passant';
+
+  @override
+  String get termEnPassant =>
+      'A pawn that has just made a double step can be captured as if it had made a single one, on the very next move only.';
+
+  @override
   String get protoUciToEngine => 'UCI: to the engine';
 
   @override

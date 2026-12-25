@@ -652,6 +652,134 @@ class AppLocalizationsKo extends AppLocalizations {
       '각 엔진은 프로토콜 설정에 따라 UCI 또는 xboard(CECP)로 통신하며, 수는 양방향 모두 좌표로 씁니다(e2e4, e7e8q, e1g1). 두 프로토콜의 모든 명령: 채워진 점은 Akhara가 쓰는 것, 빈 점은 쓰지 않는 것입니다.';
 
   @override
+  String get guideTermsTab => '용어';
+
+  @override
+  String get guideTermsTitle => '엔진 대결의 용어를 쉬운 말로 설명합니다.';
+
+  @override
+  String get guideTermsBody => '설정, 순위표, 검정 막대의 뜻과 대국을 끝내는 체스 규칙입니다.';
+
+  @override
+  String get termSprt =>
+      '순차 확률비 검정. 정해진 대국 수가 아니라 결과가 분명해지는 즉시 멈추는 두 엔진의 대결입니다.';
+
+  @override
+  String get termHypotheses =>
+      '검정이 고르는 두 가지 답. H0: 첫째 엔진이 둘째보다 elo0만큼만 강하다. H1: elo1만큼 강하다.';
+
+  @override
+  String get termBounds =>
+      '첫째 엔진에 대한 Elo 경계. [0, 5]는 새 버전이 더 강해졌는지, [-5, 0]은 더 약해지지 않았는지 묻습니다. 경계가 가까울수록 더 많은 대국이 필요합니다.';
+
+  @override
+  String get termErrors =>
+      '잘못된 결론을 허용하는 확률. alpha는 H0이 맞는데 H1을 택할 확률, beta는 H1이 맞는데 H0을 택할 확률입니다. 0.05는 5%입니다.';
+
+  @override
+  String get termLlr =>
+      '로그 가능도비. 대국 결과가 H0에 비해 H1을 얼마나 지지하는지 나타냅니다. 위 경계에서 H1, 아래 경계에서 H0을 채택하며, alpha와 beta가 0.05이면 ±2.94입니다. 실시간 대국의 막대가 이를 보여 줍니다.';
+
+  @override
+  String get termRounds => 'SPRT에서는 대결의 최대 길이입니다. 경계에 닿기 전에 끝나면 검정은 결론이 없습니다.';
+
+  @override
+  String get termElo =>
+      '득점률로 계산한 실력 차이. 0은 대등한 50%, +100은 약 64%, +200은 약 76%입니다. 순위표에서는 이 토너먼트의 상대들에 대한 값입니다.';
+
+  @override
+  String get termMargin =>
+      '신뢰도 95%에서 Elo의 오차. Elo 자체보다 크면 누가 더 강한지 아직 알 수 없습니다.';
+
+  @override
+  String get termWdl => '승, 무, 패. 승리는 1점, 무승부는 ½점입니다.';
+
+  @override
+  String get termLos => '우세 확률. 승패로 본, 엔진이 상대보다 강할 확률입니다. akhara 명령줄이 출력합니다.';
+
+  @override
+  String get termTimeControl =>
+      '각 엔진의 시간. 10+0.1은 대국당 10초에 한 수마다 0.1초를 더한 것입니다.';
+
+  @override
+  String get termTimeMargin => '시간패가 되기 전까지 엔진이 제 시간을 넘길 수 있는 정도.';
+
+  @override
+  String get termOpenings =>
+      '대국이 서로 달라지도록 시작하는 포지션. 색을 바꿔 두 번씩 두므로 어느 엔진도 이득을 보지 않습니다.';
+
+  @override
+  String get termAdjudication =>
+      '엔진 자신의 평가로 대국을 일찍 끝내는 것. 둘 다 대등하다고 보면 무승부, 자기 포지션이 졌다고 보는 쪽은 패배입니다.';
+
+  @override
+  String get termCp => '센티폰, 폰의 100분의 1. 평가 150은 폰 한 개 반의 우세입니다.';
+
+  @override
+  String get termNnue =>
+      '엔진이 CPU에서 포지션을 평가하는 작은 신경망. 없으면 직접 작성된 평가 함수가 있을 경우 그것을 씁니다.';
+
+  @override
+  String get termDepthName => '깊이';
+
+  @override
+  String get termDepth => '엔진이 몇 플라이 앞까지 계산했는지. 1플라이는 한쪽의 한 수입니다.';
+
+  @override
+  String get termFen =>
+      '한 줄의 텍스트로 적은 포지션: 기물, 둘 차례, 캐슬링 권리. EPD는 여기에 주석을 더한 것으로 오프닝 목록에 씁니다.';
+
+  @override
+  String get termPgn => '대국의 텍스트 형식: 대국자, 결과, 수. 모든 체스 프로그램이 읽습니다.';
+
+  @override
+  String get termsChessTitle => '체스 규칙';
+
+  @override
+  String get termStalemateName => '스테일메이트';
+
+  @override
+  String get termStalemate => '둘 차례인 쪽에 합법적인 수가 없고 체크도 아님: 무승부.';
+
+  @override
+  String get termRepetitionName => '3회 동형 반복';
+
+  @override
+  String get termRepetition => '같은 포지션이 세 번째로 나타남: 무승부.';
+
+  @override
+  String get termFiftyName => '50수 규칙';
+
+  @override
+  String get termFifty => '기물을 잡지 않고 폰도 움직이지 않은 채 양쪽이 50수씩 둠: 무승부.';
+
+  @override
+  String get termMaterialName => '기물 부족';
+
+  @override
+  String get termMaterial => '어느 쪽에도 체크메이트할 기물이 남지 않음(예: 킹 대 킹): 무승부.';
+
+  @override
+  String get termPromotionName => '승진';
+
+  @override
+  String get termPromotion => '마지막 랭크에 도달한 폰은 다른 기물이 됩니다.';
+
+  @override
+  String get termCastlingName => '캐슬링';
+
+  @override
+  String get termCastling =>
+      '킹과 룩이 함께 움직입니다. 둘 다 움직인 적이 없고, 사이에 기물이 없으며, 킹이 공격받는 칸을 지나지 않아야 합니다.';
+
+  @override
+  String get termEnPassantName => '앙파상';
+
+  @override
+  String get termEnPassant =>
+      '방금 두 칸 전진한 폰은 한 칸만 전진한 것처럼 잡을 수 있습니다. 바로 다음 수에만 가능합니다.';
+
+  @override
   String get protoUciToEngine => 'UCI: 엔진으로';
 
   @override

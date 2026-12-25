@@ -671,6 +671,145 @@ class AppLocalizationsUr extends AppLocalizations {
       'ہر انجن اپنی پروٹوکول سیٹنگ کے مطابق UCI یا xboard (CECP) بولتا ہے؛ چالیں دونوں طرف کوآرڈینیٹس میں لکھی جاتی ہیں (e2e4، e7e8q، e1g1)۔ دونوں پروٹوکولز کی تمام کمانڈز: بھرا ہوا نقطہ یعنی Akhara اسے استعمال کرتا ہے، خالی یعنی نہیں۔';
 
   @override
+  String get guideTermsTab => 'اصطلاحات';
+
+  @override
+  String get guideTermsTitle => 'انجن مقابلوں کے الفاظ، سادہ زبان میں۔';
+
+  @override
+  String get guideTermsBody =>
+      'ترتیبات، درجہ بندی اور ٹیسٹ کی پٹی کا مطلب، اور شطرنج کے وہ قواعد جن سے کھیل ختم ہوتا ہے۔';
+
+  @override
+  String get termSprt =>
+      'ترتیب وار امکانی تناسب کا ٹیسٹ: دو انجنوں کا مقابلہ جو مقررہ تعداد میں کھیلوں کے بعد نہیں بلکہ نتیجہ واضح ہوتے ہی رک جاتا ہے۔';
+
+  @override
+  String get termHypotheses =>
+      'وہ دو جواب جن میں سے ٹیسٹ انتخاب کرتا ہے۔ H0: پہلا انجن دوسرے سے صرف elo0 جتنا مضبوط ہے؛ H1: elo1 جتنا۔';
+
+  @override
+  String get termBounds =>
+      'پہلے انجن کے لیے Elo میں حدیں۔ ‎[0, 5]‎ پوچھتا ہے کہ نیا ورژن بہتر ہوا یا نہیں؛ ‎[-5, 0]‎ پوچھتا ہے کہ وہ کمزور تو نہیں۔ حدیں جتنی قریب ہوں، اتنے زیادہ کھیل درکار ہیں۔';
+
+  @override
+  String get termErrors =>
+      'غلط فیصلے کے قبول کردہ امکانات: alpha، جب H0 درست ہو تو H1 ماننا؛ beta، جب H1 درست ہو تو H0 ماننا۔ 0.05 یعنی 5%۔';
+
+  @override
+  String get termLlr =>
+      'لاگ امکانی تناسب: کھیل H0 کے مقابلے میں H1 کی کتنی تائید کرتے ہیں۔ اوپری حد پر H1 اور نچلی حد پر H0 قبول ہوتا ہے؛ alpha اور beta 0.05 ہوں تو یہ ‎±2.94‎ ہیں۔ براہِ راست کھیل کی پٹی اسے دکھاتی ہے۔';
+
+  @override
+  String get termRounds =>
+      'SPRT میں مقابلے کی زیادہ سے زیادہ لمبائی۔ اگر حد تک پہنچنے سے پہلے ختم ہو جائیں تو ٹیسٹ کا کوئی فیصلہ نہیں۔';
+
+  @override
+  String get termElo =>
+      'نتیجے سے نکالا گیا طاقت کا فرق: 0 یعنی برابر 50%، ‎+100‎ تقریباً 64%، ‎+200‎ تقریباً 76%۔ درجہ بندی میں، اس ٹورنامنٹ کے حریفوں کے مقابلے میں۔';
+
+  @override
+  String get termMargin =>
+      '95% اعتماد پر Elo کی غلطی۔ جب تک یہ خود Elo سے بڑی ہو، نتیجہ نہیں بتاتا کہ کون مضبوط ہے۔';
+
+  @override
+  String get termWdl => 'جیت، برابری اور ہار۔ جیت کا 1 پوائنٹ، برابری کا ½۔';
+
+  @override
+  String get termLos =>
+      'برتری کا امکان: جیت اور ہار کی بنیاد پر انجن کے اپنے حریفوں سے مضبوط ہونے کا امکان۔ اسے akhara کی کمانڈ لائن دکھاتی ہے۔';
+
+  @override
+  String get termTimeControl =>
+      'ہر انجن کا وقت۔ ‎10+0.1‎ یعنی کھیل کے لیے 10 سیکنڈ اور ہر چال پر 0.1 سیکنڈ مزید۔';
+
+  @override
+  String get termTimeMargin =>
+      'وقت پر ہارنے سے پہلے انجن اپنی گھڑی سے کتنا آگے جا سکتا ہے۔';
+
+  @override
+  String get termOpenings =>
+      'وہ پوزیشنیں جن سے کھیل شروع ہوتے ہیں تاکہ کھیل مختلف ہوں۔ ہر ایک رنگ بدل کر دو بار کھیلی جاتی ہے، اس لیے کسی انجن کو فائدہ نہیں ہوتا۔';
+
+  @override
+  String get termAdjudication =>
+      'انجنوں کے اپنے اندازوں سے کھیل جلد ختم کرنا: دونوں برابری دیکھیں تو برابر، جو اپنی پوزیشن ہاری ہوئی سمجھے اس کی ہار۔';
+
+  @override
+  String get termCp =>
+      'سینٹی پان، پیادے کا سوواں حصہ: 150 کا اندازہ ڈیڑھ پیادے کی برتری ہے۔';
+
+  @override
+  String get termNnue =>
+      'ایک چھوٹا نیورل نیٹ ورک جس سے انجن پروسیسر پر پوزیشن کا اندازہ لگاتا ہے۔ اس کے بغیر انجن ہاتھ سے لکھا اندازہ استعمال کرتا ہے، اگر اس کے پاس ہو۔';
+
+  @override
+  String get termDepthName => 'گہرائی';
+
+  @override
+  String get termDepth =>
+      'انجن نے کتنی نیم چالیں آگے تک حساب کیا۔ نیم چال ایک فریق کی چال ہے۔';
+
+  @override
+  String get termFen =>
+      'متن کی ایک سطر میں پوزیشن: مہرے، کس کی چال ہے، کیسلنگ کے حقوق۔ EPD وہی ہے، نوٹس کے ساتھ، اوپننگز کی فہرستوں کے لیے۔';
+
+  @override
+  String get termPgn =>
+      'کھیلوں کا متنی فارمیٹ: کھلاڑی، نتیجہ اور چالیں۔ شطرنج کا ہر پروگرام اسے پڑھتا ہے۔';
+
+  @override
+  String get termsChessTitle => 'شطرنج کے قواعد';
+
+  @override
+  String get termStalemateName => 'پات';
+
+  @override
+  String get termStalemate =>
+      'جس کی چال ہے اس کے پاس کوئی جائز چال نہیں اور اسے شہ بھی نہیں: برابر۔';
+
+  @override
+  String get termRepetitionName => 'تین بار تکرار';
+
+  @override
+  String get termRepetition => 'وہی پوزیشن تیسری بار آتی ہے: برابر۔';
+
+  @override
+  String get termFiftyName => 'پچاس چالوں کا قاعدہ';
+
+  @override
+  String get termFifty =>
+      'مہرہ مارے بغیر اور پیادہ چلائے بغیر ہر فریق کی پچاس چالیں: برابر۔';
+
+  @override
+  String get termMaterialName => 'ناکافی مواد';
+
+  @override
+  String get termMaterial =>
+      'کسی فریق کے پاس مات دینے کے مہرے نہیں بچے، مثلاً بادشاہ بمقابلہ بادشاہ: برابر۔';
+
+  @override
+  String get termPromotionName => 'ترقی';
+
+  @override
+  String get termPromotion =>
+      'آخری صف تک پہنچنے والا پیادہ دوسرا مہرہ بن جاتا ہے۔';
+
+  @override
+  String get termCastlingName => 'کیسلنگ';
+
+  @override
+  String get termCastling =>
+      'بادشاہ اور رخ ایک ساتھ چلتے ہیں، اگر دونوں پہلے نہ چلے ہوں، درمیان میں کچھ نہ ہو اور بادشاہ شہ والے خانے سے نہ گزرے۔';
+
+  @override
+  String get termEnPassantName => 'آن پاساں';
+
+  @override
+  String get termEnPassant =>
+      'جو پیادہ ابھی دو خانے چلا ہو اسے یوں مارا جا سکتا ہے جیسے ایک خانہ چلا ہو، مگر صرف فوراً اگلی چال میں۔';
+
+  @override
   String get protoUciToEngine => 'UCI: انجن کو';
 
   @override
