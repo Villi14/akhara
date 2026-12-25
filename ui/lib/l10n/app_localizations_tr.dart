@@ -347,6 +347,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sprtSubtitle => 'İki motor; turlar üst sınırdır';
 
   @override
+  String get sprtGain => 'Kazanç';
+
+  @override
+  String get sprtNoRegression => 'Gerileme yok';
+
+  @override
+  String get sprtGainHint =>
+      'Birinci motor ikinciden güçlü mü? Güç katması beklenen bir değişiklik için.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Birinci motor ikinciden zayıf değil mi? Bir düzeltme veya sadeleştirme için.';
+
+  @override
   String get pgnFile => 'Oyunları şuraya ekle';
 
   @override

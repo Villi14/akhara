@@ -760,6 +760,30 @@ abstract class AppLocalizations {
   /// **'Two engines; the rounds are the upper bound'**
   String get sprtSubtitle;
 
+  /// No description provided for @sprtGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain'**
+  String get sprtGain;
+
+  /// No description provided for @sprtNoRegression.
+  ///
+  /// In en, this message translates to:
+  /// **'No regression'**
+  String get sprtNoRegression;
+
+  /// No description provided for @sprtGainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the first engine stronger than the second? For a change meant to add strength.'**
+  String get sprtGainHint;
+
+  /// No description provided for @sprtNoRegressionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the first engine no weaker than the second? For a fix or a clean-up.'**
+  String get sprtNoRegressionHint;
+
   /// No description provided for @pgnFile.
   ///
   /// In en, this message translates to:

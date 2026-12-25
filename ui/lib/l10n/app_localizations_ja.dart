@@ -342,6 +342,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sprtSubtitle => 'エンジン2つ；ラウンドが上限';
 
   @override
+  String get sprtGain => '向上';
+
+  @override
+  String get sprtNoRegression => '後退なし';
+
+  @override
+  String get sprtGainHint => '1番目のエンジンは2番目より強いか？強くするための変更に使います。';
+
+  @override
+  String get sprtNoRegressionHint => '1番目のエンジンは2番目より弱くなっていないか？修正や簡略化に使います。';
+
+  @override
   String get pgnFile => '対局の追記先';
 
   @override

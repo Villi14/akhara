@@ -349,6 +349,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sprtSubtitle => 'দুটি ইঞ্জিন; রাউন্ডগুলো ঊর্ধ্বসীমা';
 
   @override
+  String get sprtGain => 'উন্নতি';
+
+  @override
+  String get sprtNoRegression => 'অবনতি নেই';
+
+  @override
+  String get sprtGainHint =>
+      'প্রথম ইঞ্জিন কি দ্বিতীয়টির চেয়ে শক্তিশালী? শক্তি বাড়ানোর উদ্দেশ্যে করা পরিবর্তনের জন্য।';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'প্রথম ইঞ্জিন কি দ্বিতীয়টির চেয়ে দুর্বল নয়? সংশোধন বা সরলীকরণের জন্য।';
+
+  @override
   String get pgnFile => 'খেলা এখানে যোগ করুন';
 
   @override

@@ -344,6 +344,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sprtSubtitle => 'محركان؛ الجولات هي الحد الأعلى';
 
   @override
+  String get sprtGain => 'تحسّن';
+
+  @override
+  String get sprtNoRegression => 'بلا تراجع';
+
+  @override
+  String get sprtGainHint =>
+      'هل المحرك الأول أقوى من الثاني؟ لتغيير يُفترض أن يزيد القوة.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'هل المحرك الأول ليس أضعف من الثاني؟ لإصلاح أو تبسيط.';
+
+  @override
   String get pgnFile => 'إلحاق المباريات بـ';
 
   @override

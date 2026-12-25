@@ -350,6 +350,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sprtSubtitle => 'Dois motores; as rodadas são o limite superior';
 
   @override
+  String get sprtGain => 'Ganho';
+
+  @override
+  String get sprtNoRegression => 'Sem regressão';
+
+  @override
+  String get sprtGainHint =>
+      'O primeiro motor é mais forte que o segundo? Para uma mudança que deve somar força.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'O primeiro motor não é mais fraco que o segundo? Para uma correção ou simplificação.';
+
+  @override
   String get pgnFile => 'Acrescentar partidas a';
 
   @override

@@ -396,6 +396,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the SPRT buttons set the bounds; own bounds can be typed', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 1800);
+    tester.view.devicePixelRatio = 1;
+    final app = TestModel();
+    final t = app.settings.tournament
+      ..sprt = true
+      ..sprtAlpha = 0.1;
+    await tester.pumpWidget(AppProviders(app, home: const TournamentGameView()));
+    await settle(tester);
+    // the page's last five fields: these four and the PGN file
+    const labels = ['elo0', 'elo1', 'alpha', 'beta'];
+    Finder field(String label) {
+      final all = find.byType(EditableText);
+      return all.at(all.evaluate().length - 5 + labels.indexOf(label));
+    }
+
+    String shown(String label) => tester.widget<EditableText>(field(label)).controller.text;
+
+    expect(t.sprtPreset, SprtPreset.gain);
+    await tester.ensureVisible(find.text('No regression'));
+    await settle(tester);
+    await tester.tap(find.text('No regression'));
+    await settle(tester);
+    expect((t.sprtElo0, t.sprtElo1, t.sprtAlpha), (-5, 0, 0.1));
+    expect((shown('elo0'), shown('elo1')), ('-5', '0'));
+    expect(find.textContaining('no weaker'), findsOneWidget);
+    await tester.tap(find.text('Gain'));
+    await settle(tester);
+    expect((t.sprtElo0, t.sprtElo1), (0, 5));
+    expect((shown('elo0'), shown('elo1')), ('0', '5'));
+
+    // key by key, as a person types: the text on the way is not rewritten
+    for (final (label, text) in [('elo1', '2.5'), ('alpha', '0.05')]) {
+      await tester.enterText(field(label), '');
+      for (final key in text.split('')) {
+        await tester.enterText(field(label), shown(label) + key);
+        await settle(tester);
+      }
+      expect(shown(label), text);
+    }
+    expect((t.sprtElo1, t.sprtAlpha), (2.5, 0.05));
+    expect(t.sprtPreset, isNull);
+    expect(find.textContaining('stronger than the second'), findsNothing);
+  });
+
   for (final (layout, size, tab) in [
     ('wide', const Size(1500, 900), 'onboarding-side-nav-6'),
     ('phone', const Size(400, 800), 'onboarding-phone-tab-6'),

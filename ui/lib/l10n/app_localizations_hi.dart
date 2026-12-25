@@ -346,6 +346,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sprtSubtitle => 'दो इंजन; राउंड ऊपरी सीमा हैं';
 
   @override
+  String get sprtGain => 'बढ़त';
+
+  @override
+  String get sprtNoRegression => 'गिरावट नहीं';
+
+  @override
+  String get sprtGainHint =>
+      'क्या पहला इंजन दूसरे से मज़बूत है? ऐसे बदलाव के लिए जिससे ताकत बढ़नी चाहिए।';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'क्या पहला इंजन दूसरे से कमज़ोर नहीं है? सुधार या सरलीकरण के लिए।';
+
+  @override
   String get pgnFile => 'खेल यहाँ जोड़ें';
 
   @override

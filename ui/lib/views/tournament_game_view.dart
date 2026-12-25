@@ -16,6 +16,7 @@ import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';
 import 'components/shared/settings_rows.dart';
 import 'components/shared/split_screen.dart';
+import 'components/tournament_view/tournament_widgets.dart';
 import 'live_view.dart';
 import 'tournament_view.dart';
 
@@ -339,7 +340,28 @@ class _TournamentGameViewState extends State<TournamentGameView> {
                   showDivider: _t.sprt,
                   onChanged: (v) => _changed(() => _t.sprt = v),
                 ),
-                if (_t.sprt)
+                if (_t.sprt) ...[
+                  SettingsRowFrame(
+                    showDivider: false,
+                    child: TournamentSegmentedControl<SprtPreset>(
+                      groupValue: _t.sprtPreset,
+                      options: SprtPreset.values,
+                      fontSize: 14,
+                      labelBuilder: (p) => switch (p) {
+                        SprtPreset.gain => l10n.sprtGain,
+                        SprtPreset.noRegression => l10n.sprtNoRegression,
+                      },
+                      onValueChanged: (p) => _changed(() => _t.sprtPreset = p),
+                    ),
+                  ),
+                  if (_t.sprtPreset case final preset?)
+                    SettingsRowFrame(
+                      showDivider: false,
+                      child: SettingsRowLabel(switch (preset) {
+                        SprtPreset.gain => l10n.sprtGainHint,
+                        SprtPreset.noRegression => l10n.sprtNoRegressionHint,
+                      }, dimmed: true),
+                    ),
                   NumberFieldsRow(
                     showDivider: false,
                     fields: [
@@ -375,6 +397,7 @@ class _TournamentGameViewState extends State<TournamentGameView> {
                       ),
                     ],
                   ),
+                ],
               ],
             ),
           ),

@@ -348,6 +348,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get sprtSubtitle => 'Dua mesin; babak adalah batas atas';
 
   @override
+  String get sprtGain => 'Peningkatan';
+
+  @override
+  String get sprtNoRegression => 'Tanpa kemunduran';
+
+  @override
+  String get sprtGainHint =>
+      'Apakah mesin pertama lebih kuat dari yang kedua? Untuk perubahan yang diharapkan menambah kekuatan.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Apakah mesin pertama tidak lebih lemah dari yang kedua? Untuk perbaikan atau penyederhanaan.';
+
+  @override
   String get pgnFile => 'Tambahkan permainan ke';
 
   @override

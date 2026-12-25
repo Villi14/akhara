@@ -346,6 +346,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sprtSubtitle => 'Two engines; the rounds are the upper bound';
 
   @override
+  String get sprtGain => 'Gain';
+
+  @override
+  String get sprtNoRegression => 'No regression';
+
+  @override
+  String get sprtGainHint =>
+      'Is the first engine stronger than the second? For a change meant to add strength.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Is the first engine no weaker than the second? For a fix or a clean-up.';
+
+  @override
   String get pgnFile => 'Append games to';
 
   @override

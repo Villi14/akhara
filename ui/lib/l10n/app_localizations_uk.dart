@@ -348,6 +348,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sprtSubtitle => 'Два рушії; кола — верхня межа';
 
   @override
+  String get sprtGain => 'Приріст';
+
+  @override
+  String get sprtNoRegression => 'Без регресії';
+
+  @override
+  String get sprtGainHint =>
+      'Чи перший рушій сильніший за другий? Для зміни, що має додати сили.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Чи перший рушій не слабший за другий? Для виправлення або спрощення коду.';
+
+  @override
   String get pgnFile => 'Дописувати партії до';
 
   @override

@@ -350,6 +350,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sprtSubtitle => 'Zwei Engines; die Runden sind die Obergrenze';
 
   @override
+  String get sprtGain => 'Zugewinn';
+
+  @override
+  String get sprtNoRegression => 'Kein Rückschritt';
+
+  @override
+  String get sprtGainHint =>
+      'Ist die erste Engine stärker als die zweite? Für eine Änderung, die Spielstärke bringen soll.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Ist die erste Engine nicht schwächer als die zweite? Für eine Korrektur oder Vereinfachung.';
+
+  @override
   String get pgnFile => 'Partien anhängen an';
 
   @override

@@ -341,6 +341,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sprtSubtitle => '엔진 두 개; 라운드가 상한';
 
   @override
+  String get sprtGain => '향상';
+
+  @override
+  String get sprtNoRegression => '퇴보 없음';
+
+  @override
+  String get sprtGainHint => '첫째 엔진이 둘째보다 강한가? 실력을 높이려는 변경에 씁니다.';
+
+  @override
+  String get sprtNoRegressionHint => '첫째 엔진이 둘째보다 약하지 않은가? 수정이나 단순화에 씁니다.';
+
+  @override
   String get pgnFile => '대국을 덧붙일 파일';
 
   @override

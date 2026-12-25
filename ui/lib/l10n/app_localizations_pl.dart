@@ -349,6 +349,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sprtSubtitle => 'Dwa silniki; rundy to górna granica';
 
   @override
+  String get sprtGain => 'Zysk';
+
+  @override
+  String get sprtNoRegression => 'Bez regresji';
+
+  @override
+  String get sprtGainHint =>
+      'Czy pierwszy silnik jest silniejszy od drugiego? Dla zmiany, która ma dodać siły.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Czy pierwszy silnik nie jest słabszy od drugiego? Dla poprawki lub uproszczenia.';
+
+  @override
   String get pgnFile => 'Dopisuj partie do';
 
   @override

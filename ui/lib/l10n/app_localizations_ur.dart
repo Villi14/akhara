@@ -347,6 +347,20 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sprtSubtitle => 'دو انجن؛ راؤنڈ بالائی حد ہیں';
 
   @override
+  String get sprtGain => 'بہتری';
+
+  @override
+  String get sprtNoRegression => 'تنزلی نہیں';
+
+  @override
+  String get sprtGainHint =>
+      'کیا پہلا انجن دوسرے سے مضبوط ہے؟ ایسی تبدیلی کے لیے جس سے طاقت بڑھنی چاہیے۔';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'کیا پہلا انجن دوسرے سے کمزور نہیں ہے؟ اصلاح یا سادگی کے لیے۔';
+
+  @override
   String get pgnFile => 'کھیل یہاں شامل کریں';
 
   @override

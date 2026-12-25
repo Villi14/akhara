@@ -316,7 +316,8 @@ Next in (c):
     once tested.
   - Maybe: **normalized Elo** bounds (fishtest since 2020), `model=normalized`, whose bounds
     mean the same at any draw rate.
-  - Presets in the UI: "Gain" [0, 5] and "No regression" [-5, 0] (only bounds, no new maths).
+  - Presets in the UI: done 2026-12-25, "Gain" [0, 5] and "No regression" [-5, 0]
+    (`SprtPreset`; only the bounds, alpha and beta stay as they are).
   - **Explanation in the app: done 2026-12-25**, the guide's Terms page
     (`ui/lib/views/components/onboarding_view/terms_reference.dart`, all 16 languages): SPRT,
     H0/H1, elo0/elo1, alpha/beta, LLR and the rounds, then Elo and its error, the tournament's

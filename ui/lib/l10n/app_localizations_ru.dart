@@ -349,6 +349,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sprtSubtitle => 'Два движка; круги — верхняя граница';
 
   @override
+  String get sprtGain => 'Прирост';
+
+  @override
+  String get sprtNoRegression => 'Без регрессии';
+
+  @override
+  String get sprtGainHint =>
+      'Сильнее ли первый движок второго? Для изменения, которое должно добавить силы.';
+
+  @override
+  String get sprtNoRegressionHint =>
+      'Не слабее ли первый движок второго? Для исправления или упрощения кода.';
+
+  @override
   String get pgnFile => 'Дописывать партии в';
 
   @override

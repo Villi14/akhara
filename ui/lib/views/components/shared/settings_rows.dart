@@ -175,7 +175,11 @@ class _SettingsTextFieldState extends State<SettingsTextField> {
   @override
   void didUpdateWidget(SettingsTextField old) {
     super.didUpdateWidget(old);
-    // A value set from outside (a file picker, another engine selected).
+    // A value set from outside (a file picker, another engine selected). A number
+    // being typed is left as it is: "2." is already 2, and rewriting it would
+    // turn 2.5 into 25.
+    final typed = widget.numeric ? double.tryParse(_controller.text) : null;
+    if (typed != null && typed == double.tryParse(widget.value)) return;
     if (widget.value != _controller.text) _controller.text = widget.value;
   }
 

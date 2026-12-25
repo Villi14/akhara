@@ -128,6 +128,16 @@ String quoteCommandWord(String word) {
 
 enum TournamentFormat { roundRobin, gauntlet }
 
+/// The usual SPRT bounds: does the first engine gain, or is it no weaker.
+enum SprtPreset {
+  gain(0, 5),
+  noRegression(-5, 0);
+
+  const SprtPreset(this.elo0, this.elo1);
+
+  final double elo0, elo1;
+}
+
 class TournamentSetup {
   TournamentFormat format;
   int rounds;
@@ -151,6 +161,21 @@ class TournamentSetup {
   // SPRT (exactly two engines)
   bool sprt;
   double sprtElo0, sprtElo1, sprtAlpha, sprtBeta;
+
+  /// The preset whose bounds are set, or null for the user's own bounds.
+  /// Setting one leaves alpha and beta alone.
+  SprtPreset? get sprtPreset {
+    for (final p in SprtPreset.values) {
+      if (p.elo0 == sprtElo0 && p.elo1 == sprtElo1) return p;
+    }
+    return null;
+  }
+
+  set sprtPreset(SprtPreset? preset) {
+    if (preset == null) return;
+    sprtElo0 = preset.elo0;
+    sprtElo1 = preset.elo1;
+  }
 
   /// names of the playing engines, in play order (the first is the gauntlet's)
   List<String> selected;
