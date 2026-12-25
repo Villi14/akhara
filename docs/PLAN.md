@@ -125,7 +125,7 @@ backslash escapes only `\`, `"`, space, tab, so typed Windows paths survive. Com
 links with MinGW on the Mac (`brew install mingw-w64`, toolchain file with
 `CMAKE_SYSTEM_NAME Windows`); run only by CI (windows-2025, MSVC + Ninja).
 
-Outstanding in (b): Later, if wanted: pentanomial SPRT over game pairs, PGN in schedule order
+Outstanding in (b): Later, if wanted: pentanomial SPRT over game pairs (planned, see (d)), PGN in schedule order
 under concurrency, pondering.
 
 - Reuse by the UI: chosen in (c) — child process + JSON lines (`docs/PROTOCOL.md`).
@@ -301,6 +301,32 @@ Next in (c):
   shown: XBetza for the variant pawn, his letters for the nine pieces, KingSlayer/Fairy-Max
   in Akhara. Owner writes it; no claims beyond what the owner knows.
 - Announce: Muller thread, TalkChess, r/ComputerChess, r/MaharajahChess, maharajah.one.
+- **SPRT: a second test and an explanation in the app** (owner, 2026-12-22; promised on Reddit,
+  where the owner answered which SPRT Akhara uses). To do in a session of its own in this repo.
+  - Now (`sprt_status`, `sources/Tournament.cpp`): generalized SPRT with maximum-likelihood
+    W/D/L distributions (Van den Bergh, as fishtest), trinomial, logistic Elo bounds,
+    defaults `elo0=0 elo1=5`, α = β = 0.05 (LLR bounds ±2.94).
+  - Add **pentanomial GSPRT over game pairs** (fishtest, OpenBench, MaharajahCXX
+    `tools/match.py`): `make_schedule` already plays every opening twice with colours
+    swapped, so a pair's score (0, ½, 1, 1½, 2) is known; the same MLE method over five cells
+    instead of three. Decides sooner and more accurately (it sees that some openings favour
+    one side). A pair still running at the decision counts once both games end; a pair cut
+    short (engine failure, Stop) needs a rule (count its game trinomially, or drop it).
+    Choice in CLI and UI (`--sprt ... model=pentanomial|trinomial`); pentanomial the default
+    once tested.
+  - Maybe: **normalized Elo** bounds (fishtest since 2020), `model=normalized`, whose bounds
+    mean the same at any draw rate.
+  - Presets in the UI: "Gain" [0, 5] and "No regression" [-5, 0] (only bounds, no new maths).
+  - **Explanation in the app** (Docs/guide, all 16 languages via `tool/akhara_strings.py`;
+    today only `guideTournamentGamesFive` and `guideLiveResultsOne` mention SPRT): what SPRT
+    is (stops a two-engine match as soon as the result is clear instead of a fixed number of
+    games); H0 and H1 in plain words; what elo0/elo1 mean, with the two presets as examples
+    (does the new version gain ≥ elo1, or is it no weaker); α and β as the chances of a wrong
+    verdict; what the LLR bar shows (the test's way to a bound, ±2.94 at 0.05/0.05); that a
+    narrower gap needs many more games ([0, 10] hundreds of pairs, [0, 2] tens of thousands);
+    trinomial vs pentanomial once both exist; that the rounds are the upper bound, and
+    "inconclusive" when they run out.
+  - Tests: LLR against fishtest's reference numbers for a few W/D/L and pentanomial counts.
 
 ## Working rules carried over from the Maharajah project
 
