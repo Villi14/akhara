@@ -32,7 +32,7 @@ any test failed.
    | Engine | Release | Built by |
    | --- | --- | --- |
    | Fairy-Stockfish, Akhara's fork (`largeboards=yes all=yes`) | [Villi14/Fairy-Stockfish `akhara-2`](https://github.com/Villi14/Fairy-Stockfish/releases/tag/akhara-2) | the fork's `.github/workflows/akhara-release.yml` |
-   | Maharajah 1.6.0 | [Villi14/MaharajahCXX `v1.6.0`](https://github.com/Villi14/MaharajahCXX/releases/tag/v1.6.0) | MaharajahCXX's `release.yml` |
+   | Maharajah 1.8.1 | [Villi14/MaharajahCXX `v1.8.1`](https://github.com/Villi14/MaharajahCXX/releases/tag/v1.8.1) | MaharajahCXX's `release.yml` |
    | Stockfish 18 | [official-stockfish/Stockfish `sf_18`](https://github.com/official-stockfish/Stockfish/releases/tag/sf_18) | the Stockfish project |
    | Pikafish 2026-09-06, Fairy-Max 5.0b (`de2556f`), Sjaak II 1.4.1 | [Villi14/akhara `lab-engines-3`](https://github.com/Villi14/akhara/releases/tag/lab-engines-3) | this repository's `.github/workflows/lab-engines.yml`, from their sources |
 
@@ -49,7 +49,7 @@ any test failed.
    | Engine | Source | Build |
    | --- | --- | --- |
    | Fairy-Stockfish | [Villi14/Fairy-Stockfish](https://github.com/Villi14/Fairy-Stockfish), the commit of `referee/third_party/fairy-stockfish` | `make build ARCH=… largeboards=yes all=yes` |
-   | Maharajah | [Villi14/MaharajahCXX](https://github.com/Villi14/MaharajahCXX) `v1.6.0` | CMake, Release, `-DMAHARAJAH_BUILD_TESTS=OFF` |
+   | Maharajah | [Villi14/MaharajahCXX](https://github.com/Villi14/MaharajahCXX) `v1.8.1` | CMake, Release, `-DMAHARAJAH_BUILD_TESTS=OFF` |
    | Stockfish | [official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish) `sf_18` | `make build ARCH=…`, downloads its network |
    | Pikafish | [official-pikafish/Pikafish](https://github.com/official-pikafish/Pikafish) `Pikafish-2026-09-06` | `make build ARCH=…`, with the `pikafish.nnue` of the tag's release archive `Pikafish.2026-09-06.7z` (sha256 checked; `make` alone fetches `master-net`, which fits only Pikafish's master) |
    | Fairy-Max | `http://hgm.nubati.net/git/fairymax.git` (H.G. Muller's git) `de2556f` | `make fairymax CFLAGS="-O2 -std=gnu89 -w"` |
@@ -230,7 +230,7 @@ The binaries the script downloads are built on GitHub's runners:
 | --- | --- | --- | --- |
 | Fairy-Stockfish `akhara-2` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
 | `lab-engines-3` | Ubuntu 24.04, GCC (x64, x64-avx2, arm64) | macOS 15 with Apple clang: Apple silicon (`macos-15`) and Intel (`macos-15-intel`) | Windows Server 2022, MinGW gcc, static (x64, x64-avx2) |
-| Maharajah `v1.6.0` | Ubuntu 24.04 (x64, x64-avx2, arm64) | macOS 15, Apple silicon and Intel, deployment target 13.3 | Windows (x64, x64-avx2, arm64) |
+| Maharajah `v1.8.1` | Ubuntu 24.04 (x64, x64-avx2, arm64) | macOS 15, Apple silicon and Intel, deployment target 13.3 | Windows (x64, x64-avx2, arm64) |
 | Stockfish `sf_18` | the Stockfish project's builds | | |
 
 The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
