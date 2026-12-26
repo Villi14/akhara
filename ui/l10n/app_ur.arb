@@ -401,5 +401,12 @@
   "durationSeconds": "{n} سیکنڈ",
   "durationMinutes": "{n} منٹ",
   "durationHours": "{n} گھنٹے",
-  "durationDays": "{n} دن"
+  "durationDays": "{n} دن",
+  "history": "تاریخ",
+  "historyEmpty": "ابھی کوئی ٹورنامنٹ نہیں۔ ہر ٹورنامنٹ پہلی ختم شدہ بازی سے یہاں محفوظ رہتا ہے۔",
+  "historyError": "ٹورنامنٹ محفوظ نہ ہو سکا",
+  "removeTournamentTitle": "ٹورنامنٹ ہٹائیں؟",
+  "removeTournamentMessage": "{date} کا ٹورنامنٹ اور اس کی بازیاں حذف ہو جائیں گی۔",
+  "statusInterrupted": "ادھورا رہا",
+  "guideLiveResultsFour": "مرکزی مینو کی تاریخ ہر ٹورنامنٹ کو جدول، ترتیبات اور بازیوں سمیت رکھتی ہے، ایپ بند ہونے کے بعد بھی۔"
 }

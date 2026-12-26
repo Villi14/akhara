@@ -324,7 +324,12 @@ castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8
    an engine is taken to spend 0.85 of the clock it gets for 60 moves (67 games of
    Fairy-Stockfish and Maharajah: 0.70 to 0.92); with SPRT it is the upper bound. Engines
    that ignore the clock are not foreseen.
-9. **Tournament history**: results are gone when the app closes unless a PGN was saved.
+9. **Tournament history: DONE 2026-12-26.** `ui/lib/core/history.dart`: a folder per tournament
+   in `history/` beside settings.json, with `tournament.json` (engines, settings, standings,
+   SPRT, how it ended) and `games.pgn`, both written after every game; a tournament without a
+   finished game leaves nothing. One the app did not see the end of is shown as interrupted.
+   History in the main menu lists them (`ui/lib/views/history_view.dart`), saves the PGN and
+   removes. Nothing is removed by itself. Not there: replaying a kept game on the board.
 
 Found in the code review of 2026-12-26 and still open (the first two reproduced, the rest
 read in the code):

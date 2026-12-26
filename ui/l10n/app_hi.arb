@@ -401,5 +401,12 @@
   "durationSeconds": "{n} से.",
   "durationMinutes": "{n} मि.",
   "durationHours": "{n} घं.",
-  "durationDays": "{n} दिन"
+  "durationDays": "{n} दिन",
+  "history": "इतिहास",
+  "historyEmpty": "अभी कोई टूर्नामेंट नहीं। हर टूर्नामेंट पहली ख़त्म हुई बाज़ी से यहाँ रखा जाता है।",
+  "historyError": "टूर्नामेंट सहेजा नहीं जा सका",
+  "removeTournamentTitle": "टूर्नामेंट हटाएँ?",
+  "removeTournamentMessage": "{date} का टूर्नामेंट और उसकी बाज़ियाँ हटा दी जाएँगी।",
+  "statusInterrupted": "बीच में रुका",
+  "guideLiveResultsFour": "मुख्य मेनू का इतिहास हर टूर्नामेंट को तालिका, सेटिंग और बाज़ियों के साथ रखता है, ऐप बंद होने के बाद भी।"
 }

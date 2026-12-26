@@ -1383,4 +1383,29 @@ class AppLocalizationsUk extends AppLocalizations {
   String durationDays(String n) {
     return '$n дн';
   }
+
+  @override
+  String get history => 'Історія';
+
+  @override
+  String get historyEmpty =>
+      'Турнірів ще немає. Кожен турнір зберігається тут від першої завершеної партії.';
+
+  @override
+  String get historyError => 'Не вдалося зберегти турнір';
+
+  @override
+  String get removeTournamentTitle => 'Видалити турнір?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return 'Турнір від $date і його партії буде видалено.';
+  }
+
+  @override
+  String get statusInterrupted => 'Перервано';
+
+  @override
+  String get guideLiveResultsFour =>
+      '«Історія» в головному меню зберігає кожен турнір із таблицею, налаштуваннями й партіями, навіть коли застосунок закрито.';
 }

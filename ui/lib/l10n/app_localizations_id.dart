@@ -1385,4 +1385,29 @@ class AppLocalizationsId extends AppLocalizations {
   String durationDays(String n) {
     return '$n hari';
   }
+
+  @override
+  String get history => 'Riwayat';
+
+  @override
+  String get historyEmpty =>
+      'Belum ada turnamen. Setiap turnamen disimpan di sini sejak permainan pertamanya selesai.';
+
+  @override
+  String get historyError => 'Turnamen tidak dapat disimpan';
+
+  @override
+  String get removeTournamentTitle => 'Hapus turnamen?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return 'Turnamen tanggal $date dan permainannya akan dihapus.';
+  }
+
+  @override
+  String get statusInterrupted => 'Terputus';
+
+  @override
+  String get guideLiveResultsFour =>
+      'Riwayat di menu utama menyimpan setiap turnamen beserta klasemen, pengaturan, dan permainannya, juga setelah aplikasi ditutup.';
 }

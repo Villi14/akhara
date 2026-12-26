@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'akhara_process.dart';
+import 'history.dart';
 import 'live_tournament.dart';
 import 'protocol.dart';
 import 'settings.dart';
@@ -34,6 +35,11 @@ class AppController extends ChangeNotifier {
   TournamentRun? _run;
 
   AppController(this.settingsFile, this.settings);
+
+  /// The tournaments played, in a folder beside the settings.
+  late final TournamentHistory history = TournamentHistory(
+    Directory('${settingsFile.parent.path}/history'),
+  );
 
   static Future<AppController> load(File file) async =>
       AppController(file, await AppSettings.load(file));
@@ -226,6 +232,7 @@ class AppController extends ChangeNotifier {
     live = tournament;
     _run = run;
     _paused = false;
+    final ended = history.follow(tournament, setup, engines);
     notifyListeners();
     run.events.listen(
       (event) {
@@ -238,6 +245,7 @@ class AppController extends ChangeNotifier {
       },
       onDone: () {
         tournament.ended();
+        ended(stopped: run.stopRequested);
         _run = null;
         _paused = false;
         notifyListeners();
@@ -268,6 +276,7 @@ class AppController extends ChangeNotifier {
   @override
   void dispose() {
     _run?.stop(grace: const Duration(seconds: 2));
+    history.dispose();
     super.dispose();
   }
 }

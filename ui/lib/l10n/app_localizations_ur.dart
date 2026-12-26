@@ -1372,4 +1372,29 @@ class AppLocalizationsUr extends AppLocalizations {
   String durationDays(String n) {
     return '$n دن';
   }
+
+  @override
+  String get history => 'تاریخ';
+
+  @override
+  String get historyEmpty =>
+      'ابھی کوئی ٹورنامنٹ نہیں۔ ہر ٹورنامنٹ پہلی ختم شدہ بازی سے یہاں محفوظ رہتا ہے۔';
+
+  @override
+  String get historyError => 'ٹورنامنٹ محفوظ نہ ہو سکا';
+
+  @override
+  String get removeTournamentTitle => 'ٹورنامنٹ ہٹائیں؟';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return '$date کا ٹورنامنٹ اور اس کی بازیاں حذف ہو جائیں گی۔';
+  }
+
+  @override
+  String get statusInterrupted => 'ادھورا رہا';
+
+  @override
+  String get guideLiveResultsFour =>
+      'مرکزی مینو کی تاریخ ہر ٹورنامنٹ کو جدول، ترتیبات اور بازیوں سمیت رکھتی ہے، ایپ بند ہونے کے بعد بھی۔';
 }

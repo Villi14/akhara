@@ -2535,6 +2535,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} d'**
   String durationDays(String n);
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tournaments yet. Every tournament is kept here from its first finished game.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyError.
+  ///
+  /// In en, this message translates to:
+  /// **'The tournament could not be kept'**
+  String get historyError;
+
+  /// No description provided for @removeTournamentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tournament?'**
+  String get removeTournamentTitle;
+
+  /// No description provided for @removeTournamentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The tournament of {date} and its games will be deleted.'**
+  String removeTournamentMessage(String date);
+
+  /// No description provided for @statusInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get statusInterrupted;
+
+  /// No description provided for @guideLiveResultsFour.
+  ///
+  /// In en, this message translates to:
+  /// **'History in the main menu keeps every tournament with its standings, settings and games, also after the app is closed.'**
+  String get guideLiveResultsFour;
 }
 
 class _AppLocalizationsDelegate

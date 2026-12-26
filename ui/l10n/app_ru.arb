@@ -401,5 +401,12 @@
   "durationSeconds": "{n} с",
   "durationMinutes": "{n} мин",
   "durationHours": "{n} ч",
-  "durationDays": "{n} дн"
+  "durationDays": "{n} дн",
+  "history": "История",
+  "historyEmpty": "Турниров ещё нет. Каждый турнир сохраняется здесь с первой завершённой партии.",
+  "historyError": "Не удалось сохранить турнир",
+  "removeTournamentTitle": "Удалить турнир?",
+  "removeTournamentMessage": "Турнир от {date} и его партии будут удалены.",
+  "statusInterrupted": "Прерван",
+  "guideLiveResultsFour": "«История» в главном меню хранит каждый турнир с таблицей, настройками и партиями, даже когда приложение закрыто."
 }

@@ -401,5 +401,12 @@
   "durationSeconds": "{n} с",
   "durationMinutes": "{n} хв",
   "durationHours": "{n} год",
-  "durationDays": "{n} дн"
+  "durationDays": "{n} дн",
+  "history": "Історія",
+  "historyEmpty": "Турнірів ще немає. Кожен турнір зберігається тут від першої завершеної партії.",
+  "historyError": "Не вдалося зберегти турнір",
+  "removeTournamentTitle": "Видалити турнір?",
+  "removeTournamentMessage": "Турнір від {date} і його партії буде видалено.",
+  "statusInterrupted": "Перервано",
+  "guideLiveResultsFour": "«Історія» в головному меню зберігає кожен турнір із таблицею, налаштуваннями й партіями, навіть коли застосунок закрито."
 }

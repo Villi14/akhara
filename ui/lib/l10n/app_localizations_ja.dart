@@ -1319,4 +1319,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String durationDays(String n) {
     return '$n日';
   }
+
+  @override
+  String get history => '履歴';
+
+  @override
+  String get historyEmpty => 'トーナメントはまだありません。最初の対局が終わった時点から、ここに保存されます。';
+
+  @override
+  String get historyError => 'トーナメントを保存できませんでした';
+
+  @override
+  String get removeTournamentTitle => 'トーナメントを削除しますか？';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return '$date のトーナメントとその対局を削除します。';
+  }
+
+  @override
+  String get statusInterrupted => '中断';
+
+  @override
+  String get guideLiveResultsFour =>
+      'メインメニューの履歴には、すべてのトーナメントが順位表、設定、対局とともに残ります。アプリを閉じても消えません。';
 }

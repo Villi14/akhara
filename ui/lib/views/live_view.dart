@@ -21,7 +21,6 @@ import 'package:maharajah_shared_ui/views/components/shared/background_glows.dar
 import 'package:maharajah_shared_ui/views/components/shared/bottom_padding.dart';
 import 'package:maharajah_shared_ui/views/components/shared/compact_layout.dart';
 import 'package:maharajah_shared_ui/views/components/shared/eval_graph.dart';
-import 'package:maharajah_shared_ui/views/components/shared/game_segmented_control.dart';
 import 'package:maharajah_shared_ui/views/components/shared/game_style.dart';
 import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/panel_shadow.dart';
@@ -30,13 +29,13 @@ import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart'
 import 'package:provider/provider.dart';
 
 import '../core/live_tournament.dart';
-import '../core/protocol.dart';
 import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';
 import '../model/live_constants.dart';
 import 'components/board/fen_board.dart';
 import 'components/chess_view/chess_view_history_controls.dart';
 import 'components/live_view/game_ending.dart';
+import 'components/live_view/results_cards.dart';
 import 'components/live_view/ticking.dart';
 
 class LiveView extends StatefulWidget {
@@ -44,67 +43,6 @@ class LiveView extends StatefulWidget {
 
   @override
   State<LiveView> createState() => _LiveViewState();
-}
-
-/// [style], made smaller when [text] at that size takes more than [count]
-/// lines of [width] (down to 60%; past that the text is cut).
-TextStyle _fitLines(
-  BuildContext context,
-  String text,
-  TextStyle style,
-  int count,
-  double width,
-) {
-  final full = DefaultTextStyle.of(context).style.merge(style);
-  final size = full.fontSize;
-  if (size == null || !width.isFinite) return style;
-  bool fits(double fontSize) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: full.copyWith(fontSize: fontSize),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: count,
-    )..layout(maxWidth: width);
-    final over = painter.didExceedMaxLines;
-    painter.dispose();
-    return !over;
-  }
-
-  for (var scale = 1.0; scale > 0.6; scale -= 0.05) {
-    if (fits(size * scale)) return style.copyWith(fontSize: size * scale);
-  }
-  return style.copyWith(fontSize: size * 0.6);
-}
-
-/// An engine's name: a long one goes on a second line, and only one that
-/// [maxLines] cannot hold gets smaller.
-class _EngineName extends StatelessWidget {
-  const _EngineName(
-    this.name, {
-    required this.style,
-    this.textAlign,
-    this.maxLines = 2,
-  });
-
-  final String name;
-  final TextStyle style;
-  final TextAlign? textAlign;
-
-  final int maxLines;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Text(
-      name,
-      style: _fitLines(context, name, style, maxLines, constraints.maxWidth),
-      maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
-      textAlign: textAlign,
-    ),
-  );
 }
 
 class _LiveViewState extends State<LiveView> {
@@ -484,7 +422,7 @@ class _LiveViewState extends State<LiveView> {
           LayoutBuilder(
             builder: (context, constraints) => Text(
               text,
-              style: _fitLines(
+              style: fitLines(
                 context,
                 text,
                 style,
@@ -502,7 +440,7 @@ class _LiveViewState extends State<LiveView> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: _tournamentSurface(theme, theme.panelBackground),
+        color: tournamentSurface(theme, theme.panelBackground),
         borderRadius: BorderRadius.circular(AppConstants.editorPanelRadius),
         border: Border.all(
           color: theme.panelEdge,
@@ -666,10 +604,10 @@ class _Parts {
   /// Standings with the Elo, SPRT and (unless they have their own strip) the finished
   /// games.
   List<Widget> tournament({bool withFinished = true}) => [
-    _StandingsCard(live: live, titleSize: _titleSize, bodySize: _bodySize),
+    StandingsCard(ranked: live.ranked, titleSize: _titleSize, bodySize: _bodySize),
     if (live.sprt case final sprt?) ...[
       const SizedBox(height: AppConstants.sectionGapM),
-      _SprtCard(sprt: sprt, titleSize: _titleSize, bodySize: _bodySize),
+      SprtCard(sprt: sprt, titleSize: _titleSize, bodySize: _bodySize),
     ],
     if (withFinished &&
         (live.finished.isNotEmpty || live.running.isNotEmpty)) ...[
@@ -775,7 +713,7 @@ class _FinishedGamesCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: _tournamentSurface(theme, theme.panelBackground),
+        color: tournamentSurface(theme, theme.panelBackground),
         borderRadius: BorderRadius.circular(AppConstants.editorPanelRadius),
         border: Border.all(
           color: theme.panelEdge,
@@ -827,7 +765,7 @@ class _FinishedGamesCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
-            color: _tournamentSurface(
+            color: tournamentSurface(
               theme,
               theme.accent.withValues(alpha: picked ? 0.5 : 0.28),
             ),
@@ -879,7 +817,7 @@ class _FinishedGamesCard extends StatelessWidget {
             SizedBox(width: 44, child: cell('#${g.number}', style)),
             Expanded(
               flex: 3,
-              child: _EngineName(
+              child: EngineNameText(
                 g.white,
                 style: strong,
                 textAlign: TextAlign.end,
@@ -893,7 +831,7 @@ class _FinishedGamesCard extends StatelessWidget {
                 alignment: AlignmentDirectional.center,
               ),
             ),
-            Expanded(flex: 3, child: _EngineName(g.black, style: strong)),
+            Expanded(flex: 3, child: EngineNameText(g.black, style: strong)),
             const SizedBox(width: AppConstants.sectionGapM),
             Expanded(flex: 4, child: cell(how, style)),
           ],
@@ -931,10 +869,6 @@ class _FinishedGamesCard extends StatelessWidget {
     );
   }
 }
-
-/// TournamentView's darkened panel surface.
-Color _tournamentSurface(AppTheme theme, Color base) =>
-    Color.alphaBlend(theme.surfaceShade, base);
 
 /// The two players over Maharajah_ui's Timers (one TimerWidget per side, white
 /// first), the side to move's clock running; under each clock what that
@@ -1012,7 +946,7 @@ class _Clocks extends StatelessWidget {
       final style = nameStyle(true);
       bool fits(int lines) => [game.white, game.black].every(
         (name) =>
-            _fitLines(context, name, style, lines, nameWidth).fontSize ==
+            fitLines(context, name, style, lines, nameWidth).fontSize ==
             style.fontSize,
       );
       return fits(1)
@@ -1047,7 +981,7 @@ class _Clocks extends StatelessWidget {
                           _sideDot(theme, white),
                           const SizedBox(width: dotSpace - 10),
                           Expanded(
-                            child: _EngineName(
+                            child: EngineNameText(
                               white ? game.white : game.black,
                               style: nameStyle(toMove),
                               maxLines: lines,
@@ -1146,199 +1080,6 @@ Widget _sideDot(AppTheme theme, bool white) => Container(
 
 /// "4.45" for a think time; whole tenths past ten seconds.
 String formatSeconds(int ms) => (ms / 1000).toStringAsFixed(ms < 10000 ? 2 : 1);
-
-/// The standings in TournamentResultsCompactCard's panel: one line per
-/// engine, best first. The Elo and its margin have a second table under the
-/// first: beside the points they left the names too little room.
-class _StandingsCard extends StatelessWidget {
-  const _StandingsCard({
-    required this.live,
-    required this.titleSize,
-    required this.bodySize,
-  });
-
-  final LiveTournament live;
-  final double titleSize;
-  final double bodySize;
-
-  static String _points(double p) =>
-      p == p.roundToDouble() ? '${p.toInt()}' : p.toStringAsFixed(1);
-
-  static String _elo(Standing s) {
-    final e = s.elo?.round();
-    return e == null ? '–' : '${e >= 0 ? '+' : ''}$e';
-  }
-
-  static String _margin(Standing s) =>
-      s.elo == null || s.margin == null ? '–' : '±${s.margin!.round()}';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.select((AppModel model) => model.theme);
-    final ranked = live.ranked;
-    TextStyle style({bool strong = false, bool header = false}) => TextStyle(
-      color: strong ? theme.foreground : theme.mutedText,
-      fontSize: header ? 11 : bodySize - 1,
-      fontWeight: strong || header ? FontWeight.w700 : FontWeight.w600,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    TableRow row(List<String> cells, {bool header = false}) => TableRow(
-      children: [
-        for (final (i, c) in cells.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
-            child: i == 1
-                ? _EngineName(
-                    c,
-                    style: style(strong: !header, header: header),
-                  )
-                : FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
-                      c,
-                      maxLines: 1,
-                      textAlign: TextAlign.end,
-                      style: style(header: header),
-                    ),
-                  ),
-          ),
-      ],
-    );
-
-    Widget table(List<String> titles, List<String> Function(Standing) cells) =>
-        Table(
-          // the numbers beside the middle of a name on two lines
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          columnWidths: const {
-            0: IntrinsicColumnWidth(),
-            1: FlexColumnWidth(),
-            2: IntrinsicColumnWidth(),
-            3: IntrinsicColumnWidth(),
-          },
-          children: [
-            row(['#', l10n.engine, ...titles], header: true),
-            for (final (i, s) in ranked.indexed)
-              row(['${i + 1}', s.name, ...cells(s)]),
-          ],
-        );
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: _tournamentSurface(theme, theme.panelBackground),
-        borderRadius: BorderRadius.circular(AppConstants.editorPanelRadius),
-        border: Border.all(
-          color: theme.panelEdge,
-          width: AppConstants.adaptivePanelBorderWidth(context),
-        ),
-        boxShadow: panelShadows,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.standings,
-            style: TextStyle(
-              fontSize: titleSize,
-              fontWeight: FontWeight.w700,
-              color: theme.foreground,
-              height: 1.0,
-            ),
-          ),
-          const SizedBox(height: 6),
-          table([
-            l10n.pointsShort,
-            l10n.winDrawLossShort,
-          ], (s) => [_points(s.points), '${s.wins}-${s.draws}-${s.losses}']),
-          const SizedBox(height: AppConstants.sectionGapS),
-          table(const ['Elo', '±'], (s) => [_elo(s), _margin(s)]),
-        ],
-      ),
-    );
-  }
-}
-
-/// SPRT: the log-likelihood ratio between its bounds, as a bar in the
-/// segmented control's well.
-class _SprtCard extends StatelessWidget {
-  const _SprtCard({
-    required this.sprt,
-    required this.titleSize,
-    required this.bodySize,
-  });
-
-  final SprtUpdated sprt;
-  final double titleSize;
-  final double bodySize;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.select((AppModel model) => model.theme);
-    final fraction = ((sprt.llr - sprt.lower) / (sprt.upper - sprt.lower))
-        .clamp(0.0, 1.0);
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: _tournamentSurface(theme, theme.panelBackground),
-        borderRadius: BorderRadius.circular(AppConstants.editorPanelRadius),
-        border: Border.all(
-          color: theme.panelEdge,
-          width: AppConstants.adaptivePanelBorderWidth(context),
-        ),
-        boxShadow: panelShadows,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'SPRT',
-            style: TextStyle(
-              fontSize: titleSize,
-              fontWeight: FontWeight.w700,
-              color: theme.foreground,
-              height: 1.0,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            height: 16,
-            padding: const EdgeInsets.all(3),
-            decoration: gameWellDecoration(context, radius: 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FractionallySizedBox(
-                widthFactor: max(fraction, 0.02),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: GamePalette.gold,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'LLR ${sprt.llr.toStringAsFixed(2)}  '
-            '[${sprt.lower.toStringAsFixed(2)}, ${sprt.upper.toStringAsFixed(2)}]'
-            '${sprt.decision != null ? ' · ${l10n.sprtAccepted(sprt.decision!)}' : ''}',
-            style: TextStyle(
-              color: theme.mutedText,
-              fontSize: bodySize - 1,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// TournamentView's Restart / Exit row as Pause / Stop / Save PGN: Stop on a
 /// red face like every destructive button; Pause turns into Resume on a green
@@ -1613,7 +1354,7 @@ class _LiveMoveListState extends State<_LiveMoveList> {
         borderRadius: const BorderRadius.all(
           Radius.circular(AppConstants.gamePanelCornerRadius),
         ),
-        color: _tournamentSurface(theme, theme.panelBackground),
+        color: tournamentSurface(theme, theme.panelBackground),
         boxShadow: panelShadows,
       ),
       foregroundDecoration: BoxDecoration(

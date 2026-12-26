@@ -1386,4 +1386,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String durationDays(String n) {
     return '$n дн';
   }
+
+  @override
+  String get history => 'История';
+
+  @override
+  String get historyEmpty =>
+      'Турниров ещё нет. Каждый турнир сохраняется здесь с первой завершённой партии.';
+
+  @override
+  String get historyError => 'Не удалось сохранить турнир';
+
+  @override
+  String get removeTournamentTitle => 'Удалить турнир?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return 'Турнир от $date и его партии будут удалены.';
+  }
+
+  @override
+  String get statusInterrupted => 'Прерван';
+
+  @override
+  String get guideLiveResultsFour =>
+      '«История» в главном меню хранит каждый турнир с таблицей, настройками и партиями, даже когда приложение закрыто.';
 }

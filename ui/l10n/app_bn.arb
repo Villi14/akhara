@@ -401,5 +401,12 @@
   "durationSeconds": "{n} সে.",
   "durationMinutes": "{n} মি.",
   "durationHours": "{n} ঘ.",
-  "durationDays": "{n} দিন"
+  "durationDays": "{n} দিন",
+  "history": "ইতিহাস",
+  "historyEmpty": "এখনও কোনো টুর্নামেন্ট নেই। প্রথম খেলা শেষ হওয়া থেকেই প্রতিটি টুর্নামেন্ট এখানে থাকে।",
+  "historyError": "টুর্নামেন্ট সংরক্ষণ করা যায়নি",
+  "removeTournamentTitle": "টুর্নামেন্ট সরাবেন?",
+  "removeTournamentMessage": "{date} তারিখের টুর্নামেন্ট ও এর খেলাগুলো মুছে যাবে।",
+  "statusInterrupted": "মাঝপথে বন্ধ",
+  "guideLiveResultsFour": "মূল মেনুর ইতিহাস প্রতিটি টুর্নামেন্ট তালিকা, সেটিং ও খেলাসহ রাখে, অ্যাপ বন্ধ হলেও।"
 }

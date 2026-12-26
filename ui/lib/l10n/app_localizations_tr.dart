@@ -1376,4 +1376,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String durationDays(String n) {
     return '$n gün';
   }
+
+  @override
+  String get history => 'Geçmiş';
+
+  @override
+  String get historyEmpty =>
+      'Henüz turnuva yok. Her turnuva, biten ilk oyundan itibaren burada saklanır.';
+
+  @override
+  String get historyError => 'Turnuva kaydedilemedi';
+
+  @override
+  String get removeTournamentTitle => 'Turnuva silinsin mi?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return '$date tarihli turnuva ve oyunları silinecek.';
+  }
+
+  @override
+  String get statusInterrupted => 'Yarıda kaldı';
+
+  @override
+  String get guideLiveResultsFour =>
+      'Ana menüdeki Geçmiş, her turnuvayı puan durumu, ayarları ve oyunlarıyla saklar; uygulama kapansa bile.';
 }

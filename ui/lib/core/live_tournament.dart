@@ -215,17 +215,5 @@ class LiveTournament extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Standings best first: points, then fewer games (a better rate), then name.
-  List<Standing> get ranked {
-    final list = List.of(standings);
-    list.sort((a, b) {
-      final rate = (b.games == 0 ? 0 : b.points / b.games).compareTo(
-        a.games == 0 ? 0 : a.points / a.games,
-      );
-      if (b.points != a.points) return b.points.compareTo(a.points);
-      if (rate != 0) return rate;
-      return a.name.compareTo(b.name);
-    });
-    return list;
-  }
+  List<Standing> get ranked => Standing.ranked(standings);
 }

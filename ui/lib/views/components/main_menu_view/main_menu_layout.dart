@@ -235,7 +235,7 @@ class MainMenuContent extends StatelessWidget {
   }
 }
 
-/// About, under the stats on the wide layout, as in Maharajah_ui's left
+/// History and About, under the stats on the wide layout, as in Maharajah_ui's left
 /// column; Live games is in the right one, under Tournament and Engines.
 class MainMenuAboutButton extends StatelessWidget {
   const MainMenuAboutButton({super.key, required this.appModel});
@@ -246,13 +246,26 @@ class MainMenuAboutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = appModel.theme;
-    return MenuButton(
-      l10n.about,
-      fontSize: AppConstants.buttonFontSize,
-      leading: AppIcons.styledAbout(size: 28, iconSize: 18),
-      backgroundColor: theme.panelBackground,
-      borderColor: theme.panelBorder,
-      onPressed: () => MainMenuRoutes.openAbout(context),
+    return Column(
+      children: [
+        MenuButton(
+          l10n.history,
+          fontSize: AppConstants.buttonFontSize,
+          leading: AppIcons.styledSavedGames(size: 28, iconSize: 18),
+          backgroundColor: theme.panelBackground,
+          borderColor: theme.panelBorder,
+          onPressed: () => MainMenuRoutes.openHistory(context),
+        ),
+        const SizedBox(height: AppConstants.sectionGapS),
+        MenuButton(
+          l10n.about,
+          fontSize: AppConstants.buttonFontSize,
+          leading: AppIcons.styledAbout(size: 28, iconSize: 18),
+          backgroundColor: theme.panelBackground,
+          borderColor: theme.panelBorder,
+          onPressed: () => MainMenuRoutes.openAbout(context),
+        ),
+      ],
     );
   }
 }

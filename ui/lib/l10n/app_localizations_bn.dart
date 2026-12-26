@@ -1375,4 +1375,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String durationDays(String n) {
     return '$n দিন';
   }
+
+  @override
+  String get history => 'ইতিহাস';
+
+  @override
+  String get historyEmpty =>
+      'এখনও কোনো টুর্নামেন্ট নেই। প্রথম খেলা শেষ হওয়া থেকেই প্রতিটি টুর্নামেন্ট এখানে থাকে।';
+
+  @override
+  String get historyError => 'টুর্নামেন্ট সংরক্ষণ করা যায়নি';
+
+  @override
+  String get removeTournamentTitle => 'টুর্নামেন্ট সরাবেন?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return '$date তারিখের টুর্নামেন্ট ও এর খেলাগুলো মুছে যাবে।';
+  }
+
+  @override
+  String get statusInterrupted => 'মাঝপথে বন্ধ';
+
+  @override
+  String get guideLiveResultsFour =>
+      'মূল মেনুর ইতিহাস প্রতিটি টুর্নামেন্ট তালিকা, সেটিং ও খেলাসহ রাখে, অ্যাপ বন্ধ হলেও।';
 }

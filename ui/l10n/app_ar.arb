@@ -401,5 +401,12 @@
   "durationSeconds": "{n} ث",
   "durationMinutes": "{n} د",
   "durationHours": "{n} س",
-  "durationDays": "{n} يوم"
+  "durationDays": "{n} يوم",
+  "history": "السجل",
+  "historyEmpty": "لا بطولات بعد. تُحفظ كل بطولة هنا منذ انتهاء أول مباراة فيها.",
+  "historyError": "تعذّر حفظ البطولة",
+  "removeTournamentTitle": "حذف البطولة؟",
+  "removeTournamentMessage": "ستُحذف بطولة {date} ومبارياتها.",
+  "statusInterrupted": "انقطعت",
+  "guideLiveResultsFour": "يحفظ «السجل» في القائمة الرئيسية كل بطولة مع ترتيبها وإعداداتها ومبارياتها، حتى بعد إغلاق التطبيق."
 }

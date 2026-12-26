@@ -401,5 +401,12 @@
   "durationSeconds": "{n} s",
   "durationMinutes": "{n} min",
   "durationHours": "{n} h",
-  "durationDays": "{n} d"
+  "durationDays": "{n} d",
+  "history": "Historial",
+  "historyEmpty": "Aún no hay torneos. Cada torneo se guarda aquí desde su primera partida terminada.",
+  "historyError": "No se pudo guardar el torneo",
+  "removeTournamentTitle": "¿Eliminar el torneo?",
+  "removeTournamentMessage": "Se eliminarán el torneo del {date} y sus partidas.",
+  "statusInterrupted": "Interrumpido",
+  "guideLiveResultsFour": "El Historial del menú principal guarda cada torneo con su clasificación, ajustes y partidas, también al cerrar la aplicación."
 }

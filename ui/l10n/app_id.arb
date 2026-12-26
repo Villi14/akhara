@@ -401,5 +401,12 @@
   "durationSeconds": "{n} dtk",
   "durationMinutes": "{n} mnt",
   "durationHours": "{n} jam",
-  "durationDays": "{n} hari"
+  "durationDays": "{n} hari",
+  "history": "Riwayat",
+  "historyEmpty": "Belum ada turnamen. Setiap turnamen disimpan di sini sejak permainan pertamanya selesai.",
+  "historyError": "Turnamen tidak dapat disimpan",
+  "removeTournamentTitle": "Hapus turnamen?",
+  "removeTournamentMessage": "Turnamen tanggal {date} dan permainannya akan dihapus.",
+  "statusInterrupted": "Terputus",
+  "guideLiveResultsFour": "Riwayat di menu utama menyimpan setiap turnamen beserta klasemen, pengaturan, dan permainannya, juga setelah aplikasi ditutup."
 }

@@ -401,5 +401,12 @@
   "durationSeconds": "{n} sn",
   "durationMinutes": "{n} dk",
   "durationHours": "{n} sa",
-  "durationDays": "{n} gün"
+  "durationDays": "{n} gün",
+  "history": "Geçmiş",
+  "historyEmpty": "Henüz turnuva yok. Her turnuva, biten ilk oyundan itibaren burada saklanır.",
+  "historyError": "Turnuva kaydedilemedi",
+  "removeTournamentTitle": "Turnuva silinsin mi?",
+  "removeTournamentMessage": "{date} tarihli turnuva ve oyunları silinecek.",
+  "statusInterrupted": "Yarıda kaldı",
+  "guideLiveResultsFour": "Ana menüdeki Geçmiş, her turnuvayı puan durumu, ayarları ve oyunlarıyla saklar; uygulama kapansa bile."
 }

@@ -330,6 +330,7 @@ class _OnboardingViewState extends State<OnboardingView> {
               l10n.guideLiveResultsOne,
               l10n.guideLiveResultsTwo,
               l10n.guideLiveResultsThree,
+              l10n.guideLiveResultsFour,
             ],
           ),
           OnboardingSectionData(

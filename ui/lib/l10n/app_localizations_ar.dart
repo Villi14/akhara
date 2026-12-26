@@ -1366,4 +1366,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String durationDays(String n) {
     return '$n يوم';
   }
+
+  @override
+  String get history => 'السجل';
+
+  @override
+  String get historyEmpty =>
+      'لا بطولات بعد. تُحفظ كل بطولة هنا منذ انتهاء أول مباراة فيها.';
+
+  @override
+  String get historyError => 'تعذّر حفظ البطولة';
+
+  @override
+  String get removeTournamentTitle => 'حذف البطولة؟';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return 'ستُحذف بطولة $date ومبارياتها.';
+  }
+
+  @override
+  String get statusInterrupted => 'انقطعت';
+
+  @override
+  String get guideLiveResultsFour =>
+      'يحفظ «السجل» في القائمة الرئيسية كل بطولة مع ترتيبها وإعداداتها ومبارياتها، حتى بعد إغلاق التطبيق.';
 }

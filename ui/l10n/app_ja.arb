@@ -401,5 +401,12 @@
   "durationSeconds": "{n}秒",
   "durationMinutes": "{n}分",
   "durationHours": "{n}時間",
-  "durationDays": "{n}日"
+  "durationDays": "{n}日",
+  "history": "履歴",
+  "historyEmpty": "トーナメントはまだありません。最初の対局が終わった時点から、ここに保存されます。",
+  "historyError": "トーナメントを保存できませんでした",
+  "removeTournamentTitle": "トーナメントを削除しますか？",
+  "removeTournamentMessage": "{date} のトーナメントとその対局を削除します。",
+  "statusInterrupted": "中断",
+  "guideLiveResultsFour": "メインメニューの履歴には、すべてのトーナメントが順位表、設定、対局とともに残ります。アプリを閉じても消えません。"
 }

@@ -1390,4 +1390,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String durationDays(String n) {
     return '$n d';
   }
+
+  @override
+  String get history => 'Histórico';
+
+  @override
+  String get historyEmpty =>
+      'Ainda não há torneios. Cada torneio fica guardado aqui desde a primeira partida terminada.';
+
+  @override
+  String get historyError => 'Não foi possível guardar o torneio';
+
+  @override
+  String get removeTournamentTitle => 'Remover o torneio?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return 'O torneio de $date e as suas partidas serão removidos.';
+  }
+
+  @override
+  String get statusInterrupted => 'Interrompido';
+
+  @override
+  String get guideLiveResultsFour =>
+      'O Histórico no menu principal guarda cada torneio com a classificação, as configurações e as partidas, mesmo depois de fechar o aplicativo.';
 }

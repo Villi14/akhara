@@ -401,5 +401,12 @@
   "durationSeconds": "{n} s",
   "durationMinutes": "{n} min",
   "durationHours": "{n} godz.",
-  "durationDays": "{n} d"
+  "durationDays": "{n} d",
+  "history": "Historia",
+  "historyEmpty": "Nie ma jeszcze turniejów. Każdy turniej jest tu zapisywany od pierwszej zakończonej partii.",
+  "historyError": "Nie udało się zapisać turnieju",
+  "removeTournamentTitle": "Usunąć turniej?",
+  "removeTournamentMessage": "Turniej z {date} i jego partie zostaną usunięte.",
+  "statusInterrupted": "Przerwany",
+  "guideLiveResultsFour": "Historia w menu głównym przechowuje każdy turniej z tabelą, ustawieniami i partiami, także po zamknięciu aplikacji."
 }

@@ -40,12 +40,7 @@ sealed class AkharaEvent {
         _int(j['after_game']),
         _standings(j['standings']),
       ),
-      'sprt' => SprtUpdated(
-        llr: _double(j['llr'])!,
-        lower: _double(j['lower'])!,
-        upper: _double(j['upper'])!,
-        decision: j['decision'] as String?,
-      ),
+      'sprt' => SprtUpdated.fromJson(j),
       'warning' => switch (EngineWarningKind.of(j['kind'])) {
         final kind? => EngineWarning(
           kind,
@@ -365,6 +360,31 @@ class Standing {
     margin: _double(j['margin']),
     los: _double(j['los']) ?? 0.5,
   );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'wins': wins,
+    'draws': draws,
+    'losses': losses,
+    'points': points,
+    'elo': ?elo,
+    'margin': ?margin,
+    'los': los,
+  };
+
+  /// Best first: points, then fewer games (a better rate), then name.
+  static List<Standing> ranked(List<Standing> standings) {
+    final list = List.of(standings);
+    list.sort((a, b) {
+      final rate = (b.games == 0 ? 0 : b.points / b.games).compareTo(
+        a.games == 0 ? 0 : a.points / a.games,
+      );
+      if (b.points != a.points) return b.points.compareTo(a.points);
+      if (rate != 0) return rate;
+      return a.name.compareTo(b.name);
+    });
+    return list;
+  }
 }
 
 class StandingsUpdated extends AkharaEvent {
@@ -382,6 +402,20 @@ class SprtUpdated extends AkharaEvent {
     required this.upper,
     this.decision,
   });
+
+  factory SprtUpdated.fromJson(Map<String, dynamic> j) => SprtUpdated(
+    llr: _double(j['llr'])!,
+    lower: _double(j['lower'])!,
+    upper: _double(j['upper'])!,
+    decision: j['decision'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'llr': llr,
+    'lower': lower,
+    'upper': upper,
+    'decision': ?decision,
+  };
 }
 
 enum EngineWarningKind {

@@ -1323,4 +1323,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String durationDays(String n) {
     return '$n일';
   }
+
+  @override
+  String get history => '기록';
+
+  @override
+  String get historyEmpty => '아직 토너먼트가 없습니다. 토너먼트는 첫 대국이 끝날 때부터 여기에 보관됩니다.';
+
+  @override
+  String get historyError => '토너먼트를 저장하지 못했습니다';
+
+  @override
+  String get removeTournamentTitle => '토너먼트를 삭제할까요?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return '$date 토너먼트와 그 대국이 삭제됩니다.';
+  }
+
+  @override
+  String get statusInterrupted => '중단됨';
+
+  @override
+  String get guideLiveResultsFour =>
+      '메인 메뉴의 기록은 모든 토너먼트를 순위표, 설정, 대국과 함께 보관합니다. 앱을 닫아도 남습니다.';
 }

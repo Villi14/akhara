@@ -1382,4 +1382,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String durationDays(String n) {
     return '$n d';
   }
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get historyEmpty =>
+      'No tournaments yet. Every tournament is kept here from its first finished game.';
+
+  @override
+  String get historyError => 'The tournament could not be kept';
+
+  @override
+  String get removeTournamentTitle => 'Remove tournament?';
+
+  @override
+  String removeTournamentMessage(String date) {
+    return 'The tournament of $date and its games will be deleted.';
+  }
+
+  @override
+  String get statusInterrupted => 'Interrupted';
+
+  @override
+  String get guideLiveResultsFour =>
+      'History in the main menu keeps every tournament with its standings, settings and games, also after the app is closed.';
 }
