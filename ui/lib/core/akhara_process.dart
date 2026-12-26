@@ -7,6 +7,10 @@ import 'dart:io';
 import 'protocol.dart';
 import 'settings.dart';
 
+/// akhara passes on what engines write (names, stderr), and old engines write Latin-1: a
+/// byte that is not UTF-8 is shown as U+FFFD instead of ending the stream.
+const _utf8 = Utf8Codec(allowMalformed: true);
+
 class AkharaException implements Exception {
   final String message;
   AkharaException(this.message);
@@ -74,8 +78,8 @@ Future<EngineInfo> probeEngine(
             .where((f) => !f.startsWith('tc=') && !f.startsWith('restart=')),
         '--json',
       ],
-      stdoutEncoding: utf8,
-      stderrEncoding: utf8,
+      stdoutEncoding: _utf8,
+      stderrEncoding: _utf8,
     ).timeout(timeout);
   } on ProcessException catch (e) {
     throw AkharaException('cannot run $akhara: ${e.message}');
@@ -111,7 +115,7 @@ Future<VariantsList> listVariants(
       '--variants',
       if (variantFile.isNotEmpty) ...['--variant-file', variantFile],
       '--json',
-    ], stdoutEncoding: utf8, stderrEncoding: utf8).timeout(timeout);
+    ], stdoutEncoding: _utf8, stderrEncoding: _utf8).timeout(timeout);
   } on ProcessException catch (e) {
     throw AkharaException('cannot run $akhara: ${e.message}');
   } on TimeoutException {
@@ -145,7 +149,7 @@ class TournamentRun {
     // a write after akhara exited must not surface as an unhandled error
     _process.stdin.done.catchError((Object _) {});
     final out = _process.stdout
-        .transform(utf8.decoder)
+        .transform(_utf8.decoder)
         .transform(const LineSplitter())
         .listen((line) {
           final event = AkharaEvent.parse(line);
@@ -155,11 +159,14 @@ class TournamentRun {
         })
         .asFuture<void>();
     final err = _process.stderr
-        .transform(utf8.decoder)
+        .transform(_utf8.decoder)
         .listen(_stderr.write)
         .asFuture<void>();
-    Future.wait([out, err, _process.exitCode]).then((results) {
-      final code = results[2] as int;
+    // whatever happens to the output, the events end with the process: the UI waits for it
+    Future.wait([
+      out.catchError(_outputFailed),
+      err.catchError(_outputFailed),
+    ]).then((_) => _process.exitCode).then((code) {
       if (code != 0 && !_sawError) {
         final text = _stderr.toString().trim();
         _events.add(
@@ -168,6 +175,11 @@ class TournamentRun {
       }
       _events.close();
     });
+  }
+
+  void _outputFailed(Object error) {
+    _sawError = true;
+    _events.add(ErrorEvent('$error'));
   }
 
   static Future<TournamentRun> start(

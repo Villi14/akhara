@@ -16,6 +16,7 @@
 //   --uci-only              do not speak xboard: answer "xboard" and "protover" with
 //                           "Unknown command" (as Stockfish does)
 //   --log FILE              append every received command to FILE
+//   --latin1                write a byte that is not UTF-8 in "id author" and to stderr
 //   --name NAME             "id name" / myname (default FakeEngine)
 //   xboard only:
 //   --san                   feature san=1: moves in and out in SAN
@@ -26,6 +27,7 @@
 //   --resign-at N           answer the Nth go with "resign"
 //   --claim-at N            answer the Nth go with "1/2-1/2 {Draw}"
 //   --claim TEXT            the claim of --claim-at instead (e.g. "1-0 {Bare king}")
+//   --announce TEXT         print TEXT after a move that leaves the opponent none (as TSCP)
 //   --reply TEXT            write the first move as TEXT instead (e.g. O-O, e7e8Q)
 
 #include "Board.h"
@@ -49,10 +51,10 @@ int main(int argc, char** argv) {
   std::string mode = "first", log_path, name = "FakeEngine", crash_once;
   unsigned seed = 1;
   int illegal_at = 0, crash_at = 0, hang_at = 0, sleep_ms = 0;
-  bool report_score = false, report_mate = false, no_uciok = false, uci_only = false;
+  bool report_score = false, report_mate = false, no_uciok = false, uci_only = false, latin1 = false;
   bool san = false, usermove = true, v1 = false, no_force = false, promotion_letter = true;
   int resign_at = 0, claim_at = 0;
-  std::string reply, claim = "1/2-1/2 {Draw}";
+  std::string reply, announce, claim = "1/2-1/2 {Draw}";
   int score = 0;
 
   for(int i = 1; i < argc; ++i) {
@@ -72,6 +74,7 @@ int main(int argc, char** argv) {
     else if(arg == "--sleep") sleep_ms = std::stoi(next());
     else if(arg == "--no-uciok") no_uciok = true;
     else if(arg == "--uci-only") uci_only = true;
+    else if(arg == "--latin1") latin1 = true;
     else if(arg == "--log") log_path = next();
     else if(arg == "--name") name = next();
     else if(arg == "--san") san = true;
@@ -82,6 +85,7 @@ int main(int argc, char** argv) {
     else if(arg == "--resign-at") resign_at = std::stoi(next());
     else if(arg == "--claim-at") claim_at = std::stoi(next());
     else if(arg == "--claim") claim = next();
+    else if(arg == "--announce") announce = next();
     else if(arg == "--reply") reply = next();
     else { std::cerr << "fake engine: unknown argument " << arg << '\n'; return 2; }
   }
@@ -160,6 +164,7 @@ int main(int argc, char** argv) {
     }
     std::cout << "move " << written << std::endl;
     if(move) board.make_move(move, TypeMove::all_moves);
+    if(!announce.empty() && !board.has_legal_move()) std::cout << announce << std::endl;
   };
 
   std::string line;
@@ -208,7 +213,11 @@ int main(int argc, char** argv) {
       }
     } else if(command == "uci") {
       if(no_uciok) continue;
-      std::cout << "id name " << name << "\nid author Akhara tests\noption name Hash type spin default 16 min 1 max 1024\n"
+      if(latin1) {
+        std::cout << "id author J\xf6rg" << std::endl;
+        std::cerr << "caf\xe9" << std::endl;
+      }
+      std::cout << "id name " << name << "\n" << (latin1 ? "" : "id author Akhara tests\n") << "option name Hash type spin default 16 min 1 max 1024\n"
                 << "option name Use NNUE type check default true\noption name Style type combo default Normal var Solid var Normal\n"
                 << "option name EvalFile type string default my net.nnue\nuciok"
                 << std::endl;

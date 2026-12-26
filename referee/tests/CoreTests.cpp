@@ -81,6 +81,9 @@ TEST(core_engine, parse_info_score_reads_cp_and_mate) {
   EXPECT_FALSE(parse_info_score("bestmove e2e4").has_value());
   EXPECT_EQ(parse_info_score("info depth 18 seldepth 25 score cp 34 nodes 9 pv e2e4")->depth, 18);
   EXPECT_EQ(parse_info_score("info score cp 34")->depth, 0);
+  EXPECT_EQ(parse_info_score("info depth 9 multipv 1 score cp 20 pv a2a3")->cp, 20);
+  EXPECT_FALSE(parse_info_score("info depth 9 multipv 2 score cp -900 pv h2h3").has_value());
+  EXPECT_FALSE(parse_info_score("info depth 9 score cp -900 multipv 2 pv h2h3").has_value());
   // a "depth" inside the principal variation is a move, not the depth
   EXPECT_EQ(parse_info_score("info depth 7 score cp 1 pv e2e4 depth")->depth, 7);
 }
@@ -707,12 +710,14 @@ TEST(core_xboard, version_1_engine_answers_the_opponents_moves) {
   EXPECT_EQ(lines[12], record.uci_moves[1]);
   EXPECT_EQ(sent_lines(log, { "go" }).size(), 1u);
 
-  // the kept process plays the next game, now as Black: never told to go
+  // no ping to tell where the last game's output ends: a new process plays the next game, now
+  // as Black (never told to go), and is not asked again what it speaks
   record = play_game(other, micro, quick_game(2));
   EXPECT_EQ(record.termination, Termination::max_moves) << record.detail;
   EXPECT_EQ(record.uci_moves.size(), 4u);
   EXPECT_EQ(sent_lines(log, { "go" }).size(), 1u);
-  EXPECT_EQ(sent_lines(log, { "xboard" }).size(), 1u);
+  EXPECT_EQ(sent_lines(log, { "xboard" }).size(), 2u);
+  EXPECT_EQ(sent_lines(log, { "uci" }).size(), 1u);
   EXPECT_TRUE(sent_lines(log, { "force", "ping", "option", "setboard" }).empty());
 }
 
@@ -783,6 +788,18 @@ TEST(core_xboard, kept_engine_plays_the_next_game_after_new) {
 }
 
 // --- SAN and PGN ----------------------------------------------------------------------
+
+TEST(core_xboard, result_announced_after_mate_is_not_a_claim_in_the_next_game) {
+  auto black_config = fake("B", "--v1 --script e7e5,d8h4 --announce \"0-1 {Black mates}\"");
+  black_config.protocol = Protocol::xboard;
+  Engine white(fake("W", "--script f2f3,g2g4")), black(black_config);
+  for(int game = 1; game <= 3; ++game) {
+    const auto record = play_game(white, black, quick_game());
+    EXPECT_EQ(record.termination, Termination::checkmate) << "game " << game << ": " << record.detail;
+    EXPECT_EQ(record.outcome, Outcome::black_wins);
+    EXPECT_EQ(record.san_moves.size(), 4u);
+  }
+}
 
 TEST(core_pgn, san_disambiguation_castling_promotion_en_passant) {
   // knights on b1 and f3 both reach d2: file disambiguation
@@ -1280,6 +1297,16 @@ TEST(core_cli, per_engine_tc_restart_openings_order_concurrency_sprt) {
   EXPECT_EQ(cli.tournament.sprt->elo1, 10);
   EXPECT_EQ(cli.tournament.sprt->alpha, 0.1);
   EXPECT_EQ(cli.tournament.sprt->beta, 0.05);
+}
+
+TEST(core_cli, random_seed_survives_a_json_number) {
+  for(int i = 0; i < 100; ++i) {
+    const auto cli = parse_cli({ "--engine", "name=A", "cmd=a", "--engine", "name=B", "cmd=b", "--openings", "x.epd", "order=random" });
+    EXPECT_LT(cli.tournament.seed, 1ull << 53);
+  }
+  // a given seed is taken as it is
+  EXPECT_EQ(parse_cli({ "--engine", "name=A", "cmd=a", "--engine", "name=B", "cmd=b", "--seed", "18446744073709551615" }).tournament.seed,
+            18446744073709551615ull);
 }
 
 TEST(core_cli, rejects_bad_new_options) {

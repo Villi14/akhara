@@ -77,6 +77,12 @@ std::optional<Score> parse_info_score(const std::string& line) {
       if(!(in >> depth)) depth = 0;
       continue;
     }
+    // with MultiPV above 1 only the first line is the move the engine plays
+    if(token == "multipv") {
+      int line_number{ };
+      if((in >> line_number) && line_number > 1) return std::nullopt;
+      continue;
+    }
     // the principal variation runs to the end of the line
     if(token == "pv") break;
     if(token != "score" || score) continue;

@@ -181,9 +181,15 @@ void Engine::ping(const int timeout_ms) {
 
 void Engine::start_xboard(const int timeout_ms) {
   options_.clear();
+  // a process started again is the same engine: no need to wait 4 s for features again
+  const bool version_1 = xboard_.version == 1;
   xboard_ = { };
   send("xboard");
   send("protover 2");
+  if(version_1) {
+    xboard_.version = 1;
+    return;
+  }
   // protocol version 2 engines answer at once; one that says done=0 may take the whole
   // timeout. One that sends no feature within 2 s is a version 1 engine or a UCI engine set
   // to xboard by mistake, which would never move: "uci" tells them apart, only the latter
@@ -250,8 +256,10 @@ void Engine::start_xboard(const int timeout_ms) {
 }
 
 void Engine::new_game_xboard(const int timeout_ms) {
-  // reuse=0: the engine wants a new process for every game
-  if(!xboard_.reuse && xboard_.games > 0) {
+  // reuse=0: the engine wants a new process for every game. Without ping nothing tells
+  // where the last game's output ends: a result announced after the mating move ("0-1
+  // {Black mates}") would be read as a claim in the next game
+  if((!xboard_.reuse || !xboard_.ping) && xboard_.games > 0) {
     stop();
     start(timeout_ms);
   }

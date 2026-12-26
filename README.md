@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="ui/assets/icon/icon.png" alt="Akhara" width="128" height="128">
+</p>
+
 # Akhara
 
 Engine-vs-engine arena for the 17-piece base: every piece made of the three ways to move
@@ -147,7 +151,8 @@ are not told the variant: give them `option.UCI_Variant=` (and `option.VariantPa
 wider or taller than 8.
 
 An xboard engine may speak protocol version 2 or 1; akhara finds out at the start (an
-engine that sends no features takes about 4 s to start). A version 1 engine, such as
+engine that sends no features takes about 4 s to start). An engine without the `ping`
+feature gets a new process for every game, as with `reuse=0`. A version 1 engine, such as
 [MicroChess](https://github.com/maksimKorzh/MicroChess), gets no options and plays only
 from the game's start position, so no `--fen` or `--openings`. MicroChess also ignores the
 clock (it searches to a fixed depth): give it a long one of its own, `tc=1200+1`.

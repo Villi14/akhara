@@ -47,7 +47,8 @@ struct EngineConfig {
   // own time control; empty = the tournament's
   std::optional<TimeControl> tc;
   // a fresh process for every game; otherwise a tournament keeps the process between
-  // games (and starts a new one only after a failure)
+  // games (and starts a new one only after a failure, or when an xboard engine has reuse=0
+  // or no ping)
   bool restart{ };
 };
 

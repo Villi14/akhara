@@ -307,7 +307,10 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
   if(cli.engines.size() < 2) throw std::invalid_argument("at least two --engine are needed (see --help)");
   check_same_protocol(cli.engines);
   if(cli.tournament.sprt && cli.engines.size() != 2) throw std::invalid_argument("--sprt needs exactly two engines");
-  if(cli.tournament.random_openings && !cli.seed_given) cli.tournament.seed = std::random_device{ }() * 0x100000000ull + std::random_device{ }();
+  if(cli.tournament.random_openings && !cli.seed_given) {
+    // 53 bits: a JSON number that every reader keeps exactly, so the seed shown repeats the order
+    cli.tournament.seed = (std::random_device{ }() * 0x100000000ull + std::random_device{ }()) >> 11;
+  }
   if(have_fen && !cli.openings_path.empty()) throw std::invalid_argument("--fen and --openings exclude each other");
   if(have_fen) cli.tournament.openings = { cli.tournament.game.start_fen };
   if(!cli.variant_file.empty() && cli.tournament.game.variant.empty())

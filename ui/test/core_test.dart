@@ -654,6 +654,19 @@ void main() {
       expect(live.finished.length, 2);
     });
 
+    test('an engine that writes Latin-1 is read, and its tournament ends', () async {
+      final command = '${quoteCommandWord(fake.absolute.path)} --latin1';
+      final info = await probeEngine(akhara!, EngineEntry(name: 'X', command: command));
+      expect(info.author, 'J\uFFFDrg');
+      final engines = [
+        for (final n in ['A', 'B']) EngineEntry(name: n, command: command),
+      ];
+      final run = await TournamentRun.start(akhara, TournamentSetup(rounds: 1, maxMoves: 2).arguments(engines));
+      final events = await run.events.toList().timeout(const Duration(seconds: 20));
+      expect(events.last, isA<TournamentFinished>());
+      expect(events.whereType<ErrorEvent>(), isEmpty);
+    });
+
     test('a bad argument becomes an error event', () async {
       final run = await TournamentRun.start(akhara!, ['--json', '--bogus']);
       final events = await run.events.toList();
