@@ -1203,4 +1203,82 @@ class AppLocalizationsPl extends AppLocalizations {
   String mailNoClient(String address) {
     return 'Nie otworzył się żaden program pocztowy: adres $address jest w schowku.';
   }
+
+  @override
+  String get endCheckmate => 'Mat';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Rozstrzygnięcie: $engine zgłosił przegraną pozycję';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine wykonał nielegalny ruch: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine przekroczył czas';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine przestał działać';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine poddał partię';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine zgłosił wynik, którego zasady nie dają: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'Własna zasada gry';
+
+  @override
+  String get causeFirstMove =>
+      'Błąd już w pierwszym ruchu: silnik prawdopodobnie nie zna tej gry lub tej pozycji początkowej.';
+
+  @override
+  String get causeIllegal =>
+      'Zwykle to ustawienie niepasujące do tej gry albo błąd w silniku.';
+
+  @override
+  String get causeTime =>
+      'Jeśli spóźnia się tylko o kilka milisekund, zwiększ zapas czasu.';
+
+  @override
+  String get causeFailure => 'Sprawdź polecenie silnika i jego pliki.';
+
+  @override
+  String get causeFalseClaim =>
+      'Silnik liczy zasady tej gry inaczej niż Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine nie wymienia $game wśród gier, w które gra.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine jest ustawiony na $value, a nie na $game: sprawdź wariant w jego ustawieniach.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine nie zna roszady Chess960 (brak opcji UCI_Chess960).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Druga awaria z rzędu: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Wznowić turniej czy zatrzymać?';
 }

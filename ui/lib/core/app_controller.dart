@@ -122,7 +122,14 @@ class AppController extends ChangeNotifier {
     _paused = false;
     notifyListeners();
     run.events.listen(
-      tournament.apply,
+      (event) {
+        tournament.apply(event);
+        // akhara held the tournament itself; resume or stop is the user's answer
+        if (event is EngineWarning && event.held && !run.stopRequested) {
+          _paused = true;
+          notifyListeners();
+        }
+      },
       onDone: () {
         tournament.ended();
         _run = null;
@@ -147,6 +154,7 @@ class AppController extends ChangeNotifier {
     final run = _run;
     if (run == null || !_paused) return;
     _paused = false;
+    live?.clearWarnings();
     notifyListeners();
     await run.resume();
   }

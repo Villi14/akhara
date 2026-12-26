@@ -17,6 +17,7 @@
 //                           "Unknown command" (as Stockfish does)
 //   --log FILE              append every received command to FILE
 //   --chess960              offer UCI_Chess960
+//   --variants A,B          offer these games: UCI_Variant (default A) / feature variants
 //   --latin1                write a byte that is not UTF-8 in "id author" and to stderr
 //   --name NAME             "id name" / myname (default FakeEngine)
 //   xboard only:
@@ -55,7 +56,7 @@ int main(int argc, char** argv) {
   bool report_score = false, report_mate = false, no_uciok = false, uci_only = false, latin1 = false, chess960 = false;
   bool san = false, usermove = true, v1 = false, no_force = false, promotion_letter = true;
   int resign_at = 0, claim_at = 0;
-  std::string reply, announce, claim = "1/2-1/2 {Draw}";
+  std::string variants, reply, announce, claim = "1/2-1/2 {Draw}";
   int score = 0;
 
   for(int i = 1; i < argc; ++i) {
@@ -77,6 +78,7 @@ int main(int argc, char** argv) {
     else if(arg == "--uci-only") uci_only = true;
     else if(arg == "--chess960") chess960 = true;
     else if(arg == "--latin1") latin1 = true;
+    else if(arg == "--variants") variants = next();
     else if(arg == "--log") log_path = next();
     else if(arg == "--name") name = next();
     else if(arg == "--san") san = true;
@@ -183,6 +185,7 @@ int main(int argc, char** argv) {
         std::cout << "feature myname=\"" << name << "\" setboard=1 usermove=" << usermove << " san=" << san
                   << " ping=1 option=\"Hash -spin 16 1 1024\" option=\"Use NNUE -check 1\""
                   << " option=\"Style -combo Solid /// *Normal\" option=\"EvalFile -file my net.nnue\"" << std::endl;
+        if(!variants.empty()) std::cout << "feature variants=\"" << variants << "\"" << std::endl;
         std::cout << "feature done=1" << std::endl;
       } else if(command == "ping" && !v1) {
         std::string n;
@@ -216,6 +219,12 @@ int main(int argc, char** argv) {
     } else if(command == "uci") {
       if(no_uciok) continue;
       if(chess960) std::cout << "option name UCI_Chess960 type check default false" << std::endl;
+      if(!variants.empty()) {
+        std::istringstream list(variants);
+        std::cout << "option name UCI_Variant type combo default " << variants.substr(0, variants.find(','));
+        for(std::string game; std::getline(list, game, ',');) std::cout << " var " << game;
+        std::cout << std::endl;
+      }
       if(latin1) {
         std::cout << "id author J\xf6rg" << std::endl;
         std::cerr << "caf\xe9" << std::endl;

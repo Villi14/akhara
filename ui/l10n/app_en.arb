@@ -470,5 +470,108 @@
         "type": "String"
       }
     }
-  }
+  },
+  "endCheckmate": "Checkmate",
+  "endResignAdjudicated": "Adjudication: {engine} reported a lost position",
+  "@endResignAdjudicated": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "endIllegalMove": "{engine} made an illegal move: {move}",
+  "@endIllegalMove": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      },
+      "move": {
+        "type": "String"
+      }
+    }
+  },
+  "endTime": "{engine} ran out of time",
+  "@endTime": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "endFailure": "{engine} stopped working",
+  "@endFailure": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "endResigned": "{engine} resigned",
+  "@endResigned": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "endFalseClaim": "{engine} claimed a result the rules do not give: {claim}",
+  "@endFalseClaim": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      },
+      "claim": {
+        "type": "String"
+      }
+    }
+  },
+  "endVariantRule": "The game's own rule",
+  "causeFirstMove": "It failed at its first move: it probably does not know this game or this start position.",
+  "causeIllegal": "Usually a setting that does not fit this game, or a bug in the engine.",
+  "causeTime": "If it is late by only a few milliseconds, raise the time margin.",
+  "causeFailure": "Check the engine's command and its files.",
+  "causeFalseClaim": "The engine counts the rules of this game differently from Akhara.",
+  "warnNoVariant": "{engine} does not list {game} among the games it plays.",
+  "@warnNoVariant": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "warnOtherVariant": "{engine} is set to play {value}, not {game}: check the variant in its settings.",
+  "@warnOtherVariant": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNoChess960": "{engine} does not know Chess960 castling (it has no UCI_Chess960 option).",
+  "@warnNoChess960": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFailures": "Second failure running: {ending}.",
+  "@warnFailures": {
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
+  },
+  "warnHeld": "Go on, or stop the tournament?"
 }

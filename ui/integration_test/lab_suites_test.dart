@@ -75,7 +75,11 @@ void main() {
               live = app.live!;
               await waitFor(
                 tester,
-                () => live.done && !app.running,
+                () {
+                  // a scenario may expect failures (makruk's false claims): go on
+                  if (app.paused) app.resume();
+                  return live.done && !app.running;
+                },
                 'the end of the tournament',
                 minutes: (scenario.timeoutSeconds / 60).ceil(),
               );

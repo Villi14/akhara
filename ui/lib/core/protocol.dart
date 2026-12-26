@@ -46,6 +46,16 @@ sealed class AkharaEvent {
         upper: _double(j['upper'])!,
         decision: j['decision'] as String?,
       ),
+      'warning' => switch (EngineWarningKind.of(j['kind'])) {
+        final kind? => EngineWarning(
+          kind,
+          j['engine'] as String? ?? '',
+          game: j['game'] as String? ?? '',
+          value: j['value'] as String? ?? '',
+          held: j['held'] == true,
+        ),
+        null => UnknownEvent(event),
+      },
       'tournament_finished' => TournamentFinished(
         j['cancelled'] == true,
         _standings(j['standings']),
@@ -371,6 +381,36 @@ class SprtUpdated extends AkharaEvent {
     required this.lower,
     required this.upper,
     this.decision,
+  });
+}
+
+enum EngineWarningKind {
+  noVariant('no_variant'),
+  otherVariant('other_variant'),
+  noChess960('no_chess960'),
+  repeatedFailures('repeated_failures');
+
+  const EngineWarningKind(this.code);
+
+  /// its name in the protocol
+  final String code;
+
+  static EngineWarningKind? of(Object? code) =>
+      values.where((k) => k.code == code).firstOrNull;
+}
+
+/// An engine that does not seem to play the tournament's game, or keeps failing. [held]:
+/// the tournament waits for `resume` or `stop`.
+class EngineWarning extends AkharaEvent {
+  final EngineWarningKind kind;
+  final String engine, game, value;
+  final bool held;
+  const EngineWarning(
+    this.kind,
+    this.engine, {
+    this.game = '',
+    this.value = '',
+    this.held = false,
   });
 }
 

@@ -100,7 +100,7 @@ void main() {
       final args = t.arguments([EngineEntry(name: 'A', command: 'a'), EngineEntry(name: 'B', command: 'b')]);
       expect(
         args.join(' '),
-        '--json --engine name=A cmd=a --engine name=B cmd=b --tournament gauntlet --rounds 4 --tc 10+0.1 '
+        '--json --hold-on-trouble --engine name=A cmd=a --engine name=B cmd=b --tournament gauntlet --rounds 4 --tc 10+0.1 '
         '--concurrency 2 --openings a.epd order=random --seed 7 --event Akhara '
         '--draw movenumber=40 movecount=8 score=10 --sprt elo0=0 elo1=5 alpha=0.05 beta=0.05',
       );
@@ -665,6 +665,39 @@ void main() {
       final events = await run.events.toList().timeout(const Duration(seconds: 20));
       expect(events.last, isA<TournamentFinished>());
       expect(events.whereType<ErrorEvent>(), isEmpty);
+    });
+
+    test('an engine that keeps failing holds the tournament until the answer', () async {
+      final dir = await Directory.systemTemp.createTemp('akhara_ui_test');
+      final fish = quoteCommandWord(fake.absolute.path);
+      final app = AppController(
+        File('${dir.path}/settings.json'),
+        AppSettings(
+          akharaPath: akhara!,
+          engines: [
+            EngineEntry(name: 'A', command: fish),
+            EngineEntry(name: 'B', command: '$fish --illegal-at 1'),
+          ],
+          tournament: TournamentSetup(rounds: 2, maxMoves: 2, selected: ['A', 'B']),
+        ),
+      );
+      await app.start();
+      final live = app.live!;
+      Future<void> until(bool Function() ready) async {
+        for (var i = 0; i < 500 && !ready(); ++i) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        expect(ready(), isTrue);
+      }
+
+      await until(() => app.paused);
+      expect((live.warnings.single.engine, live.warnings.single.kind), ('B', EngineWarningKind.repeatedFailures));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(live.finished.length, 2, reason: 'no game starts before the answer');
+      await app.resume();
+      expect(live.warnings, isEmpty);
+      await until(() => !app.running);
+      expect((live.finished.length, live.cancelled, live.error), (4, false, null));
     });
 
     test('a bad argument becomes an error event', () async {

@@ -56,6 +56,7 @@ paused tournament. Events in order:
 | `game_resumed` | `game` (the side to move's clock runs again; not sent for a game cancelled while paused) |
 | `standings` | `after_game`, `standings`: `[{name, wins, draws, losses, points, elo, margin, los}]` in `--engine` order; `elo`/`margin` may be `null` |
 | `sprt` | `llr`, `lower`, `upper`, `decision` (`"H0"`, `"H1"` or `null`) |
+| `warning` | `kind` (below), `engine` (name), `game` (the game it should play; `chess` = Akhara's own), `value` (the game it is set to, only for `other_variant`), `held` |
 | `tournament_finished` | `cancelled`, `standings` |
 | `error` | `message` (bad arguments: exit 2; an engine that cannot start, or any other failure: exit 1) |
 
@@ -67,6 +68,15 @@ that every legal move would bring at once, such as a bare king that cannot bare 
 ends the game with the claimed result and the termination of that end) and
 `variant_rule` (a Fairy-Stockfish variant's own end: xiangqi stalemate, perpetual check,
 extinction, ...; `detail` names it).
+
+Warnings (`kind`): before the first game `no_variant` (the engine lists its games,
+`UCI_Variant` or xboard's `variants`, and this one is not there), `other_variant` (it is set
+to another one of them) and `no_chess960` (the game castles as Chess960, the engine has no
+`UCI_Chess960`); an engine that lists no games gives no warning (Pikafish; Maharajah plays
+`maharajahd` so), nor does one given a `VariantPath`. After a game, once an engine:
+`repeated_failures`, two games running lost by `illegal_move`, `engine_failure` or
+`false_claim`. With `--hold-on-trouble` a warning also holds the tournament, as `pause` does
+(`held` true; false when no game is left): `resume` goes on, `stop` ends it.
 
 Moves (`uci`) are as the engines write them: `a10a9` on boards with ten ranks, `P@e5` for a
 drop, `e7e8m` promotes to the piece of letter `m`. `fen` is the variant's own FEN.

@@ -36,6 +36,7 @@ import '../model/app_model.dart';
 import '../model/live_constants.dart';
 import 'components/board/fen_board.dart';
 import 'components/chess_view/chess_view_history_controls.dart';
+import 'components/live_view/game_ending.dart';
 import 'components/live_view/ticking.dart';
 
 class LiveView extends StatefulWidget {
@@ -461,8 +462,15 @@ class _LiveViewState extends State<LiveView> {
     final steady = useWideLayout(context);
     final finishedText = finished == null
         ? null
-        : '${finished.result} · ${finished.reason}'
-              '${finished.detail.isEmpty ? '' : ': ${finished.detail}'}';
+        : '${finished.result} · ${gameEndingText(l10n, shown!)}';
+    final cause = finished == null ? null : gameEndingCause(l10n, shown!);
+    // akhara waits for an answer: on the wide page, whose panel is low, the question
+    // takes the place of the game (its end is in the list below)
+    final held = appModel.paused && live.warnings.any((w) => w.held);
+    const alert = TextStyle(
+      color: AppColors.engineUnavailable,
+      fontSize: _compactBodySize,
+    );
     Widget lines(String text, TextStyle style, int count) {
       if (!steady) return Text(text, style: style);
       return Stack(
@@ -513,9 +521,21 @@ class _LiveViewState extends State<LiveView> {
               bodyStyle,
               1,
             ),
+            if (held)
+              Text(
+                l10n.warnHeld,
+                style: bodyStyle.copyWith(
+                  color: theme.foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            for (final warning in live.warnings) ...[
+              const SizedBox(height: AppConstants.sectionGapS),
+              Text(engineWarningText(l10n, warning, live), style: alert),
+            ],
             if (live.seed != null)
               lines(l10n.seedValue(live.seed!), bodyStyle, 1),
-            if (shown != null) ...[
+            if (shown != null && !(held && steady)) ...[
               const SizedBox(height: AppConstants.sectionGapS),
               lines(
                 l10n.gameAndRound(shown.number, shown.round),
@@ -538,16 +558,11 @@ class _LiveViewState extends State<LiveView> {
                 bodyStyle,
                 2,
               ),
+              if (cause != null) Text(cause, style: bodyStyle),
             ],
             if (live.error != null) ...[
               const SizedBox(height: AppConstants.sectionGapS),
-              Text(
-                live.error!,
-                style: const TextStyle(
-                  color: AppColors.engineUnavailable,
-                  fontSize: _compactBodySize,
-                ),
-              ),
+              Text(live.error!, style: alert),
             ],
           ],
         ),
@@ -889,13 +904,8 @@ class _FinishedGamesCard extends StatelessWidget {
 
   /// How a finished game ended; where a running one stands.
   static String _how(BuildContext context, LiveGame g) {
-    final finished = g.finished;
-    if (finished != null) {
-      return finished.detail.isEmpty
-          ? finished.reason
-          : '${finished.reason}: ${finished.detail}';
-    }
     final l10n = AppLocalizations.of(context)!;
+    if (g.finished != null) return gameEndingText(l10n, g);
     final last = g.moves.lastOrNull;
     return last == null
         ? l10n.startPosition

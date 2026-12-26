@@ -75,6 +75,9 @@ Output:
                       docs/PROTOCOL.md); a "stop" line on stdin, or stdin
                       closing, cancels the tournament; "pause" holds the
                       games before their next move until "resume"
+  --hold-on-trouble   with --json: pause at every "warning" event (an engine that
+                      does not play this game, or lost two games running by an
+                      illegal move, a crash or a false claim) until "resume"
   --pgnout FILE       append every game as PGN (SAN movetext)
   --event NAME        PGN Event tag (default Akhara)
   --moves             print every move with score and clocks
@@ -281,6 +284,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     else if(option == "--event") cli.tournament.game.event = value();
     else if(option == "--moves") cli.moves = true;
     else if(option == "--json") cli.json = true;
+    else if(option == "--hold-on-trouble") cli.tournament.hold_on_trouble = true;
     else if(option == "--variants") cli.list_variants = true;
     else if(option == "--probe") {
       EngineConfig engine;
@@ -313,6 +317,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
     // 53 bits: a JSON number that every reader keeps exactly, so the seed shown repeats the order
     cli.tournament.seed = (std::random_device{ }() * 0x100000000ull + std::random_device{ }()) >> 11;
   }
+  if(cli.tournament.hold_on_trouble && !cli.json) throw std::invalid_argument("--hold-on-trouble needs --json");
   if(have_fen && !cli.openings_path.empty()) throw std::invalid_argument("--fen and --openings exclude each other");
   if(have_fen) cli.tournament.openings = { cli.tournament.game.start_fen };
   if(!cli.variant_file.empty() && cli.tournament.game.variant.empty())

@@ -28,6 +28,12 @@ import 'package:material_ui/material_ui.dart' show LicensePage;
 
 import 'support/harness.dart';
 
+/// A tournament akhara held itself.
+class _HeldModel extends TestModel {
+  @override
+  bool get paused => true;
+}
+
 void main() {
   // A long name used to be scaled down to one line, too small to read.
   for (final size in const [Size(1500, 900), Size(1100, 750), Size(1024, 800)]) {
@@ -274,6 +280,49 @@ void main() {
     expect(board().fen, now);
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in const [Size(1500, 900), Size(1024, 800)]) {
+    testWidgets('an engine that keeps failing: the live page says why and asks ($size)', (tester) async {
+      await tester.runAsync(loadFonts);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = _HeldModel();
+      final live = app.live = LiveTournament(['Fish', 'Shark']);
+      for (var game = 1; game <= 2; ++game) {
+        live
+          ..apply(GameStarted(
+            game: game,
+            round: '1',
+            white: game == 1 ? 'Fish' : 'Shark',
+            black: game == 1 ? 'Shark' : 'Fish',
+            fen: startFen,
+            whiteTc: '10+0.1',
+            blackTc: '10+0.1',
+            whiteClockMs: 10000,
+            blackClockMs: 10000,
+          ))
+          ..apply(GameFinished(
+            game: game,
+            result: game == 1 ? '0-1' : '1-0',
+            termination: 'illegal_move',
+            reason: 'illegal move',
+            detail: 'e8a8',
+            pgn: '',
+          ));
+      }
+      live.apply(const EngineWarning(EngineWarningKind.repeatedFailures, 'Fish', held: true));
+      await tester.pumpWidget(AppProviders(app, home: const LiveView()));
+      await settle(tester);
+      expect(find.textContaining('Second failure running: Fish made an illegal move: e8a8'), findsOneWidget);
+      expect(find.textContaining('it probably does not know this game'), findsAtLeastNWidgets(1));
+      final question = find.text('Go on, or stop the tournament?');
+      expect(tester.getBottomLeft(question).dy, lessThan(tester.getTopLeft(find.text('Resume')).dy));
+      expect(find.textContaining('Fish made an illegal move: e8a8'), findsAtLeastNWidgets(2));
+      expect(find.textContaining('illegal move: illegal'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final (name, screen) in <(String, Widget)>[
     ('main_menu', const MainMenuView()),

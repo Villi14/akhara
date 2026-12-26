@@ -75,6 +75,34 @@ SprtStatus sprt_status(const Sprt& sprt, const Standing& first);
 // The table, best score first: rank, name, Elo ± margin, games, points, W/D/L, draw %.
 std::string format_standings(std::vector<Standing> standings);
 
+// Something the user should know about one engine of a tournament.
+struct EngineWarning {
+  enum class Kind {
+    // the engine lists the games it plays, and `game` is not one of them
+    no_variant,
+    // the engine is set to play `value`, not `game`
+    other_variant,
+    // `game` castles as Chess960 and the engine has no UCI_Chess960
+    no_chess960,
+    // the engine lost its last max_own_failures games by its own failure (own_failure)
+    repeated_failures,
+  };
+  Kind kind{ };
+  std::string engine;
+  std::string game, value;
+  // the tournament waits for the user (TournamentConfig::hold_on_trouble)
+  bool held{ };
+};
+
+// What a started engine says about playing `variant` (GameConfig::variant): nothing when it
+// names no games at all, as an engine of one game may not (Pikafish; Maharajah plays
+// maharajahd without UCI_Variant), or when a VariantPath may have added to its list.
+std::optional<EngineWarning> check_game(const Engine& engine, const std::string& variant);
+
+// An end that is the loser's own fault, not its play: an illegal move, a crash, a false claim.
+[[nodiscard]] bool own_failure(Termination termination);
+inline constexpr int max_own_failures = 2;
+
 class TournamentObserver : public GameObserver {
  public:
   virtual void tournament_started(const std::vector<Pairing>& /*schedule*/) {}
@@ -82,6 +110,8 @@ class TournamentObserver : public GameObserver {
   virtual void standings_updated(const std::vector<Standing>& /*standings*/, const GameRecord& /*last_game*/) {}
   // after each standings update while the test is undecided, and once at the decision
   virtual void sprt_updated(const SprtStatus& /*status*/) {}
+  // before the first game (check_game), or after a game (repeated_failures, once an engine)
+  virtual void engine_warned(const EngineWarning& /*warning*/) {}
 };
 
 struct TournamentConfig {
@@ -103,7 +133,10 @@ struct TournamentConfig {
   const std::atomic<bool>* cancel{ };
   // while held no new game starts and running games wait before their next move
   // (GameConfig::pause); call pause->wake() after setting cancel
-  const PauseGate* pause{ };
+  PauseGate* pause{ };
+  // hold `pause` at every engine_warned while games are left to play; the user goes on
+  // (release) or stops (cancel)
+  bool hold_on_trouble{ };
 };
 
 // Every engine of a tournament speaks one protocol (all UCI or all xboard):

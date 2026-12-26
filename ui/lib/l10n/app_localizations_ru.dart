@@ -1208,4 +1208,82 @@ class AppLocalizationsRu extends AppLocalizations {
   String mailNoClient(String address) {
     return 'Почтовая программа не открылась: адрес $address в буфере обмена.';
   }
+
+  @override
+  String get endCheckmate => 'Мат';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Присуждение: $engine сообщил о проигранной позиции';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine сделал нелегальный ход: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return 'У $engine кончилось время';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine перестал работать';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine сдался';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine заявил результат, которого правила не дают: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'Собственное правило игры';
+
+  @override
+  String get causeFirstMove =>
+      'Сбой на первом же ходу: движок, вероятно, не знает этой игры или этой начальной позиции.';
+
+  @override
+  String get causeIllegal =>
+      'Обычно это настройка, не подходящая к этой игре, или ошибка в движке.';
+
+  @override
+  String get causeTime =>
+      'Если он опаздывает лишь на несколько миллисекунд, увеличьте запас времени.';
+
+  @override
+  String get causeFailure => 'Проверьте команду движка и его файлы.';
+
+  @override
+  String get causeFalseClaim =>
+      'Движок считает правила этой игры иначе, чем Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine не называет $game среди игр, в которые играет.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine настроен на $value, а не на $game: проверьте вариант в его настройках.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine не знает рокировки Chess960 (нет опции UCI_Chess960).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Второй сбой подряд: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Продолжить турнир или остановить?';
 }

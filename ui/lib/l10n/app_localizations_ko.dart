@@ -1154,4 +1154,78 @@ class AppLocalizationsKo extends AppLocalizations {
   String mailNoClient(String address) {
     return '메일 앱이 열리지 않았습니다. 주소 $address를 클립보드에 복사했습니다.';
   }
+
+  @override
+  String get endCheckmate => '체크메이트';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return '판정: $engine 엔진이 패배한 형세로 보고함';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine 엔진이 규칙에 없는 수를 둠: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine 엔진의 시간 초과';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine 엔진이 작동을 멈춤';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine 엔진이 기권함';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine 엔진이 규칙에 맞지 않는 결과를 주장함: $claim';
+  }
+
+  @override
+  String get endVariantRule => '이 게임 고유의 규칙';
+
+  @override
+  String get causeFirstMove => '첫 수에서 실패했습니다. 이 게임이나 이 시작 위치를 모르는 엔진일 수 있습니다.';
+
+  @override
+  String get causeIllegal => '대개 이 게임에 맞지 않는 설정이거나 엔진의 버그입니다.';
+
+  @override
+  String get causeTime => '몇 밀리초만 늦는다면 시간 여유를 늘리세요.';
+
+  @override
+  String get causeFailure => '엔진의 명령과 파일을 확인하세요.';
+
+  @override
+  String get causeFalseClaim => '엔진이 이 게임의 규칙을 Akhara와 다르게 계산합니다.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine 엔진이 두는 게임 목록에 $game 게임이 없습니다.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine 엔진은 $game 대신 $value(으)로 설정되어 있습니다. 엔진 설정에서 변형을 확인하세요.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine 엔진은 Chess960 캐슬링을 모릅니다(UCI_Chess960 옵션 없음).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return '두 번 연속 실패: $ending.';
+  }
+
+  @override
+  String get warnHeld => '토너먼트를 재개할까요, 중지할까요?';
 }

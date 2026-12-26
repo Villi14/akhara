@@ -2271,6 +2271,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No mail app opened: the address {address} is in the clipboard.'**
   String mailNoClient(String address);
+
+  /// No description provided for @endCheckmate.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkmate'**
+  String get endCheckmate;
+
+  /// No description provided for @endResignAdjudicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjudication: {engine} reported a lost position'**
+  String endResignAdjudicated(String engine);
+
+  /// No description provided for @endIllegalMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} made an illegal move: {move}'**
+  String endIllegalMove(String engine, String move);
+
+  /// No description provided for @endTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} ran out of time'**
+  String endTime(String engine);
+
+  /// No description provided for @endFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} stopped working'**
+  String endFailure(String engine);
+
+  /// No description provided for @endResigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} resigned'**
+  String endResigned(String engine);
+
+  /// No description provided for @endFalseClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} claimed a result the rules do not give: {claim}'**
+  String endFalseClaim(String engine, String claim);
+
+  /// No description provided for @endVariantRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The game\'s own rule'**
+  String get endVariantRule;
+
+  /// No description provided for @causeFirstMove.
+  ///
+  /// In en, this message translates to:
+  /// **'It failed at its first move: it probably does not know this game or this start position.'**
+  String get causeFirstMove;
+
+  /// No description provided for @causeIllegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually a setting that does not fit this game, or a bug in the engine.'**
+  String get causeIllegal;
+
+  /// No description provided for @causeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is late by only a few milliseconds, raise the time margin.'**
+  String get causeTime;
+
+  /// No description provided for @causeFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the engine\'s command and its files.'**
+  String get causeFailure;
+
+  /// No description provided for @causeFalseClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine counts the rules of this game differently from Akhara.'**
+  String get causeFalseClaim;
+
+  /// No description provided for @warnNoVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} does not list {game} among the games it plays.'**
+  String warnNoVariant(String engine, String game);
+
+  /// No description provided for @warnOtherVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} is set to play {value}, not {game}: check the variant in its settings.'**
+  String warnOtherVariant(String engine, String value, String game);
+
+  /// No description provided for @warnNoChess960.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} does not know Chess960 castling (it has no UCI_Chess960 option).'**
+  String warnNoChess960(String engine);
+
+  /// No description provided for @warnFailures.
+  ///
+  /// In en, this message translates to:
+  /// **'Second failure running: {ending}.'**
+  String warnFailures(String ending);
+
+  /// No description provided for @warnHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on, or stop the tournament?'**
+  String get warnHeld;
 }
 
 class _AppLocalizationsDelegate

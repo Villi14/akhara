@@ -181,6 +181,19 @@ void JsonObserver::sprt_updated(const SprtStatus& status) {
        ",\"upper\":" + number(status.upper) + ",\"decision\":" + decision + "}");
 }
 
+void JsonObserver::engine_warned(const EngineWarning& warning) {
+  const char* kind = "";
+  switch(warning.kind) {
+    case EngineWarning::Kind::no_variant: kind = "no_variant"; break;
+    case EngineWarning::Kind::other_variant: kind = "other_variant"; break;
+    case EngineWarning::Kind::no_chess960: kind = "no_chess960"; break;
+    case EngineWarning::Kind::repeated_failures: kind = "repeated_failures"; break;
+  }
+  line(std::string("{\"event\":\"warning\",\"kind\":\"") + kind + "\",\"engine\":" + json_string(warning.engine) +
+       ",\"game\":" + json_string(warning.game) + ",\"value\":" + json_string(warning.value) +
+       ",\"held\":" + (warning.held ? "true" : "false") + "}");
+}
+
 void JsonObserver::tournament_finished(const std::vector<Standing>& standings, const bool cancelled) {
   line(std::string("{\"event\":\"tournament_finished\",\"cancelled\":") + (cancelled ? "true" : "false") +
        ",\"standings\":" + standings_json(standings) + "}");

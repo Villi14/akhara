@@ -1219,4 +1219,82 @@ class AppLocalizationsFr extends AppLocalizations {
   String mailNoClient(String address) {
     return 'Aucune application de messagerie ne s’est ouverte : l’adresse $address est dans le presse-papiers.';
   }
+
+  @override
+  String get endCheckmate => 'Échec et mat';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Arbitrage : $engine a signalé une position perdue';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine a joué un coup illégal : $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine a dépassé son temps';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine a cessé de fonctionner';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine a abandonné';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine a réclamé un résultat que les règles ne donnent pas : $claim';
+  }
+
+  @override
+  String get endVariantRule => 'Règle propre au jeu';
+
+  @override
+  String get causeFirstMove =>
+      'Échec dès son premier coup : il ne connaît sans doute pas ce jeu ou cette position de départ.';
+
+  @override
+  String get causeIllegal =>
+      'C\'est en général un réglage qui ne convient pas à ce jeu, ou un bogue du moteur.';
+
+  @override
+  String get causeTime =>
+      'S\'il n\'a que quelques millisecondes de retard, augmentez la marge de temps.';
+
+  @override
+  String get causeFailure => 'Vérifiez la commande du moteur et ses fichiers.';
+
+  @override
+  String get causeFalseClaim =>
+      'Le moteur applique les règles de ce jeu autrement qu\'Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine ne cite pas $game parmi les jeux qu\'il joue.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine est réglé sur $value, pas sur $game : vérifiez la variante dans ses réglages.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine ne connaît pas le roque de Chess960 (pas d\'option UCI_Chess960).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Deuxième défaillance de suite : $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Reprendre le tournoi ou l\'arrêter ?';
 }

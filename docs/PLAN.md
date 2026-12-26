@@ -275,25 +275,27 @@ Next in (c):
 ### (d) Next: an arena that is easy to use (owner, 2026-12-26)
 
 The owner wants the arena as friendly as possible. Agreed order: 1-3 first (they answer a
-real trap, below), then 4 and 5 for new users, the rest after. The app's look stays an exact
+real trap, below; done), then 4 and 5 for new users, the rest after. The app's look stays an exact
 copy of Maharajah_ui, and every new text is in all 16 languages (`ui/l10n/*.arb`).
 
 The trap: `UCI_Chess960` left on for Maharajah in ordinary chess. It read `e8g8` as no
 castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8a8".
 
-1. **Akhara tells engines the game itself.** `UCI_Chess960`: DONE 2026-12-26 (`Engine::start`
-   sends it from `Rules::chess960`, whatever the user set; the engine editor hides it).
+1. **Akhara tells engines the game itself: DONE 2026-12-26.** `UCI_Chess960` is sent from
+   `Rules::chess960` (`Engine::start`), whatever the user set; the engine editor hides it.
    `UCI_Variant` / `VariantPath`: the app sends them (`TournamentSetup.engineFields`) unless the
-   user set them; the CLI does not. Left: warn before the start when an engine does not
-   offer the variant (its advertised `UCI_Variant` choices) or has no `UCI_Chess960` in a
-   game that needs it.
-2. **Explain how a game ended** instead of "illegal move: e8a8": who did what, and a likely
-   cause. In the user's language: the app shows akhara's English `reason`; translate by the
-   stable `termination` code of `game_finished` (docs/PROTOCOL.md). `live_view.dart` shows
-   `reason`/`detail` in three places.
-3. **Stop after repeated failures.** An engine that loses two games running by an illegal
-   move, a crash or a false claim holds the tournament and asks: go on, or stop. To
-   decide: in the core (a CLI option and a JSON event) or in the app over `pause`.
+   user set them; the CLI does not. An engine that does not offer the game, is set to another
+   one or lacks `UCI_Chess960` is warned of before the first game (`check_game`,
+   `sources/Tournament.cpp`). Not warned of: an engine that lists no games at all (Stockfish
+   set to play xiangqi): Pikafish and Maharajah's maharajahd look the same; step 3 stops it.
+2. **How a game ended, in the user's language: DONE 2026-12-26.** Who did what and, for an
+   engine's own failure, a likely cause, from the `termination` code
+   (`ui/lib/views/components/live_view/game_ending.dart`). What an engine or the referee
+   says itself (`detail` of a crash, of a variant's rule) stays as it is, in English.
+3. **Hold after repeated failures: DONE 2026-12-26.** In the core: the `warning` event and
+   `--hold-on-trouble` (docs/PROTOCOL.md), which the app always passes; the live page asks, Resume or
+   Stop answers. Two games running by an illegal move, a crash or a false claim, asked once
+   per engine; a loss on time is not counted. The CLI without `--json` only prints the warning.
 4. **Add an engine in one step**: pick the file; protocol (UCI, then xboard), name and options
    are read at once. Today "Read options" is a separate button.
 5. **First run without an empty screen**: bundle Akhara Sparring (`akhara_sparring`, already

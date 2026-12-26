@@ -1197,4 +1197,82 @@ class AppLocalizationsTr extends AppLocalizations {
   String mailNoClient(String address) {
     return 'Hiçbir e-posta uygulaması açılmadı: $address adresi panoda.';
   }
+
+  @override
+  String get endCheckmate => 'Şah mat';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Hakem kararı: $engine kayıp bir konum bildirdi';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine kural dışı bir hamle yaptı: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine süresini aştı';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine çalışmayı durdurdu';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine terk etti';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine kuralların vermediği bir sonuç öne sürdü: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'Oyunun kendi kuralı';
+
+  @override
+  String get causeFirstMove =>
+      'Daha ilk hamlesinde hata verdi: büyük olasılıkla bu oyunu veya bu başlangıç konumunu bilmiyor.';
+
+  @override
+  String get causeIllegal =>
+      'Genellikle bu oyuna uymayan bir ayar ya da motordaki bir hatadır.';
+
+  @override
+  String get causeTime =>
+      'Yalnızca birkaç milisaniye gecikiyorsa süre payını artırın.';
+
+  @override
+  String get causeFailure => 'Motorun komutunu ve dosyalarını denetleyin.';
+
+  @override
+  String get causeFalseClaim =>
+      'Motor bu oyunun kurallarını Akhara\'dan farklı uyguluyor.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine, oynadığı oyunlar arasında $game oyununu saymıyor.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine $game için değil $value için ayarlı: ayarlarındaki varyantı denetleyin.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine Chess960 rokunu bilmiyor (UCI_Chess960 seçeneği yok).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Üst üste ikinci hata: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Turnuva sürsün mü, durdurulsun mu?';
 }

@@ -1190,4 +1190,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String mailNoClient(String address) {
     return 'لم يُفتح أي تطبيق بريد: العنوان $address في الحافظة.';
   }
+
+  @override
+  String get endCheckmate => 'مات';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'التحكيم: أبلغ $engine عن وضع خاسر';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return 'لعب $engine نقلة غير قانونية: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return 'نفد وقت $engine';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return 'توقف $engine عن العمل';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return 'استسلم $engine';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return 'ادّعى $engine نتيجة لا تمنحها القواعد: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'قاعدة خاصة باللعبة';
+
+  @override
+  String get causeFirstMove =>
+      'أخفق في نقلته الأولى: على الأرجح لا يعرف هذه اللعبة أو وضع البداية هذا.';
+
+  @override
+  String get causeIllegal =>
+      'السبب عادةً إعداد لا يناسب هذه اللعبة، أو خطأ في المحرك.';
+
+  @override
+  String get causeTime => 'إذا كان التأخر بضع مللي ثوانٍ فقط، فزد هامش الوقت.';
+
+  @override
+  String get causeFailure => 'تحقق من أمر المحرك وملفاته.';
+
+  @override
+  String get causeFalseClaim =>
+      'يحسب المحرك قواعد هذه اللعبة بطريقة تختلف عن Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return 'لا يذكر $engine لعبة $game بين الألعاب التي يلعبها.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine مضبوط على $value وليس على $game: تحقق من الشكل في إعداداته.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return 'لا يعرف $engine تبييت Chess960 (ليس لديه الخيار UCI_Chess960).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'إخفاق ثانٍ على التوالي: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'أتُستأنف البطولة أم توقَف؟';
 }

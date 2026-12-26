@@ -1212,4 +1212,83 @@ class AppLocalizationsDe extends AppLocalizations {
   String mailNoClient(String address) {
     return 'Keine Mail-App geöffnet: Die Adresse $address liegt in der Zwischenablage.';
   }
+
+  @override
+  String get endCheckmate => 'Schachmatt';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Abbruchwertung: $engine meldete eine verlorene Stellung';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine machte einen regelwidrigen Zug: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine hat die Zeit überschritten';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine funktioniert nicht mehr';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine gab auf';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine beanspruchte ein Ergebnis, das die Regeln nicht hergeben: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'Eigene Regel des Spiels';
+
+  @override
+  String get causeFirstMove =>
+      'Fehler schon beim ersten Zug: Die Engine kennt dieses Spiel oder diese Startstellung vermutlich nicht.';
+
+  @override
+  String get causeIllegal =>
+      'Meist eine Einstellung, die nicht zu diesem Spiel passt, oder ein Fehler in der Engine.';
+
+  @override
+  String get causeTime =>
+      'Kommt sie nur wenige Millisekunden zu spät, erhöhen Sie den Zeitspielraum.';
+
+  @override
+  String get causeFailure =>
+      'Prüfen Sie den Befehl der Engine und ihre Dateien.';
+
+  @override
+  String get causeFalseClaim =>
+      'Die Engine legt die Regeln dieses Spiels anders aus als Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine führt $game nicht unter den Spielen auf, die sie spielt.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine ist auf $value eingestellt, nicht auf $game: Prüfen Sie die Variante in ihren Einstellungen.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine kennt die Chess960-Rochade nicht (keine Option UCI_Chess960).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Zweiter Ausfall in Folge: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Turnier fortsetzen oder anhalten?';
 }

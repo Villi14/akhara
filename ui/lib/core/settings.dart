@@ -303,6 +303,7 @@ class TournamentSetup {
         v == v.roundToDouble() ? v.toInt().toString() : v.toString();
     return [
       '--json',
+      '--hold-on-trouble',
       for (final e in engines) ...['--engine', ...engineFields(e)],
       if (variant.isNotEmpty) ...['--variant', variant],
       if (variant.isNotEmpty && variantFile.isNotEmpty) ...[

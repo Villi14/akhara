@@ -58,6 +58,25 @@ class ConsoleObserver : public akhara::TournamentObserver {
     std::cout << sprt_text(status) << "\n\n";
   }
 
+  void engine_warned(const akhara::EngineWarning& warning) override {
+    std::cout << "Warning: " << warning.engine;
+    switch(warning.kind) {
+      case akhara::EngineWarning::Kind::no_variant:
+        std::cout << " does not list " << warning.game << " among the games it plays";
+        break;
+      case akhara::EngineWarning::Kind::other_variant:
+        std::cout << " is set to play " << warning.value << ", not " << warning.game;
+        break;
+      case akhara::EngineWarning::Kind::no_chess960:
+        std::cout << " has no UCI_Chess960, and " << warning.game << " castles as Chess960";
+        break;
+      case akhara::EngineWarning::Kind::repeated_failures:
+        std::cout << " lost " << akhara::max_own_failures << " games running by its own failure, not by play";
+        break;
+    }
+    std::cout << "\n\n";
+  }
+
   [[nodiscard]] const std::optional<akhara::SprtStatus>& sprt() const { return sprt_; }
 
   static std::string sprt_text(const akhara::SprtStatus& status) {

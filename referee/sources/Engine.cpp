@@ -41,14 +41,14 @@ long long now_ms() {
   return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
+}  // namespace
+
 // UCI option names are case-insensitive
 bool is_chess960_option(const std::string& name) {
   static const std::string wanted = "uci_chess960";
   return std::equal(name.begin(), name.end(), wanted.begin(), wanted.end(),
                     [](const char a, const char b) { return std::tolower(static_cast<unsigned char>(a)) == b; });
 }
-
-}  // namespace
 
 std::vector<std::string> split_command(const std::string& command) {
   std::vector<std::string> args;

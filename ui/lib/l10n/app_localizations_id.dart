@@ -1206,4 +1206,82 @@ class AppLocalizationsId extends AppLocalizations {
   String mailNoClient(String address) {
     return 'Tidak ada aplikasi surel yang terbuka: alamat $address ada di papan klip.';
   }
+
+  @override
+  String get endCheckmate => 'Sekakmat';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Adjudikasi: $engine melaporkan posisi kalah';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine membuat langkah ilegal: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine kehabisan waktu';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine berhenti bekerja';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine menyerah';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine mengklaim hasil yang tidak diberikan aturan: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'Aturan khusus permainan ini';
+
+  @override
+  String get causeFirstMove =>
+      'Gagal pada langkah pertamanya: mungkin mesin tidak mengenal permainan ini atau posisi awal ini.';
+
+  @override
+  String get causeIllegal =>
+      'Biasanya karena pengaturan yang tidak cocok dengan permainan ini, atau bug pada mesin.';
+
+  @override
+  String get causeTime =>
+      'Jika terlambat hanya beberapa milidetik, tambah kelonggaran waktu.';
+
+  @override
+  String get causeFailure => 'Periksa perintah mesin dan berkas-berkasnya.';
+
+  @override
+  String get causeFalseClaim =>
+      'Mesin menghitung aturan permainan ini secara berbeda dari Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine tidak mencantumkan $game di antara permainan yang dimainkannya.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine diatur untuk $value, bukan $game: periksa varian di pengaturannya.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine tidak mengenal rokade Chess960 (tidak ada opsi UCI_Chess960).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Kegagalan kedua berturut-turut: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Lanjutkan turnamen atau hentikan?';
 }

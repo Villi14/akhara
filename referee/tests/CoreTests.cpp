@@ -1219,6 +1219,155 @@ TEST(core_tournament, pause_starts_no_game_until_resumed) {
   EXPECT_EQ(standings[0].games(), 2);
 }
 
+TEST(core_tournament, check_game_reads_what_the_engine_says_it_plays) {
+  using Kind = EngineWarning::Kind;
+  const auto check = [](EngineConfig config, const std::string& variant) {
+    Engine engine(config);
+    engine.set_rules(variant);
+    engine.start();
+    return check_game(engine, variant);
+  };
+  const auto with = [](const std::string& args, std::vector<std::pair<std::string, std::string>> options) {
+    auto config = fake("E", args);
+    config.options = std::move(options);
+    return config;
+  };
+  const std::string list = "--variants chess,xiangqi";
+
+  // no list at all says nothing: Pikafish plays only xiangqi, Maharajah maharajahd
+  EXPECT_FALSE(check(fake("E"), "xiangqi"));
+  EXPECT_FALSE(check(fake("E", list), ""));
+  EXPECT_FALSE(check(with(list, { { "UCI_Variant", "xiangqi" } }), "xiangqi"));
+
+  auto warning = check(with(list, { { "UCI_Variant", "makruk" } }), "makruk");
+  ASSERT_TRUE(warning);
+  EXPECT_EQ(warning->kind, Kind::no_variant);
+  EXPECT_EQ(warning->game, "makruk");
+  // the file's games are not in the list read at the start
+  EXPECT_FALSE(check(with(list, { { "VariantPath", "/v.ini" }, { "UCI_Variant", "makruk" } }), "makruk"));
+
+  // told nothing, or left on another game
+  warning = check(fake("E", list), "xiangqi");
+  ASSERT_TRUE(warning);
+  EXPECT_EQ(warning->kind, Kind::other_variant);
+  EXPECT_EQ(warning->value, "chess");
+  warning = check(with(list, { { "uci_variant", "xiangqi" } }), "");
+  ASSERT_TRUE(warning);
+  EXPECT_EQ(warning->kind, Kind::other_variant);
+  EXPECT_EQ(warning->value, "xiangqi");
+  EXPECT_EQ(warning->game, "chess");
+
+  warning = check(fake("E"), "fischerandom");
+  ASSERT_TRUE(warning);
+  EXPECT_EQ(warning->kind, Kind::no_chess960);
+  EXPECT_FALSE(check(fake("E", "--chess960"), "fischerandom"));
+
+  // xboard: feature variants, "normal" = orthodox chess, a board size before the name
+  const auto xboard = [](const std::string& args, const std::string& told) {
+    auto config = fake("X", args);
+    config.protocol = Protocol::xboard;
+    config.variant = told;
+    return config;
+  };
+  const std::string features = "--variants normal,10x8+0_capablanca";
+  EXPECT_FALSE(check(xboard("", "makruk"), "makruk"));
+  EXPECT_FALSE(check(xboard(features, ""), ""));
+  EXPECT_FALSE(check(xboard(features, "capablanca"), "capablanca"));
+  warning = check(xboard(features, "makruk"), "makruk");
+  ASSERT_TRUE(warning);
+  EXPECT_EQ(warning->kind, Kind::no_variant);
+  warning = check(xboard(features, ""), "capablanca");
+  ASSERT_TRUE(warning);
+  EXPECT_EQ(warning->kind, Kind::other_variant);
+}
+
+namespace {
+
+// Records the warnings and answers a held one after a moment: goes on, or stops.
+struct WarningRecorder : TournamentObserver {
+  PauseGate gate;
+  std::atomic<bool> cancel{ false };
+  bool stop{ };
+  std::vector<EngineWarning> warnings;
+  std::vector<int> games_before;  // finished before each warning
+  int finished{ }, started{ }, started_on_hold{ -1 };
+  std::vector<std::thread> answers;
+  void pairing_started(const Pairing&) override { ++started; }
+  void game_finished(const GameRecord&) override { ++finished; }
+  void engine_warned(const EngineWarning& warning) override {
+    warnings.push_back(warning);
+    games_before.push_back(finished);
+    EXPECT_EQ(gate.held(), warning.held);
+    if(!warning.held) return;
+    answers.emplace_back([this] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(200));
+      started_on_hold = started;
+      if(stop) {
+        cancel = true;
+        gate.wake();
+      } else gate.release();
+    });
+  }
+  std::vector<Standing> run(const std::vector<EngineConfig>& engines, TournamentConfig config) {
+    config.pause = &gate;
+    config.cancel = &cancel;
+    config.hold_on_trouble = true;
+    auto standings = run_tournament(engines, config, this);
+    for(auto& answer : answers) answer.join();
+    return standings;
+  }
+};
+
+}  // namespace
+
+TEST(core_tournament, repeated_own_failures_hold_the_tournament_once) {
+  TournamentConfig config;
+  config.game = quick_game(2);
+  config.rounds = 3;
+  WarningRecorder recorder;
+  const auto standings = recorder.run({ fake("A"), fake("B", "--illegal-at 1") }, config);
+  ASSERT_EQ(recorder.warnings.size(), 1u);
+  EXPECT_EQ(recorder.warnings[0].kind, EngineWarning::Kind::repeated_failures);
+  EXPECT_EQ(recorder.warnings[0].engine, "B");
+  EXPECT_TRUE(recorder.warnings[0].held);
+  EXPECT_EQ(recorder.games_before[0], 2);
+  EXPECT_EQ(recorder.started_on_hold, 2);
+  EXPECT_EQ(standings[1].losses, 6);  // went on to the end, not asked again
+
+  WarningRecorder stopper;
+  stopper.stop = true;
+  EXPECT_EQ(stopper.run({ fake("A"), fake("B", "--crash-at 1") }, config)[1].losses, 2);
+}
+
+TEST(core_tournament, losing_by_play_or_with_no_game_left_does_not_hold) {
+  TournamentConfig config;
+  config.game = quick_game();
+  config.game.adjudication.resign_move_count = 1;
+  config.game.adjudication.resign_score = 500;
+  config.rounds = 2;
+  WarningRecorder lost;
+  lost.run({ fake("A"), fake("B", "--score -900") }, config);
+  EXPECT_TRUE(lost.warnings.empty());
+
+  config.rounds = 1;
+  WarningRecorder last;
+  last.run({ fake("A"), fake("B", "--illegal-at 1") }, config);
+  ASSERT_EQ(last.warnings.size(), 1u);
+  EXPECT_FALSE(last.warnings[0].held);
+}
+
+TEST(core_tournament, an_engine_that_does_not_play_the_game_holds_before_the_first) {
+  TournamentConfig config;
+  config.game = quick_game(1);
+  config.game.variant = "fischerandom";
+  WarningRecorder recorder;
+  recorder.run({ fake("A", "--chess960"), fake("B") }, config);
+  ASSERT_EQ(recorder.warnings.size(), 1u);
+  EXPECT_EQ(recorder.warnings[0].engine, "B");
+  EXPECT_EQ(recorder.started_on_hold, 0);
+  EXPECT_EQ(recorder.finished, 2);
+}
+
 // --- JSON protocol --------------------------------------------------------------------
 
 TEST(core_json, strings_are_escaped) {
@@ -1232,6 +1381,12 @@ TEST(core_json, engine_line_lists_options) {
   EXPECT_EQ(json.rfind("{\"event\":\"engine\",\"name\":\"Alpha\",\"author\":\"Akhara tests\",\"options\":[", 0), 0u) << json;
   EXPECT_NE(json.find("{\"name\":\"Hash\",\"type\":\"spin\",\"default\":\"16\",\"min\":1,\"max\":1024}"), std::string::npos) << json;
   EXPECT_NE(json.find("{\"name\":\"Style\",\"type\":\"combo\",\"default\":\"Normal\",\"vars\":[\"Solid\",\"Normal\"]}"), std::string::npos) << json;
+}
+
+TEST(core_json, warning_line) {
+  std::ostringstream out;
+  JsonObserver(out).engine_warned({ .kind = EngineWarning::Kind::other_variant, .engine = "A", .game = "chess", .value = "makruk", .held = true });
+  EXPECT_EQ(out.str(), "{\"event\":\"warning\",\"kind\":\"other_variant\",\"engine\":\"A\",\"game\":\"chess\",\"value\":\"makruk\",\"held\":true}\n");
 }
 
 TEST(core_json, tournament_events_one_per_line) {
@@ -1354,6 +1509,14 @@ TEST(core_cli, rejects_bad_new_options) {
   EXPECT_THROW(parse_cli(with({ "--each", "restart=maybe" })), std::invalid_argument);
   EXPECT_THROW(parse_cli(with({ "--each", "tc=fast" })), std::invalid_argument);
   EXPECT_THROW(parse_cli(with({ "--each", "name=X" })), std::invalid_argument);
+}
+
+TEST(core_cli, hold_on_trouble_needs_json) {
+  const std::vector<std::string> args{ "--engine", "name=A", "cmd=a", "--engine", "name=B", "cmd=b", "--hold-on-trouble" };
+  EXPECT_THROW(parse_cli(args), std::invalid_argument);
+  auto json = args;
+  json.push_back("--json");
+  EXPECT_TRUE(parse_cli(json).tournament.hold_on_trouble);
 }
 
 TEST(core_cli, json_and_probe) {

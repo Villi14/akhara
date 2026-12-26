@@ -84,6 +84,9 @@ struct EngineOption {
   bool operator==(const EngineOption&) const = default;
 };
 
+// Whether an option is UCI_Chess960 (option names ignore case).
+[[nodiscard]] bool is_chess960_option(const std::string& name);
+
 // Parses an "option name ..." line; nothing for any other line or one without a type.
 std::optional<EngineOption> parse_option_line(const std::string& line);
 
@@ -149,6 +152,8 @@ class Engine {
   [[nodiscard]] const std::string& id_author() const { return id_author_; }
   // the options the engine advertised before uciok, in its order
   [[nodiscard]] const std::vector<EngineOption>& options() const { return options_; }
+  // xboard: the games of the engine's "variants" feature; empty when it named none
+  [[nodiscard]] const std::vector<std::string>& variants() const { return variants_; }
 
  private:
   // starts the process (no handshake); EngineError start_failed when it cannot
@@ -169,6 +174,7 @@ class Engine {
   std::string rules_variant_;
   std::string id_name_, id_author_;
   std::vector<EngineOption> options_;
+  std::vector<std::string> variants_;
   // xboard features the engine asked for and the game as the engine knows it
   struct Xboard {
     bool setboard{ }, usermove{ }, san{ }, ping{ }, reuse{ true };

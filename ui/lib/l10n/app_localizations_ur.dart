@@ -1195,4 +1195,82 @@ class AppLocalizationsUr extends AppLocalizations {
   String mailNoClient(String address) {
     return 'کوئی میل ایپ نہیں کھلی: پتا $address کلپ بورڈ میں ہے۔';
   }
+
+  @override
+  String get endCheckmate => 'شہ مات';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'فیصلہ: $engine نے ہاری ہوئی پوزیشن بتائی';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine نے غیر قانونی چال چلی: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine کا وقت ختم ہو گیا';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine نے کام کرنا بند کر دیا';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine نے ہار مان لی';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine نے ایسے نتیجے کا دعویٰ کیا جو قواعد نہیں دیتے: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'اس کھیل کا اپنا قاعدہ';
+
+  @override
+  String get causeFirstMove =>
+      'پہلی ہی چال پر ناکام: انجن شاید یہ کھیل یا یہ ابتدائی پوزیشن نہیں جانتا۔';
+
+  @override
+  String get causeIllegal =>
+      'عموماً کوئی ترتیب جو اس کھیل سے میل نہیں کھاتی، یا انجن کی خرابی۔';
+
+  @override
+  String get causeTime =>
+      'اگر تاخیر صرف چند ملی سیکنڈ کی ہے تو وقت کی گنجائش بڑھائیں۔';
+
+  @override
+  String get causeFailure => 'انجن کی کمانڈ اور اس کی فائلیں جانچیں۔';
+
+  @override
+  String get causeFalseClaim =>
+      'انجن اس کھیل کے قواعد Akhara سے مختلف طریقے سے گنتا ہے۔';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine اپنے کھیلوں کی فہرست میں $game نہیں بتاتا۔';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine کو $game کے بجائے $value پر سیٹ کیا گیا ہے: اس کی ترتیبات میں ویرینٹ جانچیں۔';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine Chess960 کی کیسلنگ نہیں جانتا (UCI_Chess960 کا اختیار نہیں)۔';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'لگاتار دوسری ناکامی: $ending۔';
+  }
+
+  @override
+  String get warnHeld => 'ٹورنامنٹ جاری رکھیں یا روک دیں؟';
 }

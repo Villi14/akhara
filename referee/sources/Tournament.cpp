@@ -4,6 +4,7 @@
 #include "Constants.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <exception>
 #include <fstream>
@@ -231,6 +232,62 @@ void check_same_protocol(const std::vector<EngineConfig>& engines) {
                                   protocol_name(engine.protocol));
 }
 
+std::optional<EngineWarning> check_game(const Engine& engine, const std::string& variant) {
+  const auto& config = engine.config();
+  EngineWarning warning{ .engine = config.name, .game = variant.empty() ? "chess" : variant };
+  const auto named = [](const std::string& name) {
+    return [&name](const auto& option) {
+      return std::ranges::equal(option, name, [](const unsigned char a, const unsigned char b) { return std::tolower(a) == std::tolower(b); });
+    };
+  };
+  const auto setting = [&](const std::string& name) -> std::optional<std::string> {
+    const auto it = std::ranges::find_if(config.options, named(name), &std::pair<std::string, std::string>::first);
+    return it == config.options.end() ? std::nullopt : std::optional(it->second);
+  };
+  const bool own_variants = !setting("VariantPath").value_or("").empty();
+
+  if(config.protocol == Protocol::xboard) {
+    if(engine.variants().empty() || own_variants) return std::nullopt;
+    // xboard's name for orthodox chess is "normal", the game of an engine told no other
+    const auto canonical = [](const std::string& name) { return name.empty() || name == "normal" ? std::string("chess") : name; };
+    const std::string told = canonical(config.variant);
+    if(std::ranges::find(engine.variants(), told, canonical) == engine.variants().end()) {
+      warning.kind = EngineWarning::Kind::no_variant;
+      warning.game = told;
+      return warning;
+    }
+    if(told == warning.game) return std::nullopt;
+    warning.kind = EngineWarning::Kind::other_variant;
+    warning.value = told;
+    return warning;
+  }
+
+  const auto& options = engine.options();
+  const auto variants = std::ranges::find_if(options, named("UCI_Variant"), &EngineOption::name);
+  if(variants != options.end() && !variants->vars.empty() && !own_variants) {
+    const std::string value = setting("UCI_Variant").value_or(variants->default_value);
+    if(std::ranges::find(variants->vars, warning.game) == variants->vars.end()) {
+      warning.kind = EngineWarning::Kind::no_variant;
+      return warning;
+    }
+    if(value != warning.game) {
+      warning.kind = EngineWarning::Kind::other_variant;
+      warning.value = value;
+      return warning;
+    }
+  }
+  if(make_rules(variant)->chess960() && std::ranges::none_of(options, is_chess960_option, &EngineOption::name)) {
+    warning.kind = EngineWarning::Kind::no_chess960;
+    return warning;
+  }
+  return std::nullopt;
+}
+
+bool own_failure(const Termination termination) {
+  return termination == Termination::illegal_move || termination == Termination::engine_failure ||
+         termination == Termination::false_claim;
+}
+
 std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, const TournamentConfig& config,
                                      TournamentObserver* observer) {
   if(config.concurrency < 1) throw std::invalid_argument("concurrency must be at least 1");
@@ -252,6 +309,7 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
   // an engine that cannot start at all would lose every game: stop before the first one.
   // The first worker keeps these processes unless the engine restarts every game.
   EnginePool first_pool;
+  std::vector<EngineWarning> warnings;
   for(const auto& engine_config : engines) {
     auto engine = std::make_unique<Engine>(engine_config);
     engine->set_rules(config.game.variant);
@@ -260,6 +318,7 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
     } catch(const EngineError& e) {
       throw std::runtime_error(e.what());
     }
+    if(auto warning = check_game(*engine, config.game.variant)) warnings.push_back(std::move(*warning));
     if(engine_config.restart) engine.reset();
     first_pool.push_back(std::move(engine));
   }
@@ -274,9 +333,19 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
   for(const auto& engine : engines) standings.push_back({ engine.name });
   if(observer) observer->tournament_started(schedule);
 
+  // held before the observer hears of it: its answer (release) must not come first
+  const auto warn = [&](EngineWarning warning, const bool games_left) {
+    warning.held = config.hold_on_trouble && config.pause && games_left;
+    if(warning.held) config.pause->hold();
+    if(observer) observer->engine_warned(warning);
+  };
+  for(const auto& warning : warnings) warn(warning, true);
+
   std::mutex mutex;  // everything below, and every observer call
   size_t next = 0;
   bool stop = false;
+  // each engine's games lost in a row by its own failure; -1 once the user was told
+  std::vector<int> failures(engines.size());
   std::exception_ptr error;
   SerializedObserver game_observer(observer, mutex);
 
@@ -327,6 +396,15 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
           const SprtStatus status = sprt_status(*config.sprt, standings[0]);
           if(status.decision != SprtDecision::none) stop = true;
           if(observer) observer->sprt_updated(status);
+        }
+        for(const auto& [index, lost] : { std::pair{ pairing.white, record.outcome == Outcome::black_wins },
+                                          std::pair{ pairing.black, record.outcome == Outcome::white_wins } }) {
+          if(failures[index] < 0) continue;
+          failures[index] = lost && own_failure(record.termination) ? failures[index] + 1 : 0;
+          if(failures[index] < max_own_failures) continue;
+          failures[index] = -1;
+          warn({ .kind = EngineWarning::Kind::repeated_failures, .engine = engines[index].name },
+               !stop && next < schedule.size() && !(config.cancel && config.cancel->load()));
         }
       }
     } catch(...) {

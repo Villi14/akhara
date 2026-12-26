@@ -1203,4 +1203,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String mailNoClient(String address) {
     return 'No mail app opened: the address $address is in the clipboard.';
   }
+
+  @override
+  String get endCheckmate => 'Checkmate';
+
+  @override
+  String endResignAdjudicated(String engine) {
+    return 'Adjudication: $engine reported a lost position';
+  }
+
+  @override
+  String endIllegalMove(String engine, String move) {
+    return '$engine made an illegal move: $move';
+  }
+
+  @override
+  String endTime(String engine) {
+    return '$engine ran out of time';
+  }
+
+  @override
+  String endFailure(String engine) {
+    return '$engine stopped working';
+  }
+
+  @override
+  String endResigned(String engine) {
+    return '$engine resigned';
+  }
+
+  @override
+  String endFalseClaim(String engine, String claim) {
+    return '$engine claimed a result the rules do not give: $claim';
+  }
+
+  @override
+  String get endVariantRule => 'The game\'s own rule';
+
+  @override
+  String get causeFirstMove =>
+      'It failed at its first move: it probably does not know this game or this start position.';
+
+  @override
+  String get causeIllegal =>
+      'Usually a setting that does not fit this game, or a bug in the engine.';
+
+  @override
+  String get causeTime =>
+      'If it is late by only a few milliseconds, raise the time margin.';
+
+  @override
+  String get causeFailure => 'Check the engine\'s command and its files.';
+
+  @override
+  String get causeFalseClaim =>
+      'The engine counts the rules of this game differently from Akhara.';
+
+  @override
+  String warnNoVariant(String engine, String game) {
+    return '$engine does not list $game among the games it plays.';
+  }
+
+  @override
+  String warnOtherVariant(String engine, String value, String game) {
+    return '$engine is set to play $value, not $game: check the variant in its settings.';
+  }
+
+  @override
+  String warnNoChess960(String engine) {
+    return '$engine does not know Chess960 castling (it has no UCI_Chess960 option).';
+  }
+
+  @override
+  String warnFailures(String ending) {
+    return 'Second failure running: $ending.';
+  }
+
+  @override
+  String get warnHeld => 'Go on, or stop the tournament?';
 }

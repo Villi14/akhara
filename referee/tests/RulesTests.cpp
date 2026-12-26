@@ -448,6 +448,19 @@ TEST(rules, fsf_maharajah_in_unmoved_letters_agrees_with_the_referee) {
 }
 
 // The app draws a letter by the piece it stands for: D is a pawn, not a piece of its own.
+// Regression: without openings both engines lost at their first move, e2e4 (the inherited
+// start position wrote the pawns P, that is moved).
+TEST(rules, variants_with_unmoved_pawns_start_with_them) {
+  load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini");
+  load_variant_file(AKHARA_VARIANTS_DIR "/akhara17.ini");
+  for(const std::string variant : { "maharajahd", "akhara17d" }) {
+    const auto rules = make_rules(variant);
+    ASSERT_FALSE(rules->set_fen(rules->start_fen())) << variant;
+    EXPECT_EQ(rules->legal_moves().size(), 20u) << variant;
+    EXPECT_TRUE(rules->play("e2e4")) << variant;
+  }
+}
+
 TEST(rules, the_unmoved_pawns_letter_is_described_as_a_pawn) {
   (void)load_variant_file(AKHARA_VARIANTS_DIR "/maharajah.ini");
   const auto letters_of_pawns = [](const std::string& variant) {

@@ -181,6 +181,7 @@ void Engine::ping(const int timeout_ms) {
 
 void Engine::start_xboard(const int timeout_ms) {
   options_.clear();
+  variants_.clear();
   // a process started again is the same engine: no need to wait 4 s for features again
   const bool version_1 = xboard_.version == 1;
   xboard_ = { };
@@ -233,6 +234,16 @@ void Engine::start_xboard(const int timeout_ms) {
       else if(name == "ping") xboard_.ping = on;
       else if(name == "reuse") xboard_.reuse = value != "0";
       else if(name == "myname") id_name_ = value;
+      else if(name == "variants") {
+        std::istringstream names(value);
+        for(std::string game; std::getline(names, game, ',');) {
+          std::erase(game, ' ');
+          // "10x8+0_capablanca": the board and hand size before the name
+          if(const auto size = game.find('_'); size != std::string::npos && std::isdigit(static_cast<unsigned char>(game[0])))
+            game.erase(0, size + 1);
+          if(!game.empty()) variants_.push_back(game);
+        }
+      }
       else if(name == "option") {
         if(auto option = parse_xboard_option(value)) options_.push_back(std::move(*option));
       }

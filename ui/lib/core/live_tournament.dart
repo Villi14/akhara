@@ -125,6 +125,9 @@ class LiveTournament extends ChangeNotifier {
   final List<LiveGame> finished = [];
   List<Standing> standings;
   SprtUpdated? sprt;
+
+  /// What akhara warned of and the user has not answered yet.
+  final List<EngineWarning> warnings = [];
   int? seed;
   String? error;
   bool done = false, cancelled = false;
@@ -183,6 +186,8 @@ class LiveTournament extends ChangeNotifier {
         standings = e.standings;
       case SprtUpdated e:
         sprt = e;
+      case EngineWarning e:
+        warnings.add(e);
       case TournamentFinished e:
         standings = e.standings;
         cancelled = e.cancelled;
@@ -193,6 +198,12 @@ class LiveTournament extends ChangeNotifier {
       case EngineInfo() || VariantsList() || UnknownEvent():
         return;
     }
+    notifyListeners();
+  }
+
+  /// The user goes on: the warnings are answered.
+  void clearWarnings() {
+    warnings.clear();
     notifyListeners();
   }
 
