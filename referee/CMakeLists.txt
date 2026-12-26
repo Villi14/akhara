@@ -139,4 +139,7 @@ if(UNIX)
 --engine name=Broken cmd=/nonexistent/engine --rounds 1 --tc 1+0.01 < \"\$f\" > /dev/null 2>&1; c=\$?; \
 kill \$s; rm -f \"\$f\"; test \$c -eq 1; }")
   set_tests_properties(cli_json_engine_cannot_start_exits PROPERTIES TIMEOUT 10)
+  add_test(NAME cli_signal_kills_the_engines
+    COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/signal_kills_engines.sh" "$<TARGET_FILE:akhara_cli>" "$<TARGET_FILE:akhara_fake_engine>")
+  set_tests_properties(cli_signal_kills_the_engines PROPERTIES TIMEOUT 20)
 endif()

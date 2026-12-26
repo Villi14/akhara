@@ -11,6 +11,8 @@
 //   --crash-once FILE       exit at the first go unless FILE exists (creating it first), so
 //                           only the first process of a test crashes
 //   --hang-at N             never answer the Nth go
+//   --think-at N            think at the Nth go of the process until told to move ("stop",
+//                           xboard "?")
 //   --sleep MS              think MS milliseconds per move
 //   --no-uciok              never answer "uci"
 //   --uci-only              do not speak xboard: answer "xboard" and "protover" with
@@ -52,7 +54,7 @@ int main(int argc, char** argv) {
   std::vector<std::string> script;
   std::string mode = "first", log_path, name = "FakeEngine", crash_once;
   unsigned seed = 1;
-  int illegal_at = 0, crash_at = 0, hang_at = 0, sleep_ms = 0;
+  int illegal_at = 0, crash_at = 0, hang_at = 0, think_at = 0, sleep_ms = 0;
   bool report_score = false, report_mate = false, no_uciok = false, uci_only = false, latin1 = false, chess960 = false;
   bool san = false, usermove = true, v1 = false, no_force = false, promotion_letter = true;
   int resign_at = 0, claim_at = 0;
@@ -73,6 +75,7 @@ int main(int argc, char** argv) {
     else if(arg == "--crash-at") crash_at = std::stoi(next());
     else if(arg == "--crash-once") crash_once = next();
     else if(arg == "--hang-at") hang_at = std::stoi(next());
+    else if(arg == "--think-at") think_at = std::stoi(next());
     else if(arg == "--sleep") sleep_ms = std::stoi(next());
     else if(arg == "--no-uciok") no_uciok = true;
     else if(arg == "--uci-only") uci_only = true;
@@ -99,7 +102,7 @@ int main(int argc, char** argv) {
   std::mt19937 random(seed);
   Board board;
   size_t script_index = 0;
-  int go_count = 0;
+  int go_count = 0, process_go_count = 0;
 
   // the next move of a search: script, then --mode; empty after --crash-* (the caller
   // exits) is never returned, the process ends inside
@@ -112,6 +115,12 @@ int main(int argc, char** argv) {
     }
     if(go_count == hang_at) {
       while(true) std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+    if(++process_go_count == think_at) {
+      for(std::string told; told != "stop" && told != "?";) {
+        if(!std::getline(std::cin, told)) std::exit(0);
+        if(log) log << told << std::endl;
+      }
     }
     if(sleep_ms) std::this_thread::sleep_for(std::chrono::milliseconds(sleep_ms));
     if(go_count == illegal_at) return "a1a1";

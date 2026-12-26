@@ -70,7 +70,7 @@ struct GameConfig {
   std::string round{ "1" };
   // the game's number in its tournament (0 = none), copied to the record
   int game_number{ };
-  // checked before every move: once true the game stops (GameCancelled)
+  // once true the game stops (GameCancelled), even while an engine thinks or starts
   const std::atomic<bool>* cancel{ };
   // checked before every move: while held the game waits (game_paused, game_resumed)
   const PauseGate* pause{ };
@@ -137,8 +137,8 @@ class GameObserver {
 // Plays one game; every engine failure ends the game as a loss for that engine
 // (a failure to start included). Throws std::invalid_argument on an unknown variant or a
 // bad start FEN and
-// GameCancelled once GameConfig::cancel is set (checked before each move, so a cancel
-// waits for the engine on move at most).
+// GameCancelled once GameConfig::cancel is set: the engine on move is told to move at once
+// and its answer dropped (Engine::set_cancel).
 GameRecord play_game(const EngineConfig& white, const EngineConfig& black, const GameConfig& config,
                      GameObserver* observer = nullptr);
 

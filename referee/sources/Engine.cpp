@@ -3,6 +3,8 @@
 #include "Rules.h"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cctype>
 #include <chrono>
 #include <cerrno>
@@ -10,6 +12,7 @@
 #include <iostream>
 #include <mutex>
 #include <sstream>
+#include <utility>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -20,7 +23,6 @@
 #endif
 #include <windows.h>
 
-#include <atomic>
 #include <filesystem>
 #include <memory>
 #else
@@ -217,7 +219,8 @@ void close_handle(HANDLE& handle) {
 // stdout is a named pipe opened for overlapped I/O, so a read can wait with a deadline as
 // poll does on POSIX (anonymous pipes cannot).
 struct Engine::Win32Process {
-  HANDLE process{ }, input{ }, output{ }, event{ };
+  // job: the process and all it starts; closing its last handle kills them
+  HANDLE process{ }, input{ }, output{ }, event{ }, job{ };
   OVERLAPPED overlapped{ };
   bool pending{ };
   char chunk[4096]{ };
@@ -233,6 +236,7 @@ struct Engine::Win32Process {
     close_handle(output);
     close_handle(event);
     close_handle(process);
+    close_handle(job);
   }
 };
 
@@ -329,6 +333,13 @@ void Engine::spawn() {
     throw fail("UpdateProcThreadAttribute failed", error);
   }
 
+  process->job = CreateJobObjectW(nullptr, nullptr);
+  if(process->job) {
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{ };
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if(!SetInformationJobObject(process->job, JobObjectExtendedLimitInformation, &limits, sizeof limits)) close_handle(process->job);
+  }
+
   STARTUPINFOEXW startup{ };
   startup.StartupInfo.cb = sizeof startup;
   startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
@@ -338,9 +349,10 @@ void Engine::spawn() {
   startup.lpAttributeList = attributes;
   PROCESS_INFORMATION info{ };
   const std::wstring directory = widen(config_.directory);
-  // CREATE_NO_WINDOW: a console engine started from the desktop app opens no console window
+  // CREATE_NO_WINDOW: a console engine started from the desktop app opens no console window;
+  // CREATE_SUSPENDED: it is in its job before it can start another process
   const BOOL started = CreateProcessW(nullptr, command_line.data(), nullptr, nullptr, TRUE,
-                                      EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW, nullptr,
+                                      EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr,
                                       directory.empty() ? nullptr : directory.c_str(), &startup.StartupInfo, &info);
   const DWORD error = started ? 0 : GetLastError();
   DeleteProcThreadAttributeList(attributes);
@@ -348,6 +360,10 @@ void Engine::spawn() {
     throw EngineError(EngineError::Kind::start_failed,
                       config_.name + ": cannot start '" + args[0] + "'" +
                         (config_.directory.empty() ? "" : " in '" + config_.directory + "'") + ": " + system_message(error));
+  // without a job (none to be had, or the system refuses) the engine still plays, and
+  // kill_process ends it alone
+  if(process->job && !AssignProcessToJobObject(process->job, info.hProcess)) close_handle(process->job);
+  ResumeThread(info.hThread);
   CloseHandle(info.hThread);
   process->process = info.hProcess;
   process_ = std::move(process);
@@ -369,6 +385,7 @@ void Engine::send(const std::string& line) {
 
 std::optional<std::string> Engine::read_line(const long long deadline_ms) {
   while(true) {
+    if(cancel_ && cancel_->load()) abandon();
     if(const auto newline = buffer_.find('\n'); newline != std::string::npos) {
       std::string line = buffer_.substr(0, newline);
       buffer_.erase(0, newline + 1);
@@ -393,7 +410,7 @@ std::optional<std::string> Engine::read_line(const long long deadline_ms) {
       if(GetLastError() != ERROR_IO_PENDING) throw EngineError(EngineError::Kind::crashed, config_.name + ": engine exited");
       io.pending = true;
     }
-    const DWORD wait = WaitForSingleObject(io.event, static_cast<DWORD>(left > 1000 ? 1000 : left));
+    const DWORD wait = WaitForSingleObject(io.event, static_cast<DWORD>(std::min(left, cancel_ ? 50LL : 1000LL)));
     if(wait == WAIT_TIMEOUT) continue;
     if(wait != WAIT_OBJECT_0) throw EngineError(EngineError::Kind::crashed, config_.name + ": wait failed");
     io.pending = false;
@@ -407,6 +424,7 @@ std::optional<std::string> Engine::read_line(const long long deadline_ms) {
 void Engine::kill_process() {
   buffer_.clear();
   if(!process_) return;
+  if(process_->job) TerminateJobObject(process_->job, 1);
   if(process_->process && WaitForSingleObject(process_->process, 0) == WAIT_TIMEOUT) {
     TerminateProcess(process_->process, 1);
     WaitForSingleObject(process_->process, INFINITE);
@@ -425,7 +443,42 @@ void Engine::stop(const int grace_ms) {
   kill_process();
 }
 
+void kill_engines_on_signals() {}
+
 #else
+
+namespace {
+
+// The process groups of the running engines, for the signal handler (which may take no
+// lock); an engine beyond the last place is only missed there.
+std::array<std::atomic<pid_t>, 1024> engine_groups;
+static_assert(std::atomic<pid_t>::is_always_lock_free);
+
+void replace_group(const pid_t from, const pid_t to) {
+  for(auto& group : engine_groups)
+    if(pid_t expected = from; group.compare_exchange_strong(expected, to)) return;
+}
+
+extern "C" void kill_engines_and_die(const int signal_number) {
+  for(const auto& group : engine_groups)
+    if(const pid_t pid = group.load(); pid > 0) kill(-pid, SIGKILL);
+  // as it would have ended without the handler (SA_RESETHAND)
+  raise(signal_number);
+}
+
+}  // namespace
+
+void kill_engines_on_signals() {
+  for(const int number : { SIGINT, SIGTERM, SIGHUP, SIGQUIT }) {
+    struct sigaction action{ };
+    // one that is ignored stays so (nohup)
+    if(sigaction(number, nullptr, &action) != 0 || action.sa_handler == SIG_IGN) continue;
+    action = { };
+    action.sa_handler = kill_engines_and_die;
+    action.sa_flags = SA_RESETHAND;
+    sigaction(number, &action, nullptr);
+  }
+}
 
 Engine::Engine(EngineConfig config) : config_(std::move(config)) {}
 
@@ -480,6 +533,8 @@ void Engine::spawn() {
   if(pid == 0) {
     // child: only async-signal-safe calls until exec
     signal(SIGPIPE, SIG_DFL);
+    // a group of its own, which every process it starts joins: kill_process ends them all
+    setpgid(0, 0);
     dup2(to_child[0], STDIN_FILENO);
     dup2(from_child[1], STDOUT_FILENO);
     // dup2 of a descriptor onto itself keeps close-on-exec (only when Akhara's own stdin
@@ -503,6 +558,7 @@ void Engine::spawn() {
   close(exec_error[1]);
   spawn_lock.unlock();
   process_ = pid;
+  replace_group(0, pid);
   input_ = to_child[1];
   output_ = from_child[0];
 
@@ -535,6 +591,7 @@ void Engine::send(const std::string& line) {
 
 std::optional<std::string> Engine::read_line(const long long deadline_ms) {
   while(true) {
+    if(cancel_ && cancel_->load()) abandon();
     if(const auto newline = buffer_.find('\n'); newline != std::string::npos) {
       std::string line = buffer_.substr(0, newline);
       buffer_.erase(0, newline + 1);
@@ -546,7 +603,7 @@ std::optional<std::string> Engine::read_line(const long long deadline_ms) {
     const long long left = deadline_ms - now_ms();
     if(left <= 0) return std::nullopt;
     pollfd pfd{ output_, POLLIN, 0 };
-    const int ready = poll(&pfd, 1, static_cast<int>(left > 1000 ? 1000 : left));
+    const int ready = poll(&pfd, 1, static_cast<int>(std::min(left, cancel_ ? 50LL : 1000LL)));
     if(ready < 0 && errno == EINTR) continue;
     if(ready < 0) throw EngineError(EngineError::Kind::crashed, config_.name + ": poll failed");
     if(ready == 0) continue;
@@ -564,7 +621,10 @@ void Engine::kill_process() {
   input_ = output_ = -1;
   buffer_.clear();
   if(process_ > 0) {
+    // the group first: its id is taken only until the engine is waited for
+    kill(-process_, SIGKILL);
     kill(process_, SIGKILL);
+    replace_group(process_, 0);
     int status{ };
     while(waitpid(process_, &status, 0) < 0 && errno == EINTR) {}
   }
@@ -580,13 +640,11 @@ void Engine::stop(const int grace_ms) {
   if(input_ >= 0) close(input_);
   input_ = -1;
   const long long deadline = now_ms() + grace_ms;
-  int status{ };
   while(now_ms() < deadline) {
-    const pid_t done = waitpid(process_, &status, WNOHANG);
-    if(done == process_ || (done < 0 && errno != EINTR)) {
-      process_ = -1;
-      break;
-    }
+    // WNOWAIT: kill_process still needs the group, for what the engine left running
+    siginfo_t info{ };
+    const int result = waitid(P_PID, static_cast<id_t>(process_), &info, WEXITED | WNOHANG | WNOWAIT);
+    if((result == 0 && info.si_pid == process_) || (result < 0 && errno != EINTR)) break;
     usleep(5000);
   }
   kill_process();
@@ -594,8 +652,32 @@ void Engine::stop(const int grace_ms) {
 
 #endif
 
+void Engine::abandon() {
+  // the reads below are not to end here again; the next game sets it anew
+  cancel_ = nullptr;
+  if(std::exchange(thinking_, false)) {
+    const bool xboard = config_.protocol == Protocol::xboard;
+    try {
+      send(xboard ? "?" : "stop");
+      const long long deadline = now_ms() + cancel_grace_ms;
+      while(now_ms() < deadline) {
+        const auto line = read_line(deadline);
+        if(!line) break;
+        const std::string word = line->substr(0, line->find(' '));
+        if(xboard ? word == "move" || word == "resign" || word == "1-0" || word == "0-1" || word == "1/2-1/2" : word == "bestmove")
+          throw EngineCancelled();
+      }
+    } catch(const EngineError&) {
+      // it died: killed below, with what it started
+    }
+  }
+  kill_process();
+  throw EngineCancelled();
+}
+
 void Engine::start(const int timeout_ms) {
   if(running()) return;
+  thinking_ = false;
   spawn();
   if(config_.protocol == Protocol::xboard) {
     try {
@@ -684,6 +766,11 @@ BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>
   send(position);
   send("go wtime " + std::to_string(white_ms) + " btime " + std::to_string(black_ms) + " winc " +
        std::to_string(white_increment_ms) + " binc " + std::to_string(black_increment_ms));
+  thinking_ = true;
+  const struct Done {
+    bool& thinking;
+    ~Done() { thinking = false; }
+  } done{ thinking_ };
 
   BestMove result;
   const long long deadline = now_ms() + timeout_ms;

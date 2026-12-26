@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:akhara_ui/core/akhara_process.dart';
 import 'package:akhara_ui/core/app_controller.dart';
+import 'package:akhara_ui/core/history.dart';
 import 'package:akhara_ui/core/live_tournament.dart';
 import 'package:akhara_ui/core/protocol.dart';
 import 'package:akhara_ui/core/settings.dart';
@@ -673,6 +675,31 @@ void main() {
     });
   });
 
+  // akhara that has to be killed: still the user's stop, not an error
+  test('no error after the user\'s stop, however akhara ends', () async {
+    final dir = Directory.systemTemp.createTempSync('akhara_ui_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    for (final (name, lines) in [
+      ('deaf', "trap '' TERM\nwhile :; do sleep 0.1; done"),
+      ('failing', 'read line\necho \'{"event":"error","message":"late"}\'\necho late >&2\nexit 1'),
+    ]) {
+      final script = File('${dir.path}/$name')..writeAsStringSync('#!/bin/sh\necho \'{"event":"seed","seed":7}\'\n$lines\n');
+      await Process.run('chmod', ['+x', script.path]);
+      final run = await TournamentRun.start(script.path, []);
+      final live = LiveTournament(['A', 'B']);
+      final started = Completer<void>();
+      final done = run.events.forEach((e) {
+        live.apply(e);
+        if (!started.isCompleted) started.complete();
+      });
+      await started.future;
+      await run.stop(grace: const Duration(milliseconds: 300));
+      await done.timeout(const Duration(seconds: 10));
+      live.ended(stopped: run.stopRequested);
+      expect((live.done, live.cancelled, live.error), (true, true, null), reason: name);
+    }
+  }, skip: Platform.isWindows ? 'shell scripts' : null);
+
   // The real binary and the fake engine, when referee/build has them.
   final akhara = findAkhara('');
   final fake = File('../referee/build/akhara_fake_engine${Platform.isWindows ? '.exe' : ''}');
@@ -770,6 +797,33 @@ void main() {
       final dir = Directory.systemTemp.createTempSync('akhara_ui_test');
       return AppController(File('${dir.path}/settings.json'), (settings ?? AppSettings())..akharaPath = akhara!);
     }
+
+    test('stop does not wait for the move being thought about', () async {
+      final app = controller(AppSettings(
+        engines: [
+          // two moves in the first game; thinks at its first of the second until told to move
+          EngineEntry(name: 'A', command: '${quoteCommandWord(fake.absolute.path)} --think-at 3'),
+          EngineEntry(name: 'B', command: quoteCommandWord(fake.absolute.path)),
+        ],
+        tournament: TournamentSetup(rounds: 1, tc: '3600+0', maxMoves: 2, selected: ['A', 'B']),
+      ));
+      await app.start();
+      final live = app.live!;
+      for (var i = 0; i < 500 && (live.finished.isEmpty || live.running.isEmpty); ++i) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect((live.finished.length, live.running.length), (1, 1));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      final clock = Stopwatch()..start();
+      await app.stop();
+      while (app.running || app.history.records.firstOrNull?.status == TournamentStatus.running) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect((live.error, live.cancelled, live.finished.length), (null, true, 1));
+      expect(app.history.records.single.status, TournamentStatus.stopped);
+      expect(app.history.records.single.error, '');
+      expect(clock.elapsed.inSeconds, lessThan(5));
+    });
 
     test('an added engine tells its protocol, name and options', () async {
       final app = controller();

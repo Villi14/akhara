@@ -194,7 +194,8 @@ Future<VariantsList> listVariants(
 }
 
 /// A running `akhara --json` tournament. [events] ends after the process exits; a
-/// non-zero exit without an error event becomes an ErrorEvent.
+/// non-zero exit without an error event becomes an ErrorEvent. After [stop] no error comes:
+/// however akhara ends then, the user ended it.
 class TournamentRun {
   final Process _process;
   final _events = StreamController<AkharaEvent>();
@@ -211,7 +212,10 @@ class TournamentRun {
         .listen((line) {
           final event = AkharaEvent.parse(line);
           if (event == null) return;
-          if (event is ErrorEvent) _sawError = true;
+          if (event is ErrorEvent) {
+            if (_stopRequested) return;
+            _sawError = true;
+          }
           _events.add(event);
         })
         .asFuture<void>();
@@ -224,7 +228,7 @@ class TournamentRun {
       out.catchError(_outputFailed),
       err.catchError(_outputFailed),
     ]).then((_) => _process.exitCode).then((code) {
-      if (code != 0 && !_sawError) {
+      if (code != 0 && !_sawError && !_stopRequested) {
         final text = _stderr.toString().trim();
         _events.add(
           ErrorEvent(text.isNotEmpty ? text : 'akhara exited with code $code'),
@@ -236,7 +240,7 @@ class TournamentRun {
 
   void _outputFailed(Object error) {
     _sawError = true;
-    _events.add(ErrorEvent('$error'));
+    if (!_stopRequested) _events.add(ErrorEvent('$error'));
   }
 
   static Future<TournamentRun> start(
@@ -271,8 +275,9 @@ class TournamentRun {
     }
   }
 
-  /// Asks akhara to stop: no new games, running games end before their next move.
-  /// Killed if it has not exited after [grace].
+  /// Asks akhara to stop: no new games, and the engines that think are told to move at once.
+  /// If it has not exited after [grace], it is told to end (SIGTERM: it kills its engines
+  /// first), and killed 2 s later.
   Future<void> stop({Duration grace = const Duration(seconds: 30)}) async {
     if (_stopRequested) return;
     _stopRequested = true;
@@ -286,8 +291,14 @@ class TournamentRun {
     await _process.exitCode.timeout(
       grace,
       onTimeout: () {
-        _process.kill(ProcessSignal.sigkill);
-        return -1;
+        _process.kill();
+        return _process.exitCode.timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {
+            _process.kill(ProcessSignal.sigkill);
+            return -1;
+          },
+        );
       },
     );
   }

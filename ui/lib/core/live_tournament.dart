@@ -207,10 +207,12 @@ class LiveTournament extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The process ended (after an error, or killed): nothing runs any more.
-  void ended() {
+  /// The process ended (after an error, or killed): nothing runs any more. [stopped]: the
+  /// user stopped it, and akhara did not get to say so.
+  void ended({bool stopped = false}) {
     if (done) return;
     done = true;
+    cancelled = stopped;
     running.clear();
     notifyListeners();
   }

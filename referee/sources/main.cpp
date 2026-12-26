@@ -172,6 +172,7 @@ int main(int argc, char** argv) {
     return 2;
   }
 
+  akhara::kill_engines_on_signals();
   try {
     if(cli.probe) return probe(cli);
     if(cli.json) {

@@ -315,6 +315,8 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
   if(const auto error = rules->set_fen(config.start_fen)) throw std::invalid_argument(*error + ": " + config.start_fen);
   white_engine.set_rules(config.variant);
   black_engine.set_rules(config.variant);
+  white_engine.set_cancel(config.cancel);
+  black_engine.set_cancel(config.cancel);
 
   Engine* const engines[2]{ &white_engine, &black_engine };
   const TimeControl tcs[2]{ white_engine.config().tc.value_or(config.tc), black_engine.config().tc.value_or(config.tc) };
@@ -346,12 +348,18 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
     engines[side]->stop(0);
     return finish(loss_for(side), termination, e.what());
   };
+  const auto cancelled = [&] {
+    if(observer) observer->game_cancelled(record);
+    return GameCancelled();
+  };
   for(const Colors side : { white, black }) {
     try {
       engines[side]->start();
       engines[side]->new_game();
     } catch(const EngineError& e) {
       return failure(side, Termination::engine_failure, e);
+    } catch(const EngineCancelled&) {
+      throw cancelled();
     }
   }
 
@@ -385,10 +393,7 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
       config.pause->wait(config.cancel);
       if(observer && !(config.cancel && config.cancel->load())) observer->game_resumed(record);
     }
-    if(config.cancel && config.cancel->load()) {
-      if(observer) observer->game_cancelled(record);
-      throw GameCancelled();
-    }
+    if(config.cancel && config.cancel->load()) throw cancelled();
     const Colors side = rules->white_to_move() ? white : black;
     Engine& engine = *engines[side];
     const long long before = now_ms();
@@ -398,6 +403,9 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
                        tcs[black].increment_ms, clocks[side] + config.time_margin_ms);
     } catch(const EngineError& e) {
       return failure(side, e.kind() == EngineError::Kind::timed_out ? Termination::time_forfeit : Termination::engine_failure, e);
+    } catch(const EngineCancelled&) {
+      // it moved only because it was told to: the game is not to go on from that
+      throw cancelled();
     }
     const int elapsed = static_cast<int>(now_ms() - before);
     clocks[side] -= elapsed;

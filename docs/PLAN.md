@@ -71,8 +71,9 @@ Key facts for later steps:
 `Tournament.h`, `Cli.h`) and the `akhara` CLI (`akhara --help`).
 
 - Engine: no shell; `cmd=` split into argv (quotes/backslash), `dir=` working dir, exec
-  errors reported through a CLOEXEC pipe, SIGPIPE ignored, killed (SIGKILL) on timeout or
-  after a 0.5 s `quit` grace. `info score cp/mate` parsed (mate = ±(100000 − N)).
+  errors reported through a CLOEXEC pipe, SIGPIPE ignored, killed (SIGKILL to its process
+  group) on timeout or after a 0.5 s `quit` grace. `info score cp/mate` parsed
+  (mate = ±(100000 − N)).
   `--each` applies dir/option/debug to all engines; `debug` echoes UCI to stderr.
 - Game: `position fen <start> moves …` (never the current FEN), real clocks, forfeit at
   clock + `--timemargin`; crash / failure to start / protocol error = loss
@@ -119,7 +120,8 @@ CommandLineToArgvW), `CREATE_NO_WINDOW`; stdin an anonymous pipe, stdout a named
 `\\.\pipe\akhara-<pid>-<n>` opened overlapped, so `read_line` waits with a deadline as
 poll does (one read stays pending across calls; cancelled before the buffer goes);
 stderr = Akhara's own or NUL. `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` = only the child's three
-handles are inherited (the CLOEXEC rule). A relative `cmd=` with a path separator is
+handles are inherited (the CLOEXEC rule). The process starts suspended, joins its Job
+Object, then runs (2026-12-26, not yet compiled). A relative `cmd=` with a path separator is
 resolved against `dir=` (CreateProcess would look in Akhara's directory). `split_command`:
 backslash escapes only `\`, `"`, space, tab, so typed Windows paths survive. Compiles and
 links with MinGW on the Mac (`brew install mingw-w64`, toolchain file with
@@ -151,9 +153,9 @@ TSan clean):
   default runs to the end of the line, `<empty>` = "").
 - `MoveEvent::fen`: the position after each move (Akhara FEN), so the UI needs no rules.
 - Cancel: `GameConfig::cancel` / `TournamentConfig::cancel` (`std::atomic<bool>*`),
-  checked before every move; `GameCancelled`, `GameObserver::game_cancelled`; a cancelled
-  game counts nowhere. In `--json` mode a `stop` line or stdin closing cancels (so akhara
-  also stops when the UI dies).
+  checked before every move and while an engine thinks or starts; `GameCancelled`,
+  `GameObserver::game_cancelled`; a cancelled game counts nowhere. In `--json` mode a
+  `stop` line or stdin closing cancels (so akhara also stops when the UI dies).
 - `JsonObserver` (`Json.h`): the event stream; termination as stable codes plus text,
   each game's PGN in `game_finished`.
 
@@ -162,8 +164,8 @@ TSan clean):
 - `lib/core/`: `protocol.dart` (events), `akhara_process.dart` (find the binary: setting,
   `$AKHARA_BIN`, next to the executable / `Contents/Resources`, else `referee/build/akhara`
   above the working directory or the executable; probe; `TournamentRun` with stop →
-  `stop` line, SIGKILL after 30 s), `settings.dart` (engines + setup → akhara arguments,
-  saved as JSON in the app support dir), `live_tournament.dart` (events → running games
+  `stop` line, SIGTERM after 30 s, SIGKILL 2 s later), `settings.dart` (engines + setup →
+  akhara arguments, saved as JSON in the app support dir), `live_tournament.dart` (events → running games
   with ticking clocks, standings, SPRT, PGN), `app_controller.dart`.
 - **UI = Maharajah_ui's own code (2026-12-01).** Copied verbatim from Maharajah_ui
   `lib/` (diff against it to see Akhara's changes): `model/` app_colors (+2 logo
@@ -331,14 +333,23 @@ castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8
    History in the main menu lists them (`ui/lib/views/history_view.dart`), saves the PGN and
    removes. Nothing is removed by itself. Not there: replaying a kept game on the board.
 
-Found in the code review of 2026-12-26 and still open (the first two reproduced, the rest
-read in the code):
+Found in the code review of 2026-12-26:
 
-- **Stop at a long time control shows an error.** akhara waits for the move being thought
-  about; after 30 s the app kills it and shows an error instead of "stopped". Send UCI `stop`
-  (xboard `?`) on cancel, and no error after the user's own stop (`TournamentRun.stop`).
-- **An engine behind a wrapper script outlives its kill** and keeps using the processor:
-  `kill_process` ends the wrapper only. A process group on POSIX, a Job Object on Windows.
+- **Stop does not wait for the move being thought about: DONE 2026-12-26.** On cancel the
+  engine gets UCI `stop` (xboard `?`), its answer is dropped and the game counts nowhere;
+  0.5 s without an answer, or a handshake under way, and it is killed
+  (`Engine::set_cancel`, `Engine::abandon`). After the user's own stop the app shows no
+  error however akhara ends (`TournamentRun.stop`), and the history says "stopped".
+- **An engine is killed with all it started: DONE 2026-12-26 on POSIX, not yet run on
+  Windows.** A process group per engine; since the terminal's Ctrl-C no longer reaches the
+  engines, akhara kills them itself on SIGINT, SIGTERM, SIGHUP, SIGQUIT
+  (`kill_engines_on_signals`). Not reached: a process that leaves the group (`setsid`), and
+  any engine busy when akhara itself gets SIGKILL. Windows: a Job Object per engine with
+  KILL_ON_JOB_CLOSE, written without a compiler at hand: neither compiled nor tested (the
+  wrapper tests are POSIX only); CI's windows-2025 build is the first check.
+
+Still open (read in the code):
+
 - The app keeps the FEN of every move of every game (a long SPRT needs much memory), and the
   narrow live page builds a row for every finished game at once.
 - A full disk ends the PGN file without a word (`run_tournament`, `if(pgn)`).

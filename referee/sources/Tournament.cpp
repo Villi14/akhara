@@ -313,10 +313,13 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
   for(const auto& engine_config : engines) {
     auto engine = std::make_unique<Engine>(engine_config);
     engine->set_rules(config.game.variant);
+    engine->set_cancel(config.cancel);
     try {
       engine->start();
     } catch(const EngineError& e) {
       throw std::runtime_error(e.what());
+    } catch(const EngineCancelled&) {
+      break;  // no game starts below
     }
     if(auto warning = check_game(*engine, config.game.variant)) warnings.push_back(std::move(*warning));
     if(engine_config.restart) engine.reset();

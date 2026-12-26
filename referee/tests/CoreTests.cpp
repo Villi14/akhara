@@ -9,6 +9,10 @@
 #include "../headers/Tournament.h"
 #include "gtest/gtest.h"
 
+#ifndef _WIN32
+#include <signal.h>
+#endif
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -342,6 +346,125 @@ TEST(core_game, cancel_stops_a_game_before_the_next_move) {
   EXPECT_EQ(recorder.finished, 0);
   EXPECT_EQ(recorder.cancelled, 1);
 }
+
+// A cancel while an engine thinks: it is told to move, and the game it was made to break
+// off counts nowhere. Returns the milliseconds from the cancel to the end.
+long long cancel_while_thinking(const EngineConfig& white, const EngineConfig& black) {
+  using clock = std::chrono::steady_clock;
+  std::atomic<bool> cancel{ false };
+  struct Recorder : GameObserver {
+    int moves{ }, finished{ }, cancelled{ };
+    void move_played(const GameRecord&, const MoveEvent&) override { ++moves; }
+    void game_finished(const GameRecord&) override { ++finished; }
+    void game_cancelled(const GameRecord&) override { ++cancelled; }
+  } recorder;
+  auto config = quick_game();
+  config.cancel = &cancel;
+  clock::time_point at;
+  std::thread user([&] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    at = clock::now();
+    cancel = true;
+  });
+  EXPECT_THROW(play_game(white, black, config, &recorder), GameCancelled);
+  const auto end = clock::now();
+  user.join();
+  EXPECT_EQ(recorder.moves, 0);
+  EXPECT_EQ(recorder.finished, 0);
+  EXPECT_EQ(recorder.cancelled, 1);
+  return std::chrono::duration_cast<std::chrono::milliseconds>(end - at).count();
+}
+
+TEST(core_game, cancel_tells_the_thinking_engine_to_move) {
+  const auto log = temp_path("cancel_uci.log");
+  EXPECT_LT(cancel_while_thinking(fake("W", "--think-at 1 --log " + log), fake("B")), 2000);
+  const auto lines = lines_of(log);
+  EXPECT_EQ(std::count(lines.begin(), lines.end(), "stop"), 1);
+}
+
+TEST(core_xboard, cancel_tells_the_thinking_engine_to_move) {
+  const auto log = temp_path("cancel_xboard.log");
+  auto white = fake("W", "--think-at 1 --log " + log);
+  white.protocol = Protocol::xboard;
+  EXPECT_LT(cancel_while_thinking(white, fake("B")), 2000);
+  const auto lines = lines_of(log);
+  EXPECT_EQ(std::count(lines.begin(), lines.end(), "?"), 1);
+}
+
+TEST(core_game, cancel_does_not_wait_for_an_engine_that_ignores_stop) {
+  EXPECT_LT(cancel_while_thinking(fake("W", "--hang-at 1"), fake("B")), 3000);
+}
+
+TEST(core_game, cancel_does_not_wait_for_a_handshake) {
+  EXPECT_LT(cancel_while_thinking(fake("W", "--no-uciok"), fake("B")), 2000);
+}
+
+TEST(core_tournament, cancel_while_the_engines_start_is_no_error) {
+  std::atomic<bool> cancel{ false };
+  TournamentConfig config;
+  config.cancel = &cancel;
+  std::thread user([&] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    cancel = true;
+  });
+  std::vector<Standing> standings;
+  EXPECT_NO_THROW(standings = run_tournament({ fake("A"), fake("B", "--no-uciok") }, config));
+  user.join();
+  ASSERT_EQ(standings.size(), 2u);
+  EXPECT_EQ(standings[0].games(), 0);
+}
+
+#ifndef _WIN32
+// Waits up to 3 s for the process to be gone.
+bool gone(const pid_t pid) {
+  for(int i = 0; i < 300; ++i) {
+    if(kill(pid, 0) != 0) return true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
+  return false;
+}
+
+// An engine run by a shell script of these lines.
+EngineConfig scripted(const std::string& name, const std::string& lines) {
+  const auto script = temp_path(name + ".sh");
+  std::ofstream(script) << "#!/bin/sh\n" << lines;
+  EngineConfig config;
+  config.name = name;
+  config.command = "/bin/sh \"" + script + "\"";
+  return config;
+}
+
+pid_t pid_in(const std::string& path) {
+  pid_t pid = 0;
+  std::ifstream(path) >> pid;
+  return pid;
+}
+
+TEST(core_engine, an_engine_behind_a_wrapper_script_is_killed_with_it) {
+  const auto pid_file = temp_path("wrapped.pid");
+  // the script waits for its engine, which never answers go
+  Engine engine(scripted("Wrapped", std::string("\"") + AKHARA_FAKE_ENGINE + "\" --hang-at 1 <&0 &\necho $! > \"" + pid_file + "\"\nwait\n"));
+  engine.start();
+  const pid_t pid = pid_in(pid_file);
+  ASSERT_GT(pid, 0);
+  EXPECT_THROW(engine.go(std::string(maharajah::Fen::start_position), {}, 100, 100, 0, 0, 100), EngineError);
+  const bool killed = gone(pid);
+  EXPECT_TRUE(killed);
+  if(!killed) kill(pid, SIGKILL);
+}
+
+TEST(core_engine, what_an_engine_leaves_running_at_quit_is_killed) {
+  const auto pid_file = temp_path("left.pid");
+  Engine engine(scripted("Left", "sleep 60 &\necho $! > \"" + pid_file + "\"\nexec \"" + AKHARA_FAKE_ENGINE + "\"\n"));
+  engine.start();
+  const pid_t pid = pid_in(pid_file);
+  ASSERT_GT(pid, 0);
+  engine.stop();
+  const bool killed = gone(pid);
+  EXPECT_TRUE(killed);
+  if(!killed) kill(pid, SIGKILL);
+}
+#endif
 
 TEST(core_game, pause_holds_a_game_between_moves_off_the_clock) {
   PauseGate gate;

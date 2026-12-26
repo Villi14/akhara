@@ -128,7 +128,7 @@ struct TournamentConfig {
   int concurrency{ 1 };
   // stop once the test decides (exactly two engines); `rounds` is then the upper bound
   std::optional<Sprt> sprt;
-  // once true no new game starts and running games stop before their next move (they
+  // once true no new game starts and running games stop, even while an engine thinks (they
   // count nowhere); run_tournament then returns the standings so far
   const std::atomic<bool>* cancel{ };
   // while held no new game starts and running games wait before their next move

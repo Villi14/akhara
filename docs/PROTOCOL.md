@@ -37,11 +37,12 @@ read: `error`, exit 2.
 ## Tournament
 
 `akhara --json --engine ... [any tournament option]`. Stdin: a line `stop`, or stdin
-closing, cancels (no new games; running games stop before their next move and count
-nowhere). A line `pause` holds the tournament until a line `resume`: no new game starts,
-and each running game waits before its next move (the engine on move finishes its search
-first, so one more `move` may come). Time on hold is on nobody's clock. `stop` also ends a
-paused tournament. Events in order:
+closing, cancels (no new games; running games stop at once and count nowhere: an engine
+that thinks is told to move, UCI `stop`, xboard `?`, its answer is dropped, and it is
+killed after 0.5 s without one). A line `pause` holds the tournament until a line
+`resume`: no new game starts, and each running game waits before its next move (the engine
+on move finishes its search first, so one more `move` may come). Time on hold is on
+nobody's clock. `stop` also ends a paused tournament. Events in order:
 
 | event | fields |
 | --- | --- |

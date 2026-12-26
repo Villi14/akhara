@@ -334,6 +334,11 @@ BestMove Engine::go_xboard(const std::string& start_fen, const std::vector<std::
     send_clocks();
     send("go");
   }
+  thinking_ = true;
+  const struct Done {
+    bool& thinking;
+    ~Done() { thinking = false; }
+  } done{ thinking_ };
 
   BestMove result;
   const long long deadline = now_ms() + timeout_ms;

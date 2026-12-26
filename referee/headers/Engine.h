@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -113,9 +114,17 @@ class EngineError : public std::runtime_error {
   Kind kind_;
 };
 
+// Thrown by an Engine that was waiting for its process when the flag of set_cancel was
+// raised. Not an EngineError: the engine did nothing wrong.
+class EngineCancelled : public std::runtime_error {
+ public:
+  EngineCancelled() : std::runtime_error("cancelled") {}
+};
+
 // An engine running as a child process (POSIX: fork/exec and pipes; Windows:
 // CreateProcess, an anonymous pipe in and an overlapped named pipe out). Every failure throws
-// EngineError; the process is killed on destruction. One Engine is used by one thread at a
+// EngineError; the process is killed on destruction, with every process it started (an
+// engine behind a wrapper script): a process group of its own on POSIX, a job on Windows. One Engine is used by one thread at a
 // time; different Engines may run on different threads.
 class Engine {
  public:
@@ -143,7 +152,12 @@ class Engine {
   // get their moves in its notation and may answer in SAN; UCI engines get UCI_Chess960 as
   // the game castles, whatever their configured value
   void set_rules(std::string variant) { rules_variant_ = std::move(variant); }
-  // "quit", then kills the process if it has not exited within grace_ms
+  // Once `cancel` is true every wait for the engine ends with EngineCancelled. A thinking
+  // engine is told to move (UCI "stop", xboard "?") and its answer dropped; one that does
+  // not answer within cancel_grace_ms, or was not thinking, is killed. Null = never.
+  void set_cancel(const std::atomic<bool>* cancel) { cancel_ = cancel; }
+  static constexpr int cancel_grace_ms{ 500 };
+  // "quit", then kills what is still running after grace_ms
   void stop(int grace_ms = 500);
   [[nodiscard]] bool running() const;
   [[nodiscard]] const EngineConfig& config() const { return config_; }
@@ -163,6 +177,8 @@ class Engine {
   std::optional<std::string> read_line(long long deadline_ms);
   std::string wait_for(const std::string& token, int timeout_ms);
   void kill_process();
+  // read_line's answer to a raised cancel flag
+  [[noreturn]] void abandon();
   void start_xboard(int timeout_ms);
   void new_game_xboard(int timeout_ms);
   BestMove go_xboard(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms, int black_ms,
@@ -188,6 +204,9 @@ class Engine {
     std::vector<std::string> moves;
   } xboard_;
   std::string buffer_;
+  const std::atomic<bool>* cancel_{ };
+  // between "go" and the move
+  bool thinking_{ };
 #ifdef _WIN32
   // process and pipe handles plus the pending overlapped read (Engine.cpp)
   struct Win32Process;
@@ -197,6 +216,11 @@ class Engine {
   int process_{ -1 };
 #endif
 };
+
+// The CLI's: a signal that ends Akhara (Ctrl-C, SIGTERM, SIGHUP, SIGQUIT) kills the engines
+// first. In process groups of their own they no longer get the terminal's Ctrl-C. Nothing to
+// do on Windows, where the jobs end with Akhara, however it ends.
+void kill_engines_on_signals();
 
 // Parses "info ... score cp N" / "score mate N" (bounds ignored); nothing without a score.
 std::optional<Score> parse_info_score(const std::string& line);

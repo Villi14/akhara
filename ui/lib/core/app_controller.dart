@@ -244,7 +244,7 @@ class AppController extends ChangeNotifier {
         }
       },
       onDone: () {
-        tournament.ended();
+        tournament.ended(stopped: run.stopRequested);
         ended(stopped: run.stopRequested);
         _run = null;
         _paused = false;
