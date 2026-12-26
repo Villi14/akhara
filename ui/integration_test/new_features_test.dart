@@ -484,10 +484,14 @@ Future<List<int>> _processes(String name) async {
     final out = await Process.run('tasklist', ['/FI', 'IMAGENAME eq $name', '/FO', 'CSV', '/NH']);
     return [for (final m in RegExp(r'^"[^"]*","(\d+)"', multiLine: true).allMatches('${out.stdout}')) int.parse(m[1]!)];
   }
-  final out = await Process.run('ps', ['-axo', 'pid=,comm=']);
+  // Linux's comm is the bare name cut to 15 characters; the command line has the whole path
+  // (its first word: the temporary directory has no spaces)
+  final out = await Process.run('ps', ['-axo', Platform.isLinux ? 'pid=,args=' : 'pid=,comm=']);
   return [
     for (final line in '${out.stdout}'.split('\n'))
-      if (line.trimRight().endsWith('/$name')) int.parse(line.trim().split(' ').first),
+      if (RegExp(r'^\s*(\d+)\s+(.*\S)').firstMatch(line) case final m?
+          when (Platform.isLinux ? m[2]!.split(' ').first : m[2]!).endsWith('/$name'))
+        int.parse(m[1]!),
   ];
 }
 
