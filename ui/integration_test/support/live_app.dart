@@ -84,7 +84,7 @@ Future<AppModel> openApp(
   final missing = engines.missing;
   if (missing.isNotEmpty) fail('missing:\n${missing.join('\n')}');
   final dir = Directory.systemTemp.createTempSync('akhara_live_');
-  addTearDown(() => dir.deleteSync(recursive: true));
+  addTearDown(() => _delete(dir));
   final openings = File('${dir.path}/start.fen');
   if (openingsFen.isNotEmpty) openings.writeAsStringSync('$openingsFen\n');
   final app = AppModel(
@@ -97,6 +97,20 @@ Future<AppModel> openApp(
   await tester.pumpWidget(AppProviders(app));
   await tester.pumpAndSettle();
   return app;
+}
+
+/// The history may still be writing its last summary when a test ends, and Windows
+/// does not delete an open file: try again for a while.
+Future<void> _delete(Directory dir) async {
+  for (var i = 0; ; ++i) {
+    try {
+      dir.deleteSync(recursive: true);
+      return;
+    } on FileSystemException {
+      if (i == 50) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+  }
 }
 
 /// Main menu → Tournament → Next → Start, then the live screen.
