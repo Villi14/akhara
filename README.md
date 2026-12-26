@@ -11,6 +11,13 @@ it does not play itself. Status: the referee, the tournament core with its CLI, 
 desktop app with the CLI built in work on macOS, Windows and Linux (where each was checked:
 [docs/FULL_TEST.md](docs/FULL_TEST.md#full-runs)). Plan and decisions: [docs/PLAN.md](docs/PLAN.md).
 
+<p align="center">
+  <img src="docs/images/live.png" alt="Live games: the board, clocks, evaluation graph and standings" width="49%">
+  <img src="docs/images/menu.png" alt="The main menu" width="49%">
+  <br>
+  <sub>Live games: Maharajah against Fairy-Stockfish, here set to Skill Level 10 of 20. The main menu.</sub>
+</p>
+
 Parts (one repo): `referee/` (rules); a match/tournament runner with a command-line
 interface in C++ next to the referee; `ui/`, a desktop UI in
 Flutter/Dart that runs the `akhara` binary and reads its JSON event stream
