@@ -149,7 +149,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get engineOwnTimeControl => 'اپنا وقت کنٹرول';
 
   @override
-  String get engineOwnTimeControlHint => 'سیکنڈ + اضافہ؛ خالی = ٹورنامنٹ والا';
+  String get engineOwnTimeControlHint =>
+      'سیکنڈ + اضافہ؛ خالی = ٹورنامنٹ والا · nodes=100000';
 
   @override
   String get engineRestart => 'ہر کھیل میں نیا پروسیس';
@@ -1397,4 +1398,43 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'مرکزی مینو کی تاریخ ہر ٹورنامنٹ کو جدول، ترتیبات اور بازیوں سمیت رکھتی ہے، ایپ بند ہونے کے بعد بھی۔';
+
+  @override
+  String get limitClock => 'گھڑی';
+
+  @override
+  String get limitNodes => 'فی چال نوڈز';
+
+  @override
+  String get limitNodesHint =>
+      'گھڑی نہیں: ہر انجن ہر چال پر اتنی پوزیشنیں تلاش کرتا ہے، اس لیے نتائج کمپیوٹر کے بوجھ پر منحصر نہیں۔ صرف UCI انجن۔';
+
+  @override
+  String nodesValue(String nodes) {
+    return 'فی چال $nodes نوڈز';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'بازیاں: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'بازیاں: زیادہ سے زیادہ $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'فی چال نوڈز کے لیے UCI انجن درکار ہیں: xboard میں یہ حد نہیں۔ گھڑی چنیں۔';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file میں لکھا نہیں جا سکا: کیا ڈسک بھر گئی ہے؟ بازیاں محفوظ ہیں اور ممکن ہوتے ہی لکھ دی جائیں گی۔';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file نامکمل ہے: آخری بازیاں لکھی نہیں جا سکیں۔ نیچے کے بٹن سے یا تاریخ سے PGN محفوظ کریں۔';
+  }
 }

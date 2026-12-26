@@ -3,6 +3,7 @@
 
 import '../../../core/live_tournament.dart';
 import '../../../core/protocol.dart';
+import '../../../core/settings.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// akhara's detail without the engine's name before it ("Fish: engine exited").
@@ -10,6 +11,12 @@ String _detailOf(GameFinished end, String engine) =>
     end.detail.startsWith('$engine: ')
     ? end.detail.substring(engine.length + 2)
     : end.detail;
+
+/// A time control as the user reads it: "10+0.1", "100000 nodes per move".
+String timeControlText(AppLocalizations l10n, String tc) {
+  final nodes = parseTimeControl(tc)?.nodes ?? 0;
+  return nodes > 0 ? l10n.nodesValue('$nodes') : tc;
+}
 
 /// Who did what at the end of the finished [game]; akhara's own words for a code this
 /// app does not know.
@@ -68,6 +75,10 @@ String engineWarningText(
       return l10n.warnOtherVariant(engine, warning.value, warning.game);
     case EngineWarningKind.noChess960:
       return l10n.warnNoChess960(engine);
+    case EngineWarningKind.pgnUnwritten:
+      return l10n.warnPgnUnwritten(warning.value);
+    case EngineWarningKind.pgnIncomplete:
+      return l10n.warnPgnIncomplete(warning.value);
     case EngineWarningKind.repeatedFailures:
       final last = live.finished
           .where((g) => g.white == engine || g.black == engine)

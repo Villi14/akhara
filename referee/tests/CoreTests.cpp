@@ -11,6 +11,7 @@
 
 #ifndef _WIN32
 #include <signal.h>
+#include <sys/resource.h>
 #endif
 
 #include <algorithm>
@@ -1101,6 +1102,113 @@ TEST(core_tournament, builtin_openings_are_distinct_positions_of_their_game) {
   EXPECT_EQ(std::ranges::count(positions, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"), 1);
   EXPECT_THROW((void)builtin_openings("shogi"), std::invalid_argument);
 }
+
+TEST(core_tournament, standings_rank_by_score_percentage) {
+  // a gauntlet: the first engine plays in every game and has the most points, not the best score
+  const std::vector<Standing> standings{ { "Hero", 4, 0, 8 }, { "Best", 3, 0, 1 }, { "Idle" }, { "Same", 2, 0, 4 }, { "Worst", 1, 0, 3 } };
+  std::vector<std::string> names;
+  for(const auto& s : ranked(standings)) names.push_back(s.name);
+  EXPECT_EQ(names, (std::vector<std::string>{ "Best", "Hero", "Same", "Worst", "Idle" }));
+}
+
+TEST(core_game, nodes_per_move_have_no_clock) {
+  const auto log = temp_path("nodes.log"), clock_log = temp_path("nodes_clock.log");
+  auto config = quick_game(2);
+  config.tc = parse_tc("nodes=5000");
+  // 300 ms a move is nobody's loss on time
+  auto clocked = fake("B", "--log " + clock_log);
+  clocked.tc = parse_tc("20+0.5");
+  const auto record = play_game(fake("W", "--sleep 300 --log " + log), clocked, config);
+  EXPECT_EQ(record.termination, Termination::max_moves);
+  const auto lines = lines_of(log);
+  EXPECT_EQ(std::count(lines.begin(), lines.end(), "go nodes 5000"), 2);
+  const auto other = lines_of(clock_log);
+  EXPECT_TRUE(std::ranges::any_of(other, [](const std::string& l) { return l == "go wtime 20000 btime 20000 winc 500 binc 500"; }));
+  const auto pgn = to_pgn(record);
+  EXPECT_NE(pgn.find("[WhiteTimeControl \"-\"]"), std::string::npos);
+  EXPECT_NE(pgn.find("[WhiteNodesPerMove \"5000\"]"), std::string::npos);
+  EXPECT_NE(pgn.find("[BlackTimeControl \"20+0.5\"]"), std::string::npos);
+}
+
+TEST(core_game, an_engine_that_ignores_the_node_limit_fails_at_once) {
+  auto config = quick_game(2);
+  config.tc = parse_tc("nodes=5000");
+  const auto start = std::chrono::steady_clock::now();
+  const auto record = play_game(fake("W", "--hang-at 1 --info-nodes 2000000"), fake("B"), config);
+  EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::seconds(5));
+  EXPECT_EQ(record.termination, Termination::engine_failure);
+  EXPECT_NE(record.detail.find("does not stop at 5000 nodes"), std::string::npos) << record.detail;
+  // a little over the limit is how engines count
+  EXPECT_EQ(play_game(fake("W", "--info-nodes 9000"), fake("B"), config).termination, Termination::max_moves);
+}
+
+TEST(core_game, node_limits_are_read_and_need_uci) {
+  EXPECT_EQ(parse_tc("nodes=100000").nodes, 100000);
+  EXPECT_EQ(format_tc(parse_tc("nodes=100000")), "nodes=100000");
+  for(const char* bad : { "nodes=", "nodes=0", "nodes=-1", "nodes=1.5", "nodes=1000000000000", "nodes" })
+    EXPECT_THROW((void)parse_tc(bad), std::invalid_argument) << bad;
+  EXPECT_EQ(nodes_timeout_ms(1000), 70'000);
+  EXPECT_EQ(nodes_timeout_ms(999'999'999'999), 3'600'000);
+  EXPECT_THROW(check_node_limits({ fake_xboard("X") }, parse_tc("nodes=1")), std::invalid_argument);
+  EXPECT_NO_THROW(check_node_limits({ fake("U") }, parse_tc("nodes=1")));
+  EXPECT_NO_THROW(check_node_limits({ fake_xboard("X") }, parse_tc("1+0")));
+}
+
+#ifndef _WIN32
+// A disk that takes no more: the file size limit of the process, lifted by the user's answer
+// or never.
+struct FullDisk : TournamentObserver {
+  PauseGate pause;
+  bool lift{ };
+  size_t at_warning{ };
+  std::string path;
+  std::vector<EngineWarning> warnings;
+  static void limit(const rlim_t bytes) {
+    rlimit now{ };
+    getrlimit(RLIMIT_FSIZE, &now);
+    now.rlim_cur = bytes;
+    setrlimit(RLIMIT_FSIZE, &now);
+  }
+  void engine_warned(const EngineWarning& warning) override {
+    warnings.push_back(warning);
+    at_warning = std::filesystem::file_size(path);
+    if(lift) limit(RLIM_INFINITY);
+    pause.release();
+  }
+};
+
+TEST(core_tournament, a_full_disk_is_told_and_no_game_is_lost_or_cut) {
+  signal(SIGXFSZ, SIG_IGN);  // the write fails instead
+  for(const bool lift : { true, false }) {
+    FullDisk disk;
+    disk.lift = lift;
+    disk.path = temp_path("full_disk.pgn");
+    TournamentConfig config;
+    config.game = quick_game(2);
+    config.rounds = 3;
+    config.pgn_path = disk.path;
+    config.hold_on_trouble = true;
+    config.pause = &disk.pause;
+    // room for the first game and a part of the second (a game is about 240 bytes)
+    FullDisk::limit(400);
+    run_tournament({ fake("A"), fake("B") }, config, &disk);
+    FullDisk::limit(RLIM_INFINITY);
+    ASSERT_EQ(disk.warnings.size(), lift ? 1u : 2u);
+    EXPECT_EQ(disk.warnings[0].kind, EngineWarning::Kind::pgn_unwritten);
+    EXPECT_EQ(disk.warnings[0].value, disk.path);
+    EXPECT_TRUE(disk.warnings[0].held);
+    std::ifstream in(disk.path);
+    const std::string text((std::istreambuf_iterator<char>(in)), {});
+    size_t games = 0, ends = 0;
+    for(size_t at = 0; (at = text.find("[Event ", at)) != std::string::npos; ++at) ++games;
+    for(size_t at = 0; (at = text.find("1/2-1/2\n\n", at)) != std::string::npos; ++at) ++ends;
+    EXPECT_EQ(games, lift ? 6u : 1u);
+    EXPECT_EQ(ends, games) << "whole games only";
+    EXPECT_GT(disk.at_warning, 0u);
+    if(!lift) EXPECT_EQ(disk.warnings[1].kind, EngineWarning::Kind::pgn_incomplete);
+  }
+}
+#endif
 
 TEST(core_tournament, elo_estimate_matches_the_logistic_formula) {
   const auto even = estimate_elo({ "x", 5, 0, 5 });

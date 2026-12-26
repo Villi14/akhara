@@ -159,7 +159,8 @@ from the game's start position, so no `--fen` or `--openings`. MicroChess also i
 clock (it searches to a fixed depth): give it a long one of its own, `tc=1200+1`.
 
 `--json` prints events as JSON lines (the UI's protocol); `--probe cmd=… --json` lists an
-engine's UCI options. `--tc` is seconds + increment (`tc=` on an engine overrides it). `--sprt elo0=0 elo1=5`
+engine's UCI options. `--tc` is seconds + increment, or `nodes=N`: N nodes per move and no clock,
+so results do not depend on the machine's load (UCI engines only); `tc=` on an engine overrides it. `--sprt elo0=0 elo1=5`
 with two engines stops once the test decides. `--help` lists every option. Opening lines are FENs (with
 Akhara's fields 7 and 8 for armies) or EPD. `--openings` also takes akhara's own:
 `builtin:chess` (144 lines), `builtin:base17` (100 armies of the 17 pieces) and

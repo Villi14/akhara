@@ -45,7 +45,7 @@
   "engineCommand": "コマンド（プログラムと引数）",
   "engineDirectory": "作業フォルダ",
   "engineOwnTimeControl": "個別の持ち時間",
-  "engineOwnTimeControlHint": "秒 + 加算；空欄 = トーナメントの設定",
+  "engineOwnTimeControlHint": "秒 + 加算；空欄 = トーナメントの設定 · nodes=100000",
   "engineRestart": "対局ごとに新しいプロセス",
   "engineRestartSubtitle": "対局ごとにエンジンを起動し直す",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "トーナメントを削除しますか？",
   "removeTournamentMessage": "{date} のトーナメントとその対局を削除します。",
   "statusInterrupted": "中断",
-  "guideLiveResultsFour": "メインメニューの履歴には、すべてのトーナメントが順位表、設定、対局とともに残ります。アプリを閉じても消えません。"
+  "guideLiveResultsFour": "メインメニューの履歴には、すべてのトーナメントが順位表、設定、対局とともに残ります。アプリを閉じても消えません。",
+  "limitClock": "時計",
+  "limitNodes": "1手あたりのノード数",
+  "limitNodesHint": "時計なし：各エンジンは1手ごとにこの数の局面を探索するため、結果はコンピューターの負荷に左右されません。UCI エンジンのみ。",
+  "nodesValue": "1手 {nodes} ノード",
+  "estimateGames": "対局数: {games}",
+  "estimateGamesUpTo": "対局数: 最大{games}",
+  "problemNodesNeedUci": "1手あたりのノード数には UCI エンジンが必要です。xboard にはこの制限がありません。時計を選んでください。",
+  "warnPgnUnwritten": "{file} に書き込めません。ディスクがいっぱいではありませんか？対局は保持され、書き込めるようになりしだい保存されます。",
+  "warnPgnIncomplete": "{file} は不完全です。最後の対局を書き込めませんでした。下のボタンか履歴から PGN を保存してください。"
 }

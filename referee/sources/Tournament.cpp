@@ -4,6 +4,7 @@
 #include "Constants.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <cctype>
 #include <cmath>
 #include <exception>
@@ -150,11 +151,18 @@ SprtStatus sprt_status(const Sprt& sprt, const Standing& first) {
   return status;
 }
 
-std::string format_standings(std::vector<Standing> standings) {
-  std::stable_sort(standings.begin(), standings.end(), [](const Standing& a, const Standing& b) {
-    if(a.games() == 0 || b.games() == 0) return a.games() > b.games();
-    return a.points() / a.games() > b.points() / b.games();
+std::vector<Standing> ranked(std::vector<Standing> standings) {
+  std::ranges::stable_sort(standings, [](const Standing& a, const Standing& b) {
+    if(a.games() == 0 || b.games() == 0) return a.games() > 0 && b.games() == 0;
+    // a.points / a.games > b.points / b.games, without rounding
+    const double left = a.points() * b.games(), right = b.points() * a.games();
+    return left != right ? left > right : a.points() > b.points();
   });
+  return standings;
+}
+
+std::string format_standings(std::vector<Standing> standings) {
+  standings = ranked(std::move(standings));
   size_t width = 4;
   for(const auto& s : standings) width = std::max(width, s.name.size());
 
@@ -185,6 +193,37 @@ std::string format_standings(std::vector<Standing> standings) {
 }
 
 namespace {
+
+// The --pgnout file. What cannot be written (a full disk) is kept for the next try, and the
+// file is cut back to its last whole game.
+class PgnFile {
+ public:
+  explicit PgnFile(std::string path) : path_(std::move(path)), out_(path_, std::ios::app) {
+    if(!out_) throw std::runtime_error("cannot write " + path_);
+  }
+  // Writes `text` after all that waits; false when it has to wait too.
+  bool append(const std::string& text) {
+    waiting_ += text;
+    if(waiting_.empty()) return true;
+    std::error_code no_size, ignored;
+    const auto size = std::filesystem::file_size(path_, no_size);
+    if(!out_.is_open()) out_.open(path_, std::ios::app);
+    out_ << waiting_;
+    out_.flush();
+    if(out_) {
+      waiting_.clear();
+      return true;
+    }
+    out_.close();
+    out_.clear();
+    if(!no_size) std::filesystem::resize_file(path_, size, ignored);
+    return false;
+  }
+
+ private:
+  std::string path_, waiting_;
+  std::ofstream out_;
+};
 
 // Forwards a game's events to the tournament observer, one call at a time.
 class SerializedObserver : public GameObserver {
@@ -230,6 +269,12 @@ void check_same_protocol(const std::vector<EngineConfig>& engines) {
       throw std::invalid_argument("every engine must speak the same protocol: " + engines.front().name + " is " +
                                   protocol_name(engines.front().protocol) + ", " + engine.name + " is " +
                                   protocol_name(engine.protocol));
+}
+
+void check_node_limits(const std::vector<EngineConfig>& engines, const TimeControl& tc) {
+  for(const auto& engine : engines)
+    if(engine.protocol == Protocol::xboard && engine.tc.value_or(tc).nodes > 0)
+      throw std::invalid_argument(engine.name + ": a limit of nodes needs a UCI engine, xboard has none");
 }
 
 std::optional<EngineWarning> check_game(const Engine& engine, const std::string& variant) {
@@ -292,6 +337,7 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
                                      TournamentObserver* observer) {
   if(config.concurrency < 1) throw std::invalid_argument("concurrency must be at least 1");
   check_same_protocol(engines);
+  check_node_limits(engines, config.game.tc);
   if(config.sprt) {
     if(engines.size() != 2) throw std::invalid_argument("SPRT needs exactly two engines");
     sprt_status(*config.sprt, Standing{ });  // validates the bounds
@@ -326,11 +372,9 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
     first_pool.push_back(std::move(engine));
   }
 
-  std::ofstream pgn;
-  if(!config.pgn_path.empty()) {
-    pgn.open(config.pgn_path, std::ios::app);
-    if(!pgn) throw std::runtime_error("cannot write " + config.pgn_path);
-  }
+  std::optional<PgnFile> pgn;
+  if(!config.pgn_path.empty()) pgn.emplace(config.pgn_path);
+  bool pgn_failing = false;
 
   std::vector<Standing> standings;
   for(const auto& engine : engines) standings.push_back({ engine.name });
@@ -390,9 +434,11 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
           case Outcome::black_wins: ++black.wins; ++white.losses; break;
           case Outcome::draw: ++white.draws; ++black.draws; break;
         }
+        bool pgn_failed = false;
         if(pgn) {
-          pgn << to_pgn(record);
-          pgn.flush();
+          const bool written = pgn->append(to_pgn(record));
+          pgn_failed = !written && !pgn_failing;
+          pgn_failing = !written;
         }
         if(observer) observer->standings_updated(standings, record);
         if(config.sprt && !stop) {
@@ -400,14 +446,15 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
           if(status.decision != SprtDecision::none) stop = true;
           if(observer) observer->sprt_updated(status);
         }
+        const bool games_left = !stop && next < schedule.size() && !(config.cancel && config.cancel->load());
+        if(pgn_failed) warn({ .kind = EngineWarning::Kind::pgn_unwritten, .value = config.pgn_path }, games_left);
         for(const auto& [index, lost] : { std::pair{ pairing.white, record.outcome == Outcome::black_wins },
                                           std::pair{ pairing.black, record.outcome == Outcome::white_wins } }) {
           if(failures[index] < 0) continue;
           failures[index] = lost && own_failure(record.termination) ? failures[index] + 1 : 0;
           if(failures[index] < max_own_failures) continue;
           failures[index] = -1;
-          warn({ .kind = EngineWarning::Kind::repeated_failures, .engine = engines[index].name },
-               !stop && next < schedule.size() && !(config.cancel && config.cancel->load()));
+          warn({ .kind = EngineWarning::Kind::repeated_failures, .engine = engines[index].name }, games_left);
         }
       }
     } catch(...) {
@@ -422,6 +469,8 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
   for(int i = 1; i < threads; ++i) workers.emplace_back(work, EnginePool{ });
   work(std::move(first_pool));
   for(auto& worker : workers) worker.join();
+  // the last chance for games a full disk kept out
+  if(pgn && !pgn->append("")) warn({ .kind = EngineWarning::Kind::pgn_incomplete, .value = config.pgn_path }, false);
   if(error) std::rethrow_exception(error);
   return standings;
 }

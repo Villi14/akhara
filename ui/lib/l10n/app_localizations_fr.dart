@@ -151,7 +151,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Secondes + incrément ; vide = celle du tournoi';
+      'Secondes + incrément ; vide = celle du tournoi · nodes=100000';
 
   @override
   String get engineRestart => 'Nouveau processus à chaque partie';
@@ -1423,4 +1423,43 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'L’Historique du menu principal garde chaque tournoi avec son classement, ses réglages et ses parties, même une fois l’application fermée.';
+
+  @override
+  String get limitClock => 'Pendule';
+
+  @override
+  String get limitNodes => 'Nœuds par coup';
+
+  @override
+  String get limitNodesHint =>
+      'Sans pendule : chaque moteur examine ce nombre de positions par coup, les résultats ne dépendent donc pas de la charge de l’ordinateur. Moteurs UCI uniquement.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes nœuds par coup';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Parties : $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Parties : jusqu’à $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Les nœuds par coup demandent des moteurs UCI : xboard n’a pas cette limite. Choisissez une pendule.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Impossible d’écrire $file : le disque est-il plein ? Les parties sont conservées et seront écrites dès que possible.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file est incomplet : les dernières parties n’ont pas pu être écrites. Enregistrez le PGN avec le bouton ci-dessous ou depuis l’Historique.';
+  }
 }

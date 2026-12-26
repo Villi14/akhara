@@ -675,6 +675,73 @@ void main() {
     });
   });
 
+  test('a finished game is packed, and nothing of it is lost', () {
+    final live = LiveTournament(['A', 'B']);
+    const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+    void play(int game) {
+      live.apply(GameStarted(
+        game: game, round: '1', white: 'A', black: 'B', fen: startFen,
+        whiteTc: '1', blackTc: '1', whiteClockMs: 1000, blackClockMs: 1000,
+      ));
+      for (var ply = 1; ply <= 120; ++ply) {
+        live.apply(MovePlayed(
+          game: game, ply: ply, uci: 'g1f3', san: 'Nf3', fen: '$fen $game $ply',
+          score: switch (ply % 3) { 0 => null, 1 => Score(cp: ply, depth: 9), _ => const Score(mate: -2) },
+          timeMs: ply, whiteClockMs: 900, blackClockMs: 800,
+        ));
+      }
+      live.apply(GameFinished(
+        game: game, result: '1-0', termination: 'checkmate', reason: 'mate', detail: 'd', pgn: '[Game "$game"] ü\n\n',
+      ));
+    }
+
+    play(1);
+    play(2);
+    // one, the other and back: only the last one looked at stays open
+    for (final n in [1, 2, 1]) {
+      final game = live.finished[n - 1];
+      expect(game.moves.length, 120);
+      expect((game.moves[0].score!.cp, game.moves[0].score!.depth), (1, 9));
+      expect((game.moves[1].score!.mate, game.moves[2].score), (-2, null));
+      expect((game.moves[5].uci, game.moves[5].san, game.moves[5].timeMs), ('g1f3', 'Nf3', 6));
+      expect((game.fenAt(0), game.fenAt(120), game.fen), (startFen, '$fen $n 120', '$fen $n 120'));
+      expect((game.pgn, game.finished!.termination, game.finished!.detail), ('[Game "$n"] ü\n\n', 'checkmate', 'd'));
+      // the FENs alone are over 8000 characters
+      expect(game.packedBytes, inInclusiveRange(1, 2000));
+    }
+    expect(live.pgn, '[Game "1"] ü\n\n[Game "2"] ü\n\n');
+  });
+
+  test('the standings rank as akhara does: by score percentage', () {
+    Standing s(String name, int w, int l) => Standing(name: name, wins: w, draws: 0, losses: l, points: w.toDouble());
+    // core_tournament.standings_rank_by_score_percentage has the same table
+    final table = [s('Hero', 4, 8), s('Best', 3, 1), s('Idle', 0, 0), s('Same', 2, 4), s('Worst', 1, 3)];
+    expect(Standing.ranked(table).map((s) => s.name), ['Best', 'Hero', 'Same', 'Worst', 'Idle']);
+  });
+
+  test('nodes per move: read, estimated without a time, not for xboard', () {
+    expect(parseTimeControl('nodes=100000')?.nodes, 100000);
+    for (final bad in ['nodes=', 'nodes=0', 'nodes=-1', 'nodes=1.5', 'nodes=1000000000000', 'nodes']) {
+      expect(parseTimeControl(bad), isNull, reason: bad);
+    }
+    final uci = [EngineEntry(name: 'A', command: 'a'), EngineEntry(name: 'B', command: 'b')];
+    final t = TournamentSetup(tc: 'nodes=5000', rounds: 3);
+    expect(t.estimate(uci), (games: 6, time: null));
+    expect(t.arguments(uci), containsAllInOrder(['--tc', 'nodes=5000']));
+    expect(t.nodesNeedUci(uci), isFalse);
+    final xboard = EngineEntry(name: 'X', command: 'x', protocol: 'xboard');
+    expect(t.nodesNeedUci([xboard]), isTrue);
+    expect(t.nodesNeedUci([xboard.copy()..tc = '10+0.1']), isFalse);
+  });
+
+  test('a PGN file that cannot be written is a warning of its own', () {
+    final event = AkharaEvent.parse(
+      '{"event":"warning","kind":"pgn_unwritten","engine":"","game":"","value":"/full/games.pgn","held":true}',
+    ) as EngineWarning;
+    expect((event.kind, event.value, event.held), (EngineWarningKind.pgnUnwritten, '/full/games.pgn', true));
+  });
+
   // akhara that has to be killed: still the user's stop, not an error
   test('no error after the user\'s stop, however akhara ends', () async {
     final dir = Directory.systemTemp.createTempSync('akhara_ui_test');
@@ -896,6 +963,7 @@ void main() {
 
     test('the app and akhara agree on what a time control is', () async {
       for (final (tc, good) in const [
+        ('nodes=1', true), ('nodes=0', false), ('nodes=1e3', false), ('nodes=1000000000000', false),
         ('10+0.1', true), ('10', true), ('.5+0', true), ('10.', true), ('1000000', true),
         ('', false), ('10,5', false), ('10 + 1', false), ('0+1', false), ('0.0004', false), ('10+', false),
         ('+1', false), ('-1', false), ('1000001', false), ('10+0.1+1', false), ('a', false),
@@ -905,7 +973,7 @@ void main() {
         final run = await Process.run(akhara!, [
           for (final n in ['A', 'B']) ...['--engine', 'name=$n', 'cmd=/no/such/engine'], '--tc', tc,
         ]);
-        expect('${run.stderr}'.contains('time control'), !good, reason: "'$tc': ${run.stderr}");
+        expect('${run.stderr}'.contains(RegExp('time control|bad limit')), !good, reason: "'$tc': ${run.stderr}");
       }
     });
 

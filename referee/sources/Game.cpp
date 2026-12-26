@@ -5,6 +5,7 @@
 #include "Move.h"
 #include "Notation.h"
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -112,6 +113,13 @@ void PauseGate::wait(const std::atomic<bool>* cancel) const {
 }
 
 TimeControl parse_tc(const std::string& text) {
+  if(text.rfind("nodes=", 0) == 0) {
+    const std::string digits = text.substr(6);
+    if(digits.empty() || digits.size() > 12 || !std::all_of(digits.begin(), digits.end(), [](const char c) { return c >= '0' && c <= '9'; }) ||
+       std::stoll(digits) == 0)
+      throw std::invalid_argument("bad limit '" + text + "' (expected nodes=N, 1 to 999999999999)");
+    return { .base_ms = 0, .increment_ms = 0, .nodes = std::stoll(digits) };
+  }
   const auto plus = text.find('+');
   const auto to_ms = [&](const std::string& part) {
     size_t used = 0;
@@ -121,7 +129,7 @@ TimeControl parse_tc(const std::string& text) {
     } catch(const std::exception&) {
     }
     if(used != part.size() || part.empty() || !(seconds >= 0) || seconds > 1e6)
-      throw std::invalid_argument("bad time control '" + text + "' (expected SECONDS[+INCREMENT], e.g. 10+0.1)");
+      throw std::invalid_argument("bad time control '" + text + "' (expected SECONDS[+INCREMENT], e.g. 10+0.1, or nodes=N)");
     return static_cast<int>(std::lround(seconds * 1000));
   };
   TimeControl tc;
@@ -131,7 +139,13 @@ TimeControl parse_tc(const std::string& text) {
   return tc;
 }
 
+int nodes_timeout_ms(const long long nodes) {
+  constexpr long long minute = 60'000;
+  return static_cast<int>(std::min(minute + 10 * nodes, 60 * minute));
+}
+
 std::string format_tc(const TimeControl& tc) {
+  if(tc.nodes > 0) return "nodes=" + std::to_string(tc.nodes);
   return seconds_text(tc.base_ms) + (tc.increment_ms ? "+" + seconds_text(tc.increment_ms) : "");
 }
 
@@ -246,10 +260,16 @@ std::string to_pgn(const GameRecord& record) {
     tag("SetUp", "1");
     tag("FEN", record.start_fen);
   }
-  if(record.white_tc == record.black_tc) tag("TimeControl", format_tc(record.white_tc));
-  else {
-    tag("WhiteTimeControl", format_tc(record.white_tc));
-    tag("BlackTimeControl", format_tc(record.black_tc));
+  // "-": no time control (PGN standard); the nodes in a tag of Akhara's own
+  const auto time_control = [](const TimeControl& tc) { return tc.nodes > 0 ? std::string("-") : format_tc(tc); };
+  if(record.white_tc == record.black_tc) {
+    tag("TimeControl", time_control(record.white_tc));
+    if(record.white_tc.nodes > 0) tag("NodesPerMove", std::to_string(record.white_tc.nodes));
+  } else {
+    tag("WhiteTimeControl", time_control(record.white_tc));
+    tag("BlackTimeControl", time_control(record.black_tc));
+    if(record.white_tc.nodes > 0) tag("WhiteNodesPerMove", std::to_string(record.white_tc.nodes));
+    if(record.black_tc.nodes > 0) tag("BlackNodesPerMove", std::to_string(record.black_tc.nodes));
   }
   tag("PlyCount", std::to_string(record.san_moves.size()));
   const bool adjudicated = record.termination == Termination::adjudicated_draw ||
@@ -397,19 +417,24 @@ GameRecord play_game(Engine& white_engine, Engine& black_engine, const GameConfi
     const Colors side = rules->white_to_move() ? white : black;
     Engine& engine = *engines[side];
     const long long before = now_ms();
+    const long long nodes = tcs[side].nodes;
+    // against an engine without a clock, the one with a clock is told its own for both
+    const auto shown = [&](const Colors of) { return tcs[of].nodes > 0 ? side : of; };
     BestMove best;
     try {
-      best = engine.go(config.start_fen, record.uci_moves, clocks[white], clocks[black], tcs[white].increment_ms,
-                       tcs[black].increment_ms, clocks[side] + config.time_margin_ms);
+      best = engine.go(config.start_fen, record.uci_moves, clocks[shown(white)], clocks[shown(black)],
+                       tcs[shown(white)].increment_ms, tcs[shown(black)].increment_ms,
+                       nodes > 0 ? nodes_timeout_ms(nodes) : clocks[side] + config.time_margin_ms, nodes);
     } catch(const EngineError& e) {
+      if(nodes > 0) return failure(side, Termination::engine_failure, e);
       return failure(side, e.kind() == EngineError::Kind::timed_out ? Termination::time_forfeit : Termination::engine_failure, e);
     } catch(const EngineCancelled&) {
       // it moved only because it was told to: the game is not to go on from that
       throw cancelled();
     }
     const int elapsed = static_cast<int>(now_ms() - before);
-    clocks[side] -= elapsed;
-    if(clocks[side] + config.time_margin_ms < 0)
+    if(nodes == 0) clocks[side] -= elapsed;
+    if(nodes == 0 && clocks[side] + config.time_margin_ms < 0)
       return finish(loss_for(side), Termination::time_forfeit, engine.config().name + " used " + std::to_string(elapsed) + " ms");
 
     if(best.resigned) return finish(loss_for(side), Termination::resignation, engine.config().name + " resigns");

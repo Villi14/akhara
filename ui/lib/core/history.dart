@@ -253,7 +253,7 @@ class _Recording {
 
   void _follow() {
     if (live.finished.length > _games) {
-      final pgn = live.finished.skip(_games).map((g) => g.finished!.pgn).join();
+      final pgn = live.finished.skip(_games).map((g) => g.pgn).join();
       _games = live.finished.length;
       _then(() async {
         await _open();

@@ -469,6 +469,70 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the narrow live page builds only the games in sight', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = TestModel();
+    final live = app.live = LiveTournament(['Fish', 'Shark']);
+    for (var game = 1; game <= 3000; ++game) {
+      live
+        ..apply(GameStarted(
+          game: game,
+          round: '1',
+          white: 'Fish',
+          black: 'Shark',
+          fen: startFen,
+          whiteTc: 'nodes=5000',
+          blackTc: '10+0.1',
+          whiteClockMs: 0,
+          blackClockMs: 10000,
+        ))
+        ..apply(GameFinished(
+          game: game, result: '1-0', termination: 'checkmate', reason: '', detail: '', pgn: '',
+        ));
+    }
+    live.apply(const EngineWarning(EngineWarningKind.pgnIncomplete, '', value: '/full/games.pgn'));
+    await tester.pumpWidget(AppProviders(app, home: const LiveView()));
+    await settle(tester);
+    expect(find.text('5000 nodes per move'), findsOneWidget, reason: 'instead of a clock');
+    expect(find.textContaining('/full/games.pgn is incomplete'), findsOneWidget);
+    final rows = find.text('Fish – Shark', skipOffstage: false);
+    expect(rows.evaluate().length, inInclusiveRange(5, 60));
+    expect(find.text('#3000', skipOffstage: false), findsAtLeastNWidgets(1), reason: 'the newest first');
+    // the rest is there, inside the card
+    await tester.ensureVisible(rows.first);
+    await settle(tester);
+    await tester.drag(rows.first, const Offset(0, -2000));
+    await settle(tester);
+    expect(find.text('#3000'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('nodes per move instead of a clock, and back', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = TestModel();
+    app.settings.engines.addAll([for (final n in ['A', 'B']) EngineEntry(name: n, command: 'x')]);
+    app.settings.tournament.selected = ['A', 'B'];
+    final t = app.settings.tournament..tc = '3+0.5';
+    await tester.pumpWidget(AppProviders(app, home: const TournamentGameView()));
+    await settle(tester);
+    await tester.tap(find.text('Nodes per move'));
+    await settle(tester);
+    expect(t.tc, 'nodes=100000');
+    expect(find.textContaining('do not depend on how busy'), findsOneWidget);
+    expect(find.textContaining('about'), findsNothing, reason: 'nobody knows how long it takes');
+    expect(find.textContaining(RegExp(r'^Games: ')), findsOneWidget);
+    await tester.tap(find.text('Clock'));
+    await settle(tester);
+    expect(t.tc, '3+0.5');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the menu offers Try it until the user has an engine', (tester) async {
     await tester.runAsync(loadFonts);
     final app = TestModel(AppSettings(engines: sparringEngines()));

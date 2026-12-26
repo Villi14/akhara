@@ -45,7 +45,7 @@
   "engineCommand": "الأمر (البرنامج والوسائط)",
   "engineDirectory": "مجلد العمل",
   "engineOwnTimeControl": "تحكم زمني خاص",
-  "engineOwnTimeControlHint": "ثوانٍ + زيادة؛ فارغ = تحكم البطولة",
+  "engineOwnTimeControlHint": "ثوانٍ + زيادة؛ فارغ = تحكم البطولة · nodes=100000",
   "engineRestart": "عملية جديدة لكل مباراة",
   "engineRestartSubtitle": "تشغيل المحرك من جديد لكل مباراة",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "حذف البطولة؟",
   "removeTournamentMessage": "ستُحذف بطولة {date} ومبارياتها.",
   "statusInterrupted": "انقطعت",
-  "guideLiveResultsFour": "يحفظ «السجل» في القائمة الرئيسية كل بطولة مع ترتيبها وإعداداتها ومبارياتها، حتى بعد إغلاق التطبيق."
+  "guideLiveResultsFour": "يحفظ «السجل» في القائمة الرئيسية كل بطولة مع ترتيبها وإعداداتها ومبارياتها، حتى بعد إغلاق التطبيق.",
+  "limitClock": "ساعة",
+  "limitNodes": "عُقد لكل نقلة",
+  "limitNodesHint": "بلا ساعة: يبحث كل محرك هذا العدد من الوضعيات في كل نقلة، فلا تتوقف النتائج على انشغال الحاسوب. لمحركات UCI فقط.",
+  "nodesValue": "{nodes} عقدة لكل نقلة",
+  "estimateGames": "المباريات: {games}",
+  "estimateGamesUpTo": "المباريات: حتى {games}",
+  "problemNodesNeedUci": "العُقد لكل نقلة تحتاج إلى محركات UCI: لا يوجد هذا الحد في xboard. اختر الساعة.",
+  "warnPgnUnwritten": "تتعذر الكتابة في {file}: هل القرص ممتلئ؟ المباريات محفوظة وستُكتب حالما يصبح ذلك ممكنًا.",
+  "warnPgnIncomplete": "{file} غير مكتمل: تعذرت كتابة المباريات الأخيرة. احفظ PGN بالزر أدناه أو من السجل."
 }

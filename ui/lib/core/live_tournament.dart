@@ -1,5 +1,7 @@
 // The tournament as the UI shows it, built from akhara's events.
 
+import 'dart:convert';
+import 'dart:io' show zlib;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -30,8 +32,63 @@ class LiveGame {
 
   /// The game waits on a paused tournament: no clock runs.
   bool paused = false;
-  final List<LiveMove> moves = [];
-  GameFinished? finished;
+
+  /// How it ended, once it has; its PGN is [pgn].
+  GameFinished? get finished => _finished;
+  GameFinished? _finished;
+
+  /// The moves while the game is played. A finished one is packed: a long SPRT has
+  /// thousands, and the FENs of all their moves took hundreds of megabytes.
+  final List<LiveMove> _moves = [];
+  Uint8List? _packed;
+
+  /// The last packed game somebody looked at: the board asks for its moves at every frame.
+  static ({LiveGame game, List<LiveMove> moves, String pgn})? _opened;
+
+  List<LiveMove> get moves => _packed == null ? _moves : _open().moves;
+
+  /// The finished game as akhara wrote it, or ''.
+  String get pgn => _packed == null ? '' : _open().pgn;
+
+  /// What a finished game takes in memory.
+  @visibleForTesting
+  int get packedBytes => _packed?.length ?? 0;
+
+  void finish(GameFinished e) {
+    _finished = GameFinished(
+      game: e.game,
+      result: e.result,
+      termination: e.termination,
+      reason: e.reason,
+      detail: e.detail,
+      pgn: '',
+    );
+    _packed = zlib.encode(utf8.encode(jsonEncode([
+      e.pgn,
+      for (final m in _moves)
+        [m.san, m.uci, m.fen, m.timeMs, m.score?.cp, m.score?.mate, m.score?.depth, m.score != null],
+    ]))) as Uint8List;
+    _moves.clear();
+  }
+
+  ({LiveGame game, List<LiveMove> moves, String pgn}) _open() {
+    if (_opened case final opened? when identical(opened.game, this)) return opened;
+    final [pgn as String, ...moves] = jsonDecode(utf8.decode(zlib.decode(_packed!))) as List;
+    return _opened = (
+      game: this,
+      pgn: pgn,
+      moves: [
+        for (final m in moves.cast<List<dynamic>>())
+          LiveMove(
+            m[0] as String,
+            m[1] as String,
+            m[2] as String,
+            m[7] as bool ? Score(cp: m[4] as int?, mate: m[5] as int?, depth: m[6] as int?) : null,
+            m[3] as int,
+          ),
+      ],
+    );
+  }
 
   LiveGame(GameStarted e, DateTime now)
     : number = e.game,
@@ -145,7 +202,7 @@ class LiveTournament extends ChangeNotifier {
   int get totalGames => schedule.length;
 
   /// All games' PGN in the order they finished.
-  String get pgn => finished.map((g) => g.finished!.pgn).join();
+  String get pgn => finished.map((g) => g.pgn).join();
 
   void apply(AkharaEvent event) {
     final now = clock();
@@ -169,7 +226,7 @@ class LiveTournament extends ChangeNotifier {
       case GameFinished e:
         final game = running.remove(e.game);
         if (game == null) return;
-        game.finished = e;
+        game.finish(e);
         finished.add(game);
       case GameCancelled e:
         running.remove(e.game);

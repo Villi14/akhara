@@ -150,7 +150,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Detik + tambahan; kosong = milik turnamen';
+      'Detik + tambahan; kosong = milik turnamen · nodes=100000';
 
   @override
   String get engineRestart => 'Proses baru tiap permainan';
@@ -1410,4 +1410,43 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'Riwayat di menu utama menyimpan setiap turnamen beserta klasemen, pengaturan, dan permainannya, juga setelah aplikasi ditutup.';
+
+  @override
+  String get limitClock => 'Jam';
+
+  @override
+  String get limitNodes => 'Node per langkah';
+
+  @override
+  String get limitNodesHint =>
+      'Tanpa jam: tiap mesin menelusuri posisi sebanyak ini untuk setiap langkah, jadi hasilnya tidak bergantung pada beban komputer. Hanya mesin UCI.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes node per langkah';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Permainan: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Permainan: hingga $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Node per langkah memerlukan mesin UCI: xboard tidak punya batas itu. Pilih jam.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Tidak dapat menulis $file: apakah disk penuh? Permainan disimpan dan akan ditulis begitu bisa.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file tidak lengkap: permainan terakhir tidak dapat ditulis. Simpan PGN dengan tombol di bawah atau dari Riwayat.';
+  }
 }

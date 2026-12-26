@@ -753,9 +753,22 @@ std::string shift_move_ranks(const std::string& move, const int delta) {
   return out;
 }
 
+namespace {
+
+// N of "info ... nodes N ...", 0 without one
+long long info_nodes(const std::string& line) {
+  std::istringstream in(line);
+  long long nodes = 0;
+  for(std::string word; in >> word && word != "string" && word != "pv";)
+    if(word == "nodes") return in >> nodes ? nodes : 0;
+  return 0;
+}
+
+}  // namespace
+
 BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>& moves, const int white_ms,
                     const int black_ms, const int white_increment_ms, const int black_increment_ms,
-                    const int timeout_ms) {
+                    const int timeout_ms, const long long nodes) {
   if(config_.protocol == Protocol::xboard)
     return go_xboard(start_fen, moves, white_ms, black_ms, white_increment_ms, black_increment_ms, timeout_ms);
   std::string position = "position fen " + start_fen;
@@ -764,7 +777,8 @@ BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>
     for(const auto& move : moves) position += ' ' + shift_move_ranks(move, config_.first_rank - 1);
   }
   send(position);
-  send("go wtime " + std::to_string(white_ms) + " btime " + std::to_string(black_ms) + " winc " +
+  if(nodes > 0) send("go nodes " + std::to_string(nodes));
+  else send("go wtime " + std::to_string(white_ms) + " btime " + std::to_string(black_ms) + " winc " +
        std::to_string(white_increment_ms) + " binc " + std::to_string(black_increment_ms));
   thinking_ = true;
   const struct Done {
@@ -783,6 +797,12 @@ BestMove Engine::go(const std::string& start_fen, const std::vector<std::string>
     }
     if(line->rfind("info ", 0) == 0) {
       if(auto score = parse_info_score(*line)) result.score = score;
+      // an engine that does not know "go nodes" thinks for good; said at once, not at the timeout
+      if(nodes > 0 && info_nodes(*line) > 20 * nodes + 1'000'000) {
+        kill_process();
+        throw EngineError(EngineError::Kind::protocol,
+                          config_.name + ": does not stop at " + std::to_string(nodes) + " nodes (go nodes is not supported?)");
+      }
     } else if(line->rfind("bestmove", 0) == 0) {
       std::istringstream in(*line);
       std::string keyword;

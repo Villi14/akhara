@@ -149,7 +149,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'सेकंड + वृद्धि; खाली = टूर्नामेंट वाला';
+      'सेकंड + वृद्धि; खाली = टूर्नामेंट वाला · nodes=100000';
 
   @override
   String get engineRestart => 'हर खेल में नई प्रक्रिया';
@@ -1401,4 +1401,43 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'मुख्य मेनू का इतिहास हर टूर्नामेंट को तालिका, सेटिंग और बाज़ियों के साथ रखता है, ऐप बंद होने के बाद भी।';
+
+  @override
+  String get limitClock => 'घड़ी';
+
+  @override
+  String get limitNodes => 'प्रति चाल नोड';
+
+  @override
+  String get limitNodesHint =>
+      'घड़ी नहीं: हर इंजन हर चाल पर इतनी स्थितियाँ खोजता है, इसलिए नतीजे कंप्यूटर के भार पर निर्भर नहीं करते। केवल UCI इंजन।';
+
+  @override
+  String nodesValue(String nodes) {
+    return 'प्रति चाल $nodes नोड';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'बाज़ियाँ: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'बाज़ियाँ: अधिकतम $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'प्रति चाल नोड के लिए UCI इंजन चाहिए: xboard में यह सीमा नहीं है। घड़ी चुनें।';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file में लिखा नहीं जा सका: क्या डिस्क भरी है? बाज़ियाँ सुरक्षित हैं और संभव होते ही लिख दी जाएँगी।';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file अधूरी है: आखिरी बाज़ियाँ लिखी नहीं जा सकीं। नीचे के बटन से या इतिहास से PGN सहेजें।';
+  }
 }

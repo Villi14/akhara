@@ -20,6 +20,7 @@ enum SetupProblem {
   sprtNeedsTwo('SPRT needs exactly two engines'),
   engineTimeControl('an engine has a bad time control of its own (expected e.g. 10+0.1)'),
   timeControl('bad time control (expected seconds + increment, e.g. 10+0.1)'),
+  nodesNeedUci('nodes per move need UCI engines'),
   seed('the seed must be a whole number of at most 19 digits'),
   openingsFile('the openings file is missing'),
   sprtBounds('SPRT needs elo0 < elo1, and alpha and beta between 0 and 0.5');
@@ -181,6 +182,7 @@ class AppController extends ChangeNotifier {
     }
     final t = settings.tournament;
     if (parseTimeControl(t.tc) == null) return SetupProblem.timeControl;
+    if (t.nodesNeedUci(settings.selectedEngines())) return SetupProblem.nodesNeedUci;
     if (t.noOpeningsFile) return SetupProblem.openingsFile;
     if (t.badSeed) return SetupProblem.seed;
     if (t.badSprt) return SetupProblem.sprtBounds;

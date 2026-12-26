@@ -28,7 +28,8 @@ Engines (at least two):
                              (UCI engines: option.UCI_Variant=NAME)
                       ranks=0|1  number of the first rank in the engine's
                              moves (default 1; 0: Pikafish, UCCI engines)
-                      tc=S[+I]  own time control (default: --tc)
+                      tc=S[+I]|nodes=N  own time control or nodes per move
+                             (default: --tc)
                       restart=on|off  new process for every game (default off:
                              the process is kept, and replaced after a failure)
                       debug  echo this engine's protocol traffic to stderr
@@ -58,6 +59,8 @@ Tournament:
   --fen FEN           a single start position (default: the orthodox start, or the
                       variant's)
   --tc S[+I]          base seconds + increment seconds per engine (default 10+0.1)
+  --tc nodes=N        no clock: N nodes for every move ("go nodes N", UCI engines
+                      only), so results do not depend on how busy the machine is
   --timemargin MS     time an engine may overstep its clock (default 0)
   --concurrency N     games played at the same time (default 1)
   --sprt elo0=E0 elo1=E1 [alpha=A] [beta=B]
@@ -314,6 +317,7 @@ CliOptions parse_cli(const std::vector<std::string>& args) {
   }
   if(cli.engines.size() < 2) throw std::invalid_argument("at least two --engine are needed (see --help)");
   check_same_protocol(cli.engines);
+  check_node_limits(cli.engines, cli.tournament.game.tc);
   if(cli.tournament.sprt && cli.engines.size() != 2) throw std::invalid_argument("--sprt needs exactly two engines");
   if(cli.tournament.random_openings && !cli.seed_given) {
     // 53 bits: a JSON number that every reader keeps exactly, so the seed shown repeats the order

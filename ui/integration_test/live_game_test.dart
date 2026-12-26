@@ -86,7 +86,7 @@ void main() {
         final end = game.finished!;
         expect(_terminations, contains(end.termination), reason: 'game ${game.number}: ${end.reason}');
         expect(game.moves, isNotEmpty);
-        expect(end.pgn, contains('[Result "${end.result}"]'));
+        expect(game.pgn, contains('[Result "${end.result}"]'));
       }
       expect(live.standings.map((s) => s.name).toSet(), {'Maharajah', 'Fairy-Stockfish'});
       final points = live.standings.fold<double>(0, (sum, s) => sum + s.points);

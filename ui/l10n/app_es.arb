@@ -45,7 +45,7 @@
   "engineCommand": "Comando (programa y argumentos)",
   "engineDirectory": "Carpeta de trabajo",
   "engineOwnTimeControl": "Control de tiempo propio",
-  "engineOwnTimeControlHint": "Segundos + incremento; vacío = el del torneo",
+  "engineOwnTimeControlHint": "Segundos + incremento; vacío = el del torneo · nodes=100000",
   "engineRestart": "Proceso nuevo en cada partida",
   "engineRestartSubtitle": "Iniciar el motor de nuevo en cada partida",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "¿Eliminar el torneo?",
   "removeTournamentMessage": "Se eliminarán el torneo del {date} y sus partidas.",
   "statusInterrupted": "Interrumpido",
-  "guideLiveResultsFour": "El Historial del menú principal guarda cada torneo con su clasificación, ajustes y partidas, también al cerrar la aplicación."
+  "guideLiveResultsFour": "El Historial del menú principal guarda cada torneo con su clasificación, ajustes y partidas, también al cerrar la aplicación.",
+  "limitClock": "Reloj",
+  "limitNodes": "Nodos por jugada",
+  "limitNodesHint": "Sin reloj: cada motor analiza este número de posiciones por jugada, así que los resultados no dependen de la carga del ordenador. Solo motores UCI.",
+  "nodesValue": "{nodes} nodos por jugada",
+  "estimateGames": "Partidas: {games}",
+  "estimateGamesUpTo": "Partidas: hasta {games}",
+  "problemNodesNeedUci": "Los nodos por jugada necesitan motores UCI: xboard no tiene ese límite. Elige un reloj.",
+  "warnPgnUnwritten": "No se puede escribir {file}: ¿está lleno el disco? Las partidas se conservan y se escribirán en cuanto sea posible.",
+  "warnPgnIncomplete": "{file} está incompleto: no se pudieron escribir las últimas partidas. Guarda el PGN con el botón de abajo o desde el Historial."
 }

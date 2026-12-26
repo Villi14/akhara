@@ -79,7 +79,7 @@ any test failed.
    | Test | What it plays |
    | --- | --- |
    | `live_game` | Maharajah against Fairy-Stockfish, a whole tournament, then Stop in the middle of one |
-   | `new_features` | Stop at an hour's time control and the history after it; an engine behind a wrapper script gone after Stop; "Try it" on a first run; a quick match from the built-in openings; an engine that keeps failing, and Resume; engines added by their program alone; the other modes and their estimates |
+   | `new_features` | Stop at an hour's time control and the history after it; an engine behind a wrapper script gone after Stop; "Try it" on a first run; a quick match from the built-in openings; an engine that keeps failing, and Resume; engines added by their program alone; the other modes and their estimates; nodes per move, the same games twice |
    | `start_variants` | every way of starting a tournament from the main menu |
    | `fsf_variants` | two Fairy-Stockfish in xiangqi, shogi, capablanca and Maharajah's rules |
    | `lab_suites` | every lab suite: `base17`, `endings`, `faults`, `maharajah`, `tournaments`, `variant_engines`, `variants` |
@@ -253,6 +253,7 @@ The Linux binaries need glibc 2.39 (Ubuntu 24.04 or newer), like the app itself.
 | 2026-12-12 | macOS Golden Gate 27.2.1, after `full_test_clean.sh --all` | Apple M2 Pro, 12 cores | Apple clang 21.0.0, CMake 4.4.4, Flutter 3.50.1 | release binaries (`macos-arm64`): Stockfish 18, Pikafish 2026-09-06, Maharajah 1.6.0, Fairy-Max `de2556f`, Sjaak II 1.4.1 (`lab-engines-3`); from source: Fairy-Stockfish `47326c5`, MicroChess `eb470d4` | `722cfae`, the first run with MicroChess: all passed in 20 minutes (the lab suites in 16); one lab scenario needed its second attempt (below) |
 | 2026-12-25 | Windows 11 Pro 10.0.26300, x64 (Git Bash, `tools/vsbash.cmd`) | Intel Xeon E5-2680 v4, 28 threads | Visual Studio 2026 (MSVC 14.52), CMake 4.4.4, Flutter 3.50.4 | release binaries (`windows-x64-avx2`): Fairy-Stockfish `akhara-2`, Stockfish 18, Pikafish 2026-09-06, Maharajah 1.8.1, Fairy-Max `de2556f`, Sjaak II 1.4.1 (`lab-engines-3`); from source: MicroChess `eb470d4` | `5403c1a`: all passed (the lab suites in 19 minutes), every lab scenario at its first attempt; the three the app cannot play were not run in the CLI |
 | 2026-12-26 | macOS 27.3 | Apple M2 Pro, 12 cores | Apple clang, CMake, Flutter 3.50.4 | the engines of the macOS run above, with Maharajah 1.8.1 | `2f97dfa` with `new_features` and `lab_cli` added, their first run: all passed in 21 minutes (the lab suites in 17); `endings/time_forfeit` needed its fourth attempt of five (a clock of 0.05 s: whether an engine oversteps it is chance) |
+| 2026-12-26 | macOS 27.3 | Apple M2 Pro, 12 cores | Apple clang, CMake, Flutter 3.50.4 | the same | after `26272cf`, with nodes per move, the PGN on a full disk, one ranking and packed games: all passed in 21 minutes (the lab suites in 17), every lab scenario at its first attempt |
 
 On Windows, Sjaak II from `lab-engines-2` has the default 2 MB stack and overflows it
 (0xC00000FD) on every board wider than 8 files. For this run its exe was patched with

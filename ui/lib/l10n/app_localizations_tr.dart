@@ -149,7 +149,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get engineOwnTimeControl => 'Kendi süre kontrolü';
 
   @override
-  String get engineOwnTimeControlHint => 'Saniye + artış; boş = turnuvanınki';
+  String get engineOwnTimeControlHint =>
+      'Saniye + artış; boş = turnuvanınki · nodes=100000';
 
   @override
   String get engineRestart => 'Her oyunda yeni süreç';
@@ -1401,4 +1402,43 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'Ana menüdeki Geçmiş, her turnuvayı puan durumu, ayarları ve oyunlarıyla saklar; uygulama kapansa bile.';
+
+  @override
+  String get limitClock => 'Saat';
+
+  @override
+  String get limitNodes => 'Hamle başına düğüm';
+
+  @override
+  String get limitNodesHint =>
+      'Saat yok: her motor hamle başına bu kadar konum arar, bu yüzden sonuçlar bilgisayarın yüküne bağlı değildir. Yalnızca UCI motorları.';
+
+  @override
+  String nodesValue(String nodes) {
+    return 'Hamle başına $nodes düğüm';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Oyunlar: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Oyunlar: en çok $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Hamle başına düğüm UCI motorları ister: xboard’da böyle bir sınır yok. Saat seçin.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file yazılamıyor: disk dolu mu? Oyunlar saklanıyor ve mümkün olur olmaz yazılacak.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file eksik: son oyunlar yazılamadı. PGN’yi aşağıdaki düğmeyle ya da Geçmiş’ten kaydedin.';
+  }
 }

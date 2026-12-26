@@ -149,7 +149,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Секунди + додаток; порожньо = як у турнірі';
+      'Секунди + додаток; порожньо = як у турнірі · nodes=100000';
 
   @override
   String get engineRestart => 'Новий процес на кожну партію';
@@ -1408,4 +1408,43 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       '«Історія» в головному меню зберігає кожен турнір із таблицею, налаштуваннями й партіями, навіть коли застосунок закрито.';
+
+  @override
+  String get limitClock => 'Годинник';
+
+  @override
+  String get limitNodes => 'Вузли на хід';
+
+  @override
+  String get limitNodesHint =>
+      'Без годинника: на кожен хід рушій перебирає стільки позицій, тож результати не залежать від навантаження комп’ютера. Лише рушії UCI.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes вузлів на хід';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Партій: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Партій: до $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Вузли на хід потребують рушіїв UCI: xboard такого обмеження не має. Виберіть годинник.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Не вдається записати $file: можливо, диск повний? Партії збережено, їх буде записано, щойно це вдасться.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file неповний: останні партії не вдалося записати. Збережіть PGN кнопкою нижче або з «Історії».';
+  }
 }

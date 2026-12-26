@@ -49,7 +49,7 @@ nobody's clock. `stop` also ends a paused tournament. Events in order:
 | `game` | first: `variant` (`""` = Akhara's own referee, the 17-piece base), `board_style` (Fairy-Stockfish's `variantTemplate`: `xiangqi`, `janggi` = pieces on the points with palaces, `shogi` = shogi pieces, `fairy`, ...; `""` for Akhara's), `files`, `ranks` (up to 12 × 10), `hands` (captured pieces go to a hand, written `[...]` after the placement in the FEN), `start_fen`, `pieces`: `[{letter, name, betza}]` (`letter` uppercase = White, its lowercase = Black; FEN may also write a promoted piece as `+` and the letter; two letters may be the same piece: `P` and `D`, a pawn that has not moved, in `maharajahd`) |
 | `seed` | `seed` (only with `order=random`, before the schedule) |
 | `tournament_started` | `schedule`: `[{game, round, white, black, fen}]` (`white`/`black` index the `--engine` list) |
-| `game_started` | `game`, `round` (string), `white`, `black` (names), `fen`, `white_tc`, `black_tc` (`"10+0.1"`), `white_clock_ms`, `black_clock_ms` |
+| `game_started` | `game`, `round` (string), `white`, `black` (names), `fen`, `white_tc`, `black_tc` (`"10+0.1"`, or `"nodes=100000"`: nodes per move, no clock, its `clock_ms` always 0), `white_clock_ms`, `black_clock_ms` |
 | `move` | `game`, `ply`, `uci`, `san`, `fen` (after the move: Akhara FEN, or the variant's), `score` (`{"cp":N}`, `{"mate":N}` from the mover's side, N < 0 = being mated, or `null`: the engine gave none, as MicroChess never does), `time_ms`, `white_clock_ms`, `black_clock_ms` (after the increment) |
 | `game_finished` | `game`, `result` (`1-0`, `0-1`, `1/2-1/2`), `termination` (code below), `reason` (text), `detail`, `pgn` (the game as written to `--pgnout`) |
 | `game_cancelled` | `game` |
@@ -57,7 +57,7 @@ nobody's clock. `stop` also ends a paused tournament. Events in order:
 | `game_resumed` | `game` (the side to move's clock runs again; not sent for a game cancelled while paused) |
 | `standings` | `after_game`, `standings`: `[{name, wins, draws, losses, points, elo, margin, los}]` in `--engine` order; `elo`/`margin` may be `null` |
 | `sprt` | `llr`, `lower`, `upper`, `decision` (`"H0"`, `"H1"` or `null`) |
-| `warning` | `kind` (below), `engine` (name), `game` (the game it should play; `chess` = Akhara's own), `value` (the game it is set to, only for `other_variant`), `held` |
+| `warning` | `kind` (below), `engine` (name; `""` for the PGN kinds), `game` (the game it should play; `chess` = Akhara's own), `value` (`other_variant`: the game it is set to; the PGN kinds: the file), `held` |
 | `tournament_finished` | `cancelled`, `standings` |
 | `error` | `message` (bad arguments: exit 2; an engine that cannot start, or any other failure: exit 1) |
 
@@ -76,7 +76,10 @@ to another one of them) and `no_chess960` (the game castles as Chess960, the eng
 `UCI_Chess960`); an engine that lists no games gives no warning (Pikafish; Maharajah plays
 `maharajahd` so), nor does one given a `VariantPath`. After a game, once an engine:
 `repeated_failures`, two games running lost by `illegal_move`, `engine_failure` or
-`false_claim`. With `--hold-on-trouble` a warning also holds the tournament, as `pause` does
+`false_claim`. The PGN file: `pgn_unwritten`, a game could not be written to `--pgnout` (a
+full disk); akhara keeps the text, cuts the file back to its last whole game and tries again
+after every game, and warns once until a write succeeds. `pgn_incomplete`: the tournament is
+over and the file still lacks games (never held). With `--hold-on-trouble` a warning also holds the tournament, as `pause` does
 (`held` true; false when no game is left): `resume` goes on, `stop` ends it.
 
 Moves (`uci`) are as the engines write them: `a10a9` on boards with ten ranks, `P@e5` for a

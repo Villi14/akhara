@@ -148,7 +148,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get engineOwnTimeControl => 'تحكم زمني خاص';
 
   @override
-  String get engineOwnTimeControlHint => 'ثوانٍ + زيادة؛ فارغ = تحكم البطولة';
+  String get engineOwnTimeControlHint =>
+      'ثوانٍ + زيادة؛ فارغ = تحكم البطولة · nodes=100000';
 
   @override
   String get engineRestart => 'عملية جديدة لكل مباراة';
@@ -1391,4 +1392,43 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'يحفظ «السجل» في القائمة الرئيسية كل بطولة مع ترتيبها وإعداداتها ومبارياتها، حتى بعد إغلاق التطبيق.';
+
+  @override
+  String get limitClock => 'ساعة';
+
+  @override
+  String get limitNodes => 'عُقد لكل نقلة';
+
+  @override
+  String get limitNodesHint =>
+      'بلا ساعة: يبحث كل محرك هذا العدد من الوضعيات في كل نقلة، فلا تتوقف النتائج على انشغال الحاسوب. لمحركات UCI فقط.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes عقدة لكل نقلة';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'المباريات: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'المباريات: حتى $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'العُقد لكل نقلة تحتاج إلى محركات UCI: لا يوجد هذا الحد في xboard. اختر الساعة.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'تتعذر الكتابة في $file: هل القرص ممتلئ؟ المباريات محفوظة وستُكتب حالما يصبح ذلك ممكنًا.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file غير مكتمل: تعذرت كتابة المباريات الأخيرة. احفظ PGN بالزر أدناه أو من السجل.';
+  }
 }

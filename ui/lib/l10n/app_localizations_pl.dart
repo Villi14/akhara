@@ -150,7 +150,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Sekundy + dodatek; puste = tempo turnieju';
+      'Sekundy + dodatek; puste = tempo turnieju · nodes=100000';
 
   @override
   String get engineRestart => 'Nowy proces w każdej partii';
@@ -1406,4 +1406,43 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'Historia w menu głównym przechowuje każdy turniej z tabelą, ustawieniami i partiami, także po zamknięciu aplikacji.';
+
+  @override
+  String get limitClock => 'Zegar';
+
+  @override
+  String get limitNodes => 'Węzły na ruch';
+
+  @override
+  String get limitNodesHint =>
+      'Bez zegara: na każdy ruch silnik przeszukuje tyle pozycji, więc wyniki nie zależą od obciążenia komputera. Tylko silniki UCI.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes węzłów na ruch';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Partie: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Partie: do $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Węzły na ruch wymagają silników UCI: xboard nie ma takiego limitu. Wybierz zegar.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Nie można zapisać $file: czy dysk jest pełny? Partie są zachowane i zostaną zapisane, gdy tylko się uda.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file jest niekompletny: ostatnich partii nie udało się zapisać. Zapisz PGN przyciskiem poniżej lub z Historii.';
+  }
 }

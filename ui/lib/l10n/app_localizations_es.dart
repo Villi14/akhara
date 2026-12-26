@@ -150,7 +150,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Segundos + incremento; vacío = el del torneo';
+      'Segundos + incremento; vacío = el del torneo · nodes=100000';
 
   @override
   String get engineRestart => 'Proceso nuevo en cada partida';
@@ -1416,4 +1416,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'El Historial del menú principal guarda cada torneo con su clasificación, ajustes y partidas, también al cerrar la aplicación.';
+
+  @override
+  String get limitClock => 'Reloj';
+
+  @override
+  String get limitNodes => 'Nodos por jugada';
+
+  @override
+  String get limitNodesHint =>
+      'Sin reloj: cada motor analiza este número de posiciones por jugada, así que los resultados no dependen de la carga del ordenador. Solo motores UCI.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes nodos por jugada';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Partidas: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Partidas: hasta $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Los nodos por jugada necesitan motores UCI: xboard no tiene ese límite. Elige un reloj.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'No se puede escribir $file: ¿está lleno el disco? Las partidas se conservan y se escribirán en cuanto sea posible.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file está incompleto: no se pudieron escribir las últimas partidas. Guarda el PGN con el botón de abajo o desde el Historial.';
+  }
 }

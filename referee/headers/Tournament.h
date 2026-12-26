@@ -73,6 +73,10 @@ struct SprtStatus {
 SprtStatus sprt_status(const Sprt& sprt, const Standing& first);
 
 // The table, best score first: rank, name, Elo ± margin, games, points, W/D/L, draw %.
+// Best first: score percentage, then points, then the given order; engines without a game last.
+// The app ranks the same (Standing.ranked). By points alone the first engine of a gauntlet,
+// which plays in every game, would lead whatever its results.
+std::vector<Standing> ranked(std::vector<Standing> standings);
 std::string format_standings(std::vector<Standing> standings);
 
 // Something the user should know about one engine of a tournament.
@@ -86,6 +90,11 @@ struct EngineWarning {
     no_chess960,
     // the engine lost its last max_own_failures games by its own failure (own_failure)
     repeated_failures,
+    // games could not be written to `value`, the --pgnout file (no `engine`); they are kept
+    // and written with the next game that can be
+    pgn_unwritten,
+    // the tournament is over and `value` still lacks games
+    pgn_incomplete,
   };
   Kind kind{ };
   std::string engine;
@@ -142,6 +151,10 @@ struct TournamentConfig {
 // Every engine of a tournament speaks one protocol (all UCI or all xboard):
 // std::invalid_argument naming the first engine that differs from the first one.
 void check_same_protocol(const std::vector<EngineConfig>& engines);
+
+// A limit of nodes needs UCI: std::invalid_argument naming the first xboard engine that would
+// play by one, its own or `tc`.
+void check_node_limits(const std::vector<EngineConfig>& engines, const TimeControl& tc);
 
 // Plays the schedule on `concurrency` threads, each with its own engine processes, which
 // it keeps between games unless an engine has `restart` (or failed). Engines of different

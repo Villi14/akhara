@@ -45,7 +45,7 @@
   "engineCommand": "কমান্ড (প্রোগ্রাম ও আর্গুমেন্ট)",
   "engineDirectory": "কাজের ফোল্ডার",
   "engineOwnTimeControl": "নিজস্ব সময় নিয়ন্ত্রণ",
-  "engineOwnTimeControlHint": "সেকেন্ড + বৃদ্ধি; ফাঁকা = টুর্নামেন্টেরটি",
+  "engineOwnTimeControlHint": "সেকেন্ড + বৃদ্ধি; ফাঁকা = টুর্নামেন্টেরটি · nodes=100000",
   "engineRestart": "প্রতি খেলায় নতুন প্রসেস",
   "engineRestartSubtitle": "প্রতি খেলার জন্য ইঞ্জিন নতুন করে চালু করুন",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "টুর্নামেন্ট সরাবেন?",
   "removeTournamentMessage": "{date} তারিখের টুর্নামেন্ট ও এর খেলাগুলো মুছে যাবে।",
   "statusInterrupted": "মাঝপথে বন্ধ",
-  "guideLiveResultsFour": "মূল মেনুর ইতিহাস প্রতিটি টুর্নামেন্ট তালিকা, সেটিং ও খেলাসহ রাখে, অ্যাপ বন্ধ হলেও।"
+  "guideLiveResultsFour": "মূল মেনুর ইতিহাস প্রতিটি টুর্নামেন্ট তালিকা, সেটিং ও খেলাসহ রাখে, অ্যাপ বন্ধ হলেও।",
+  "limitClock": "ঘড়ি",
+  "limitNodes": "প্রতি চালে নোড",
+  "limitNodesHint": "ঘড়ি নেই: প্রতিটি ইঞ্জিন প্রতি চালে এতগুলো অবস্থান খোঁজে, তাই ফল কম্পিউটারের চাপের ওপর নির্ভর করে না। শুধু UCI ইঞ্জিন।",
+  "nodesValue": "প্রতি চালে {nodes} নোড",
+  "estimateGames": "খেলা: {games}",
+  "estimateGamesUpTo": "খেলা: সর্বোচ্চ {games}",
+  "problemNodesNeedUci": "প্রতি চালে নোডের জন্য UCI ইঞ্জিন দরকার: xboard-এ এই সীমা নেই। ঘড়ি বেছে নিন।",
+  "warnPgnUnwritten": "{file} লেখা যাচ্ছে না: ডিস্ক কি ভরে গেছে? খেলাগুলো রাখা আছে, সম্ভব হলেই লেখা হবে।",
+  "warnPgnIncomplete": "{file} অসম্পূর্ণ: শেষ খেলাগুলো লেখা যায়নি। নিচের বোতাম দিয়ে বা ইতিহাস থেকে PGN সংরক্ষণ করুন।"
 }

@@ -45,7 +45,7 @@
   "engineCommand": "کمانڈ (پروگرام اور آرگیومنٹس)",
   "engineDirectory": "کام کا فولڈر",
   "engineOwnTimeControl": "اپنا وقت کنٹرول",
-  "engineOwnTimeControlHint": "سیکنڈ + اضافہ؛ خالی = ٹورنامنٹ والا",
+  "engineOwnTimeControlHint": "سیکنڈ + اضافہ؛ خالی = ٹورنامنٹ والا · nodes=100000",
   "engineRestart": "ہر کھیل میں نیا پروسیس",
   "engineRestartSubtitle": "ہر کھیل کے لیے انجن نئے سرے سے چلائیں",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "ٹورنامنٹ ہٹائیں؟",
   "removeTournamentMessage": "{date} کا ٹورنامنٹ اور اس کی بازیاں حذف ہو جائیں گی۔",
   "statusInterrupted": "ادھورا رہا",
-  "guideLiveResultsFour": "مرکزی مینو کی تاریخ ہر ٹورنامنٹ کو جدول، ترتیبات اور بازیوں سمیت رکھتی ہے، ایپ بند ہونے کے بعد بھی۔"
+  "guideLiveResultsFour": "مرکزی مینو کی تاریخ ہر ٹورنامنٹ کو جدول، ترتیبات اور بازیوں سمیت رکھتی ہے، ایپ بند ہونے کے بعد بھی۔",
+  "limitClock": "گھڑی",
+  "limitNodes": "فی چال نوڈز",
+  "limitNodesHint": "گھڑی نہیں: ہر انجن ہر چال پر اتنی پوزیشنیں تلاش کرتا ہے، اس لیے نتائج کمپیوٹر کے بوجھ پر منحصر نہیں۔ صرف UCI انجن۔",
+  "nodesValue": "فی چال {nodes} نوڈز",
+  "estimateGames": "بازیاں: {games}",
+  "estimateGamesUpTo": "بازیاں: زیادہ سے زیادہ {games}",
+  "problemNodesNeedUci": "فی چال نوڈز کے لیے UCI انجن درکار ہیں: xboard میں یہ حد نہیں۔ گھڑی چنیں۔",
+  "warnPgnUnwritten": "{file} میں لکھا نہیں جا سکا: کیا ڈسک بھر گئی ہے؟ بازیاں محفوظ ہیں اور ممکن ہوتے ہی لکھ دی جائیں گی۔",
+  "warnPgnIncomplete": "{file} نامکمل ہے: آخری بازیاں لکھی نہیں جا سکیں۔ نیچے کے بٹن سے یا تاریخ سے PGN محفوظ کریں۔"
 }

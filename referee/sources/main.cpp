@@ -61,7 +61,7 @@ class ConsoleObserver : public akhara::TournamentObserver {
   }
 
   void engine_warned(const akhara::EngineWarning& warning) override {
-    std::cout << "Warning: " << warning.engine;
+    std::cout << "Warning: " << (warning.engine.empty() ? warning.value : warning.engine);
     switch(warning.kind) {
       case akhara::EngineWarning::Kind::no_variant:
         std::cout << " does not list " << warning.game << " among the games it plays";
@@ -74,6 +74,12 @@ class ConsoleObserver : public akhara::TournamentObserver {
         break;
       case akhara::EngineWarning::Kind::repeated_failures:
         std::cout << " lost " << akhara::max_own_failures << " games running by its own failure, not by play";
+        break;
+      case akhara::EngineWarning::Kind::pgn_unwritten:
+        std::cout << " cannot be written (is the disk full?); the games are kept and written as soon as it can";
+        break;
+      case akhara::EngineWarning::Kind::pgn_incomplete:
+        std::cout << " is incomplete: the last games could not be written";
         break;
     }
     std::cout << "\n\n";

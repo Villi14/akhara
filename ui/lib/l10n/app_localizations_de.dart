@@ -151,7 +151,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Sekunden + Inkrement; leer = die des Turniers';
+      'Sekunden + Inkrement; leer = die des Turniers · nodes=100000';
 
   @override
   String get engineRestart => 'Neuer Prozess für jede Partie';
@@ -1416,4 +1416,43 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'Der Verlauf im Hauptmenü bewahrt jedes Turnier mit Tabelle, Einstellungen und Partien auf, auch wenn die App geschlossen ist.';
+
+  @override
+  String get limitClock => 'Uhr';
+
+  @override
+  String get limitNodes => 'Knoten pro Zug';
+
+  @override
+  String get limitNodesHint =>
+      'Ohne Uhr: Jede Engine durchsucht pro Zug so viele Stellungen; die Ergebnisse hängen nicht von der Auslastung des Computers ab. Nur UCI-Engines.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes Knoten pro Zug';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Partien: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Partien: bis zu $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Knoten pro Zug brauchen UCI-Engines: xboard kennt diese Grenze nicht. Wähle eine Uhr.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file kann nicht geschrieben werden: Ist der Datenträger voll? Die Partien bleiben erhalten und werden geschrieben, sobald es geht.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file ist unvollständig: Die letzten Partien konnten nicht geschrieben werden. Speichere die PGN mit der Schaltfläche unten oder im Verlauf.';
+  }
 }

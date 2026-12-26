@@ -150,7 +150,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Секунды + добавка; пусто = как в турнире';
+      'Секунды + добавка; пусто = как в турнире · nodes=100000';
 
   @override
   String get engineRestart => 'Новый процесс на каждую партию';
@@ -1411,4 +1411,43 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       '«История» в главном меню хранит каждый турнир с таблицей, настройками и партиями, даже когда приложение закрыто.';
+
+  @override
+  String get limitClock => 'Часы';
+
+  @override
+  String get limitNodes => 'Узлы на ход';
+
+  @override
+  String get limitNodesHint =>
+      'Без часов: на каждый ход движок перебирает столько позиций, поэтому результаты не зависят от загрузки компьютера. Только движки UCI.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes узлов на ход';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Партий: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Партий: до $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Узлы на ход требуют движков UCI: в xboard такого ограничения нет. Выберите часы.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Не удаётся записать $file: возможно, диск полон? Партии сохранены и будут записаны, как только это получится.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file неполон: последние партии не удалось записать. Сохраните PGN кнопкой ниже или из «Истории».';
+  }
 }

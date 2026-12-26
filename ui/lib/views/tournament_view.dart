@@ -17,6 +17,7 @@ import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';
 import 'components/engines_view/engine_editor.dart';
 import 'components/shared/settings_rows.dart';
+import 'components/live_view/game_ending.dart';
 import 'components/shared/split_screen.dart';
 import 'components/tournament_view/tournament_widgets.dart';
 import 'live_view.dart';
@@ -32,6 +33,7 @@ String setupProblemText(AppLocalizations l10n, SetupProblem problem) =>
       SetupProblem.sprtNeedsTwo => l10n.problemSprtNeedsTwo,
       SetupProblem.engineTimeControl => l10n.problemEngineTimeControl,
       SetupProblem.timeControl => l10n.problemTimeControl,
+      SetupProblem.nodesNeedUci => l10n.problemNodesNeedUci,
       SetupProblem.seed => l10n.problemSeed,
       SetupProblem.openingsFile => l10n.problemOpeningsFile,
       SetupProblem.sprtBounds => l10n.problemSprtBounds,
@@ -280,7 +282,9 @@ class _EnginePicker extends StatelessWidget {
                           if (e.tc.isNotEmpty) ...[
                             const SizedBox(height: 4),
                             Text(
-                              l10n.ownTimeControlValue(e.tc),
+                              l10n.ownTimeControlValue(
+                                timeControlText(l10n, e.tc),
+                              ),
                               style: TextStyle(
                                 color: SelectableCard.textColor(
                                   theme,

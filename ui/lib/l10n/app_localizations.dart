@@ -397,7 +397,7 @@ abstract class AppLocalizations {
   /// No description provided for @engineOwnTimeControlHint.
   ///
   /// In en, this message translates to:
-  /// **'Seconds + increment; empty = the tournament\'s'**
+  /// **'Seconds + increment; empty = the tournament\'s · nodes=100000'**
   String get engineOwnTimeControlHint;
 
   /// No description provided for @engineRestart.
@@ -2577,6 +2577,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History in the main menu keeps every tournament with its standings, settings and games, also after the app is closed.'**
   String get guideLiveResultsFour;
+
+  /// No description provided for @limitClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock'**
+  String get limitClock;
+
+  /// No description provided for @limitNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes per move'**
+  String get limitNodes;
+
+  /// No description provided for @limitNodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No clock: each engine searches this many positions for every move, so the results do not depend on how busy the computer is. UCI engines only.'**
+  String get limitNodesHint;
+
+  /// No description provided for @nodesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{nodes} nodes per move'**
+  String nodesValue(String nodes);
+
+  /// No description provided for @estimateGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games: {games}'**
+  String estimateGames(String games);
+
+  /// No description provided for @estimateGamesUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Games: up to {games}'**
+  String estimateGamesUpTo(String games);
+
+  /// No description provided for @problemNodesNeedUci.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes per move need UCI engines: xboard has no such limit. Choose a clock.'**
+  String get problemNodesNeedUci;
+
+  /// No description provided for @warnPgnUnwritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot write {file}: is the disk full? The games are kept and will be written as soon as it works.'**
+  String warnPgnUnwritten(String file);
+
+  /// No description provided for @warnPgnIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is incomplete: the last games could not be written. Save the PGN with the button below or from History.'**
+  String warnPgnIncomplete(String file);
 }
 
 class _AppLocalizationsDelegate

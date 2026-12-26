@@ -45,7 +45,7 @@
   "engineCommand": "कमांड (प्रोग्राम और आर्गुमेंट)",
   "engineDirectory": "कार्य फ़ोल्डर",
   "engineOwnTimeControl": "अपना समय नियंत्रण",
-  "engineOwnTimeControlHint": "सेकंड + वृद्धि; खाली = टूर्नामेंट वाला",
+  "engineOwnTimeControlHint": "सेकंड + वृद्धि; खाली = टूर्नामेंट वाला · nodes=100000",
   "engineRestart": "हर खेल में नई प्रक्रिया",
   "engineRestartSubtitle": "हर खेल के लिए इंजन नए सिरे से चलाएँ",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "टूर्नामेंट हटाएँ?",
   "removeTournamentMessage": "{date} का टूर्नामेंट और उसकी बाज़ियाँ हटा दी जाएँगी।",
   "statusInterrupted": "बीच में रुका",
-  "guideLiveResultsFour": "मुख्य मेनू का इतिहास हर टूर्नामेंट को तालिका, सेटिंग और बाज़ियों के साथ रखता है, ऐप बंद होने के बाद भी।"
+  "guideLiveResultsFour": "मुख्य मेनू का इतिहास हर टूर्नामेंट को तालिका, सेटिंग और बाज़ियों के साथ रखता है, ऐप बंद होने के बाद भी।",
+  "limitClock": "घड़ी",
+  "limitNodes": "प्रति चाल नोड",
+  "limitNodesHint": "घड़ी नहीं: हर इंजन हर चाल पर इतनी स्थितियाँ खोजता है, इसलिए नतीजे कंप्यूटर के भार पर निर्भर नहीं करते। केवल UCI इंजन।",
+  "nodesValue": "प्रति चाल {nodes} नोड",
+  "estimateGames": "बाज़ियाँ: {games}",
+  "estimateGamesUpTo": "बाज़ियाँ: अधिकतम {games}",
+  "problemNodesNeedUci": "प्रति चाल नोड के लिए UCI इंजन चाहिए: xboard में यह सीमा नहीं है। घड़ी चुनें।",
+  "warnPgnUnwritten": "{file} में लिखा नहीं जा सका: क्या डिस्क भरी है? बाज़ियाँ सुरक्षित हैं और संभव होते ही लिख दी जाएँगी।",
+  "warnPgnIncomplete": "{file} अधूरी है: आखिरी बाज़ियाँ लिखी नहीं जा सकीं। नीचे के बटन से या इतिहास से PGN सहेजें।"
 }

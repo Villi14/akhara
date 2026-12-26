@@ -45,7 +45,7 @@
   "engineCommand": "Befehl (Programm und Argumente)",
   "engineDirectory": "Arbeitsverzeichnis",
   "engineOwnTimeControl": "Eigene Bedenkzeit",
-  "engineOwnTimeControlHint": "Sekunden + Inkrement; leer = die des Turniers",
+  "engineOwnTimeControlHint": "Sekunden + Inkrement; leer = die des Turniers · nodes=100000",
   "engineRestart": "Neuer Prozess für jede Partie",
   "engineRestartSubtitle": "Die Engine für jede Partie neu starten",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "Turnier löschen?",
   "removeTournamentMessage": "Das Turnier vom {date} und seine Partien werden gelöscht.",
   "statusInterrupted": "Unterbrochen",
-  "guideLiveResultsFour": "Der Verlauf im Hauptmenü bewahrt jedes Turnier mit Tabelle, Einstellungen und Partien auf, auch wenn die App geschlossen ist."
+  "guideLiveResultsFour": "Der Verlauf im Hauptmenü bewahrt jedes Turnier mit Tabelle, Einstellungen und Partien auf, auch wenn die App geschlossen ist.",
+  "limitClock": "Uhr",
+  "limitNodes": "Knoten pro Zug",
+  "limitNodesHint": "Ohne Uhr: Jede Engine durchsucht pro Zug so viele Stellungen; die Ergebnisse hängen nicht von der Auslastung des Computers ab. Nur UCI-Engines.",
+  "nodesValue": "{nodes} Knoten pro Zug",
+  "estimateGames": "Partien: {games}",
+  "estimateGamesUpTo": "Partien: bis zu {games}",
+  "problemNodesNeedUci": "Knoten pro Zug brauchen UCI-Engines: xboard kennt diese Grenze nicht. Wähle eine Uhr.",
+  "warnPgnUnwritten": "{file} kann nicht geschrieben werden: Ist der Datenträger voll? Die Partien bleiben erhalten und werden geschrieben, sobald es geht.",
+  "warnPgnIncomplete": "{file} ist unvollständig: Die letzten Partien konnten nicht geschrieben werden. Speichere die PGN mit der Schaltfläche unten oder im Verlauf."
 }

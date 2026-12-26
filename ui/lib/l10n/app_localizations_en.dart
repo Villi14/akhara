@@ -149,7 +149,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Seconds + increment; empty = the tournament\'s';
+      'Seconds + increment; empty = the tournament\'s · nodes=100000';
 
   @override
   String get engineRestart => 'New process every game';
@@ -1407,4 +1407,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'History in the main menu keeps every tournament with its standings, settings and games, also after the app is closed.';
+
+  @override
+  String get limitClock => 'Clock';
+
+  @override
+  String get limitNodes => 'Nodes per move';
+
+  @override
+  String get limitNodesHint =>
+      'No clock: each engine searches this many positions for every move, so the results do not depend on how busy the computer is. UCI engines only.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes nodes per move';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Games: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Games: up to $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Nodes per move need UCI engines: xboard has no such limit. Choose a clock.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Cannot write $file: is the disk full? The games are kept and will be written as soon as it works.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file is incomplete: the last games could not be written. Save the PGN with the button below or from History.';
+  }
 }

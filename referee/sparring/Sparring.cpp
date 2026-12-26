@@ -167,6 +167,7 @@ class Engine {
   struct SearchLimits {
     int64_t soft_ms{ -1 }, hard_ms{ -1 };
     int depth{ max_ply - 1 };
+    uint64_t nodes{ };  // 0 = no limit
   };
 
   SearchLimits limits_for(const int64_t time_ms, const int64_t increment_ms, const int moves_to_go, const int64_t move_time_ms, const int depth) {
@@ -231,6 +232,8 @@ class Engine {
 
   bool stopped() {
     if(aborted_) return true;
+    // counted at every node: the same nodes give the same move on any machine
+    if(limits_.nodes > 0 && nodes_ >= limits_.nodes) aborted_ = true;
     if((nodes_ & 1023) == 0) {
       if(stop_->load() || (limits_.hard_ms >= 0 && elapsed_ms() >= limits_.hard_ms)) aborted_ = true;
     }
@@ -605,6 +608,7 @@ int main() {
       finish_search();
       int64_t wtime = -1, btime = -1, winc = 0, binc = 0, movetime = -1;
       int movestogo = 0, depth = 0;
+      uint64_t nodes = 0;
       bool infinite = false;
       std::string word;
       while(in >> word) {
@@ -616,6 +620,7 @@ int main() {
         else if(word == "movestogo") in >> movestogo;
         else if(word == "movetime") in >> movetime;
         else if(word == "depth") in >> depth;
+        else if(word == "nodes") in >> nodes;
       }
       std::string error;
       engine.set_position(fen, moves, error);
@@ -627,7 +632,8 @@ int main() {
       }();
       const int64_t time = infinite ? -1 : white_to_move ? wtime : btime;
       const int64_t increment = white_to_move ? winc : binc;
-      const auto limits = engine.limits_for(time, increment, movestogo, infinite ? -1 : movetime, depth);
+      auto limits = engine.limits_for(time, increment, movestogo, infinite ? -1 : movetime, depth);
+      limits.nodes = infinite ? 0 : nodes;
       searcher = std::thread([&engine, &stop, limits] {
         const std::string best = engine.search(limits, stop);
         std::cout << "bestmove " << best << std::endl;

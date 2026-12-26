@@ -159,8 +159,13 @@ enum SprtPreset {
   final double elo0, elo1;
 }
 
-/// Base and increment, in seconds, of a time control akhara takes (`parse_tc`), or null.
-({double base, double increment})? parseTimeControl(String text) {
+/// Base and increment, in seconds, of a time control akhara takes (`parse_tc`), or its nodes
+/// per move ("nodes=100000", no clock then), or null.
+({double base, double increment, int nodes})? parseTimeControl(String text) {
+  if (RegExp(r'^nodes=(\d{1,12})$').firstMatch(text) case final limit?) {
+    final nodes = int.parse(limit[1]!);
+    return nodes == 0 ? null : (base: 0, increment: 0, nodes: nodes);
+  }
   final match = RegExp(
     r'^(\d+\.?\d*|\.\d+)(?:\+(\d+\.?\d*|\.\d+))?$',
   ).firstMatch(text);
@@ -169,7 +174,7 @@ enum SprtPreset {
   final increment = double.parse(match[2] ?? '0');
   // akhara counts in milliseconds
   if ((base * 1000).round() <= 0 || base > 1e6 || increment > 1e6) return null;
-  return (base: base, increment: increment);
+  return (base: base, increment: increment, nodes: 0);
 }
 
 /// Where the games start.
@@ -439,6 +444,13 @@ class TournamentSetup {
     ];
   }
 
+  /// An xboard engine would play by nodes per move, which its protocol does not have.
+  bool nodesNeedUci(List<EngineEntry> engines) => engines.any(
+    (e) =>
+        e.xboard &&
+        (parseTimeControl(e.tc.isEmpty ? tc : e.tc)?.nodes ?? 0) > 0,
+  );
+
   /// The seed is used and is no number akhara takes.
   bool get badSeed =>
       openingsArgument != null &&
@@ -458,16 +470,18 @@ class TournamentSetup {
           [sprtAlpha, sprtBeta].every((p) => p > 0 && p < 0.5));
 
   /// The number of games between these engines (SPRT may stop earlier) and about how long
-  /// they take, or null when they cannot be played. An engine is taken to spend 0.85 of the
+  /// they take (unknown with nodes per move), or null when they cannot be played. An engine is taken to spend 0.85 of the
   /// clock it gets for 60 moves: 67 games of Fairy-Stockfish and Maharajah at short time
   /// controls took 0.70 to 0.92 of it.
-  ({int games, Duration time})? estimate(List<EngineEntry> engines) {
+  ({int games, Duration? time})? estimate(List<EngineEntry> engines) {
     if (engines.length < 2) return null;
     final moves = maxMoves > 0 ? min(60, maxMoves) : 60;
     final clocks = <double>[];
+    var clock = true;
     for (final e in engines) {
       final control = parseTimeControl(e.tc.isEmpty ? tc : e.tc);
       if (control == null) return null;
+      if (control.nodes > 0) clock = false;
       clocks.add(0.85 * (control.base + control.increment * moves));
     }
     var pairs = 0;
@@ -483,7 +497,7 @@ class TournamentSetup {
     final wall = max(longest, seconds * 2 * rounds / concurrency);
     return (
       games: pairs * 2 * rounds,
-      time: Duration(milliseconds: (wall * 1000).round()),
+      time: clock ? Duration(milliseconds: (wall * 1000).round()) : null,
     );
   }
 

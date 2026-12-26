@@ -372,18 +372,22 @@ class Standing {
     'los': los,
   };
 
-  /// Best first: points, then fewer games (a better rate), then name.
+  /// Best first, as akhara's own table (`ranked`, Tournament.cpp): score percentage, then
+  /// points, then the given order; engines without a game last. By points alone the first
+  /// engine of a gauntlet, which plays in every game, would lead whatever its results.
   static List<Standing> ranked(List<Standing> standings) {
-    final list = List.of(standings);
-    list.sort((a, b) {
-      final rate = (b.games == 0 ? 0 : b.points / b.games).compareTo(
-        a.games == 0 ? 0 : a.points / a.games,
-      );
-      if (b.points != a.points) return b.points.compareTo(a.points);
+    // List.sort does not keep the order of equals
+    final list = standings.indexed.toList();
+    list.sort((one, two) {
+      final (i, a) = one;
+      final (j, b) = two;
+      if ((a.games == 0) != (b.games == 0)) return a.games == 0 ? 1 : -1;
+      final rate = (b.points * a.games).compareTo(a.points * b.games);
       if (rate != 0) return rate;
-      return a.name.compareTo(b.name);
+      final points = b.points.compareTo(a.points);
+      return points != 0 ? points : i.compareTo(j);
     });
-    return list;
+    return [for (final (_, s) in list) s];
   }
 }
 
@@ -422,7 +426,13 @@ enum EngineWarningKind {
   noVariant('no_variant'),
   otherVariant('other_variant'),
   noChess960('no_chess960'),
-  repeatedFailures('repeated_failures');
+  repeatedFailures('repeated_failures'),
+
+  /// games could not be written to the PGN file ([EngineWarning.value]); akhara tries again
+  pgnUnwritten('pgn_unwritten'),
+
+  /// the tournament is over and the PGN file still lacks games
+  pgnIncomplete('pgn_incomplete');
 
   const EngineWarningKind(this.code);
 
@@ -433,7 +443,8 @@ enum EngineWarningKind {
       values.where((k) => k.code == code).firstOrNull;
 }
 
-/// An engine that does not seem to play the tournament's game, or keeps failing. [held]:
+/// An engine that does not seem to play the tournament's game, or keeps failing, or a PGN
+/// file that cannot be written ([engine] is then empty). [held]:
 /// the tournament waits for `resume` or `stop`.
 class EngineWarning extends AkharaEvent {
   final EngineWarningKind kind;

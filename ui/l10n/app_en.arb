@@ -45,7 +45,7 @@
   "engineCommand": "Command (executable and arguments)",
   "engineDirectory": "Working directory",
   "engineOwnTimeControl": "Own time control",
-  "engineOwnTimeControlHint": "Seconds + increment; empty = the tournament's",
+  "engineOwnTimeControlHint": "Seconds + increment; empty = the tournament's · nodes=100000",
   "engineRestart": "New process every game",
   "engineRestartSubtitle": "Start the engine afresh for each game",
   "nnue": "NNUE",
@@ -658,6 +658,50 @@
   "@removeTournamentMessage": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "limitClock": "Clock",
+  "limitNodes": "Nodes per move",
+  "limitNodesHint": "No clock: each engine searches this many positions for every move, so the results do not depend on how busy the computer is. UCI engines only.",
+  "nodesValue": "{nodes} nodes per move",
+  "@nodesValue": {
+    "placeholders": {
+      "nodes": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateGames": "Games: {games}",
+  "@estimateGames": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateGamesUpTo": "Games: up to {games}",
+  "@estimateGamesUpTo": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      }
+    }
+  },
+  "problemNodesNeedUci": "Nodes per move need UCI engines: xboard has no such limit. Choose a clock.",
+  "warnPgnUnwritten": "Cannot write {file}: is the disk full? The games are kept and will be written as soon as it works.",
+  "@warnPgnUnwritten": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "warnPgnIncomplete": "{file} is incomplete: the last games could not be written. Save the PGN with the button below or from History.",
+  "@warnPgnIncomplete": {
+    "placeholders": {
+      "file": {
         "type": "String"
       }
     }

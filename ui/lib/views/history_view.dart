@@ -19,6 +19,7 @@ import '../core/protocol.dart';
 import '../core/settings.dart';
 import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';
+import 'components/live_view/game_ending.dart';
 import 'components/live_view/results_cards.dart';
 import 'components/shared/settings_rows.dart';
 import 'components/shared/split_screen.dart';
@@ -266,9 +267,9 @@ class _RecordDetails extends StatelessWidget {
       (
         l10n.timeControl,
         [
-          r.tc,
+          timeControlText(l10n, r.tc),
           for (final e in r.engines)
-            if (e.tc.isNotEmpty) '${e.name}: ${e.tc}',
+            if (e.tc.isNotEmpty) '${e.name}: ${timeControlText(l10n, e.tc)}',
         ].join(' · '),
       ),
       (l10n.openings, openings),

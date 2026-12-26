@@ -83,7 +83,7 @@ Key facts for later steps:
   moves), `--maxmoves` (full moves). One engine process per game per side.
 - PGN: SAN (FEN letters uppercase for all pieces; disambiguation ignores pinned rivals),
   `Variant "akhara17"` + SetUp/FEN when the start is not orthodox, Termination tag,
-  reason comment, 80-column movetext. `--tc S+I` in seconds (cutechess style).
+  reason comment, 80-column movetext. `--tc S+I` in seconds (cutechess style), or `nodes=N` per move.
 - Tournament: round robin / gauntlet; each encounter plays one opening twice, colours
   swapped; openings cycle in file order (FEN with fields 7/8, or EPD → "0 1"); all engines
   start once before game 1 (abort if one cannot). Live standings after every game: Elo vs
@@ -352,13 +352,19 @@ Found in the code review of 2026-12-26:
   part of `tools/full_test.sh`, which also plays in the CLI the three lab scenarios the app
   cannot.
 
-Still open (read in the code):
-
-- The app keeps the FEN of every move of every game (a long SPRT needs much memory), and the
-  narrow live page builds a row for every finished game at once.
-- A full disk ends the PGN file without a word (`run_tournament`, `if(pgn)`).
-- The CLI ranks by score percentage, the app by points: a gauntlet's places can differ.
-- `go nodes N` as a limit, so that results do not depend on the machine's load.
+- **Long tournaments in the app: DONE 2026-12-26.** A finished game is packed (zlib; moves,
+  FENs and PGN, `LiveGame.finish`) and only the last one looked at stays unpacked. The narrow
+  live page's list of games builds only the rows in sight and scrolls inside its card.
+- **A PGN file that cannot be written: DONE 2026-12-26.** `PgnFile` (`Tournament.cpp`) keeps
+  the unwritten games, never leaves half a game in the file, tries again after every game and
+  says so: warnings `pgn_unwritten` (holds with `--hold-on-trouble`) and `pgn_incomplete`.
+  Tested on POSIX with a file size limit, not on Windows.
+- **One ranking: DONE 2026-12-26.** CLI (`ranked`) and app (`Standing.ranked`): score
+  percentage, then points, then the given order; engines without a game last.
+- **Nodes per move: DONE 2026-12-26.** `--tc nodes=N` or an engine's own `tc=nodes=N`, UCI only;
+  in the app "Nodes per move" beside "Clock". No clock and no time forfeit; an engine silent
+  for 60 s + 10 ms per node (1 h at most) or reporting far more nodes than allowed fails. The
+  app gives no time estimate then. An engine must be repeatable itself (one thread).
 
 ### (e) Later
 

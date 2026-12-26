@@ -147,7 +147,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get engineOwnTimeControl => '個別の持ち時間';
 
   @override
-  String get engineOwnTimeControlHint => '秒 + 加算；空欄 = トーナメントの設定';
+  String get engineOwnTimeControlHint => '秒 + 加算；空欄 = トーナメントの設定 · nodes=100000';
 
   @override
   String get engineRestart => '対局ごとに新しいプロセス';
@@ -1343,4 +1343,43 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'メインメニューの履歴には、すべてのトーナメントが順位表、設定、対局とともに残ります。アプリを閉じても消えません。';
+
+  @override
+  String get limitClock => '時計';
+
+  @override
+  String get limitNodes => '1手あたりのノード数';
+
+  @override
+  String get limitNodesHint =>
+      '時計なし：各エンジンは1手ごとにこの数の局面を探索するため、結果はコンピューターの負荷に左右されません。UCI エンジンのみ。';
+
+  @override
+  String nodesValue(String nodes) {
+    return '1手 $nodes ノード';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return '対局数: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return '対局数: 最大$games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      '1手あたりのノード数には UCI エンジンが必要です。xboard にはこの制限がありません。時計を選んでください。';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file に書き込めません。ディスクがいっぱいではありませんか？対局は保持され、書き込めるようになりしだい保存されます。';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file は不完全です。最後の対局を書き込めませんでした。下のボタンか履歴から PGN を保存してください。';
+  }
 }

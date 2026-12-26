@@ -147,7 +147,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get engineOwnTimeControl => '개별 시간 제한';
 
   @override
-  String get engineOwnTimeControlHint => '초 + 추가 시간; 비우면 토너먼트 설정';
+  String get engineOwnTimeControlHint =>
+      '초 + 추가 시간; 비우면 토너먼트 설정 · nodes=100000';
 
   @override
   String get engineRestart => '대국마다 새 프로세스';
@@ -1347,4 +1348,43 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       '메인 메뉴의 기록은 모든 토너먼트를 순위표, 설정, 대국과 함께 보관합니다. 앱을 닫아도 남습니다.';
+
+  @override
+  String get limitClock => '시계';
+
+  @override
+  String get limitNodes => '수당 노드 수';
+
+  @override
+  String get limitNodesHint =>
+      '시계 없음: 각 엔진이 한 수마다 이만큼의 국면을 탐색하므로 결과가 컴퓨터 부하에 좌우되지 않습니다. UCI 엔진만 가능합니다.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '수당 $nodes 노드';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return '대국: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return '대국: 최대 $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      '수당 노드 수에는 UCI 엔진이 필요합니다. xboard에는 이 제한이 없습니다. 시계를 선택하세요.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file에 쓸 수 없습니다. 디스크가 가득 찼나요? 대국은 보관되며 쓸 수 있게 되는 대로 저장됩니다.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file이(가) 불완전합니다. 마지막 대국을 쓰지 못했습니다. 아래 버튼이나 기록에서 PGN을 저장하세요.';
+  }
 }

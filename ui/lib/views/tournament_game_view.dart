@@ -102,6 +102,67 @@ class _TournamentGameViewState extends State<TournamentGameView> {
     return l10n.durationDays('${(minutes / (24 * 60)).round()}');
   }
 
+  /// The clock typed last, for the way back from nodes per move.
+  String _clock = '10+0.1';
+
+  /// What ends an engine's thinking: a clock, or so many nodes for every move.
+  List<Widget> _limit(
+    AppLocalizations l10n,
+    List<EngineEntry> engines, {
+    required bool showDivider,
+  }) {
+    final nodes = parseTimeControl(_t.tc)?.nodes ?? 0;
+    return [
+      SettingsRowFrame(
+        showDivider: false,
+        child: TournamentSegmentedControl<bool>(
+          groupValue: nodes > 0,
+          options: const [false, true],
+          fontSize: 14,
+          labelBuilder: (byNodes) =>
+              byNodes ? l10n.limitNodes : l10n.limitClock,
+          onValueChanged: (byNodes) => _changed(() {
+            if (byNodes == nodes > 0) return;
+            if (byNodes) _clock = _t.tc;
+            _t.tc = byNodes ? 'nodes=100000' : _clock;
+          }),
+        ),
+      ),
+      if (nodes > 0) ...[
+        NumberFieldsRow(
+          showDivider: false,
+          fields: [
+            NumberField(
+              label: l10n.limitNodes,
+              value: nodes,
+              min: 1,
+              onChanged: (v) => _changed(() => _t.tc = 'nodes=${v.toInt()}'),
+            ),
+          ],
+        ),
+        SettingsRowFrame(
+          showDivider: showDivider,
+          child: SettingsRowLabel(
+            l10n.limitNodesHint,
+            dimmed: true,
+            error: _t.nodesNeedUci(engines) ? l10n.problemNodesNeedUci : null,
+          ),
+        ),
+      ] else
+        TextFieldRow(
+          label: l10n.timeControl,
+          subtitle: l10n.timeControlHint,
+          error: parseTimeControl(_t.tc) == null
+              ? l10n.problemTimeControl
+              : null,
+          value: _t.tc,
+          placeholder: '10+0.1',
+          showDivider: showDivider,
+          onChanged: (v) => _changed(() => _t.tc = v.trim()),
+        ),
+    ];
+  }
+
   /// SPRT's two usual questions, and what the marked one asks.
   List<Widget> _sprtPreset(AppLocalizations l10n) => [
     SettingsRowFrame(
@@ -363,30 +424,27 @@ class _TournamentGameViewState extends State<TournamentGameView> {
                     ),
                   ],
                 ),
-                TextFieldRow(
-                  label: l10n.timeControl,
-                  subtitle: l10n.timeControlHint,
-                  error: parseTimeControl(_t.tc) == null
-                      ? l10n.problemTimeControl
-                      : null,
-                  value: _t.tc,
-                  placeholder: '10+0.1',
-                  showDivider: estimate != null,
-                  onChanged: (v) => _changed(() => _t.tc = v.trim()),
-                ),
+                ..._limit(l10n, engines, showDivider: estimate != null),
                 if (estimate != null)
                   SettingsRowFrame(
                     showDivider: false,
                     child: SettingsRowLabel(
-                      _t.sprt
-                          ? l10n.estimateUpTo(
-                              '${estimate.games}',
-                              _duration(l10n, estimate.time),
-                            )
-                          : l10n.estimate(
-                              '${estimate.games}',
-                              _duration(l10n, estimate.time),
-                            ),
+                      switch ((estimate.time, _t.sprt)) {
+                        (null, true) => l10n.estimateGamesUpTo(
+                          '${estimate.games}',
+                        ),
+                        (null, false) => l10n.estimateGames(
+                          '${estimate.games}',
+                        ),
+                        (final time?, true) => l10n.estimateUpTo(
+                          '${estimate.games}',
+                          _duration(l10n, time),
+                        ),
+                        (final time?, false) => l10n.estimate(
+                          '${estimate.games}',
+                          _duration(l10n, time),
+                        ),
+                      },
                       dimmed: true,
                     ),
                   ),

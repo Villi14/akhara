@@ -10,10 +10,13 @@
 
 namespace akhara {
 
-// Base time plus increment per move, both in milliseconds.
+// Base time plus increment per move, both in milliseconds; or, with `nodes`, no clock at all:
+// so many nodes for every move (UCI "go nodes N"), and a result that does not depend on how
+// busy the machine is.
 struct TimeControl {
   int base_ms{ 10000 };
   int increment_ms{ 100 };
+  long long nodes{ };
   bool operator==(const TimeControl&) const = default;
 };
 
@@ -140,6 +143,7 @@ class Engine {
   // ucinewgame / isready (xboard: new, variant, force, post, easy, ping)
   void new_game(int timeout_ms = 10000);
   // "position fen <start_fen> moves <moves>" + "go wtime .. btime .. winc .. binc .."; waits
+  // (with `nodes`: "go nodes N", UCI only)
   // at most timeout_ms for "bestmove" (EngineError timed_out after that, the process killed).
   // xboard: the engine stays in force mode; the first call of a game sends level and
   // setboard (none for the orthodox start position), every call the moves it has not seen
@@ -147,7 +151,7 @@ class Engine {
   // and waits for "move". A version 1 engine is not in force mode: it gets time, otim and
   // the opponent's move, which it answers, and go only to start the game
   BestMove go(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms,
-              int black_ms, int white_increment_ms, int black_increment_ms, int timeout_ms);
+              int black_ms, int white_increment_ms, int black_increment_ms, int timeout_ms, long long nodes = 0);
   // The referee of the games to come (GameConfig::variant), set before start: xboard engines
   // get their moves in its notation and may answer in SAN; UCI engines get UCI_Chess960 as
   // the game castles, whatever their configured value

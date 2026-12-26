@@ -188,6 +188,8 @@ void JsonObserver::engine_warned(const EngineWarning& warning) {
     case EngineWarning::Kind::other_variant: kind = "other_variant"; break;
     case EngineWarning::Kind::no_chess960: kind = "no_chess960"; break;
     case EngineWarning::Kind::repeated_failures: kind = "repeated_failures"; break;
+    case EngineWarning::Kind::pgn_unwritten: kind = "pgn_unwritten"; break;
+    case EngineWarning::Kind::pgn_incomplete: kind = "pgn_incomplete"; break;
   }
   line(std::string("{\"event\":\"warning\",\"kind\":\"") + kind + "\",\"engine\":" + json_string(warning.engine) +
        ",\"game\":" + json_string(warning.game) + ",\"value\":" + json_string(warning.value) +

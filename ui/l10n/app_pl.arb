@@ -45,7 +45,7 @@
   "engineCommand": "Polecenie (program i argumenty)",
   "engineDirectory": "Katalog roboczy",
   "engineOwnTimeControl": "Własne tempo",
-  "engineOwnTimeControlHint": "Sekundy + dodatek; puste = tempo turnieju",
+  "engineOwnTimeControlHint": "Sekundy + dodatek; puste = tempo turnieju · nodes=100000",
   "engineRestart": "Nowy proces w każdej partii",
   "engineRestartSubtitle": "Uruchamiaj silnik od nowa w każdej partii",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "Usunąć turniej?",
   "removeTournamentMessage": "Turniej z {date} i jego partie zostaną usunięte.",
   "statusInterrupted": "Przerwany",
-  "guideLiveResultsFour": "Historia w menu głównym przechowuje każdy turniej z tabelą, ustawieniami i partiami, także po zamknięciu aplikacji."
+  "guideLiveResultsFour": "Historia w menu głównym przechowuje każdy turniej z tabelą, ustawieniami i partiami, także po zamknięciu aplikacji.",
+  "limitClock": "Zegar",
+  "limitNodes": "Węzły na ruch",
+  "limitNodesHint": "Bez zegara: na każdy ruch silnik przeszukuje tyle pozycji, więc wyniki nie zależą od obciążenia komputera. Tylko silniki UCI.",
+  "nodesValue": "{nodes} węzłów na ruch",
+  "estimateGames": "Partie: {games}",
+  "estimateGamesUpTo": "Partie: do {games}",
+  "problemNodesNeedUci": "Węzły na ruch wymagają silników UCI: xboard nie ma takiego limitu. Wybierz zegar.",
+  "warnPgnUnwritten": "Nie można zapisać {file}: czy dysk jest pełny? Partie są zachowane i zostaną zapisane, gdy tylko się uda.",
+  "warnPgnIncomplete": "{file} jest niekompletny: ostatnich partii nie udało się zapisać. Zapisz PGN przyciskiem poniżej lub z Historii."
 }

@@ -13,6 +13,7 @@
 //   --hang-at N             never answer the Nth go
 //   --think-at N            think at the Nth go of the process until told to move ("stop",
 //                           xboard "?")
+//   --info-nodes N          report "info nodes N" at every go, before thinking (UCI)
 //   --sleep MS              think MS milliseconds per move
 //   --no-uciok              never answer "uci"
 //   --uci-only              do not speak xboard: answer "xboard" and "protover" with
@@ -60,6 +61,7 @@ int main(int argc, char** argv) {
   int resign_at = 0, claim_at = 0;
   std::string variants, reply, announce, claim = "1/2-1/2 {Draw}";
   int score = 0;
+  std::string info_nodes;
 
   for(int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
@@ -76,6 +78,7 @@ int main(int argc, char** argv) {
     else if(arg == "--crash-once") crash_once = next();
     else if(arg == "--hang-at") hang_at = std::stoi(next());
     else if(arg == "--think-at") think_at = std::stoi(next());
+    else if(arg == "--info-nodes") info_nodes = next();
     else if(arg == "--sleep") sleep_ms = std::stoi(next());
     else if(arg == "--no-uciok") no_uciok = true;
     else if(arg == "--uci-only") uci_only = true;
@@ -255,6 +258,7 @@ int main(int argc, char** argv) {
         if(!move || !board.make_move(move, TypeMove::all_moves)) { std::cerr << "fake engine: bad move " << word << '\n'; return 3; }
       }
     } else if(command == "go") {
+      if(!info_nodes.empty()) std::cout << "info depth 30 nodes " << info_nodes << " time 1 pv e2e4" << std::endl;
       const std::string answer = choose();
       if(report_score) std::cout << "info depth 1 score cp " << score << " nodes 1 pv " << answer << std::endl;
       if(report_mate) std::cout << "info depth 1 score mate " << score << " pv " << answer << std::endl;

@@ -45,7 +45,7 @@
   "engineCommand": "Commande (programme et arguments)",
   "engineDirectory": "Dossier de travail",
   "engineOwnTimeControl": "Cadence propre",
-  "engineOwnTimeControlHint": "Secondes + incrément ; vide = celle du tournoi",
+  "engineOwnTimeControlHint": "Secondes + incrément ; vide = celle du tournoi · nodes=100000",
   "engineRestart": "Nouveau processus à chaque partie",
   "engineRestartSubtitle": "Relancer le moteur pour chaque partie",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "Supprimer le tournoi ?",
   "removeTournamentMessage": "Le tournoi du {date} et ses parties seront supprimés.",
   "statusInterrupted": "Interrompu",
-  "guideLiveResultsFour": "L’Historique du menu principal garde chaque tournoi avec son classement, ses réglages et ses parties, même une fois l’application fermée."
+  "guideLiveResultsFour": "L’Historique du menu principal garde chaque tournoi avec son classement, ses réglages et ses parties, même une fois l’application fermée.",
+  "limitClock": "Pendule",
+  "limitNodes": "Nœuds par coup",
+  "limitNodesHint": "Sans pendule : chaque moteur examine ce nombre de positions par coup, les résultats ne dépendent donc pas de la charge de l’ordinateur. Moteurs UCI uniquement.",
+  "nodesValue": "{nodes} nœuds par coup",
+  "estimateGames": "Parties : {games}",
+  "estimateGamesUpTo": "Parties : jusqu’à {games}",
+  "problemNodesNeedUci": "Les nœuds par coup demandent des moteurs UCI : xboard n’a pas cette limite. Choisissez une pendule.",
+  "warnPgnUnwritten": "Impossible d’écrire {file} : le disque est-il plein ? Les parties sont conservées et seront écrites dès que possible.",
+  "warnPgnIncomplete": "{file} est incomplet : les dernières parties n’ont pas pu être écrites. Enregistrez le PGN avec le bouton ci-dessous ou depuis l’Historique."
 }

@@ -29,6 +29,7 @@ import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart'
 import 'package:provider/provider.dart';
 
 import '../core/live_tournament.dart';
+import '../core/settings.dart';
 import '../l10n/app_localizations.dart';
 import '../model/app_model.dart';
 import '../model/live_constants.dart';
@@ -701,15 +702,30 @@ class _FinishedGamesCard extends StatelessWidget {
   final ValueChanged<LiveGame> onPick;
   final bool grid;
 
+  /// The column's height at most; more games scroll inside it.
+  static const double _columnHeight = 360;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
-    final games = [
-      ...live.running.values.toList()
-        ..sort((a, b) => a.number.compareTo(b.number)),
-      ...live.finished.reversed,
-    ];
+    final running = live.running.values.toList()
+      ..sort((a, b) => a.number.compareTo(b.number));
+    final finished = live.finished;
+    // looked up by the row: there may be thousands, and only those in sight are built
+    LiveGame gameAt(int i) => i < running.length
+        ? running[i]
+        : finished[finished.length - 1 - (i - running.length)];
+    ListView list({
+      required bool shrinkWrap,
+      required Widget Function(BuildContext, LiveGame) row,
+    }) => ListView.separated(
+      padding: EdgeInsets.zero,
+      shrinkWrap: shrinkWrap,
+      itemCount: running.length + finished.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 4),
+      itemBuilder: (context, i) => row(context, gameAt(i)),
+    );
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -737,19 +753,16 @@ class _FinishedGamesCard extends StatelessWidget {
           const SizedBox(height: 6),
           if (grid)
             Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.zero,
-                itemCount: games.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 4),
-                itemBuilder: (context, i) =>
-                    _tableRow(context, theme, games[i]),
+              child: list(
+                shrinkWrap: false,
+                row: (context, g) => _tableRow(context, theme, g),
               ),
             )
           else
-            for (final (i, g) in games.indexed) ...[
-              if (i > 0) const SizedBox(height: 4),
-              _row(theme, g),
-            ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: _columnHeight),
+              child: list(shrinkWrap: true, row: (_, g) => _row(theme, g)),
+            ),
         ],
       ),
     );
@@ -962,6 +975,14 @@ class _Clocks extends StatelessWidget {
         return Ticking(
           builder: (context) {
             final (whiteMs, blackMs) = game.clocksAt(clock());
+            // an engine that plays by nodes per move has no clock
+            String clockText(bool white) {
+              final tc = white ? game.whiteTc : game.blackTc;
+              return (parseTimeControl(tc)?.nodes ?? 0) > 0
+                  ? timeControlText(l10n, tc)
+                  : formatClock(white ? whiteMs : blackMs);
+            }
+
             Widget side(bool white) {
               final toMove = game.finished == null && game.whiteToMove == white;
               final last = game.lastMoveOf(white: white, count: position);
@@ -1013,7 +1034,7 @@ class _Clocks extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            formatClock(white ? whiteMs : blackMs),
+                            clockText(white),
                             style: TextStyle(
                               color: theme.foreground,
                               fontSize: 16,

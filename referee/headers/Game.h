@@ -15,10 +15,14 @@
 
 namespace akhara {
 
-// Parses "SECONDS[+INCREMENT]" (cutechess style, e.g. "10+0.1", "60"); throws
-// std::invalid_argument on anything else. `format_tc` is the PGN TimeControl tag.
+// Parses "SECONDS[+INCREMENT]" (cutechess style, e.g. "10+0.1", "60") or "nodes=N"; throws
+// std::invalid_argument on anything else. `format_tc` writes the same.
 TimeControl parse_tc(const std::string& text);
 std::string format_tc(const TimeControl& tc);
+
+// How long an engine may take over a move of `nodes` nodes before it counts as hanging (an
+// engine failure, not a loss on time): a minute and 10 ms a node, an hour at most.
+[[nodiscard]] int nodes_timeout_ms(long long nodes);
 
 // Adjudication in the spirit of cutechess-cli; every rule is off while its count is 0.
 // Scores are each engine's own report from its side's point of view.

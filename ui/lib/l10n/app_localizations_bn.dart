@@ -150,7 +150,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'সেকেন্ড + বৃদ্ধি; ফাঁকা = টুর্নামেন্টেরটি';
+      'সেকেন্ড + বৃদ্ধি; ফাঁকা = টুর্নামেন্টেরটি · nodes=100000';
 
   @override
   String get engineRestart => 'প্রতি খেলায় নতুন প্রসেস';
@@ -1400,4 +1400,43 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'মূল মেনুর ইতিহাস প্রতিটি টুর্নামেন্ট তালিকা, সেটিং ও খেলাসহ রাখে, অ্যাপ বন্ধ হলেও।';
+
+  @override
+  String get limitClock => 'ঘড়ি';
+
+  @override
+  String get limitNodes => 'প্রতি চালে নোড';
+
+  @override
+  String get limitNodesHint =>
+      'ঘড়ি নেই: প্রতিটি ইঞ্জিন প্রতি চালে এতগুলো অবস্থান খোঁজে, তাই ফল কম্পিউটারের চাপের ওপর নির্ভর করে না। শুধু UCI ইঞ্জিন।';
+
+  @override
+  String nodesValue(String nodes) {
+    return 'প্রতি চালে $nodes নোড';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'খেলা: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'খেলা: সর্বোচ্চ $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'প্রতি চালে নোডের জন্য UCI ইঞ্জিন দরকার: xboard-এ এই সীমা নেই। ঘড়ি বেছে নিন।';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return '$file লেখা যাচ্ছে না: ডিস্ক কি ভরে গেছে? খেলাগুলো রাখা আছে, সম্ভব হলেই লেখা হবে।';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file অসম্পূর্ণ: শেষ খেলাগুলো লেখা যায়নি। নিচের বোতাম দিয়ে বা ইতিহাস থেকে PGN সংরক্ষণ করুন।';
+  }
 }

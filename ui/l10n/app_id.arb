@@ -45,7 +45,7 @@
   "engineCommand": "Perintah (program dan argumen)",
   "engineDirectory": "Folder kerja",
   "engineOwnTimeControl": "Kontrol waktu sendiri",
-  "engineOwnTimeControlHint": "Detik + tambahan; kosong = milik turnamen",
+  "engineOwnTimeControlHint": "Detik + tambahan; kosong = milik turnamen · nodes=100000",
   "engineRestart": "Proses baru tiap permainan",
   "engineRestartSubtitle": "Jalankan ulang mesin untuk tiap permainan",
   "nnue": "NNUE",
@@ -408,5 +408,14 @@
   "removeTournamentTitle": "Hapus turnamen?",
   "removeTournamentMessage": "Turnamen tanggal {date} dan permainannya akan dihapus.",
   "statusInterrupted": "Terputus",
-  "guideLiveResultsFour": "Riwayat di menu utama menyimpan setiap turnamen beserta klasemen, pengaturan, dan permainannya, juga setelah aplikasi ditutup."
+  "guideLiveResultsFour": "Riwayat di menu utama menyimpan setiap turnamen beserta klasemen, pengaturan, dan permainannya, juga setelah aplikasi ditutup.",
+  "limitClock": "Jam",
+  "limitNodes": "Node per langkah",
+  "limitNodesHint": "Tanpa jam: tiap mesin menelusuri posisi sebanyak ini untuk setiap langkah, jadi hasilnya tidak bergantung pada beban komputer. Hanya mesin UCI.",
+  "nodesValue": "{nodes} node per langkah",
+  "estimateGames": "Permainan: {games}",
+  "estimateGamesUpTo": "Permainan: hingga {games}",
+  "problemNodesNeedUci": "Node per langkah memerlukan mesin UCI: xboard tidak punya batas itu. Pilih jam.",
+  "warnPgnUnwritten": "Tidak dapat menulis {file}: apakah disk penuh? Permainan disimpan dan akan ditulis begitu bisa.",
+  "warnPgnIncomplete": "{file} tidak lengkap: permainan terakhir tidak dapat ditulis. Simpan PGN dengan tombol di bawah atau dari Riwayat."
 }

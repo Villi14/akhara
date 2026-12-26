@@ -150,7 +150,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get engineOwnTimeControlHint =>
-      'Segundos + incremento; vazio = o do torneio';
+      'Segundos + incremento; vazio = o do torneio · nodes=100000';
 
   @override
   String get engineRestart => 'Novo processo a cada partida';
@@ -1415,4 +1415,43 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get guideLiveResultsFour =>
       'O Histórico no menu principal guarda cada torneio com a classificação, as configurações e as partidas, mesmo depois de fechar o aplicativo.';
+
+  @override
+  String get limitClock => 'Relógio';
+
+  @override
+  String get limitNodes => 'Nós por lance';
+
+  @override
+  String get limitNodesHint =>
+      'Sem relógio: cada motor analisa este número de posições por lance, então os resultados não dependem da carga do computador. Apenas motores UCI.';
+
+  @override
+  String nodesValue(String nodes) {
+    return '$nodes nós por lance';
+  }
+
+  @override
+  String estimateGames(String games) {
+    return 'Partidas: $games';
+  }
+
+  @override
+  String estimateGamesUpTo(String games) {
+    return 'Partidas: até $games';
+  }
+
+  @override
+  String get problemNodesNeedUci =>
+      'Nós por lance exigem motores UCI: o xboard não tem esse limite. Escolha um relógio.';
+
+  @override
+  String warnPgnUnwritten(String file) {
+    return 'Não é possível gravar $file: o disco está cheio? As partidas estão guardadas e serão gravadas assim que possível.';
+  }
+
+  @override
+  String warnPgnIncomplete(String file) {
+    return '$file está incompleto: não foi possível gravar as últimas partidas. Salve o PGN com o botão abaixo ou pelo Histórico.';
+  }
 }

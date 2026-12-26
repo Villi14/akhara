@@ -24,7 +24,7 @@ import 'package:akhara_ui/views/history_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
-import 'package:flutter/widgets.dart' show Navigator, NavigatorState, Scrollable;
+import 'package:flutter/widgets.dart' show Navigator, NavigatorState, Scrollable, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
@@ -377,6 +377,50 @@ void main() {
       _expectNoErrors(tester, errors);
     },
     timeout: const Timeout(Duration(minutes: 5)),
+  );
+
+  testWidgets(
+    'nodes per move, chosen in the game settings: no clock, and the same games twice',
+    (tester) async {
+      final errors = collectFlutterErrors();
+      final played = <List<String>>[];
+      for (var run = 0; run < 2; ++run) {
+        final app = await openApp(
+          tester,
+          engines,
+          (_) => AppSettings(
+            akharaPath: engines.akhara,
+            languageCode: 'en',
+            engines: [
+              engines.fsfEntry()..options['Threads'] = '1',
+              EngineEntry(name: 'Sparring', command: quoteCommandWord('${fake.parent.path}/akhara_sparring$exe')),
+            ],
+            tournament: TournamentSetup(rounds: 1, maxMoves: 20, selected: ['Fairy-Stockfish', 'Sparring']),
+          ),
+        );
+        await tester.tap(find.widgetWithText(RoundedButton, l10n.tournament));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(RoundedButton, l10n.next));
+        await tester.pumpAndSettle();
+        await _tapText(tester, l10n.limitNodes);
+        expect(app.settings.tournament.tc, 'nodes=100000');
+        await tester.tap(find.widgetWithText(RoundedButton, l10n.startTournament));
+        await waitFor(tester, () => find.byType(LiveView).evaluate().isNotEmpty, 'the live screen');
+        final live = app.live!;
+        await waitFor(tester, () => live.done && !app.running, 'the end of the tournament');
+        await tester.pump();
+        expect((live.error, live.finished.length), (null, 2));
+        expect(find.text(l10n.nodesValue('100000')), findsNWidgets(2), reason: 'both engines, instead of clocks');
+        expect(live.pgn, contains('[NodesPerMove "100000"]'));
+        played.add([for (final g in live.finished) g.moves.map((m) => m.uci).join(' ')]);
+        expect(played.last, everyElement(isNotEmpty));
+        // the next app starts from a clean window
+        await tester.pumpWidget(const SizedBox());
+      }
+      expect(played[1], played[0]);
+      _expectNoErrors(tester, errors);
+    },
+    timeout: const Timeout(Duration(minutes: 4)),
   );
 }
 
