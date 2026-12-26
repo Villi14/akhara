@@ -51,7 +51,9 @@ Tournament:
                       swapped (default 1)
   --openings FILE [order=sequential|random]
                       start positions, one FEN or EPD per line, taken in file
-                      order or shuffled once (with --seed)
+                      order or shuffled once (with --seed); FILE may be one of
+                      Akhara's own: builtin:chess, builtin:base17 (armies of
+                      the 17 pieces), builtin:chess960 (--variant fischerandom)
   --seed N            seed for order=random (default: random, printed)
   --fen FEN           a single start position (default: the orthodox start, or the
                       variant's)

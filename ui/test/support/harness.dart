@@ -75,7 +75,7 @@ Future<void> _load(String family, File file) =>
 /// real lookup finds whatever this machine has).
 class TestModel extends AppModel {
   TestModel([AppSettings? settings, this.akharaPath = '/Applications/Akhara.app/Contents/Resources/akhara'])
-    : super(File('${Directory.systemTemp.path}/akhara_widget_test.json'), settings ?? AppSettings());
+    : super(File('${Directory.systemTemp.path}/akhara_widget_test_$pid.json'), settings ?? AppSettings());
 
   final String? akharaPath;
 

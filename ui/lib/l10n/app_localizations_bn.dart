@@ -622,7 +622,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'ওপেনিং FEN বা EPD ফাইল থেকে, ক্রমানুসারে বা সিড দিয়ে এলোমেলো করে; খালি থাকলে প্রচলিত শুরু।';
+      'ওপেনিং: অন্তর্নির্মিত, ১৭ ঘুঁটির বিন্যাস, অথবা FEN বা EPD ফাইল, ক্রমানুসারে বা সিড দিয়ে এলোমেলো করে।';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1278,4 +1278,52 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tryIt => 'চেষ্টা করুন';
+
+  @override
+  String get mode => 'মোড';
+
+  @override
+  String get modeQuick => 'দ্রুত ম্যাচ';
+
+  @override
+  String get modeExact => 'নিখুঁত তুলনা';
+
+  @override
+  String get modeNewVersion => 'নতুন সংস্করণ';
+
+  @override
+  String get modeQuickHint =>
+      'প্রতি ইঞ্জিন-জোড়ার চারটি গেম, একটির পর একটি: কে ভালো খেলে দেখুন।';
+
+  @override
+  String get modeExactHint =>
+      'প্রতি জোড়ার ২০০টি গেম: শক্তির পার্থক্য প্রায় ±40 Elo পর্যন্ত নিখুঁত।';
+
+  @override
+  String get modeNewVersionHint =>
+      'দুটি ইঞ্জিন, নতুন সংস্করণ প্রথমে: উত্তর স্পষ্ট হলেই ম্যাচ নিজে থেকে থামে।';
+
+  @override
+  String get modeOwnHint =>
+      'আপনার নিজের সেটিং। মোড বাছলে রাউন্ড, নিষ্পত্তি ও SPRT বদলে যাবে।';
+
+  @override
+  String get advanced => 'উন্নত';
+
+  @override
+  String get advancedHint => 'নিষ্পত্তি, SPRT, অতিরিক্ত সময়, PGN ফাইল';
+
+  @override
+  String get openingsBuiltIn => 'অন্তর্নির্মিত ওপেনিং';
+
+  @override
+  String get openingsPieces17 => '১৭ ঘুঁটির বিন্যাস';
+
+  @override
+  String get openingsHint =>
+      'প্রতিটি ওপেনিং রং বদলে দুবার খেলা হয়। ওপেনিং না থাকলে ইঞ্জিন প্রায়ই একই গেম আবার খেলে।';
+
+  @override
+  String get openingsNone =>
+      'এই খেলার অন্তর্নির্মিত ওপেনিং নেই। ফাইল না থাকলে ইঞ্জিন প্রায়ই একই গেম আবার খেলে।';
 }

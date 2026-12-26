@@ -118,7 +118,7 @@ All the options, what each step does, and the systems it was checked on:
 `referee/` also builds `akhara_core` and the `akhara` CLI: UCI and xboard (CECP 2 and 1,
 `proto=xboard`) engines as child processes (one protocol for every engine of a tournament),
 every move checked by the referee, clocks (per engine if wanted), adjudication, round
-robin and gauntlet, opening files (in order or shuffled by seed), games in parallel,
+robin and gauntlet, openings (built in or from a file, in order or shuffled by seed), games in parallel,
 SPRT, PGN in SAN, live standings with Elo ± error. Engine processes are kept between
 games and replaced after a failure. macOS, Linux and Windows (CreateProcess, overlapped
 named pipe for the engine's output).
@@ -161,7 +161,9 @@ clock (it searches to a fixed depth): give it a long one of its own, `tc=1200+1`
 `--json` prints events as JSON lines (the UI's protocol); `--probe cmd=… --json` lists an
 engine's UCI options. `--tc` is seconds + increment (`tc=` on an engine overrides it). `--sprt elo0=0 elo1=5`
 with two engines stops once the test decides. `--help` lists every option. Opening lines are FENs (with
-Akhara's fields 7 and 8 for armies) or EPD.
+Akhara's fields 7 and 8 for armies) or EPD. `--openings` also takes akhara's own:
+`builtin:chess` (144 lines), `builtin:base17` (100 armies of the 17 pieces) and
+`builtin:chess960` (all 960 positions, with `--variant fischerandom`).
 
 Engines that number the ranks from 0 (Pikafish, UCCI xiangqi engines; Sjaak II in xiangqi
 over xboard) take `ranks=0`: akhara translates their moves to and from Fairy-Stockfish's

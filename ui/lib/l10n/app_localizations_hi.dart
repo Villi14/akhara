@@ -618,7 +618,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'ओपनिंग FEN या EPD फ़ाइल से, क्रम में या सीड से फेंटकर; खाली हो तो पारंपरिक शुरुआत।';
+      'ओपनिंग: अंतर्निहित, 17 मोहरों की जमावटें, या FEN या EPD फ़ाइल, क्रम में या सीड से फेंटकर।';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1279,4 +1279,52 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tryIt => 'आज़माएँ';
+
+  @override
+  String get mode => 'मोड';
+
+  @override
+  String get modeQuick => 'त्वरित मैच';
+
+  @override
+  String get modeExact => 'सटीक तुलना';
+
+  @override
+  String get modeNewVersion => 'नया संस्करण';
+
+  @override
+  String get modeQuickHint =>
+      'हर इंजन जोड़ी के लिए चार बाज़ियाँ, एक-एक करके: देखें कौन बेहतर खेलता है।';
+
+  @override
+  String get modeExactHint =>
+      'हर जोड़ी के लिए 200 बाज़ियाँ: ताकत का अंतर लगभग ±40 Elo तक सटीक।';
+
+  @override
+  String get modeNewVersionHint =>
+      'दो इंजन, नया संस्करण पहले: उत्तर स्पष्ट होते ही मैच अपने आप रुक जाता है।';
+
+  @override
+  String get modeOwnHint =>
+      'आपकी अपनी सेटिंग। मोड राउंड, निर्णय और SPRT को बदल देगा।';
+
+  @override
+  String get advanced => 'उन्नत';
+
+  @override
+  String get advancedHint => 'निर्णय, SPRT, अतिरिक्त समय, PGN फ़ाइल';
+
+  @override
+  String get openingsBuiltIn => 'अंतर्निहित ओपनिंग';
+
+  @override
+  String get openingsPieces17 => '17 मोहरों की जमावटें';
+
+  @override
+  String get openingsHint =>
+      'हर ओपनिंग रंग बदलकर दो बार खेली जाती है। ओपनिंग के बिना इंजन अक्सर वही बाज़ी दोहराते हैं।';
+
+  @override
+  String get openingsNone =>
+      'इस खेल की कोई अंतर्निहित ओपनिंग नहीं है। फ़ाइल के बिना इंजन अक्सर वही बाज़ी दोहराते हैं।';
 }

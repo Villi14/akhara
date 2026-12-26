@@ -625,7 +625,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Aperturas de un archivo FEN o EPD, en orden o barajadas según la semilla; vacío es la posición ortodoxa.';
+      'Aperturas: las incluidas, las formaciones de las 17 piezas o un archivo FEN o EPD, en orden o barajadas según la semilla.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1292,4 +1292,53 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tryIt => 'Probar';
+
+  @override
+  String get mode => 'Modo';
+
+  @override
+  String get modeQuick => 'Partida rápida';
+
+  @override
+  String get modeExact => 'Comparación exacta';
+
+  @override
+  String get modeNewVersion => 'Nueva versión';
+
+  @override
+  String get modeQuickHint =>
+      'Cuatro partidas por cada par de motores, una tras otra: ver quién juega mejor.';
+
+  @override
+  String get modeExactHint =>
+      '200 partidas por cada par: la diferencia de fuerza con unos ±40 Elo de precisión.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Dos motores, la nueva versión primero: el encuentro se detiene solo cuando la respuesta está clara.';
+
+  @override
+  String get modeOwnHint =>
+      'Ajustes propios. Un modo sustituye las rondas, la adjudicación y el SPRT.';
+
+  @override
+  String get advanced => 'Avanzado';
+
+  @override
+  String get advancedHint =>
+      'Adjudicación, SPRT, margen de tiempo, archivo PGN';
+
+  @override
+  String get openingsBuiltIn => 'Aperturas incluidas';
+
+  @override
+  String get openingsPieces17 => 'Formaciones de las 17 piezas';
+
+  @override
+  String get openingsHint =>
+      'Cada apertura se juega dos veces con los colores cambiados. Sin aperturas, los motores suelen repetir la misma partida.';
+
+  @override
+  String get openingsNone =>
+      'Este juego no tiene aperturas incluidas. Sin un archivo, los motores suelen repetir la misma partida.';
 }

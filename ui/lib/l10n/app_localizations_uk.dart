@@ -623,7 +623,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Дебюти з файлу FEN чи EPD, по порядку або перемішані за зерном; порожньо — класична початкова позиція.';
+      'Дебюти: вбудовані, розстановки 17 фігур або файл FEN чи EPD, по порядку або перемішані за зерном.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1286,4 +1286,52 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get tryIt => 'Спробувати';
+
+  @override
+  String get mode => 'Режим';
+
+  @override
+  String get modeQuick => 'Швидкий матч';
+
+  @override
+  String get modeExact => 'Точне порівняння';
+
+  @override
+  String get modeNewVersion => 'Нова версія';
+
+  @override
+  String get modeQuickHint =>
+      'По чотири партії на кожну пару рушіїв, одна за одною: побачити, хто грає краще.';
+
+  @override
+  String get modeExactHint =>
+      'По 200 партій на кожну пару: різниця в силі з точністю близько ±40 Elo.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Два рушії, нова версія перша: матч зупиниться сам, щойно відповідь стане ясною.';
+
+  @override
+  String get modeOwnHint =>
+      'Власні налаштування. Режим замінить кола, присудження й SPRT.';
+
+  @override
+  String get advanced => 'Додатково';
+
+  @override
+  String get advancedHint => 'Присудження, SPRT, запас часу, файл PGN';
+
+  @override
+  String get openingsBuiltIn => 'Вбудовані дебюти';
+
+  @override
+  String get openingsPieces17 => 'Розстановки 17 фігур';
+
+  @override
+  String get openingsHint =>
+      'Кожен дебют грають двічі зі зміною кольорів. Без дебютів рушії часто повторюють ту саму партію.';
+
+  @override
+  String get openingsNone =>
+      'Для цієї гри немає вбудованих дебютів. Без файлу рушії часто повторюють ту саму партію.';
 }

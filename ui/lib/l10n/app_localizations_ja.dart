@@ -605,7 +605,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'オープニングはFENかEPDファイルから、順番どおりかシードで並べ替え。空なら標準の初期配置。';
+      'オープニングは内蔵のもの、17種の駒の布陣、またはFENかEPDファイルから。順番どおりかシードで並べ替え。';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1228,4 +1228,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tryIt => '試してみる';
+
+  @override
+  String get mode => 'モード';
+
+  @override
+  String get modeQuick => 'クイックマッチ';
+
+  @override
+  String get modeExact => '精密な比較';
+
+  @override
+  String get modeNewVersion => '新バージョン';
+
+  @override
+  String get modeQuickHint => 'エンジンの組ごとに4局を1局ずつ。どちらが強いか観戦できます。';
+
+  @override
+  String get modeExactHint => '組ごとに200局。強さの差を約±40 Eloの精度で測ります。';
+
+  @override
+  String get modeNewVersionHint => 'エンジンは2つ、新バージョンを1番目に。結論が出ると対戦は自動で終わります。';
+
+  @override
+  String get modeOwnHint => '独自の設定です。モードを選ぶとラウンド、裁定、SPRTが置き換わります。';
+
+  @override
+  String get advanced => '詳細設定';
+
+  @override
+  String get advancedHint => '裁定、SPRT、時間の余裕、PGNファイル';
+
+  @override
+  String get openingsBuiltIn => '内蔵オープニング';
+
+  @override
+  String get openingsPieces17 => '17種の駒の布陣';
+
+  @override
+  String get openingsHint =>
+      '各オープニングは色を入れ替えて2回指します。オープニングがないと、エンジンは同じ対局を繰り返しがちです。';
+
+  @override
+  String get openingsNone =>
+      'このゲームには内蔵オープニングがありません。ファイルがないと、エンジンは同じ対局を繰り返しがちです。';
 }

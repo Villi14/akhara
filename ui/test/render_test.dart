@@ -17,7 +17,7 @@ import 'package:akhara_ui/views/onboarding_view.dart';
 import 'package:akhara_ui/views/settings_view.dart';
 import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoPicker;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoPicker, CupertinoSwitch;
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
@@ -528,12 +528,41 @@ void main() {
     expect(find.textContaining('UCI_Chess960'), findsNothing);
   });
 
+  testWidgets('a mode sets the games; the rest is under Advanced', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = TestModel();
+    final t = app.settings.tournament;
+    await tester.pumpWidget(AppProviders(app, home: const TournamentGameView()));
+    await settle(tester);
+    expect(find.text('Your own settings. A mode replaces the rounds, adjudication and SPRT.'), findsOneWidget);
+    expect(find.text('alpha'), findsNothing);
+    await tester.tap(find.text('New version'));
+    await settle(tester);
+    expect((t.mode, t.rounds, t.sprt), (TournamentMode.newVersion, 5000, true));
+    // which of the two questions, without opening Advanced
+    await tester.tap(find.text('No regression'));
+    await settle(tester);
+    expect((t.mode, t.sprtPreset), (TournamentMode.newVersion, SprtPreset.noRegression));
+    await tester.ensureVisible(find.byType(CupertinoSwitch).last);
+    await settle(tester);
+    await tester.tap(find.byType(CupertinoSwitch).last);
+    await settle(tester);
+    expect(t.advanced, isTrue);
+    expect(find.text('alpha'), findsOneWidget);
+    expect(find.text('No regression'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the SPRT buttons set the bounds; own bounds can be typed', (tester) async {
     await tester.runAsync(loadFonts);
     tester.view.physicalSize = const Size(1500, 1800);
     tester.view.devicePixelRatio = 1;
     final app = TestModel();
     final t = app.settings.tournament
+      ..advanced = true
       ..sprt = true
       ..sprtAlpha = 0.1;
     await tester.pumpWidget(AppProviders(app, home: const TournamentGameView()));

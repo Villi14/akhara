@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:maharajah_shared_ui/model/piece_themes.dart';
 
@@ -155,6 +156,43 @@ enum SprtPreset {
   final double elo0, elo1;
 }
 
+/// Where the games start.
+enum OpeningsChoice {
+  /// the game's start position
+  start,
+
+  /// akhara's own openings for the game ([TournamentSetup.builtInBook])
+  book,
+
+  /// akhara's own armies of the 17 pieces (Akhara's own game only)
+  pieces17,
+
+  /// the user's file ([TournamentSetup.openingsPath])
+  file,
+}
+
+/// Ready-made settings for what the user wants to know ([TournamentSetup.mode]).
+enum TournamentMode {
+  /// a few games to watch
+  quick(rounds: 2),
+
+  /// how far apart the engines are
+  exact(rounds: 100, drawMoveNumber: 40, drawMoveCount: 8, drawScore: 10),
+
+  /// SPRT: is a new version better
+  newVersion(rounds: 5000, drawMoveNumber: 40, drawMoveCount: 8, drawScore: 10);
+
+  const TournamentMode({
+    required this.rounds,
+    this.drawMoveNumber = 0,
+    this.drawMoveCount = 0,
+    this.drawScore = 0,
+  });
+
+  final int rounds, drawMoveNumber, drawMoveCount, drawScore;
+  static const resignMoveCount = 3, resignScore = 1000, maxMoves = 200;
+}
+
 class TournamentSetup {
   TournamentFormat format;
   int rounds;
@@ -162,7 +200,11 @@ class TournamentSetup {
   int timeMarginMs;
   int concurrency;
   String openingsPath;
+  OpeningsChoice openings;
   bool randomOpenings;
+
+  /// whether the game settings show the rest under Advanced
+  bool advanced;
   String seed; // empty = random
   String event;
   String pgnPath; // empty = none
@@ -204,7 +246,9 @@ class TournamentSetup {
     this.timeMarginMs = 0,
     this.concurrency = 1,
     this.openingsPath = '',
+    OpeningsChoice? openings,
     this.randomOpenings = false,
+    this.advanced = false,
     this.seed = '',
     this.event = 'Akhara',
     this.pgnPath = '',
@@ -222,13 +266,72 @@ class TournamentSetup {
     this.sprtAlpha = 0.05,
     this.sprtBeta = 0.05,
     List<String>? selected,
-  }) : selected = selected ?? [];
+  }) : selected = selected ?? [],
+       openings =
+           openings ??
+           (openingsPath.isEmpty ? OpeningsChoice.start : OpeningsChoice.file);
+
+  /// akhara's own openings for this game, or null when it has none.
+  String? get builtInBook => switch (variant) {
+    '' || 'chess' => 'chess',
+    'fischerandom' => 'chess960',
+    _ => null,
+  };
+
+  /// What `--openings` takes; null for the start position.
+  String? get openingsArgument => switch (openings) {
+    OpeningsChoice.start => null,
+    OpeningsChoice.book =>
+      builtInBook == null ? null : 'builtin:$builtInBook',
+    OpeningsChoice.pieces17 => variant.isEmpty ? 'builtin:base17' : null,
+    OpeningsChoice.file => openingsPath.isEmpty ? null : openingsPath,
+  };
+
+  /// The mode these settings are, or null for the user's own. The time control, the games
+  /// at once and which openings are played are free in every mode.
+  TournamentMode? get mode {
+    for (final m in TournamentMode.values) {
+      if (rounds == m.rounds &&
+          drawMoveNumber == m.drawMoveNumber &&
+          drawMoveCount == m.drawMoveCount &&
+          drawScore == m.drawScore &&
+          resignMoveCount == TournamentMode.resignMoveCount &&
+          resignScore == TournamentMode.resignScore &&
+          maxMoves == TournamentMode.maxMoves &&
+          openings != OpeningsChoice.start &&
+          sprt == (m == TournamentMode.newVersion) &&
+          (!sprt || sprtPreset != null)) {
+        return m;
+      }
+    }
+    return null;
+  }
+
+  set mode(TournamentMode? m) {
+    if (m == null) return;
+    rounds = m.rounds;
+    drawMoveNumber = m.drawMoveNumber;
+    drawMoveCount = m.drawMoveCount;
+    drawScore = m.drawScore;
+    resignMoveCount = TournamentMode.resignMoveCount;
+    resignScore = TournamentMode.resignScore;
+    maxMoves = TournamentMode.maxMoves;
+    if (openings == OpeningsChoice.start) openings = OpeningsChoice.book;
+    randomOpenings = true;
+    sprt = m == TournamentMode.newVersion;
+    if (sprt) sprtPreset ??= SprtPreset.gain;
+    // one game to watch, or many at once with half the processors left to the engines'
+    // clocks
+    concurrency = m == TournamentMode.quick
+        ? 1
+        : max(1, Platform.numberOfProcessors ~/ 2);
+  }
 
   factory TournamentSetup.fromJson(Map<String, dynamic> j) {
     int i(String k, int d) => (j[k] as num?)?.toInt() ?? d;
     double f(String k, double d) => (j[k] as num?)?.toDouble() ?? d;
     String s(String k, String d) => j[k] as String? ?? d;
-    return TournamentSetup(
+    final setup = TournamentSetup(
       format: j['format'] == 'gauntlet'
           ? TournamentFormat.gauntlet
           : TournamentFormat.roundRobin,
@@ -237,6 +340,7 @@ class TournamentSetup {
       timeMarginMs: i('timeMarginMs', 0),
       concurrency: i('concurrency', 1),
       openingsPath: s('openingsPath', ''),
+      openings: OpeningsChoice.values.asNameMap()[j['openings']],
       randomOpenings: j['randomOpenings'] == true,
       seed: s('seed', ''),
       event: s('event', 'Akhara'),
@@ -258,6 +362,9 @@ class TournamentSetup {
         for (final n in (j['selected'] as List?) ?? const []) n as String,
       ],
     );
+    // settings from before the modes: what the user set stays in sight
+    setup.advanced = j['advanced'] as bool? ?? setup.mode == null;
+    return setup;
   }
 
   Map<String, dynamic> toJson() => {
@@ -266,7 +373,9 @@ class TournamentSetup {
     'tc': tc,
     'timeMarginMs': timeMarginMs,
     'concurrency': concurrency,
+    'openings': openings.name,
     'openingsPath': openingsPath,
+    'advanced': advanced,
     'randomOpenings': randomOpenings,
     'seed': seed,
     'event': event,
@@ -318,6 +427,7 @@ class TournamentSetup {
   List<String> arguments(List<EngineEntry> engines) {
     String n(double v) =>
         v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    final openingsFile = openingsArgument;
     return [
       '--json',
       '--hold-on-trouble',
@@ -335,12 +445,12 @@ class TournamentSetup {
       tc,
       if (timeMarginMs > 0) ...['--timemargin', '$timeMarginMs'],
       if (concurrency > 1) ...['--concurrency', '$concurrency'],
-      if (openingsPath.isNotEmpty) ...[
+      if (openingsFile != null) ...[
         '--openings',
-        openingsPath,
+        openingsFile,
         if (randomOpenings) 'order=random',
       ],
-      if (openingsPath.isNotEmpty && randomOpenings && seed.isNotEmpty) ...[
+      if (openingsFile != null && randomOpenings && seed.isNotEmpty) ...[
         '--seed',
         seed,
       ],
@@ -449,7 +559,8 @@ class AppSettings {
     final engines = sparringEngines();
     return AppSettings(
       engines: engines,
-      tournament: TournamentSetup(selected: [for (final e in engines) e.name]),
+      tournament: TournamentSetup(selected: [for (final e in engines) e.name])
+        ..mode = TournamentMode.quick,
     );
   }
 

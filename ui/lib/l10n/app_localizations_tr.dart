@@ -619,7 +619,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Açılışlar bir FEN ya da EPD dosyasından, sırayla ya da tohuma göre karıştırılarak; boş = ortodoks başlangıç.';
+      'Açılışlar: yerleşik olanlar, 17 taşın dizilişleri ya da bir FEN veya EPD dosyası; sırayla ya da tohuma göre karıştırılarak.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1278,4 +1278,52 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tryIt => 'Dene';
+
+  @override
+  String get mode => 'Mod';
+
+  @override
+  String get modeQuick => 'Hızlı maç';
+
+  @override
+  String get modeExact => 'Kesin karşılaştırma';
+
+  @override
+  String get modeNewVersion => 'Yeni sürüm';
+
+  @override
+  String get modeQuickHint =>
+      'Her motor çifti için sırayla dört parti: kimin daha iyi oynadığını görün.';
+
+  @override
+  String get modeExactHint =>
+      'Her çift için 200 parti: güç farkı yaklaşık ±40 Elo doğrulukla.';
+
+  @override
+  String get modeNewVersionHint =>
+      'İki motor, önce yeni sürüm: yanıt belli olunca maç kendiliğinden durur.';
+
+  @override
+  String get modeOwnHint =>
+      'Kendi ayarlarınız. Bir mod turların, hakem kararının ve SPRT\'nin yerini alır.';
+
+  @override
+  String get advanced => 'Gelişmiş';
+
+  @override
+  String get advancedHint => 'Hakem kararı, SPRT, süre payı, PGN dosyası';
+
+  @override
+  String get openingsBuiltIn => 'Yerleşik açılışlar';
+
+  @override
+  String get openingsPieces17 => '17 taşın dizilişleri';
+
+  @override
+  String get openingsHint =>
+      'Her açılış renkler değiştirilerek iki kez oynanır. Açılış yoksa motorlar çoğu kez aynı partiyi yineler.';
+
+  @override
+  String get openingsNone =>
+      'Bu oyunun yerleşik açılışı yok. Dosya olmadan motorlar çoğu kez aynı partiyi yineler.';
 }

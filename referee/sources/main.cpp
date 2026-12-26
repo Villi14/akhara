@@ -1,3 +1,4 @@
+#include "Book.h"
 #include "Cli.h"
 #include "Rules.h"
 #include "Json.h"
@@ -12,6 +13,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -153,9 +155,16 @@ int main(int argc, char** argv) {
     // an unknown variant stops here, before any engine starts
     if(!cli.tournament.game.variant.empty()) (void)akhara::make_rules(cli.tournament.game.variant);
     if(!cli.openings_path.empty()) {
-      std::ifstream in(cli.openings_path);
-      if(!in) throw std::invalid_argument("cannot read " + cli.openings_path);
-      cli.tournament.openings = akhara::read_openings(in, cli.openings_path, cli.tournament.game.variant);
+      constexpr std::string_view builtin = "builtin:";
+      if(cli.openings_path.starts_with(builtin)) {
+        std::stringstream in;
+        for(const auto& fen : akhara::builtin_openings(cli.openings_path.substr(builtin.size()))) in << fen << '\n';
+        cli.tournament.openings = akhara::read_openings(in, cli.openings_path, cli.tournament.game.variant);
+      } else {
+        std::ifstream in(cli.openings_path);
+        if(!in) throw std::invalid_argument("cannot read " + cli.openings_path);
+        cli.tournament.openings = akhara::read_openings(in, cli.openings_path, cli.tournament.game.variant);
+      }
       if(cli.tournament.openings.empty()) throw std::invalid_argument(cli.openings_path + ": no positions");
     }
   } catch(const std::exception& e) {

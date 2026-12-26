@@ -628,7 +628,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Ouvertures depuis un fichier FEN ou EPD, dans l\'ordre ou mélangées selon la graine ; vide = la position orthodoxe.';
+      'Ouvertures : celles d\'Akhara, les armées des 17 pièces ou un fichier FEN ou EPD, dans l\'ordre ou mélangées selon la graine.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1300,4 +1300,52 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tryIt => 'Essayer';
+
+  @override
+  String get mode => 'Mode';
+
+  @override
+  String get modeQuick => 'Match rapide';
+
+  @override
+  String get modeExact => 'Comparaison précise';
+
+  @override
+  String get modeNewVersion => 'Nouvelle version';
+
+  @override
+  String get modeQuickHint =>
+      'Quatre parties par paire de moteurs, l\'une après l\'autre : voir qui joue le mieux.';
+
+  @override
+  String get modeExactHint =>
+      '200 parties par paire : l\'écart de force à environ ±40 Elo près.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Deux moteurs, la nouvelle version en premier : le match s\'arrête de lui-même dès que la réponse est claire.';
+
+  @override
+  String get modeOwnHint =>
+      'Vos propres réglages. Un mode remplace les rondes, l\'arbitrage et le SPRT.';
+
+  @override
+  String get advanced => 'Avancé';
+
+  @override
+  String get advancedHint => 'Arbitrage, SPRT, marge de temps, fichier PGN';
+
+  @override
+  String get openingsBuiltIn => 'Ouvertures intégrées';
+
+  @override
+  String get openingsPieces17 => 'Armées des 17 pièces';
+
+  @override
+  String get openingsHint =>
+      'Chaque ouverture est jouée deux fois, couleurs inversées. Sans ouvertures, les moteurs répètent souvent la même partie.';
+
+  @override
+  String get openingsNone =>
+      'Ce jeu n\'a pas d\'ouvertures intégrées. Sans fichier, les moteurs répètent souvent la même partie.';
 }

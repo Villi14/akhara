@@ -1,6 +1,7 @@
 // Tournament core: engine processes, games, adjudication, SAN/PGN, schedule, Elo, CLI.
 // End-to-end tests play the fake UCI engine (tests/fake_engine).
 
+#include "../headers/Book.h"
 #include "../headers/Cli.h"
 #include "../headers/Engine.h"
 #include "../headers/Game.h"
@@ -15,9 +16,11 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 using namespace akhara;
@@ -949,6 +952,30 @@ TEST(core_tournament, read_openings_accepts_fen_epd_comments_and_akhara_fields) 
   } catch(const std::invalid_argument& e) {
     EXPECT_NE(std::string(e.what()).find("bad.epd:1"), std::string::npos) << e.what();
   }
+}
+
+TEST(core_tournament, builtin_openings_are_distinct_positions_of_their_game) {
+  for(const auto& [name, variant, count] : { std::tuple{ "chess", "", 144u }, std::tuple{ "chess", "chess", 144u },
+                                             std::tuple{ "base17", "", 100u }, std::tuple{ "chess960", "fischerandom", 960u } }) {
+    std::stringstream in;
+    std::set<std::string> distinct;
+    const auto rules = make_rules(variant);
+    for(const auto& fen : builtin_openings(name)) {
+      in << fen << '\n';
+      std::istringstream fields(fen);
+      std::string placement, side, castling;
+      fields >> placement >> side >> castling;
+      distinct.insert(placement + side + castling);
+      ASSERT_FALSE(rules->set_fen(fen)) << fen;
+      EXPECT_FALSE(rules->game_end()) << fen;
+      EXPECT_FALSE(rules->legal_moves().empty()) << fen;
+    }
+    EXPECT_EQ(distinct.size(), count) << name;
+    EXPECT_EQ(read_openings(in, name, variant).size(), count) << name;
+  }
+  const auto positions = builtin_openings("chess960");
+  EXPECT_EQ(std::ranges::count(positions, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"), 1);
+  EXPECT_THROW((void)builtin_openings("shogi"), std::invalid_argument);
 }
 
 TEST(core_tournament, elo_estimate_matches_the_logistic_formula) {

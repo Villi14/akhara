@@ -74,6 +74,7 @@ target_link_libraries(fairy_stockfish PUBLIC Threads::Threads)
 
 # Tournament core (engine processes, games, tournaments, PGN) and the akhara CLI.
 add_library(akhara_core STATIC
+  sources/Book.cpp
   sources/Cli.cpp
   sources/Engine.cpp
   sources/FsfRules.cpp

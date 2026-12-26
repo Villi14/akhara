@@ -266,7 +266,7 @@
   "guideTournamentGamesGame": "Game: the 17-piece base or any Fairy-Stockfish variant, built in or from a variants.ini. Fairy-Stockfish judges it by its rules, and the engines are told the game: UCI_Variant and VariantPath, or xboard's variant.",
   "guideTournamentGamesOne": "Rounds, and how many games run at once.",
   "guideTournamentGamesTwo": "Time control in seconds + increment, e.g. 10+0.1.",
-  "guideTournamentGamesThree": "Openings from a FEN or EPD file, in order or shuffled by the seed; empty is the orthodox start.",
+  "guideTournamentGamesThree": "Openings: Akhara's own, the armies of the 17 pieces, or a FEN or EPD file, in order or shuffled by the seed.",
   "guideTournamentGamesFour": "Adjudication ends clear games early: a draw or a resignation once the scores agree for a number of moves.",
   "guideTournamentGamesFive": "SPRT with two engines stops the match as soon as the test decides.",
   "guideLiveTitle": "Watch every game as it is played.",
@@ -574,5 +574,19 @@
     }
   },
   "warnHeld": "Go on, or stop the tournament?",
-  "tryIt": "Try it"
+  "tryIt": "Try it",
+  "mode": "Mode",
+  "modeQuick": "Quick match",
+  "modeExact": "Exact comparison",
+  "modeNewVersion": "New version",
+  "modeQuickHint": "Four games for each pair of engines, one at a time: see who plays better.",
+  "modeExactHint": "200 games for each pair: the difference in strength to about ±40 Elo.",
+  "modeNewVersionHint": "Two engines, the new version first: the match stops by itself once the answer is clear.",
+  "modeOwnHint": "Your own settings. A mode replaces the rounds, adjudication and SPRT.",
+  "advanced": "Advanced",
+  "advancedHint": "Adjudication, SPRT, time margin, PGN file",
+  "openingsBuiltIn": "Built-in openings",
+  "openingsPieces17": "Armies of the 17 pieces",
+  "openingsHint": "Each opening is played twice with colours swapped. Without openings engines often repeat one game.",
+  "openingsNone": "This game has no built-in openings. Without a file engines often repeat one game."
 }

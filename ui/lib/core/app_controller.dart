@@ -187,6 +187,8 @@ class AppController extends ChangeNotifier {
     await _start(
       TournamentSetup(
         tc: '5+0.1',
+        openings: OpeningsChoice.book,
+        randomOpenings: true,
         resignMoveCount: 3,
         resignScore: 1000,
         maxMoves: 100,

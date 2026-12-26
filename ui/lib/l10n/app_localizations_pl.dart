@@ -622,7 +622,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Otwarcia z pliku FEN lub EPD, po kolei albo pomieszane według ziarna; puste to pozycja ortodoksyjna.';
+      'Debiuty: wbudowane, ustawienia 17 figur albo plik FEN lub EPD, po kolei albo pomieszane według ziarna.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1284,4 +1284,52 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tryIt => 'Wypróbuj';
+
+  @override
+  String get mode => 'Tryb';
+
+  @override
+  String get modeQuick => 'Szybki mecz';
+
+  @override
+  String get modeExact => 'Dokładne porównanie';
+
+  @override
+  String get modeNewVersion => 'Nowa wersja';
+
+  @override
+  String get modeQuickHint =>
+      'Cztery partie na każdą parę silników, jedna po drugiej: zobacz, kto gra lepiej.';
+
+  @override
+  String get modeExactHint =>
+      '200 partii na każdą parę: różnica siły z dokładnością do około ±40 Elo.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Dwa silniki, nowa wersja pierwsza: mecz zatrzyma się sam, gdy odpowiedź będzie jasna.';
+
+  @override
+  String get modeOwnHint =>
+      'Własne ustawienia. Tryb zastąpi rundy, rozstrzyganie i SPRT.';
+
+  @override
+  String get advanced => 'Zaawansowane';
+
+  @override
+  String get advancedHint => 'Rozstrzyganie, SPRT, zapas czasu, plik PGN';
+
+  @override
+  String get openingsBuiltIn => 'Wbudowane debiuty';
+
+  @override
+  String get openingsPieces17 => 'Ustawienia 17 figur';
+
+  @override
+  String get openingsHint =>
+      'Każdy debiut gra się dwa razy ze zmianą kolorów. Bez debiutów silniki często powtarzają tę samą partię.';
+
+  @override
+  String get openingsNone =>
+      'Ta gra nie ma wbudowanych debiutów. Bez pliku silniki często powtarzają tę samą partię.';
 }

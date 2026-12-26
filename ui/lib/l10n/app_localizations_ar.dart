@@ -615,7 +615,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'الافتتاحيات من ملف FEN أو EPD، بالترتيب أو مخلوطة بحسب البذرة؛ والفارغ هو الوضع التقليدي.';
+      'الافتتاحيات: المدمجة، أو تشكيلات القطع الـ17، أو ملف FEN أو EPD، بالترتيب أو مخلوطة بحسب البذرة.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1270,4 +1270,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryIt => 'جرّب الآن';
+
+  @override
+  String get mode => 'الوضع';
+
+  @override
+  String get modeQuick => 'مباراة سريعة';
+
+  @override
+  String get modeExact => 'مقارنة دقيقة';
+
+  @override
+  String get modeNewVersion => 'إصدار جديد';
+
+  @override
+  String get modeQuickHint =>
+      'أربع مباريات لكل زوج من المحركات، واحدة تلو الأخرى: لترى من يلعب أفضل.';
+
+  @override
+  String get modeExactHint => '200 مباراة لكل زوج: فرق القوة بدقة نحو ±40 Elo.';
+
+  @override
+  String get modeNewVersionHint =>
+      'محركان، والإصدار الجديد أولًا: تتوقف المواجهة تلقائيًا حين يتضح الجواب.';
+
+  @override
+  String get modeOwnHint =>
+      'إعداداتك الخاصة. يستبدل الوضع الجولات والتحكيم وSPRT.';
+
+  @override
+  String get advanced => 'متقدم';
+
+  @override
+  String get advancedHint => 'التحكيم، SPRT، هامش الوقت، ملف PGN';
+
+  @override
+  String get openingsBuiltIn => 'افتتاحيات مدمجة';
+
+  @override
+  String get openingsPieces17 => 'تشكيلات القطع الـ17';
+
+  @override
+  String get openingsHint =>
+      'تُلعب كل افتتاحية مرتين مع تبديل الألوان. ومن دون افتتاحيات كثيرًا ما تكرر المحركات المباراة نفسها.';
+
+  @override
+  String get openingsNone =>
+      'لا توجد افتتاحيات مدمجة لهذه اللعبة. ومن دون ملف كثيرًا ما تكرر المحركات المباراة نفسها.';
 }

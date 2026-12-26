@@ -306,9 +306,17 @@ castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8
    (`EngineEntry.builtIn`), found at every start, since an AppImage moves. A first run has it
    twice (full strength, depth 4), both selected. "Try it" in the main menu, until the user has
    an engine of their own, plays two short games (about 15 s) and leaves the setup alone.
-6. **Ready-made modes**: quick match, exact comparison (openings, more games), testing a new
-   version (SPRT); the rest of the settings under "Advanced".
-7. **Built-in openings**: without them engines often repeat one game.
+6. **Ready-made modes: DONE 2026-12-26.** Quick match (2 rounds), exact comparison (100
+   rounds, about ±40 Elo), new version (SPRT, up to 5000 rounds): `TournamentMode` in
+   `ui/lib/core/settings.dart`. A mode is not saved: it is read back from the settings it sets,
+   so none is marked once one of them is changed; time control, games at once and the choice
+   of openings are free. Adjudication, SPRT bounds, event, time margin and PGN are under
+   "Advanced", which starts open for older settings that are no mode. A first run is a quick
+   match.
+7. **Built-in openings: DONE 2026-12-26.** `--openings builtin:NAME` (`referee/sources/Book.cpp`):
+   `chess`, 144 lines of ordinary theory, all within ±0.9 by Fairy-Stockfish at a short search;
+   `base17`, 100 armies both sides share, +0.04 to +0.34 by Akhara Sparring; `chess960`, all
+   960. In the app the book follows the game; other games have none, and the page says so.
 8. **Check before the start, and an estimate**: a wrong `10+0.1` is marked at its field; show
    the number of games and about how long they take.
 9. **Tournament history**: results are gone when the app closes unless a PGN was saved.

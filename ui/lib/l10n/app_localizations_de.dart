@@ -624,7 +624,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Eröffnungen aus einer FEN- oder EPD-Datei, der Reihe nach oder nach dem Seed gemischt; leer ist die orthodoxe Grundstellung.';
+      'Eröffnungen: die eingebauten, die Aufstellungen der 17 Figuren oder eine FEN- oder EPD-Datei, der Reihe nach oder nach dem Seed gemischt.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1293,4 +1293,52 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tryIt => 'Ausprobieren';
+
+  @override
+  String get mode => 'Modus';
+
+  @override
+  String get modeQuick => 'Schnelles Match';
+
+  @override
+  String get modeExact => 'Genauer Vergleich';
+
+  @override
+  String get modeNewVersion => 'Neue Version';
+
+  @override
+  String get modeQuickHint =>
+      'Vier Partien je Engine-Paar, eine nach der anderen: sehen, wer besser spielt.';
+
+  @override
+  String get modeExactHint =>
+      '200 Partien je Paar: der Unterschied in der Spielstärke auf etwa ±40 Elo genau.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Zwei Engines, die neue Version zuerst: Das Match endet von selbst, sobald die Antwort klar ist.';
+
+  @override
+  String get modeOwnHint =>
+      'Eigene Einstellungen. Ein Modus ersetzt Runden, Abbruchwertung und SPRT.';
+
+  @override
+  String get advanced => 'Erweitert';
+
+  @override
+  String get advancedHint => 'Abbruchwertung, SPRT, Zeitspielraum, PGN-Datei';
+
+  @override
+  String get openingsBuiltIn => 'Eingebaute Eröffnungen';
+
+  @override
+  String get openingsPieces17 => 'Aufstellungen der 17 Figuren';
+
+  @override
+  String get openingsHint =>
+      'Jede Eröffnung wird zweimal mit vertauschten Farben gespielt. Ohne Eröffnungen wiederholen Engines oft dieselbe Partie.';
+
+  @override
+  String get openingsNone =>
+      'Für dieses Spiel gibt es keine eingebauten Eröffnungen. Ohne Datei wiederholen Engines oft dieselbe Partie.';
 }

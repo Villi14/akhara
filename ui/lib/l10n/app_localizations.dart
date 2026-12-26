@@ -1231,7 +1231,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideTournamentGamesThree.
   ///
   /// In en, this message translates to:
-  /// **'Openings from a FEN or EPD file, in order or shuffled by the seed; empty is the orthodox start.'**
+  /// **'Openings: Akhara\'s own, the armies of the 17 pieces, or a FEN or EPD file, in order or shuffled by the seed.'**
   String get guideTournamentGamesThree;
 
   /// No description provided for @guideTournamentGamesFour.
@@ -2385,6 +2385,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try it'**
   String get tryIt;
+
+  /// No description provided for @mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get mode;
+
+  /// No description provided for @modeQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick match'**
+  String get modeQuick;
+
+  /// No description provided for @modeExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact comparison'**
+  String get modeExact;
+
+  /// No description provided for @modeNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get modeNewVersion;
+
+  /// No description provided for @modeQuickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Four games for each pair of engines, one at a time: see who plays better.'**
+  String get modeQuickHint;
+
+  /// No description provided for @modeExactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'200 games for each pair: the difference in strength to about ±40 Elo.'**
+  String get modeExactHint;
+
+  /// No description provided for @modeNewVersionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Two engines, the new version first: the match stops by itself once the answer is clear.'**
+  String get modeNewVersionHint;
+
+  /// No description provided for @modeOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own settings. A mode replaces the rounds, adjudication and SPRT.'**
+  String get modeOwnHint;
+
+  /// No description provided for @advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advanced;
+
+  /// No description provided for @advancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjudication, SPRT, time margin, PGN file'**
+  String get advancedHint;
+
+  /// No description provided for @openingsBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in openings'**
+  String get openingsBuiltIn;
+
+  /// No description provided for @openingsPieces17.
+  ///
+  /// In en, this message translates to:
+  /// **'Armies of the 17 pieces'**
+  String get openingsPieces17;
+
+  /// No description provided for @openingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each opening is played twice with colours swapped. Without openings engines often repeat one game.'**
+  String get openingsHint;
+
+  /// No description provided for @openingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This game has no built-in openings. Without a file engines often repeat one game.'**
+  String get openingsNone;
 }
 
 class _AppLocalizationsDelegate

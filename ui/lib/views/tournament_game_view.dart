@@ -1,5 +1,6 @@
 // The tournament's second step, after the engines: how the games are played -
-// rounds, time control, openings, adjudication, SPRT, PGN file; Start.
+// a ready-made mode, rounds, time control, the game, openings; adjudication, SPRT and the
+// PGN file under Advanced; Start.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_selector/file_selector.dart';
@@ -40,6 +41,150 @@ class _TournamentGameViewState extends State<TournamentGameView> {
   void initState() {
     super.initState();
     _app.loadVariants();
+  }
+
+  /// What the user wants to know, as ready-made settings; none is marked while the
+  /// settings are the user's own.
+  Widget _modeSection(AppLocalizations l10n) {
+    final mode = _t.mode;
+    return SettingsSection(
+      title: l10n.mode,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsRowFrame(
+            showDivider: false,
+            child: TournamentSegmentedControl<TournamentMode>(
+              groupValue: mode,
+              options: TournamentMode.values,
+              fontSize: 14,
+              labelBuilder: (m) => switch (m) {
+                TournamentMode.quick => l10n.modeQuick,
+                TournamentMode.exact => l10n.modeExact,
+                TournamentMode.newVersion => l10n.modeNewVersion,
+              },
+              onValueChanged: (m) => _changed(() => _t.mode = m),
+            ),
+          ),
+          SettingsRowFrame(
+            showDivider: false,
+            child: SettingsRowLabel(switch (mode) {
+              TournamentMode.quick => l10n.modeQuickHint,
+              TournamentMode.exact => l10n.modeExactHint,
+              TournamentMode.newVersion => l10n.modeNewVersionHint,
+              null => l10n.modeOwnHint,
+            }, dimmed: true),
+          ),
+          // under Advanced the SPRT section has it
+          if (mode == TournamentMode.newVersion && !_t.advanced)
+            ..._sprtPreset(l10n),
+        ],
+      ),
+    );
+  }
+
+  /// SPRT's two usual questions, and what the marked one asks.
+  List<Widget> _sprtPreset(AppLocalizations l10n) => [
+    SettingsRowFrame(
+      showDivider: false,
+      child: TournamentSegmentedControl<SprtPreset>(
+        groupValue: _t.sprtPreset,
+        options: SprtPreset.values,
+        fontSize: 14,
+        labelBuilder: (p) => switch (p) {
+          SprtPreset.gain => l10n.sprtGain,
+          SprtPreset.noRegression => l10n.sprtNoRegression,
+        },
+        onValueChanged: (p) => _changed(() => _t.sprtPreset = p),
+      ),
+    ),
+    if (_t.sprtPreset case final preset?)
+      SettingsRowFrame(
+        showDivider: false,
+        child: SettingsRowLabel(switch (preset) {
+          SprtPreset.gain => l10n.sprtGainHint,
+          SprtPreset.noRegression => l10n.sprtNoRegressionHint,
+        }, dimmed: true),
+      ),
+  ];
+
+  /// The Openings section: akhara's own for the game, the 17-piece armies, a file, or
+  /// the start position.
+  Widget _openingsSection(AppLocalizations l10n) {
+    String label(OpeningsChoice c) => switch (c) {
+      OpeningsChoice.start => l10n.startPosition,
+      OpeningsChoice.book => l10n.openingsBuiltIn,
+      OpeningsChoice.pieces17 => l10n.openingsPieces17,
+      OpeningsChoice.file => l10n.openingsFile,
+    };
+    final choices = [
+      if (_t.builtInBook != null) OpeningsChoice.book,
+      if (_t.variant.isEmpty) OpeningsChoice.pieces17,
+      OpeningsChoice.file,
+      OpeningsChoice.start,
+    ];
+    // a choice this game does not have plays from the start position
+    final chosen = choices.contains(_t.openings)
+        ? _t.openings
+        : OpeningsChoice.start;
+    final played = _t.openingsArgument != null;
+    return SettingsSection(
+      title: l10n.openings,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChoiceRow(
+            label: l10n.openings,
+            value: label(chosen),
+            choices: [for (final c in choices) label(c)],
+            onChanged: (v) => _changed(
+              () => _t.openings = choices.firstWhere((c) => label(c) == v),
+            ),
+          ),
+          SettingsRowFrame(
+            showDivider: played || chosen == OpeningsChoice.file,
+            child: SettingsRowLabel(
+              _t.builtInBook == null && !played
+                  ? l10n.openingsNone
+                  : l10n.openingsHint,
+              dimmed: true,
+            ),
+          ),
+          if (chosen == OpeningsChoice.file)
+            TextFieldRow(
+              label: l10n.openingsFile,
+              subtitle: l10n.openingsFileHint,
+              value: _t.openingsPath,
+              showDivider: played,
+              onChanged: (v) => _changed(() => _t.openingsPath = v),
+              actionLabel: l10n.choose,
+              onAction: () async {
+                final file = await openFile();
+                if (file != null) {
+                  _changed(() => _t.openingsPath = file.path);
+                }
+              },
+            ),
+          if (played) ...[
+            ThemedToggleRow(
+              label: l10n.randomOrder,
+              subtitle: l10n.randomOrderSubtitle,
+              value: _t.randomOpenings,
+              showDivider: _t.randomOpenings,
+              onChanged: (v) => _changed(() => _t.randomOpenings = v),
+            ),
+            if (_t.randomOpenings)
+              TextFieldRow(
+                label: l10n.seed,
+                subtitle: l10n.seedHint,
+                value: _t.seed,
+                showDivider: false,
+                onChanged: (v) => _changed(() => _t.seed = v.trim()),
+              ),
+          ],
+        ],
+      ),
+    );
   }
 
   /// The Game section: Akhara's own game or a Fairy-Stockfish variant, and the
@@ -158,6 +303,8 @@ class _TournamentGameViewState extends State<TournamentGameView> {
             ),
             const SizedBox(height: AppConstants.sectionGapM),
           ],
+          _modeSection(l10n),
+          const SizedBox(height: AppConstants.sectionGapL),
           SettingsSection(
             title: l10n.games,
             child: Column(
@@ -193,234 +340,196 @@ class _TournamentGameViewState extends State<TournamentGameView> {
                   ],
                 ),
                 TextFieldRow(
-                  label: l10n.event,
-                  value: _t.event,
+                  label: l10n.timeControl,
+                  subtitle: l10n.timeControlHint,
+                  value: _t.tc,
+                  placeholder: '10+0.1',
                   showDivider: false,
-                  onChanged: (v) => _changed(() => _t.event = v),
+                  onChanged: (v) => _changed(() => _t.tc = v.trim()),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppConstants.sectionGapL),
           _gameSection(l10n, appModel),
-          const SizedBox(height: AppConstants.sectionGapL),
-          SettingsSection(
-            title: l10n.time,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFieldRow(
-                  label: l10n.timeControl,
-                  subtitle: l10n.timeControlHint,
-                  value: _t.tc,
-                  placeholder: '10+0.1',
-                  onChanged: (v) => _changed(() => _t.tc = v.trim()),
-                ),
-                NumberFieldsRow(
-                  showDivider: false,
-                  fields: [
-                    NumberField(
-                      label: l10n.timeMargin,
-                      value: _t.timeMarginMs,
-                      onChanged: (v) =>
-                          _changed(() => _t.timeMarginMs = v.toInt()),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppConstants.sectionGapL),
-          SettingsSection(
-            title: l10n.openings,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFieldRow(
-                  label: l10n.openingsFile,
-                  subtitle: l10n.openingsFileHint,
-                  value: _t.openingsPath,
-                  onChanged: (v) => _changed(() => _t.openingsPath = v),
-                  actionLabel: l10n.choose,
-                  onAction: () async {
-                    final file = await openFile();
-                    if (file != null) {
-                      _changed(() => _t.openingsPath = file.path);
-                    }
-                  },
-                ),
-                ThemedToggleRow(
-                  label: l10n.randomOrder,
-                  subtitle: l10n.randomOrderSubtitle,
-                  value: _t.randomOpenings,
-                  showDivider: _t.randomOpenings,
-                  onChanged: (v) => _changed(() => _t.randomOpenings = v),
-                ),
-                if (_t.randomOpenings)
-                  TextFieldRow(
-                    label: l10n.seed,
-                    subtitle: l10n.seedHint,
-                    value: _t.seed,
-                    showDivider: false,
-                    onChanged: (v) => _changed(() => _t.seed = v.trim()),
-                  ),
-              ],
-            ),
-          ),
         ],
       ),
       right: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SettingsSection(
-            title: l10n.adjudication,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SettingsRowFrame(
-                  child: SettingsRowLabel(l10n.adjudicationHint, dimmed: true),
-                ),
-                NumberFieldsRow(
-                  fields: [
-                    NumberField(
-                      label: l10n.drawFromMove,
-                      value: _t.drawMoveNumber,
-                      onChanged: (v) =>
-                          _changed(() => _t.drawMoveNumber = v.toInt()),
-                    ),
-                    NumberField(
-                      label: l10n.drawMoves,
-                      value: _t.drawMoveCount,
-                      onChanged: (v) =>
-                          _changed(() => _t.drawMoveCount = v.toInt()),
-                    ),
-                    NumberField(
-                      label: l10n.drawScore,
-                      value: _t.drawScore,
-                      onChanged: (v) =>
-                          _changed(() => _t.drawScore = v.toInt()),
-                    ),
-                  ],
-                ),
-                NumberFieldsRow(
-                  showDivider: false,
-                  fields: [
-                    NumberField(
-                      label: l10n.resignMoves,
-                      value: _t.resignMoveCount,
-                      onChanged: (v) =>
-                          _changed(() => _t.resignMoveCount = v.toInt()),
-                    ),
-                    NumberField(
-                      label: l10n.resignScore,
-                      value: _t.resignScore,
-                      onChanged: (v) =>
-                          _changed(() => _t.resignScore = v.toInt()),
-                    ),
-                    NumberField(
-                      label: l10n.maxMoves,
-                      value: _t.maxMoves,
-                      onChanged: (v) => _changed(() => _t.maxMoves = v.toInt()),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          _openingsSection(l10n),
           const SizedBox(height: AppConstants.sectionGapL),
           SettingsSection(
-            title: l10n.sprt,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ThemedToggleRow(
-                  label: l10n.sprt,
-                  subtitle: l10n.sprtSubtitle,
-                  value: _t.sprt,
-                  showDivider: _t.sprt,
-                  onChanged: (v) => _changed(() => _t.sprt = v),
-                ),
-                if (_t.sprt) ...[
-                  SettingsRowFrame(
-                    showDivider: false,
-                    child: TournamentSegmentedControl<SprtPreset>(
-                      groupValue: _t.sprtPreset,
-                      options: SprtPreset.values,
-                      fontSize: 14,
-                      labelBuilder: (p) => switch (p) {
-                        SprtPreset.gain => l10n.sprtGain,
-                        SprtPreset.noRegression => l10n.sprtNoRegression,
-                      },
-                      onValueChanged: (p) => _changed(() => _t.sprtPreset = p),
-                    ),
+            title: l10n.advanced,
+            child: ThemedToggleRow(
+              label: l10n.advanced,
+              subtitle: l10n.advancedHint,
+              value: _t.advanced,
+              showDivider: false,
+              onChanged: (v) => _changed(() => _t.advanced = v),
+            ),
+          ),
+          if (_t.advanced) ...[
+            const SizedBox(height: AppConstants.sectionGapL),
+            SettingsSection(
+              title: l10n.options,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFieldRow(
+                    label: l10n.event,
+                    value: _t.event,
+                    onChanged: (v) => _changed(() => _t.event = v),
                   ),
-                  if (_t.sprtPreset case final preset?)
-                    SettingsRowFrame(
-                      showDivider: false,
-                      child: SettingsRowLabel(switch (preset) {
-                        SprtPreset.gain => l10n.sprtGainHint,
-                        SprtPreset.noRegression => l10n.sprtNoRegressionHint,
-                      }, dimmed: true),
-                    ),
                   NumberFieldsRow(
                     showDivider: false,
                     fields: [
                       NumberField(
-                        label: 'elo0',
-                        value: _t.sprtElo0,
-                        decimal: true,
-                        min: -1000,
+                        label: l10n.timeMargin,
+                        value: _t.timeMarginMs,
                         onChanged: (v) =>
-                            _changed(() => _t.sprtElo0 = v.toDouble()),
-                      ),
-                      NumberField(
-                        label: 'elo1',
-                        value: _t.sprtElo1,
-                        decimal: true,
-                        min: -1000,
-                        onChanged: (v) =>
-                            _changed(() => _t.sprtElo1 = v.toDouble()),
-                      ),
-                      NumberField(
-                        label: 'alpha',
-                        value: _t.sprtAlpha,
-                        decimal: true,
-                        onChanged: (v) =>
-                            _changed(() => _t.sprtAlpha = v.toDouble()),
-                      ),
-                      NumberField(
-                        label: 'beta',
-                        value: _t.sprtBeta,
-                        decimal: true,
-                        onChanged: (v) =>
-                            _changed(() => _t.sprtBeta = v.toDouble()),
+                            _changed(() => _t.timeMarginMs = v.toInt()),
                       ),
                     ],
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppConstants.sectionGapL),
-          SettingsSection(
-            title: 'PGN',
-            child: TextFieldRow(
-              label: l10n.pgnFile,
-              subtitle: l10n.pgnFileHint,
-              value: _t.pgnPath,
-              showDivider: false,
-              onChanged: (v) => _changed(() => _t.pgnPath = v),
-              actionLabel: l10n.choose,
-              onAction: () async {
-                final location = await getSaveLocation(
-                  suggestedName: 'akhara.pgn',
-                );
-                if (location != null) {
-                  _changed(() => _t.pgnPath = location.path);
-                }
-              },
+            const SizedBox(height: AppConstants.sectionGapL),
+            SettingsSection(
+              title: l10n.adjudication,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SettingsRowFrame(
+                    child: SettingsRowLabel(
+                      l10n.adjudicationHint,
+                      dimmed: true,
+                    ),
+                  ),
+                  NumberFieldsRow(
+                    fields: [
+                      NumberField(
+                        label: l10n.drawFromMove,
+                        value: _t.drawMoveNumber,
+                        onChanged: (v) =>
+                            _changed(() => _t.drawMoveNumber = v.toInt()),
+                      ),
+                      NumberField(
+                        label: l10n.drawMoves,
+                        value: _t.drawMoveCount,
+                        onChanged: (v) =>
+                            _changed(() => _t.drawMoveCount = v.toInt()),
+                      ),
+                      NumberField(
+                        label: l10n.drawScore,
+                        value: _t.drawScore,
+                        onChanged: (v) =>
+                            _changed(() => _t.drawScore = v.toInt()),
+                      ),
+                    ],
+                  ),
+                  NumberFieldsRow(
+                    showDivider: false,
+                    fields: [
+                      NumberField(
+                        label: l10n.resignMoves,
+                        value: _t.resignMoveCount,
+                        onChanged: (v) =>
+                            _changed(() => _t.resignMoveCount = v.toInt()),
+                      ),
+                      NumberField(
+                        label: l10n.resignScore,
+                        value: _t.resignScore,
+                        onChanged: (v) =>
+                            _changed(() => _t.resignScore = v.toInt()),
+                      ),
+                      NumberField(
+                        label: l10n.maxMoves,
+                        value: _t.maxMoves,
+                        onChanged: (v) =>
+                            _changed(() => _t.maxMoves = v.toInt()),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(height: AppConstants.sectionGapL),
+            SettingsSection(
+              title: l10n.sprt,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ThemedToggleRow(
+                    label: l10n.sprt,
+                    subtitle: l10n.sprtSubtitle,
+                    value: _t.sprt,
+                    showDivider: _t.sprt,
+                    onChanged: (v) => _changed(() => _t.sprt = v),
+                  ),
+                  if (_t.sprt) ...[
+                    ..._sprtPreset(l10n),
+                    NumberFieldsRow(
+                      showDivider: false,
+                      fields: [
+                        NumberField(
+                          label: 'elo0',
+                          value: _t.sprtElo0,
+                          decimal: true,
+                          min: -1000,
+                          onChanged: (v) =>
+                              _changed(() => _t.sprtElo0 = v.toDouble()),
+                        ),
+                        NumberField(
+                          label: 'elo1',
+                          value: _t.sprtElo1,
+                          decimal: true,
+                          min: -1000,
+                          onChanged: (v) =>
+                              _changed(() => _t.sprtElo1 = v.toDouble()),
+                        ),
+                        NumberField(
+                          label: 'alpha',
+                          value: _t.sprtAlpha,
+                          decimal: true,
+                          onChanged: (v) =>
+                              _changed(() => _t.sprtAlpha = v.toDouble()),
+                        ),
+                        NumberField(
+                          label: 'beta',
+                          value: _t.sprtBeta,
+                          decimal: true,
+                          onChanged: (v) =>
+                              _changed(() => _t.sprtBeta = v.toDouble()),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppConstants.sectionGapL),
+            SettingsSection(
+              title: 'PGN',
+              child: TextFieldRow(
+                label: l10n.pgnFile,
+                subtitle: l10n.pgnFileHint,
+                value: _t.pgnPath,
+                showDivider: false,
+                onChanged: (v) => _changed(() => _t.pgnPath = v),
+                actionLabel: l10n.choose,
+                onAction: () async {
+                  final location = await getSaveLocation(
+                    suggestedName: 'akhara.pgn',
+                  );
+                  if (location != null) {
+                    _changed(() => _t.pgnPath = location.path);
+                  }
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );

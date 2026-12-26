@@ -106,6 +106,48 @@ void main() {
       );
     });
 
+    test('a mode sets the games; what it leaves free does not change it', () {
+      final t = TournamentSetup();
+      expect(t.mode, isNull);
+      for (final m in TournamentMode.values) {
+        t.mode = m;
+        expect(t.mode, m);
+        expect((t.openings, t.randomOpenings), (OpeningsChoice.book, true));
+        expect(TournamentSetup.fromJson(t.toJson()).mode, m);
+        expect(TournamentSetup.fromJson(t.toJson()).advanced, isFalse);
+      }
+      expect(t.sprtPreset, SprtPreset.gain);
+      t
+        ..tc = '60+1'
+        ..concurrency = 3
+        ..sprtPreset = SprtPreset.noRegression
+        ..openings = OpeningsChoice.pieces17;
+      expect(t.mode, TournamentMode.newVersion);
+      t.mode = TournamentMode.quick;
+      expect((t.openings, t.sprt, t.concurrency), (OpeningsChoice.pieces17, false, 1));
+      t.maxMoves = 80;
+      expect(t.mode, isNull);
+      // settings from before the modes keep what was set in sight
+      final old = t.toJson()..remove('advanced')..remove('openings');
+      expect(TournamentSetup.fromJson(old).advanced, isTrue);
+      expect(TournamentSetup.fromJson(old).openings, OpeningsChoice.start);
+      expect(TournamentSetup.fromJson({...old, 'openingsPath': 'a.epd'}).openings, OpeningsChoice.file);
+    });
+
+    test('the built-in openings follow the game', () {
+      final t = TournamentSetup(openings: OpeningsChoice.book);
+      String? of(String variant) => (t..variant = variant).openingsArgument;
+      expect(of(''), 'builtin:chess');
+      expect(of('chess'), 'builtin:chess');
+      expect(of('fischerandom'), 'builtin:chess960');
+      expect(of('xiangqi'), isNull);
+      expect(t.arguments([]), isNot(contains('--openings')));
+      t.openings = OpeningsChoice.pieces17;
+      expect(of('xiangqi'), isNull);
+      expect(of(''), 'builtin:base17');
+      expect(t.arguments([]).join(' '), contains('--openings builtin:base17'));
+    });
+
     test('round trip through JSON', () async {
       final dir = await Directory.systemTemp.createTemp('akhara_ui_test');
       final file = File('${dir.path}/settings.json');
@@ -721,6 +763,25 @@ void main() {
       app.settings.engines.add(EngineEntry(name: 'Mine', command: '/mine'));
       expect(app.onlyBuiltIn, isFalse);
     }, skip: findSparring(akhara) == null ? 'no akhara_sparring' : null);
+
+    for (final (openings, variant) in [
+      (OpeningsChoice.book, ''),
+      (OpeningsChoice.pieces17, ''),
+      (OpeningsChoice.book, 'fischerandom'),
+    ]) {
+      test('akhara plays its ${openings.name} openings ($variant)', () async {
+        final engines = [
+          for (final name in ['A', 'B']) EngineEntry(name: name, command: quoteCommandWord(fake.absolute.path)),
+        ];
+        final t = TournamentSetup(rounds: 3, openings: openings, variant: variant);
+        // the schedule alone: the fake engine does not know every game
+        final run = await TournamentRun.start(akhara!, t.arguments(engines)..remove('--hold-on-trouble'));
+        final schedule = (await run.events.firstWhere((e) => e is TournamentStarted) as TournamentStarted).schedule;
+        await run.stop();
+        expect(schedule.map((g) => g.fen).toSet().length, 3);
+        expect(schedule[0].fen, schedule[1].fen);
+      });
+    }
 
     test('an engine that keeps failing holds the tournament until the answer', () async {
       final dir = await Directory.systemTemp.createTemp('akhara_ui_test');

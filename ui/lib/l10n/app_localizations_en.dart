@@ -619,7 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Openings from a FEN or EPD file, in order or shuffled by the seed; empty is the orthodox start.';
+      'Openings: Akhara\'s own, the armies of the 17 pieces, or a FEN or EPD file, in order or shuffled by the seed.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1284,4 +1284,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryIt => 'Try it';
+
+  @override
+  String get mode => 'Mode';
+
+  @override
+  String get modeQuick => 'Quick match';
+
+  @override
+  String get modeExact => 'Exact comparison';
+
+  @override
+  String get modeNewVersion => 'New version';
+
+  @override
+  String get modeQuickHint =>
+      'Four games for each pair of engines, one at a time: see who plays better.';
+
+  @override
+  String get modeExactHint =>
+      '200 games for each pair: the difference in strength to about ±40 Elo.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Two engines, the new version first: the match stops by itself once the answer is clear.';
+
+  @override
+  String get modeOwnHint =>
+      'Your own settings. A mode replaces the rounds, adjudication and SPRT.';
+
+  @override
+  String get advanced => 'Advanced';
+
+  @override
+  String get advancedHint => 'Adjudication, SPRT, time margin, PGN file';
+
+  @override
+  String get openingsBuiltIn => 'Built-in openings';
+
+  @override
+  String get openingsPieces17 => 'Armies of the 17 pieces';
+
+  @override
+  String get openingsHint =>
+      'Each opening is played twice with colours swapped. Without openings engines often repeat one game.';
+
+  @override
+  String get openingsNone =>
+      'This game has no built-in openings. Without a file engines often repeat one game.';
 }

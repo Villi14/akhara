@@ -605,7 +605,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      '오프닝은 FEN 또는 EPD 파일에서, 순서대로 또는 시드로 섞어서. 비우면 정통 시작 위치.';
+      '오프닝: 내장 오프닝, 17가지 기물의 진형, 또는 FEN이나 EPD 파일. 순서대로 또는 시드로 섞어서.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1231,4 +1231,49 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tryIt => '체험하기';
+
+  @override
+  String get mode => '모드';
+
+  @override
+  String get modeQuick => '빠른 대결';
+
+  @override
+  String get modeExact => '정밀 비교';
+
+  @override
+  String get modeNewVersion => '새 버전';
+
+  @override
+  String get modeQuickHint => '엔진 쌍마다 네 판을 한 판씩 둡니다. 누가 더 잘 두는지 지켜보세요.';
+
+  @override
+  String get modeExactHint => '쌍마다 200판: 실력 차이를 약 ±40 Elo 정확도로 잽니다.';
+
+  @override
+  String get modeNewVersionHint =>
+      '엔진 두 개, 새 버전을 첫 번째로: 답이 분명해지면 대결이 저절로 끝납니다.';
+
+  @override
+  String get modeOwnHint => '직접 정한 설정입니다. 모드를 고르면 라운드, 판정, SPRT가 바뀝니다.';
+
+  @override
+  String get advanced => '고급';
+
+  @override
+  String get advancedHint => '판정, SPRT, 시간 여유, PGN 파일';
+
+  @override
+  String get openingsBuiltIn => '내장 오프닝';
+
+  @override
+  String get openingsPieces17 => '17가지 기물의 진형';
+
+  @override
+  String get openingsHint =>
+      '각 오프닝은 색을 바꿔 두 번 둡니다. 오프닝이 없으면 엔진은 같은 판을 되풀이하기 쉽습니다.';
+
+  @override
+  String get openingsNone =>
+      '이 게임에는 내장 오프닝이 없습니다. 파일이 없으면 엔진은 같은 판을 되풀이하기 쉽습니다.';
 }

@@ -622,7 +622,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Pembukaan dari berkas FEN atau EPD, berurutan atau diacak menurut seed; kosong berarti posisi awal ortodoks.';
+      'Pembukaan: bawaan, susunan 17 buah, atau berkas FEN atau EPD, berurutan atau diacak menurut seed.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1287,4 +1287,52 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tryIt => 'Coba';
+
+  @override
+  String get mode => 'Mode';
+
+  @override
+  String get modeQuick => 'Pertandingan cepat';
+
+  @override
+  String get modeExact => 'Perbandingan teliti';
+
+  @override
+  String get modeNewVersion => 'Versi baru';
+
+  @override
+  String get modeQuickHint =>
+      'Empat partai untuk tiap pasangan mesin, satu per satu: lihat siapa yang bermain lebih baik.';
+
+  @override
+  String get modeExactHint =>
+      '200 partai untuk tiap pasangan: selisih kekuatan dengan ketelitian sekitar ±40 Elo.';
+
+  @override
+  String get modeNewVersionHint =>
+      'Dua mesin, versi baru di urutan pertama: pertandingan berhenti sendiri begitu jawabannya jelas.';
+
+  @override
+  String get modeOwnHint =>
+      'Pengaturan Anda sendiri. Mode akan mengganti babak, adjudikasi, dan SPRT.';
+
+  @override
+  String get advanced => 'Lanjutan';
+
+  @override
+  String get advancedHint => 'Adjudikasi, SPRT, kelonggaran waktu, berkas PGN';
+
+  @override
+  String get openingsBuiltIn => 'Pembukaan bawaan';
+
+  @override
+  String get openingsPieces17 => 'Susunan 17 buah';
+
+  @override
+  String get openingsHint =>
+      'Tiap pembukaan dimainkan dua kali dengan warna ditukar. Tanpa pembukaan, mesin sering mengulang partai yang sama.';
+
+  @override
+  String get openingsNone =>
+      'Permainan ini tidak punya pembukaan bawaan. Tanpa berkas, mesin sering mengulang partai yang sama.';
 }

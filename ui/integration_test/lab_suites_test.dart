@@ -129,6 +129,7 @@ Future<AppModel> _open(WidgetTester tester, Workspace ws, Scenario s) async {
   ];
   final setup = _setup(s.args)
     ..openingsPath = openings
+    ..openings = openings.isEmpty ? OpeningsChoice.start : OpeningsChoice.file
     ..variant = s.variant ?? ''
     ..variantFile = variantFile
     ..event = 'Akhara lab: ${s.id}'
