@@ -172,8 +172,8 @@
   "guideEnginesTitle": "أضف المحرك مرة واحدة واستخدمه في كل بطولة.",
   "guideEnginesBody": "المحرك برنامج يتواصل عبر UCI أو xboard. تشغّله Akhara في عملية مستقلة، وتقرأ الخيارات التي يقدمها، وترسل ما تغيّره، وتستبدله إن تعطّل.",
   "guideEnginesStepsTitle": "إضافة محرك",
-  "guideEnginesStepOne": "اضغط «إضافة محرك» واكتب الاسم والأمر: الملف التنفيذي ووسائطه، ومجلد العمل إن احتاج إليه. واختر في «البروتوكول» UCI أو xboard.",
-  "guideEnginesStepTwo": "اضغط «قراءة خيارات المحرك»: تظهر خياراته (UCI option، xboard feature option) في الأسفل، ويُعلَّم ما تغيّره بـ *.",
+  "guideEnginesStepOne": "اضغط «إضافة محرك» واختر ملف برنامج المحرك: يكتشف Akhara بروتوكوله (UCI أو xboard) واسمه وخياراته. وإن احتاج إلى وسائط فأضفها إلى الأمر.",
+  "guideEnginesStepTwo": "تظهر الخيارات (UCI option، xboard feature option) في الأسفل، ويُعلَّم ما تغيّره بـ *. ويسأل «قراءة الخيارات مجددًا» المحرك من جديد.",
   "guideEnginesStepThree": "يتعلّم Fairy-Stockfish القطع السبع عشرة من ملف متغيّر: اضبط VariantPath على akhara17.ini وUCI_Variant على akhara17sides، ثم اقرأ الخيارات مجددًا. وعبر xboard: VariantPath كذلك و«النوع» على akhara17sides.",
   "guideEnginesStepFour": "يمكن أن يكون للمحرك ضبط وقت خاص به، أو أن يُشغَّل من جديد في كل مباراة، أو أن يلعب دون NNUE باسم خاص.",
   "guideTournamentTitle": "بطولة في خطوتين.",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} مضبوط على {value} وليس على {game}: تحقق من الشكل في إعداداته.",
   "warnNoChess960": "لا يعرف {engine} تبييت Chess960 (ليس لديه الخيار UCI_Chess960).",
   "warnFailures": "إخفاق ثانٍ على التوالي: {ending}.",
-  "warnHeld": "أتُستأنف البطولة أم توقَف؟"
+  "warnHeld": "أتُستأنف البطولة أم توقَف؟",
+  "tryIt": "جرّب الآن"
 }

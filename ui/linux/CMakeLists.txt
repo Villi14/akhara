@@ -80,7 +80,7 @@ include(flutter/generated_plugins.cmake)
 # with libstdc++ 13/14 (clang 18 lacks it there), or gcc 13.
 set(AKHARA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../referee" "${CMAKE_BINARY_DIR}/akhara_cli")
-add_dependencies(${BINARY_NAME} akhara_cli)
+add_dependencies(${BINARY_NAME} akhara_cli akhara_sparring)
 
 
 # === Installation ===
@@ -105,7 +105,8 @@ install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
-install(PROGRAMS "$<TARGET_FILE:akhara_cli>" DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
+install(PROGRAMS "$<TARGET_FILE:akhara_cli>" "$<TARGET_FILE:akhara_sparring>"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
   COMPONENT Runtime)
 
 # Themed icon (as Maharajah_ui): the window and the desktop shell find it through the

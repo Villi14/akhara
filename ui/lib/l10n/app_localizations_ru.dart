@@ -579,11 +579,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Нажмите «Добавить движок» и заполните имя и команду: исполняемый файл и его аргументы, а также рабочую папку, если она нужна. В «Протокол» выберите UCI или xboard.';
+      'Нажмите «Добавить движок» и выберите файл программы движка: Akhara сама определит его протокол (UCI или xboard), имя и параметры. Если движку нужны аргументы, допишите их в команду.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Нажмите «Прочитать параметры движка»: его параметры (UCI option, xboard feature option) появятся ниже, а изменённые вами отмечаются *.';
+      'Параметры (UCI option, xboard feature option) появятся ниже, а изменённые вами отмечаются *. «Прочитать параметры ещё раз» запрашивает движок заново.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1286,4 +1286,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get warnHeld => 'Продолжить турнир или остановить?';
+
+  @override
+  String get tryIt => 'Попробовать';
 }

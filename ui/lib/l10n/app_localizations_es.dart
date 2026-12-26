@@ -579,11 +579,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Pulsa Añadir motor y rellena el nombre y el comando: el ejecutable y sus argumentos, y una carpeta de trabajo si la necesita. En Protocolo elige UCI o xboard.';
+      'Pulsa Añadir motor y elige el archivo del programa: Akhara averigua su protocolo (UCI o xboard), su nombre y sus opciones. Si necesita argumentos, añádelos al comando.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Pulsa Leer las opciones del motor: sus opciones (UCI option, xboard feature option) aparecen debajo, y las que cambias se marcan con *.';
+      'Las opciones (UCI option, xboard feature option) aparecen debajo, y las que cambias se marcan con *. Volver a leer las opciones consulta de nuevo al motor.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1258,10 +1258,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get causeTime =>
-      'Si se retrasa solo unos milisegundos, aumente el margen de tiempo.';
+      'Si se retrasa solo unos milisegundos, aumenta el margen de tiempo.';
 
   @override
-  String get causeFailure => 'Compruebe el comando del motor y sus archivos.';
+  String get causeFailure => 'Comprueba el comando del motor y sus archivos.';
 
   @override
   String get causeFalseClaim =>
@@ -1274,7 +1274,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String warnOtherVariant(String engine, String value, String game) {
-    return '$engine está configurado para $value, no para $game: revise la variante en sus ajustes.';
+    return '$engine está configurado para $value, no para $game: revisa la variante en sus ajustes.';
   }
 
   @override
@@ -1289,4 +1289,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get warnHeld => '¿Reanudar el torneo o detenerlo?';
+
+  @override
+  String get tryIt => 'Probar';
 }

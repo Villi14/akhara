@@ -580,11 +580,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Toque em Adicionar motor e preencha o nome e o comando: o executável e seus argumentos, mais uma pasta de trabalho se precisar. Em Protocolo escolha UCI ou xboard.';
+      'Toque em Adicionar motor e escolha o arquivo do programa: a Akhara descobre o protocolo (UCI ou xboard), o nome e as opções. Se ele precisar de argumentos, acrescente-os ao comando.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Toque em Ler as opções do motor: as opções dele (UCI option, xboard feature option) aparecem abaixo, e as que você altera ficam marcadas com *.';
+      'As opções (UCI option, xboard feature option) aparecem abaixo, e as que você altera ficam marcadas com *. Ler as opções de novo consulta o motor outra vez.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1289,4 +1289,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get warnHeld => 'Retomar o torneio ou parar?';
+
+  @override
+  String get tryIt => 'Experimentar';
 }

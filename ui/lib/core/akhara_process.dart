@@ -22,12 +22,21 @@ class AkharaException implements Exception {
 /// app (bin/ beside the executable on Windows and Linux, Resources on macOS), next to the
 /// executable, or a development build in referee/build above the working directory or
 /// the executable.
-String? findAkhara(String configured) {
-  final exe = Platform.isWindows ? 'akhara.exe' : 'akhara';
-  final candidates = <String>[
-    if (configured.isNotEmpty) configured,
-    ?Platform.environment['AKHARA_BIN'],
-  ];
+String? findAkhara(String configured) => _findProgram('akhara', [
+  if (configured.isNotEmpty) configured,
+  ?Platform.environment['AKHARA_BIN'],
+]);
+
+/// Akhara Sparring, the engine that comes with the app: beside [akhara], or where
+/// [findAkhara] looks.
+String? findSparring(String? akhara) => _findProgram(sparringCommand, [
+  if (akhara != null)
+    '${File(akhara).parent.path}/$sparringCommand${Platform.isWindows ? '.exe' : ''}',
+]);
+
+String? _findProgram(String name, List<String> first) {
+  final exe = Platform.isWindows ? '$name.exe' : name;
+  final candidates = [...first];
   final appDir = File(Platform.resolvedExecutable).parent;
   candidates.add('${appDir.path}/bin/$exe');
   if (Platform.isMacOS) candidates.add('${appDir.parent.path}/Resources/$exe');
@@ -101,6 +110,54 @@ Future<EngineInfo> probeEngine(
   throw AkharaException(
     stderr.isNotEmpty ? stderr : 'akhara exited with code ${result.exitCode}',
   );
+}
+
+/// What the program of [engine] speaks, and its answer: asked over both protocols at once,
+/// so an xboard engine does not wait for the UCI timeout. UCI wins when it speaks both.
+/// Throws UCI's error when it speaks neither.
+Future<(String protocol, EngineInfo info)> identifyEngine(
+  String akhara,
+  EngineEntry engine,
+) {
+  final answer = Completer<(String, EngineInfo)>();
+  Object? uciError;
+  EngineInfo? xboard;
+  var xboardFailed = false;
+  void settle() {
+    if (answer.isCompleted || uciError == null) return;
+    if (xboard != null) answer.complete(('xboard', xboard!));
+    if (xboardFailed) answer.completeError(uciError!);
+  }
+
+  Future<EngineInfo> ask(String protocol) =>
+      probeEngine(akhara, engine.copy()..protocol = protocol);
+  ask('uci').then(
+    (info) {
+      if (!answer.isCompleted) answer.complete(('uci', info));
+    },
+    onError: (Object e) {
+      uciError = e;
+      settle();
+    },
+  );
+  ask('xboard').then(
+    (info) {
+      xboard = info;
+      settle();
+      // A named engine does speak xboard: only a moment more for UCI. Without a name it
+      // may be a slow UCI engine that has not answered yet (akhara takes silence for
+      // protocol version 1): wait for UCI's verdict.
+      if (info.name.isEmpty) return;
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        if (!answer.isCompleted) answer.complete(('xboard', info));
+      });
+    },
+    onError: (Object _) {
+      xboardFailed = true;
+      settle();
+    },
+  );
+  return answer.future;
 }
 
 /// `akhara --variants --json`: the variants --variant takes, those of [variantFile] too.

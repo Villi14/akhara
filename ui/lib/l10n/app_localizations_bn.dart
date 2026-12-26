@@ -577,11 +577,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'ইঞ্জিন যোগ করুন চাপুন এবং নাম ও কমান্ড লিখুন: প্রোগ্রাম ও তার আর্গুমেন্ট, আর দরকার হলে একটি কাজের ফোল্ডার। প্রোটোকলে UCI বা xboard বেছে নিন।';
+      'ইঞ্জিন যোগ করুন চাপুন এবং ইঞ্জিনের প্রোগ্রাম ফাইল বেছে নিন: Akhara নিজেই এর প্রোটোকল (UCI বা xboard), নাম ও অপশন জেনে নেয়। আর্গুমেন্ট লাগলে কমান্ডে যোগ করুন।';
 
   @override
   String get guideEnginesStepTwo =>
-      'ইঞ্জিন থেকে অপশন পড়ুন চাপুন: এর অপশন (UCI option, xboard feature option) নিচে আসে, আর আপনার বদলানোগুলো * দিয়ে চিহ্নিত হয়।';
+      'অপশন (UCI option, xboard feature option) নিচে আসে, আর আপনার বদলানোগুলো * দিয়ে চিহ্নিত হয়। অপশন আবার পড়ুন চাপলে ইঞ্জিনকে নতুন করে জিজ্ঞেস করা হয়।';
 
   @override
   String get guideEnginesStepThree =>
@@ -1275,4 +1275,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get warnHeld => 'টুর্নামেন্ট চালিয়ে যাবেন, না থামাবেন?';
+
+  @override
+  String get tryIt => 'চেষ্টা করুন';
 }

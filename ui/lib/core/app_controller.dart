@@ -80,7 +80,70 @@ class AppController extends ChangeNotifier {
     if (path == null) {
       throw AkharaException('akhara binary not found: set its path in Settings');
     }
-    return probeEngine(path, engine);
+    return probeEngine(path, _launchable(engine));
+  }
+
+  /// [engine] as akhara can start it: Akhara Sparring's command is its name only.
+  EngineEntry _launchable(EngineEntry engine) {
+    final path = engine.builtIn ? findSparring(akhara) : null;
+    if (path == null) return engine;
+    return engine.copy()
+      ..command =
+          quoteCommandWord(path) +
+          engine.command.substring(sparringCommand.length);
+  }
+
+  final Set<EngineEntry> _reading = {};
+
+  /// Whether [readEngine] is asking this engine now.
+  bool isReading(EngineEntry engine) => _reading.contains(engine);
+
+  /// Asks the engine for its options, and with [identify] for its protocol first. Options
+  /// it does not have are dropped; its own name replaces [placeholder], if that is still
+  /// the engine's name.
+  Future<void> readEngine(
+    EngineEntry engine, {
+    bool identify = false,
+    String? placeholder,
+  }) async {
+    if (!_reading.add(engine)) return;
+    notifyListeners();
+    try {
+      final EngineInfo info;
+      final path = akhara;
+      if (identify && path != null) {
+        final String protocol;
+        (protocol, info) = await identifyEngine(path, _launchable(engine));
+        engine.protocol = protocol;
+      } else {
+        info = await probe(engine);
+      }
+      engine.advertised = info.options;
+      engine.options.removeWhere(
+        (name, _) => !info.options.any((o) => o.name == name),
+      );
+      if (info.name.isNotEmpty && engine.name == placeholder) {
+        settings.renameEngine(engine, settings.uniqueEngineName(info.name));
+      }
+    } finally {
+      _reading.remove(engine);
+      await save();
+    }
+  }
+
+  /// A new engine from the program at [path], named after the file until [readEngine]
+  /// learns its name.
+  EngineEntry addEngine(String path) {
+    final file = path.split(RegExp(r'[/\\]')).last;
+    final dot = file.toLowerCase().endsWith('.exe') ? file.length - 4 : file.length;
+    final engine = EngineEntry(
+      name: settings.uniqueEngineName(file.substring(0, dot)),
+      command: quoteCommandWord(path),
+      directory: path.substring(0, path.length - file.length - 1),
+    );
+    settings.engines.add(engine);
+    save();
+    return engine;
   }
 
   /// A problem with the selected engines (the tournament's first step), or null.
@@ -108,15 +171,45 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> start() async {
-    if (_run != null) return;
+    if (running || _starting) return;
     final problem = checkSetup();
     if (problem != null) throw AkharaException(problem.message);
-    final engines = settings.selectedEngines();
-    final tournament = LiveTournament([for (final e in engines) e.displayName]);
-    final run = await TournamentRun.start(
-      akhara!,
-      settings.tournament.arguments(engines),
+    await _start(settings.tournament, settings.selectedEngines());
+  }
+
+  /// Whether the user has no engine but Akhara Sparring yet: "Try it" is offered.
+  bool get onlyBuiltIn => settings.engines.every((e) => e.builtIn);
+
+  /// "Try it": a short tournament of Akhara Sparring; the user's own setup stays as it is.
+  Future<void> startTrial() async {
+    if (running || _starting) return;
+    if (akhara == null) throw AkharaException(SetupProblem.noAkhara.message);
+    await _start(
+      TournamentSetup(
+        tc: '5+0.1',
+        resignMoveCount: 3,
+        resignScore: 1000,
+        maxMoves: 100,
+      ),
+      sparringEngines(),
     );
+  }
+
+  /// A start under way: a second tap must not run a second tournament.
+  bool _starting = false;
+
+  Future<void> _start(TournamentSetup setup, List<EngineEntry> engines) async {
+    final tournament = LiveTournament([for (final e in engines) e.displayName]);
+    final TournamentRun run;
+    _starting = true;
+    try {
+      run = await TournamentRun.start(
+        akhara!,
+        setup.arguments([for (final e in engines) _launchable(e)]),
+      );
+    } finally {
+      _starting = false;
+    }
     live = tournament;
     _run = run;
     _paused = false;

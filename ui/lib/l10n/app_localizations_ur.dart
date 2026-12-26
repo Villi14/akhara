@@ -575,11 +575,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'انجن شامل کریں دبائیں اور نام اور کمانڈ لکھیں: پروگرام اور اس کے دلائل، اور ضرورت ہو تو کام کا فولڈر۔ پروٹوکول میں UCI یا xboard چنیں۔';
+      'انجن شامل کریں دبائیں اور انجن کی پروگرام فائل چنیں: Akhara اس کا پروٹوکول (UCI یا xboard)، نام اور اختیارات خود معلوم کر لیتا ہے۔ دلائل درکار ہوں تو کمانڈ میں شامل کریں۔';
 
   @override
   String get guideEnginesStepTwo =>
-      'انجن سے اختیارات پڑھیں دبائیں: اس کے اختیارات (UCI option، xboard feature option) نیچے آتے ہیں، اور آپ کے بدلے ہوئے * سے نشان زد ہوتے ہیں۔';
+      'اختیارات (UCI option، xboard feature option) نیچے آتے ہیں، اور آپ کے بدلے ہوئے * سے نشان زد ہوتے ہیں۔ اختیارات دوبارہ پڑھیں انجن سے نئے سرے سے پوچھتا ہے۔';
 
   @override
   String get guideEnginesStepThree =>
@@ -1273,4 +1273,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get warnHeld => 'ٹورنامنٹ جاری رکھیں یا روک دیں؟';
+
+  @override
+  String get tryIt => 'آزمائیں';
 }

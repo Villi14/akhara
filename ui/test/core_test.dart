@@ -667,6 +667,61 @@ void main() {
       expect(events.whereType<ErrorEvent>(), isEmpty);
     });
 
+    AppController controller([AppSettings? settings]) {
+      final dir = Directory.systemTemp.createTempSync('akhara_ui_test');
+      return AppController(File('${dir.path}/settings.json'), (settings ?? AppSettings())..akharaPath = akhara!);
+    }
+
+    test('an added engine tells its protocol, name and options', () async {
+      final app = controller();
+      final uci = app.addEngine(fake.absolute.path);
+      expect((uci.name, uci.directory), ('akhara_fake_engine', fake.absolute.parent.path));
+      final reading = app.readEngine(uci, identify: true, placeholder: uci.name);
+      expect(app.isReading(uci), isTrue);
+      await reading;
+      expect(app.isReading(uci), isFalse);
+      expect((uci.name, uci.protocol), ('FakeEngine', 'uci'));
+      expect(uci.advertised.map((o) => o.name), contains('Hash'));
+
+      // silent over UCI: xboard, long before the UCI timeout of 10 s
+      final xboard = app.addEngine(fake.absolute.path)..command += ' --no-uciok --name Winner';
+      final clock = Stopwatch()..start();
+      await app.readEngine(xboard, identify: true, placeholder: xboard.name);
+      expect((xboard.name, xboard.protocol), ('Winner', 'xboard'));
+      expect(clock.elapsed.inSeconds, lessThan(8));
+
+      // a program that is no engine stays in the list under its file's name
+      final none = app.addEngine('/no/such/engine.exe');
+      await expectLater(
+        app.readEngine(none, identify: true, placeholder: none.name),
+        throwsA(isA<AkharaException>()),
+      );
+      expect((none.name, app.isReading(none), app.settings.engines.length), ('engine', false, 3));
+    });
+
+    test('the first run can start at once; Try it leaves the setup alone', () async {
+      final dir = Directory.systemTemp.createTempSync('akhara_ui_test');
+      final app = await AppController.load(File('${dir.path}/settings.json'));
+      app.settings.akharaPath = akhara!;
+      expect(app.checkSetup(), isNull);
+      expect(app.onlyBuiltIn, isTrue);
+      await app.probe(app.settings.engines.first);
+      final before = app.settings.toJson().toString();
+      // two taps: one tournament
+      await Future.wait([app.startTrial(), app.startTrial()]);
+      final live = app.live!;
+      for (var i = 0; i < 500 && live.running.values.every((g) => g.moves.length < 4); ++i) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(live.running.values.single.moves.length, greaterThanOrEqualTo(4));
+      expect(live.engineNames, ['Akhara Sparring', 'Akhara Sparring (depth 4)']);
+      await app.stop();
+      expect((live.error, live.warnings.length), (null, 0));
+      expect(app.settings.toJson().toString(), before);
+      app.settings.engines.add(EngineEntry(name: 'Mine', command: '/mine'));
+      expect(app.onlyBuiltIn, isFalse);
+    }, skip: findSparring(akhara) == null ? 'no akhara_sparring' : null);
+
     test('an engine that keeps failing holds the tournament until the answer', () async {
       final dir = await Directory.systemTemp.createTemp('akhara_ui_test');
       final fish = quoteCommandWord(fake.absolute.path);

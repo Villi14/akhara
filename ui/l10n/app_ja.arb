@@ -172,8 +172,8 @@
   "guideEnginesTitle": "エンジンは一度追加すれば、どのトーナメントでも使えます。",
   "guideEnginesBody": "エンジンとはUCI または xboard で通信するプログラムです。Akharaはそれを別プロセスで起動し、提供されるオプションを読み取り、変更したものを送り、異常があれば入れ替えます。",
   "guideEnginesStepsTitle": "エンジンの追加",
-  "guideEnginesStepOne": "「エンジンを追加」を押し、名前とコマンド(実行ファイルと引数)を入力します。必要なら作業フォルダーも。「プロトコル」でUCIかxboardを選びます。",
-  "guideEnginesStepTwo": "「エンジンからオプションを読む」を押すと、オプション(UCI option、xboard feature option)が下に表示されます。変更したものには*が付きます。",
+  "guideEnginesStepOne": "「エンジンを追加」を押し、エンジンのプログラムファイルを選びます。プロトコル(UCIかxboard)、名前、オプションはAkharaが調べます。引数が必要ならコマンドに書き足します。",
+  "guideEnginesStepTwo": "オプション(UCI option、xboard feature option)が下に表示され、変更したものには*が付きます。「オプションを読み直す」でエンジンにもう一度問い合わせます。",
   "guideEnginesStepThree": "Fairy-Stockfishはバリアントファイルから17種の駒を学びます。VariantPathをakhara17.ini、UCI_Variantをakhara17sidesにして、オプションを読み直してください。xboardでは、VariantPathは同様に、「バリアント」をakhara17sidesにします。",
   "guideEnginesStepFour": "エンジンごとに持ち時間を設定したり、対局ごとに起動し直したり、NNUEを切って別名で対局させたりできます。",
   "guideTournamentTitle": "2ステップでトーナメント。",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} の設定は {game} ではなく {value} です。エンジンの設定でバリアントを確認してください。",
   "warnNoChess960": "{engine} は Chess960 のキャスリングに対応していません (UCI_Chess960 オプションがありません)。",
   "warnFailures": "2回連続の失敗: {ending}。",
-  "warnHeld": "トーナメントを再開しますか、停止しますか？"
+  "warnHeld": "トーナメントを再開しますか、停止しますか？",
+  "tryIt": "試してみる"
 }

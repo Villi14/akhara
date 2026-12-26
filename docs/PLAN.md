@@ -275,7 +275,7 @@ Next in (c):
 ### (d) Next: an arena that is easy to use (owner, 2026-12-26)
 
 The owner wants the arena as friendly as possible. Agreed order: 1-3 first (they answer a
-real trap, below; done), then 4 and 5 for new users, the rest after. The app's look stays an exact
+real trap, below), then 4 and 5 for new users (1-5 done), the rest after. The app's look stays an exact
 copy of Maharajah_ui, and every new text is in all 16 languages (`ui/l10n/*.arb`).
 
 The trap: `UCI_Chess960` left on for Maharajah in ordinary chess. It read `e8g8` as no
@@ -296,10 +296,16 @@ castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8
    `--hold-on-trouble` (docs/PROTOCOL.md), which the app always passes; the live page asks, Resume or
    Stop answers. Two games running by an illegal move, a crash or a false claim, asked once
    per engine; a loss on time is not counted. The CLI without `--json` only prints the warning.
-4. **Add an engine in one step**: pick the file; protocol (UCI, then xboard), name and options
-   are read at once. Today "Read options" is a separate button.
-5. **First run without an empty screen**: bundle Akhara Sparring (`akhara_sparring`, already
-   built here) as a ready engine, and a "Try it" button that starts a short tournament.
+4. **Add an engine in one step: DONE 2026-12-26.** Add engine opens the file picker;
+   `identifyEngine` (`ui/lib/core/akhara_process.dart`) asks the program over UCI and xboard at
+   once, UCI wins if it speaks both, and the name and options come with the answer. The
+   editor's Choose… does the same. A program that does not answer stays in the list with the
+   error shown, its command open to edit (`java -jar …`).
+5. **First run without an empty screen: DONE 2026-12-26.** Akhara Sparring is bundled beside
+   the CLI on all three systems. Its command in the settings is only `akhara_sparring`
+   (`EngineEntry.builtIn`), found at every start, since an AppImage moves. A first run has it
+   twice (full strength, depth 4), both selected. "Try it" in the main menu, until the user has
+   an engine of their own, plays two short games (about 15 s) and leaves the setup alone.
 6. **Ready-made modes**: quick match, exact comparison (openings, more games), testing a new
    version (SPRT); the rest of the settings under "Advanced".
 7. **Built-in openings**: without them engines often repeat one game.
@@ -315,8 +321,6 @@ read in the code):
   (xboard `?`) on cancel, and no error after the user's own stop (`TournamentRun.stop`).
 - **An engine behind a wrapper script outlives its kill** and keeps using the processor:
   `kill_process` ends the wrapper only. A process group on POSIX, a Job Object on Windows.
-- A double tap on Start may run two tournaments: `AppController.start` checks `_run` before an
-  `await`.
 - The app keeps the FEN of every move of every game (a long SPRT needs much memory), and the
   narrow live page builds a row for every finished game at once.
 - A full disk ends the PGN file without a word (`run_tournament`, `if(pgn)`).

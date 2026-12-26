@@ -578,11 +578,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Drücke Engine hinzufügen und trage Name und Befehl ein: das Programm und seine Argumente, dazu ein Arbeitsverzeichnis, falls nötig. Unter Protokoll wähle UCI oder xboard.';
+      'Drücke Engine hinzufügen und wähle die Programmdatei der Engine: Akhara ermittelt Protokoll (UCI oder xboard), Namen und Optionen selbst. Braucht sie Argumente, ergänze sie im Befehl.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Drücke Optionen von der Engine lesen: Ihre Optionen (UCI option, xboard feature option) erscheinen darunter, und die von dir geänderten sind mit * markiert.';
+      'Die Optionen (UCI option, xboard feature option) erscheinen darunter, und die von dir geänderten sind mit * markiert. Optionen erneut lesen fragt die Engine noch einmal.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1259,11 +1259,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get causeTime =>
-      'Kommt sie nur wenige Millisekunden zu spät, erhöhen Sie den Zeitspielraum.';
+      'Kommt sie nur wenige Millisekunden zu spät, erhöhe den Zeitspielraum.';
 
   @override
-  String get causeFailure =>
-      'Prüfen Sie den Befehl der Engine und ihre Dateien.';
+  String get causeFailure => 'Prüfe den Befehl der Engine und ihre Dateien.';
 
   @override
   String get causeFalseClaim =>
@@ -1276,7 +1275,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String warnOtherVariant(String engine, String value, String game) {
-    return '$engine ist auf $value eingestellt, nicht auf $game: Prüfen Sie die Variante in ihren Einstellungen.';
+    return '$engine ist auf $value eingestellt, nicht auf $game: Prüfe die Variante in ihren Einstellungen.';
   }
 
   @override
@@ -1291,4 +1290,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get warnHeld => 'Turnier fortsetzen oder anhalten?';
+
+  @override
+  String get tryIt => 'Ausprobieren';
 }

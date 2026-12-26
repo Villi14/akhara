@@ -573,11 +573,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Press Add engine and fill in the name and the command: the executable and its arguments, plus a working directory if it needs one. Under Protocol choose UCI or xboard.';
+      'Press Add engine and choose the engine\'s program file: Akhara finds out its protocol (UCI or xboard), its name and its options. If it needs arguments, add them to the command.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Press Read options from the engine: its options (UCI option, xboard feature option) appear below, and those you change are marked with *.';
+      'The options (UCI option, xboard feature option) appear below, and those you change are marked with *. Read options again asks the engine anew.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1281,4 +1281,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warnHeld => 'Go on, or stop the tournament?';
+
+  @override
+  String get tryIt => 'Try it';
 }

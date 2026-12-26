@@ -172,8 +172,8 @@
   "guideEnginesTitle": "Motoru bir kez ekleyin, her turnuvada kullanın.",
   "guideEnginesBody": "Motor, UCI ya da xboard konuşan bir programdır. Akhara onu ayrı bir süreç olarak başlatır, sunduğu seçenekleri okur, değiştirdiklerinizi gönderir ve çökerse yenisiyle değiştirir.",
   "guideEnginesStepsTitle": "Motor ekleme",
-  "guideEnginesStepOne": "Motor ekle’ye basın ve adı ile komutu girin: çalıştırılabilir dosya ve argümanları, gerekiyorsa bir çalışma klasörü. Protokol’de UCI veya xboard seçin.",
-  "guideEnginesStepTwo": "Seçenekleri motordan oku’ya basın: seçenekleri (UCI option, xboard feature option) aşağıda görünür, değiştirdikleriniz * ile işaretlenir.",
+  "guideEnginesStepOne": "Motor ekle’ye basın ve motorun program dosyasını seçin: Akhara protokolünü (UCI veya xboard), adını ve seçeneklerini kendisi bulur. Argüman gerekiyorsa komuta ekleyin.",
+  "guideEnginesStepTwo": "Seçenekler (UCI option, xboard feature option) aşağıda görünür, değiştirdikleriniz * ile işaretlenir. Seçenekleri yeniden oku motora baştan sorar.",
   "guideEnginesStepThree": "Fairy-Stockfish 17 taşı bir varyant dosyasından öğrenir: VariantPath’i akhara17.ini, UCI_Variant’ı akhara17sides yapın ve seçenekleri yeniden okuyun. xboard ile: VariantPath aynı şekilde, Varyant ise akhara17sides.",
   "guideEnginesStepFour": "Bir motorun kendi süre kontrolü olabilir, her oyunda yeniden başlatılabilir ya da NNUE kapalı olarak kendi adıyla oynayabilir.",
   "guideTournamentTitle": "İki adımda bir turnuva.",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} {game} için değil {value} için ayarlı: ayarlarındaki varyantı denetleyin.",
   "warnNoChess960": "{engine} Chess960 rokunu bilmiyor (UCI_Chess960 seçeneği yok).",
   "warnFailures": "Üst üste ikinci hata: {ending}.",
-  "warnHeld": "Turnuva sürsün mü, durdurulsun mu?"
+  "warnHeld": "Turnuva sürsün mü, durdurulsun mu?",
+  "tryIt": "Dene"
 }

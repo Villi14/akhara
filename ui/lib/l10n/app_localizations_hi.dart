@@ -573,11 +573,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'इंजन जोड़ें दबाएँ और नाम व कमांड भरें: प्रोग्राम और उसके तर्क, और ज़रूरत हो तो एक कार्य फ़ोल्डर। प्रोटोकॉल में UCI या xboard चुनें।';
+      'इंजन जोड़ें दबाएँ और इंजन की प्रोग्राम फ़ाइल चुनें: Akhara उसका प्रोटोकॉल (UCI या xboard), नाम और विकल्प खुद पता कर लेता है। तर्क चाहिए हों तो उन्हें कमांड में जोड़ें।';
 
   @override
   String get guideEnginesStepTwo =>
-      'इंजन से विकल्प पढ़ें दबाएँ: उसके विकल्प (UCI option, xboard feature option) नीचे दिखते हैं, और आपके बदले हुए * से चिह्नित होते हैं।';
+      'विकल्प (UCI option, xboard feature option) नीचे दिखते हैं, और आपके बदले हुए * से चिह्नित होते हैं। विकल्प फिर से पढ़ें इंजन से दोबारा पूछता है।';
 
   @override
   String get guideEnginesStepThree =>
@@ -1276,4 +1276,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get warnHeld => 'टूर्नामेंट जारी रखें या समाप्त करें?';
+
+  @override
+  String get tryIt => 'आज़माएँ';
 }

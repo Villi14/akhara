@@ -19,7 +19,9 @@ if [[ "${SKIP_FLUTTER_BUILD:-}" != 1 ]]; then
 fi
 FLUTTER_ARCH=$([[ "$ARCH" == aarch64 ]] && echo arm64 || echo x64)
 BUNDLE_PATH="$ROOT_DIR/build/linux/$FLUTTER_ARCH/release/bundle"
-[[ -x "$BUNDLE_PATH/bin/akhara" ]] || { echo "error: $BUNDLE_PATH/bin/akhara missing" >&2; exit 1; }
+for program in akhara akhara_sparring; do
+  [[ -x "$BUNDLE_PATH/bin/$program" ]] || { echo "error: $BUNDLE_PATH/bin/$program missing" >&2; exit 1; }
+done
 
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib/akhara" "$APPDIR/usr/share/applications" \

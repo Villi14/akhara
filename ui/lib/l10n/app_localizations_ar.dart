@@ -569,11 +569,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'اضغط «إضافة محرك» واكتب الاسم والأمر: الملف التنفيذي ووسائطه، ومجلد العمل إن احتاج إليه. واختر في «البروتوكول» UCI أو xboard.';
+      'اضغط «إضافة محرك» واختر ملف برنامج المحرك: يكتشف Akhara بروتوكوله (UCI أو xboard) واسمه وخياراته. وإن احتاج إلى وسائط فأضفها إلى الأمر.';
 
   @override
   String get guideEnginesStepTwo =>
-      'اضغط «قراءة خيارات المحرك»: تظهر خياراته (UCI option، xboard feature option) في الأسفل، ويُعلَّم ما تغيّره بـ *.';
+      'تظهر الخيارات (UCI option، xboard feature option) في الأسفل، ويُعلَّم ما تغيّره بـ *. ويسأل «قراءة الخيارات مجددًا» المحرك من جديد.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1267,4 +1267,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get warnHeld => 'أتُستأنف البطولة أم توقَف؟';
+
+  @override
+  String get tryIt => 'جرّب الآن';
 }

@@ -18,6 +18,7 @@ import 'package:akhara_ui/views/settings_view.dart';
 import 'package:akhara_ui/views/tournament_game_view.dart';
 import 'package:akhara_ui/views/tournament_view.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons, CupertinoPicker;
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +28,28 @@ import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart
 import 'package:material_ui/material_ui.dart' show LicensePage;
 
 import 'support/harness.dart';
+
+class _Picker extends FileSelectorPlatform {
+  String? path;
+
+  @override
+  Future<XFile?> openFile({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => path == null ? null : XFile(path!);
+}
+
+/// An engine that answers at once, without a process.
+class _ReadingModel extends TestModel {
+  @override
+  Future<void> readEngine(EngineEntry engine, {bool identify = false, String? placeholder}) async {
+    expect((identify, placeholder), (true, engine.name));
+    engine.advertised = const [EngineOption(name: 'Ponder', type: 'check', defaultValue: 'false')];
+    settings.renameEngine(engine, 'Big Fish 3');
+    notifyListeners();
+  }
+}
 
 /// A tournament akhara held itself.
 class _HeldModel extends TestModel {
@@ -443,6 +466,42 @@ void main() {
       expect(find.textContaining('FEN letter ${piece.letter}'), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the menu offers Try it until the user has an engine', (tester) async {
+    await tester.runAsync(loadFonts);
+    final app = TestModel(AppSettings(engines: sparringEngines()));
+    await tester.pumpWidget(AppProviders(app, home: const MainMenuView()));
+    await settle(tester);
+    expect(find.text('Try it'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    app.settings.engines.add(EngineEntry(name: 'Mine', command: '/mine'));
+    await tester.runAsync(app.save);
+    await settle(tester);
+    expect(find.text('Try it'), findsNothing);
+  });
+
+  testWidgets('Add engine asks for the program and opens its settings', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final picker = _Picker();
+    final platform = FileSelectorPlatform.instance;
+    FileSelectorPlatform.instance = picker;
+    addTearDown(() => FileSelectorPlatform.instance = platform);
+    final app = _ReadingModel();
+    await tester.pumpWidget(AppProviders(app, home: const EnginesView()));
+    await settle(tester);
+    await tester.tap(find.text('Add engine'));
+    await settle(tester);
+    expect(app.settings.engines, isEmpty, reason: 'nothing was picked');
+    picker.path = '/opt/fish/fish';
+    await tester.tap(find.text('Add engine'));
+    await settle(tester);
+    expect(app.settings.engines.single.name, 'Big Fish 3');
+    expect(find.text('Big Fish 3'), findsAtLeastNWidgets(2), reason: 'the list and the editor');
+    expect(find.text('Ponder'), findsOneWidget);
   });
 
   testWidgets('the engine editor has no UCI_Chess960 switch: akhara sets it by the game', (tester) async {

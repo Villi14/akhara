@@ -573,11 +573,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Motor ekle’ye basın ve adı ile komutu girin: çalıştırılabilir dosya ve argümanları, gerekiyorsa bir çalışma klasörü. Protokol’de UCI veya xboard seçin.';
+      'Motor ekle’ye basın ve motorun program dosyasını seçin: Akhara protokolünü (UCI veya xboard), adını ve seçeneklerini kendisi bulur. Argüman gerekiyorsa komuta ekleyin.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Seçenekleri motordan oku’ya basın: seçenekleri (UCI option, xboard feature option) aşağıda görünür, değiştirdikleriniz * ile işaretlenir.';
+      'Seçenekler (UCI option, xboard feature option) aşağıda görünür, değiştirdikleriniz * ile işaretlenir. Seçenekleri yeniden oku motora baştan sorar.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1275,4 +1275,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get warnHeld => 'Turnuva sürsün mü, durdurulsun mu?';
+
+  @override
+  String get tryIt => 'Dene';
 }

@@ -561,11 +561,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      '엔진 추가를 누르고 이름과 명령(실행 파일과 인수)을 입력하세요. 필요하면 작업 폴더도 지정합니다. 프로토콜에서 UCI 또는 xboard를 고릅니다.';
+      '엔진 추가를 누르고 엔진의 프로그램 파일을 고르세요. 프로토콜(UCI 또는 xboard), 이름, 옵션은 Akhara가 알아냅니다. 인수가 필요하면 명령에 덧붙이세요.';
 
   @override
   String get guideEnginesStepTwo =>
-      '엔진에서 옵션 읽기를 누르면 옵션(UCI option, xboard feature option)이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다.';
+      '옵션(UCI option, xboard feature option)이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다. 옵션 다시 읽기를 누르면 엔진에 다시 묻습니다.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1228,4 +1228,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get warnHeld => '토너먼트를 재개할까요, 중지할까요?';
+
+  @override
+  String get tryIt => '체험하기';
 }

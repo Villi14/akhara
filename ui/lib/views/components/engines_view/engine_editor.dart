@@ -27,8 +27,6 @@ class EngineEditor extends StatefulWidget {
 }
 
 class _EngineEditorState extends State<EngineEditor> {
-  bool _probing = false;
-
   AppModel get _app => context.read<AppModel>();
   AppSettings get _settings => _app.settings;
   EngineEntry get engine => widget.engine;
@@ -38,23 +36,15 @@ class _EngineEditorState extends State<EngineEditor> {
     _app.save();
   }
 
-  Future<void> _probe(BuildContext buttonContext) async {
-    setState(() => _probing = true);
+  Future<void> _read(BuildContext context, {bool identify = false}) async {
     try {
-      final info = await _app.probe(engine);
-      engine.advertised = info.options;
-      // Settings for options the engine no longer has are dropped.
-      engine.options.removeWhere(
-        (name, _) => !info.options.any((o) => o.name == name),
+      await _app.readEngine(
+        engine,
+        identify: identify,
+        placeholder: engine.name.startsWith('Engine') ? engine.name : null,
       );
-      if (engine.name.startsWith('Engine') && info.name.isNotEmpty) {
-        _settings.renameEngine(engine, _settings.uniqueEngineName(info.name));
-      }
-      await _app.save();
     } catch (e) {
-      if (buttonContext.mounted) showStatusOverlay(buttonContext, '$e');
-    } finally {
-      if (mounted) setState(() => _probing = false);
+      if (context.mounted) showStatusOverlay(context, '$e');
     }
   }
 
@@ -69,14 +59,16 @@ class _EngineEditorState extends State<EngineEditor> {
         file.path.lastIndexOf(RegExp(r'[/\\]')),
       );
     }
-    setState(() {});
     _app.save();
+    // another program: its protocol and options are read anew
+    if (mounted) await _read(context, identify: true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.select((AppModel model) => model.theme);
+    final probing = context.select((AppModel model) => model.isReading(engine));
     final options = engine.advertised.where((o) => o.type != 'button').toList();
     final nnue = options.where((o) => o.name == 'Use NNUE').firstOrNull;
     // UCI_Chess960 is akhara's to set, by the game: a switch here would do nothing
@@ -195,20 +187,20 @@ class _EngineEditorState extends State<EngineEditor> {
         const SizedBox(height: AppConstants.sectionGapM),
         Builder(
           builder: (buttonContext) => MenuButton(
-            _probing
+            probing
                 ? l10n.readingOptions
                 : engine.advertised.isEmpty
                 ? l10n.readOptions
                 : l10n.readOptionsAgain,
             fontSize: AppConstants.gameActionButtonFontSize,
-            leading: _probing
+            leading: probing
                 ? const CupertinoActivityIndicator()
                 : AppIcons.styledOpenFolder(size: 28, iconSize: 18),
             backgroundColor: theme.panelBackground,
             borderColor: theme.panelBorder,
-            onPressed: _probing || engine.command.isEmpty
+            onPressed: probing || engine.command.isEmpty
                 ? null
-                : () => _probe(buttonContext),
+                : () => _read(buttonContext),
           ),
         ),
         if (uci.isNotEmpty) ...[

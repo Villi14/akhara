@@ -172,8 +172,8 @@
   "guideEnginesTitle": "انجن ایک بار شامل کریں، ہر ٹورنامنٹ میں استعمال کریں۔",
   "guideEnginesBody": "انجن ایک پروگرام ہے جو UCI یا xboard بولتا ہے۔ Akhara اسے الگ پروسیس میں چلاتا ہے، اس کے اختیارات پڑھتا ہے، آپ کے بدلے ہوئے بھیجتا ہے اور ناکام ہونے پر اسے بدل دیتا ہے۔",
   "guideEnginesStepsTitle": "انجن شامل کرنا",
-  "guideEnginesStepOne": "انجن شامل کریں دبائیں اور نام اور کمانڈ لکھیں: پروگرام اور اس کے دلائل، اور ضرورت ہو تو کام کا فولڈر۔ پروٹوکول میں UCI یا xboard چنیں۔",
-  "guideEnginesStepTwo": "انجن سے اختیارات پڑھیں دبائیں: اس کے اختیارات (UCI option، xboard feature option) نیچے آتے ہیں، اور آپ کے بدلے ہوئے * سے نشان زد ہوتے ہیں۔",
+  "guideEnginesStepOne": "انجن شامل کریں دبائیں اور انجن کی پروگرام فائل چنیں: Akhara اس کا پروٹوکول (UCI یا xboard)، نام اور اختیارات خود معلوم کر لیتا ہے۔ دلائل درکار ہوں تو کمانڈ میں شامل کریں۔",
+  "guideEnginesStepTwo": "اختیارات (UCI option، xboard feature option) نیچے آتے ہیں، اور آپ کے بدلے ہوئے * سے نشان زد ہوتے ہیں۔ اختیارات دوبارہ پڑھیں انجن سے نئے سرے سے پوچھتا ہے۔",
   "guideEnginesStepThree": "Fairy-Stockfish سترہ مہرے ایک ویریئنٹ فائل سے سیکھتا ہے: VariantPath میں akhara17.ini اور UCI_Variant میں akhara17sides رکھیں، پھر اختیارات دوبارہ پڑھیں۔ xboard میں: VariantPath اسی طرح، اور ویریئنٹ میں akhara17sides۔",
   "guideEnginesStepFour": "انجن کا اپنا وقت کنٹرول ہو سکتا ہے، وہ ہر کھیل میں نئے سرے سے شروع ہو سکتا ہے، یا NNUE بند کر کے اپنے نام سے کھیل سکتا ہے۔",
   "guideTournamentTitle": "دو مراحل میں ٹورنامنٹ۔",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} کو {game} کے بجائے {value} پر سیٹ کیا گیا ہے: اس کی ترتیبات میں ویرینٹ جانچیں۔",
   "warnNoChess960": "{engine} Chess960 کی کیسلنگ نہیں جانتا (UCI_Chess960 کا اختیار نہیں)۔",
   "warnFailures": "لگاتار دوسری ناکامی: {ending}۔",
-  "warnHeld": "ٹورنامنٹ جاری رکھیں یا روک دیں؟"
+  "warnHeld": "ٹورنامنٹ جاری رکھیں یا روک دیں؟",
+  "tryIt": "آزمائیں"
 }

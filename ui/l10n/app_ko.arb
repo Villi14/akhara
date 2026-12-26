@@ -172,8 +172,8 @@
   "guideEnginesTitle": "엔진은 한 번 추가하면 모든 토너먼트에서 쓸 수 있습니다.",
   "guideEnginesBody": "엔진은 UCI 또는 xboard로 통신하는 프로그램입니다. Akhara는 엔진을 별도 프로세스로 실행하고, 제공하는 옵션을 읽고, 바꾼 옵션을 보내며, 오류가 나면 새로 띄웁니다.",
   "guideEnginesStepsTitle": "엔진 추가하기",
-  "guideEnginesStepOne": "엔진 추가를 누르고 이름과 명령(실행 파일과 인수)을 입력하세요. 필요하면 작업 폴더도 지정합니다. 프로토콜에서 UCI 또는 xboard를 고릅니다.",
-  "guideEnginesStepTwo": "엔진에서 옵션 읽기를 누르면 옵션(UCI option, xboard feature option)이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다.",
+  "guideEnginesStepOne": "엔진 추가를 누르고 엔진의 프로그램 파일을 고르세요. 프로토콜(UCI 또는 xboard), 이름, 옵션은 Akhara가 알아냅니다. 인수가 필요하면 명령에 덧붙이세요.",
+  "guideEnginesStepTwo": "옵션(UCI option, xboard feature option)이 아래에 나타나고, 바꾼 옵션에는 *가 붙습니다. 옵션 다시 읽기를 누르면 엔진에 다시 묻습니다.",
   "guideEnginesStepThree": "Fairy-Stockfish는 변형 파일에서 17가지 기물을 배웁니다. VariantPath를 akhara17.ini로, UCI_Variant를 akhara17sides로 설정한 뒤 옵션을 다시 읽으세요. xboard에서는 VariantPath는 같게, 변형을 akhara17sides로 설정합니다.",
   "guideEnginesStepFour": "엔진마다 자체 시간 제한을 두거나, 대국마다 새로 시작하거나, NNUE를 끄고 별도 이름으로 둘 수 있습니다.",
   "guideTournamentTitle": "두 단계로 만드는 토너먼트.",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} 엔진은 {game} 대신 {value}(으)로 설정되어 있습니다. 엔진 설정에서 변형을 확인하세요.",
   "warnNoChess960": "{engine} 엔진은 Chess960 캐슬링을 모릅니다(UCI_Chess960 옵션 없음).",
   "warnFailures": "두 번 연속 실패: {ending}.",
-  "warnHeld": "토너먼트를 재개할까요, 중지할까요?"
+  "warnHeld": "토너먼트를 재개할까요, 중지할까요?",
+  "tryIt": "체험하기"
 }

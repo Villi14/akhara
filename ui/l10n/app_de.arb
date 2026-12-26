@@ -172,8 +172,8 @@
   "guideEnginesTitle": "Einmal hinzufügen, in jedem Turnier verwenden.",
   "guideEnginesBody": "Eine Engine ist ein Programm, das UCI oder xboard spricht. Akhara startet sie als eigenen Prozess, liest ihre Optionen, sendet die von dir geänderten und ersetzt sie, wenn sie ausfällt.",
   "guideEnginesStepsTitle": "Eine Engine hinzufügen",
-  "guideEnginesStepOne": "Drücke Engine hinzufügen und trage Name und Befehl ein: das Programm und seine Argumente, dazu ein Arbeitsverzeichnis, falls nötig. Unter Protokoll wähle UCI oder xboard.",
-  "guideEnginesStepTwo": "Drücke Optionen von der Engine lesen: Ihre Optionen (UCI option, xboard feature option) erscheinen darunter, und die von dir geänderten sind mit * markiert.",
+  "guideEnginesStepOne": "Drücke Engine hinzufügen und wähle die Programmdatei der Engine: Akhara ermittelt Protokoll (UCI oder xboard), Namen und Optionen selbst. Braucht sie Argumente, ergänze sie im Befehl.",
+  "guideEnginesStepTwo": "Die Optionen (UCI option, xboard feature option) erscheinen darunter, und die von dir geänderten sind mit * markiert. Optionen erneut lesen fragt die Engine noch einmal.",
   "guideEnginesStepThree": "Fairy-Stockfish lernt die 17 Figuren aus einer Variantendatei: setze VariantPath auf akhara17.ini und UCI_Variant auf akhara17sides und lies die Optionen erneut. Über xboard: VariantPath ebenso und Variante auf akhara17sides.",
   "guideEnginesStepFour": "Eine Engine kann eine eigene Bedenkzeit haben, für jede Partie neu starten oder mit ausgeschaltetem NNUE unter eigenem Namen spielen.",
   "guideTournamentTitle": "Ein Turnier in zwei Schritten.",
@@ -368,12 +368,13 @@
   "endVariantRule": "Eigene Regel des Spiels",
   "causeFirstMove": "Fehler schon beim ersten Zug: Die Engine kennt dieses Spiel oder diese Startstellung vermutlich nicht.",
   "causeIllegal": "Meist eine Einstellung, die nicht zu diesem Spiel passt, oder ein Fehler in der Engine.",
-  "causeTime": "Kommt sie nur wenige Millisekunden zu spät, erhöhen Sie den Zeitspielraum.",
-  "causeFailure": "Prüfen Sie den Befehl der Engine und ihre Dateien.",
+  "causeTime": "Kommt sie nur wenige Millisekunden zu spät, erhöhe den Zeitspielraum.",
+  "causeFailure": "Prüfe den Befehl der Engine und ihre Dateien.",
   "causeFalseClaim": "Die Engine legt die Regeln dieses Spiels anders aus als Akhara.",
   "warnNoVariant": "{engine} führt {game} nicht unter den Spielen auf, die sie spielt.",
-  "warnOtherVariant": "{engine} ist auf {value} eingestellt, nicht auf {game}: Prüfen Sie die Variante in ihren Einstellungen.",
+  "warnOtherVariant": "{engine} ist auf {value} eingestellt, nicht auf {game}: Prüfe die Variante in ihren Einstellungen.",
   "warnNoChess960": "{engine} kennt die Chess960-Rochade nicht (keine Option UCI_Chess960).",
   "warnFailures": "Zweiter Ausfall in Folge: {ending}.",
-  "warnHeld": "Turnier fortsetzen oder anhalten?"
+  "warnHeld": "Turnier fortsetzen oder anhalten?",
+  "tryIt": "Ausprobieren"
 }

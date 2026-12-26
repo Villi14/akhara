@@ -172,8 +172,8 @@
   "guideEnginesTitle": "Ajoutez un moteur une fois, utilisez-le dans chaque tournoi.",
   "guideEnginesBody": "Un moteur est un programme qui parle UCI ou xboard. Akhara le lance dans un processus à part, lit les options qu'il propose, envoie celles que vous modifiez et le remplace s'il tombe en panne.",
   "guideEnginesStepsTitle": "Ajouter un moteur",
-  "guideEnginesStepOne": "Appuyez sur Ajouter un moteur et indiquez le nom et la commande : l'exécutable et ses arguments, plus un dossier de travail s'il en faut un. Dans Protocole, choisissez UCI ou xboard.",
-  "guideEnginesStepTwo": "Appuyez sur Lire les options du moteur : ses options (UCI option, xboard feature option) apparaissent en dessous, et celles que vous modifiez sont marquées d’un *.",
+  "guideEnginesStepOne": "Appuyez sur Ajouter un moteur et choisissez le fichier du programme : Akhara trouve son protocole (UCI ou xboard), son nom et ses options. S'il lui faut des arguments, ajoutez-les à la commande.",
+  "guideEnginesStepTwo": "Les options (UCI option, xboard feature option) apparaissent en dessous, et celles que vous modifiez sont marquées d’un *. Relire les options interroge de nouveau le moteur.",
   "guideEnginesStepThree": "Fairy-Stockfish apprend les 17 pièces dans un fichier de variante : mettez VariantPath sur akhara17.ini et UCI_Variant sur akhara17sides, puis relisez les options. En xboard : VariantPath de même et Variante sur akhara17sides.",
   "guideEnginesStepFour": "Un moteur peut avoir sa propre cadence, repartir de zéro à chaque partie ou jouer sans NNUE sous son propre nom.",
   "guideTournamentTitle": "Un tournoi en deux étapes.",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} est réglé sur {value}, pas sur {game} : vérifiez la variante dans ses réglages.",
   "warnNoChess960": "{engine} ne connaît pas le roque de Chess960 (pas d'option UCI_Chess960).",
   "warnFailures": "Deuxième défaillance de suite : {ending}.",
-  "warnHeld": "Reprendre le tournoi ou l'arrêter ?"
+  "warnHeld": "Reprendre le tournoi ou l'arrêter ?",
+  "tryIt": "Essayer"
 }

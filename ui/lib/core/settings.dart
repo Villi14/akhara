@@ -54,6 +54,9 @@ class EngineEntry {
   /// NNUE switched off for an engine that has the option.
   bool get xboard => protocol == 'xboard';
 
+  /// Akhara Sparring (with arguments or without), found where the app keeps it.
+  bool get builtIn => command.split(' ').first == sparringCommand;
+
   bool get nnueOff => options['Use NNUE']?.toLowerCase() == 'false';
 
   /// The name in standings and PGN: says when NNUE is off, so the same engine can play
@@ -119,6 +122,20 @@ class EngineEntry {
     if (restart) 'restart=on',
   ];
 }
+
+/// The command of Akhara Sparring, the engine that comes with the app: a name, not a path,
+/// because the app may move (an AppImage does at every start); AppController finds it.
+const sparringCommand = 'akhara_sparring';
+
+/// Akhara Sparring at full strength and a weaker one: engines for a first tournament.
+List<EngineEntry> sparringEngines() => [
+  EngineEntry(name: 'Akhara Sparring', command: sparringCommand),
+  EngineEntry(
+    name: 'Akhara Sparring (depth 4)',
+    command: sparringCommand,
+    options: {'Depth': '4'},
+  ),
+];
 
 /// Quotes an executable path for `cmd=` when it contains spaces, quotes or backslashes.
 String quoteCommandWord(String word) {
@@ -426,8 +443,14 @@ class AppSettings {
     } on FormatException {
       // a damaged file starts over; the old one is kept beside it
       await file.copy('${file.path}.bad');
+      return AppSettings();
     }
-    return AppSettings();
+    // the first run: a tournament that can start at once
+    final engines = sparringEngines();
+    return AppSettings(
+      engines: engines,
+      tournament: TournamentSetup(selected: [for (final e in engines) e.name]),
+    );
   }
 
   Future<void> save(File file) async {

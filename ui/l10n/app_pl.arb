@@ -172,8 +172,8 @@
   "guideEnginesTitle": "Dodaj silnik raz i używaj go w każdym turnieju.",
   "guideEnginesBody": "Silnik to program mówiący protokołem UCI albo xboard. Akhara uruchamia go jako osobny proces, odczytuje jego opcje, wysyła te zmienione przez ciebie i zastępuje go, gdy zawiedzie.",
   "guideEnginesStepsTitle": "Dodawanie silnika",
-  "guideEnginesStepOne": "Naciśnij Dodaj silnik i wpisz nazwę oraz polecenie: plik wykonywalny i jego argumenty, a w razie potrzeby katalog roboczy. W polu Protokół wybierz UCI lub xboard.",
-  "guideEnginesStepTwo": "Naciśnij Odczytaj opcje silnika: jego opcje (UCI option, xboard feature option) pojawią się niżej, a zmienione przez ciebie są oznaczone *.",
+  "guideEnginesStepOne": "Naciśnij Dodaj silnik i wybierz plik programu silnika: Akhara sama ustali jego protokół (UCI lub xboard), nazwę i opcje. Jeśli potrzebuje argumentów, dopisz je do polecenia.",
+  "guideEnginesStepTwo": "Opcje (UCI option, xboard feature option) pojawią się niżej, a zmienione przez ciebie są oznaczone *. Odczytaj opcje ponownie pyta silnik od nowa.",
   "guideEnginesStepThree": "Fairy-Stockfish poznaje 17 figur z pliku wariantu: ustaw VariantPath na akhara17.ini i UCI_Variant na akhara17sides, a potem odczytaj opcje ponownie. Przez xboard: VariantPath tak samo, a Wariant na akhara17sides.",
   "guideEnginesStepFour": "Silnik może mieć własne tempo, startować od nowa w każdej partii albo grać z wyłączonym NNUE pod własną nazwą.",
   "guideTournamentTitle": "Turniej w dwóch krokach.",
@@ -375,5 +375,6 @@
   "warnOtherVariant": "{engine} jest ustawiony na {value}, a nie na {game}: sprawdź wariant w jego ustawieniach.",
   "warnNoChess960": "{engine} nie zna roszady Chess960 (brak opcji UCI_Chess960).",
   "warnFailures": "Druga awaria z rzędu: {ending}.",
-  "warnHeld": "Wznowić turniej czy zatrzymać?"
+  "warnHeld": "Wznowić turniej czy zatrzymać?",
+  "tryIt": "Wypróbuj"
 }

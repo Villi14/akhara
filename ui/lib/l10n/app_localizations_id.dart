@@ -576,11 +576,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Tekan Tambah mesin lalu isi nama dan perintahnya: berkas yang dijalankan beserta argumennya, ditambah folder kerja bila perlu. Di Protokol pilih UCI atau xboard.';
+      'Tekan Tambah mesin lalu pilih berkas program mesin: Akhara mencari sendiri protokolnya (UCI atau xboard), nama, dan opsinya. Bila perlu argumen, tambahkan ke perintahnya.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Tekan Baca opsi dari mesin: opsinya (UCI option, xboard feature option) muncul di bawah, dan yang Anda ubah ditandai dengan *.';
+      'Opsinya (UCI option, xboard feature option) muncul di bawah, dan yang Anda ubah ditandai dengan *. Baca opsi lagi menanyai mesin sekali lagi.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1284,4 +1284,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get warnHeld => 'Lanjutkan turnamen atau hentikan?';
+
+  @override
+  String get tryIt => 'Coba';
 }

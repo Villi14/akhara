@@ -1159,13 +1159,13 @@ abstract class AppLocalizations {
   /// No description provided for @guideEnginesStepOne.
   ///
   /// In en, this message translates to:
-  /// **'Press Add engine and fill in the name and the command: the executable and its arguments, plus a working directory if it needs one. Under Protocol choose UCI or xboard.'**
+  /// **'Press Add engine and choose the engine\'s program file: Akhara finds out its protocol (UCI or xboard), its name and its options. If it needs arguments, add them to the command.'**
   String get guideEnginesStepOne;
 
   /// No description provided for @guideEnginesStepTwo.
   ///
   /// In en, this message translates to:
-  /// **'Press Read options from the engine: its options (UCI option, xboard feature option) appear below, and those you change are marked with *.'**
+  /// **'The options (UCI option, xboard feature option) appear below, and those you change are marked with *. Read options again asks the engine anew.'**
   String get guideEnginesStepTwo;
 
   /// No description provided for @guideEnginesStepThree.
@@ -2379,6 +2379,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go on, or stop the tournament?'**
   String get warnHeld;
+
+  /// No description provided for @tryIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get tryIt;
 }
 
 class _AppLocalizationsDelegate

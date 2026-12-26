@@ -57,7 +57,7 @@ add_subdirectory("runner")
 # Akhara.exe: Windows file names ignore case.
 set(AKHARA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../referee" "${CMAKE_BINARY_DIR}/akhara")
-add_dependencies(${BINARY_NAME} akhara_cli)
+add_dependencies(${BINARY_NAME} akhara_cli akhara_sparring)
 
 
 # Generated plugin build rules, which manage building the plugins and adding
@@ -82,7 +82,8 @@ set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
-install(PROGRAMS "$<TARGET_FILE:akhara_cli>" DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
+install(PROGRAMS "$<TARGET_FILE:akhara_cli>" "$<TARGET_FILE:akhara_sparring>"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"

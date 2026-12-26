@@ -198,6 +198,7 @@ older `variants`, `endings`, `faults`, `tournaments`.
 UCI engine on the referee's move generator, with a hand-written evaluation (no network):
 the only engine besides Fairy-Stockfish that plays all 17 pieces. Options `Hash`, `Seed`
 (a little evaluation noise, so two copies play different games) and `Depth`.
+The app comes with it: a first run has two engines ready and "Try it" in the menu.
 
 The other engines are built from source outside the repository, by default in
 `../engines` (`AKHARA_LAB_ENGINES`; each path can be set on its own, see

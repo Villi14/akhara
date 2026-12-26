@@ -577,11 +577,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      'Натисніть «Додати рушій» і заповніть назву та команду: виконуваний файл і його аргументи, а також робочу папку, якщо вона потрібна. У «Протокол» виберіть UCI або xboard.';
+      'Натисніть «Додати рушій» і виберіть файл програми рушія: Akhara сама визначить його протокол (UCI або xboard), назву й опції. Якщо рушію потрібні аргументи, допишіть їх у команду.';
 
   @override
   String get guideEnginesStepTwo =>
-      'Натисніть «Прочитати параметри рушія»: його опції (UCI option, xboard feature option) з’являться нижче, а змінені вами позначаються *.';
+      'Опції (UCI option, xboard feature option) з’являться нижче, а змінені вами позначаються *. «Прочитати параметри ще раз» запитує рушій наново.';
 
   @override
   String get guideEnginesStepThree =>
@@ -1283,4 +1283,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get warnHeld => 'Продовжити турнір чи зупинити?';
+
+  @override
+  String get tryIt => 'Спробувати';
 }

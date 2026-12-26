@@ -562,11 +562,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guideEnginesStepOne =>
-      '「エンジンを追加」を押し、名前とコマンド(実行ファイルと引数)を入力します。必要なら作業フォルダーも。「プロトコル」でUCIかxboardを選びます。';
+      '「エンジンを追加」を押し、エンジンのプログラムファイルを選びます。プロトコル(UCIかxboard)、名前、オプションはAkharaが調べます。引数が必要ならコマンドに書き足します。';
 
   @override
   String get guideEnginesStepTwo =>
-      '「エンジンからオプションを読む」を押すと、オプション(UCI option、xboard feature option)が下に表示されます。変更したものには*が付きます。';
+      'オプション(UCI option、xboard feature option)が下に表示され、変更したものには*が付きます。「オプションを読み直す」でエンジンにもう一度問い合わせます。';
 
   @override
   String get guideEnginesStepThree =>
@@ -1225,4 +1225,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get warnHeld => 'トーナメントを再開しますか、停止しますか？';
+
+  @override
+  String get tryIt => '試してみる';
 }

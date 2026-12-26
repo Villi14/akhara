@@ -112,7 +112,9 @@ jobs:
         working-directory: ui
         run: |
           flutter build windows --release
-          if (!(Test-Path build/windows/x64/runner/Release/bin/akhara.exe)) { throw "akhara.exe not bundled" }
+          foreach ($exe in 'akhara.exe', 'akhara_sparring.exe') {
+            if (!(Test-Path build/windows/x64/runner/Release/bin/$exe)) { throw "$exe not bundled" }
+          }
           # the Flutter app needs the Visual C++ runtime; shipped beside Akhara.exe
           foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
             Copy-Item "$env:WINDIR\System32\$dll" build/windows/x64/runner/Release/
@@ -153,6 +155,7 @@ jobs:
         run: |
           flutter build macos --release
           test -x build/macos/Build/Products/Release/Akhara.app/Contents/Resources/akhara
+          test -x build/macos/Build/Products/Release/Akhara.app/Contents/Resources/akhara_sparring
           ditto -c -k --keepParent build/macos/Build/Products/Release/Akhara.app build/Akhara-macos.zip
       - uses: actions/upload-artifact@v7
         with:

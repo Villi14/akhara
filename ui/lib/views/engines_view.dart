@@ -2,6 +2,7 @@
 // engine's editor (EngineEditor).
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:maharajah_shared_ui/model/app_colors.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/views/components/shared/app_icons.dart';
@@ -9,6 +10,7 @@ import 'package:maharajah_shared_ui/views/components/shared/custom_alert_dialog.
 import 'package:maharajah_shared_ui/views/components/shared/menu_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/rounded_button.dart';
 import 'package:maharajah_shared_ui/views/components/shared/selectable_card.dart';
+import 'package:maharajah_shared_ui/views/components/shared/status_overlay.dart';
 import 'package:provider/provider.dart';
 
 import '../core/settings.dart';
@@ -31,12 +33,18 @@ class _EnginesViewState extends State<EnginesView> {
   AppModel get _app => context.read<AppModel>();
   AppSettings get _settings => _app.settings;
 
-  void _add() {
-    _settings.engines.add(
-      EngineEntry(name: _settings.uniqueEngineName('Engine'), command: ''),
-    );
-    setState(() => _selected = _settings.engines.length - 1);
-    _app.save();
+  /// Pick the program; akhara finds out the rest. An engine that does not answer (a
+  /// script that needs an interpreter) stays in the list, its command open to edit.
+  Future<void> _add(BuildContext buttonContext) async {
+    final file = await openFile();
+    if (file == null || !mounted) return;
+    final engine = _app.addEngine(file.path);
+    setState(() => _selected = _settings.engines.indexOf(engine));
+    try {
+      await _app.readEngine(engine, identify: true, placeholder: engine.name);
+    } catch (e) {
+      if (buttonContext.mounted) showStatusOverlay(buttonContext, '$e');
+    }
   }
 
   void _duplicate(EngineEntry engine) {
@@ -83,20 +91,22 @@ class _EnginesViewState extends State<EnginesView> {
       leftFlexWidth: 340,
       trailing: SizedBox(
         width: 200 * desktopButtonScale(context),
-        child: RoundedButton(
-          l10n.addEngine,
-          height: 44 * desktopButtonScale(context),
-          maxLines: 1,
-          leading: AppIcons.styledSetupPresetAdd(
-            size: 30 * desktopButtonScale(context),
-            iconSize: 18 * desktopButtonScale(context),
+        child: Builder(
+          builder: (buttonContext) => RoundedButton(
+            l10n.addEngine,
+            height: 44 * desktopButtonScale(context),
+            maxLines: 1,
+            leading: AppIcons.styledSetupPresetAdd(
+              size: 30 * desktopButtonScale(context),
+              iconSize: 18 * desktopButtonScale(context),
+            ),
+            leadingGap: 7,
+            horizontalPadding: 10,
+            padVertically: false,
+            backgroundColor: theme.panelBackground,
+            borderColor: theme.panelBorder,
+            onPressed: () => _add(buttonContext),
           ),
-          leadingGap: 7,
-          horizontalPadding: 10,
-          padVertically: false,
-          backgroundColor: theme.panelBackground,
-          borderColor: theme.panelBorder,
-          onPressed: _add,
         ),
       ),
       left: SettingsSection(
