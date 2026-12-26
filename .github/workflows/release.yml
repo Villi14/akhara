@@ -52,4 +52,4 @@ jobs:
             - macOS 15 or newer: open Akhara and close the warning, then go to System Settings > Privacy & Security, scroll down to the message about Akhara and press Open Anyway.
             - macOS 12 to 14: right click Akhara.app > Open, then Open again.
 
-          Pre-release: marked a full release once tools/full_test.sh has passed on Linux, macOS and Windows. Engines are not included: Akhara runs the UCI or xboard engines you add."
+          Pre-release: marked a full release once tools/full_test.sh has passed on Linux, macOS and Windows. Akhara Sparring, a simple engine to start with, is included; add your own UCI or xboard engines."

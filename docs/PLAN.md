@@ -345,9 +345,8 @@ Found in the code review of 2026-12-26:
   engines, akhara kills them itself on SIGINT, SIGTERM, SIGHUP, SIGQUIT
   (`kill_engines_on_signals`). Not reached: a process that leaves the group (`setsid`), and
   any engine busy when akhara itself gets SIGKILL. Windows: a Job Object per engine with
-  KILL_ON_JOB_CLOSE; it compiles and the engines play in CI (windows-2025), but nothing has
-  checked there that a wrapped engine dies: the core's wrapper tests are POSIX only.
-  `new_features` (docs/FULL_TEST.md) checks it with a .cmd wrapper, not yet run on Windows.
+  KILL_ON_JOB_CLOSE; the core's wrapper tests are POSIX only, `new_features`
+  (docs/FULL_TEST.md) checks it with a .cmd wrapper: passed on Windows 11, 2026-12-26.
 - **Integration tests of (d): DONE 2026-12-26**, `ui/integration_test/new_features_test.dart`,
   part of `tools/full_test.sh`, which also plays in the CLI the three lab scenarios the app
   cannot.

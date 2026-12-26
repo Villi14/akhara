@@ -47,8 +47,7 @@ The app (with the `akhara` CLI inside) runs on:
 
 The apps are on the [releases page](https://github.com/Villi14/akhara/releases) (a tag
 `v<version>` builds and publishes them: `.github/workflows/release.yml`); CI also keeps
-them as artifacts of every run on `main`. The current one, `v0.1.6`, is a
-pre-release.
+them as artifacts of every run on `main`. The current one is `v1.0.0`.
 
 A problem: write to chess.maharajah@gmail.com what you did, what happened and what you
 expected, with the PGN of the game if it happened in one. About → "Write a letter" opens

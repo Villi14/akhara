@@ -21,7 +21,7 @@ void main() {
     () {
       final report = problemReport(
         template: 'What I did:\n\nWhat happened:',
-        system: 'Akhara 0.1.6, linux',
+        system: 'Akhara 1.0.0, linux',
       );
       final link = report.uri.toString();
       expect(link, startsWith('mailto:chess.maharajah@gmail.com?subject='));
@@ -35,7 +35,7 @@ void main() {
       );
       expect(
         Uri.decodeComponent(link.split('body=')[1]),
-        contains('Akhara 0.1.6, linux'),
+        contains('Akhara 1.0.0, linux'),
       );
     },
   );
