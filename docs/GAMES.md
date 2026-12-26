@@ -41,13 +41,15 @@ piece).
 | Amazon | Q → M | fixed | ✅ | ✅ (also built in as `amazon`) | ✅ |
 | Almost Chess | Q → C | fixed | ✅ | ✅ (also built in as `almost`) | ✅ |
 | Chigorin | White N + C, Black B + Q | fixed | ✅ | ✅ (also built in as `chigorin`) | ✅ |
-| Chess960 | chess | shuffled back rank | ❌ needs 960 castling | ✅ `UCI_Chess960` | ❌ |
+| Chess960 | chess | shuffled back rank | ❌ needs 960 castling (FSF's rules: `--variant fischerandom`) | ✅ | ✅ (checked with 1.8.1) |
 | Maharajah960 | Maharajah | shuffled back rank, no castling | ✅ | ✅ | ✅ |
 
 Besides Fairy-Stockfish, the Base 17 has one engine: Akhara Sparring (`referee/sparring`,
 a small alpha-beta engine on the referee's move generator, for the lab's real games).
-The Maharajah engine column says whether its pieces are enough; it has no Chess960
-castling (no `UCI_Chess960` in MaharajahCXX), and Akhara never modifies MaharajahCXX.
+The Maharajah engine column says whether its pieces are enough. `UCI_Chess960` is never the
+user's to set: akhara sends it to every UCI engine that has it, `true` in the games that
+castle as Chess960 (`Rules::chess960`: `fischerandom`, `caparandom`, `chess960 = true` in a
+variants.ini), `false` in the rest.
 
 Other 8×8 games outside the base, all built into our Fairy-Stockfish: Shatranj (alfil,
 bare king, stalemate wins), Makruk (khon `FfW`, pawns on rank 3), Seirawan (A and C gated

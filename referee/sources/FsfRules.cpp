@@ -81,6 +81,8 @@ class FsfRules final : public Rules {
   std::string start_fen() const override { return variant_->startFen; }
   std::string variant_tag() const override { return name_ == "chess" ? std::string() : name_; }
 
+  bool chess960() const override { return variant_->chess960; }
+
   GameDescription describe() const override {
     std::lock_guard lock(fsf_mutex);
     GameDescription game;

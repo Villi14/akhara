@@ -79,7 +79,13 @@ class _EngineEditorState extends State<EngineEditor> {
     final theme = context.select((AppModel model) => model.theme);
     final options = engine.advertised.where((o) => o.type != 'button').toList();
     final nnue = options.where((o) => o.name == 'Use NNUE').firstOrNull;
-    final uci = options.where((o) => o.name != 'Use NNUE').toList();
+    // UCI_Chess960 is akhara's to set, by the game: a switch here would do nothing
+    final uci = options
+        .where(
+          (o) =>
+              o.name != 'Use NNUE' && o.name.toLowerCase() != 'uci_chess960',
+        )
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -254,6 +254,7 @@ std::vector<Standing> run_tournament(const std::vector<EngineConfig>& engines, c
   EnginePool first_pool;
   for(const auto& engine_config : engines) {
     auto engine = std::make_unique<Engine>(engine_config);
+    engine->set_rules(config.game.variant);
     try {
       engine->start();
     } catch(const EngineError& e) {

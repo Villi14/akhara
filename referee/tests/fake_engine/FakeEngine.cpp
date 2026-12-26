@@ -16,6 +16,7 @@
 //   --uci-only              do not speak xboard: answer "xboard" and "protover" with
 //                           "Unknown command" (as Stockfish does)
 //   --log FILE              append every received command to FILE
+//   --chess960              offer UCI_Chess960
 //   --latin1                write a byte that is not UTF-8 in "id author" and to stderr
 //   --name NAME             "id name" / myname (default FakeEngine)
 //   xboard only:
@@ -51,7 +52,7 @@ int main(int argc, char** argv) {
   std::string mode = "first", log_path, name = "FakeEngine", crash_once;
   unsigned seed = 1;
   int illegal_at = 0, crash_at = 0, hang_at = 0, sleep_ms = 0;
-  bool report_score = false, report_mate = false, no_uciok = false, uci_only = false, latin1 = false;
+  bool report_score = false, report_mate = false, no_uciok = false, uci_only = false, latin1 = false, chess960 = false;
   bool san = false, usermove = true, v1 = false, no_force = false, promotion_letter = true;
   int resign_at = 0, claim_at = 0;
   std::string reply, announce, claim = "1/2-1/2 {Draw}";
@@ -74,6 +75,7 @@ int main(int argc, char** argv) {
     else if(arg == "--sleep") sleep_ms = std::stoi(next());
     else if(arg == "--no-uciok") no_uciok = true;
     else if(arg == "--uci-only") uci_only = true;
+    else if(arg == "--chess960") chess960 = true;
     else if(arg == "--latin1") latin1 = true;
     else if(arg == "--log") log_path = next();
     else if(arg == "--name") name = next();
@@ -213,6 +215,7 @@ int main(int argc, char** argv) {
       }
     } else if(command == "uci") {
       if(no_uciok) continue;
+      if(chess960) std::cout << "option name UCI_Chess960 type check default false" << std::endl;
       if(latin1) {
         std::cout << "id author J\xf6rg" << std::endl;
         std::cerr << "caf\xe9" << std::endl;

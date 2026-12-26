@@ -997,6 +997,35 @@ TEST(core_tournament, round_robin_plays_every_game_and_writes_pgn) {
   EXPECT_NE(text.str().find("[FEN \"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1\"]"), std::string::npos);
 }
 
+// Regression: UCI_Chess960 left on in ordinary chess: the engine read e8g8 as no castling,
+// moved for the other side and lost every game by an illegal move.
+TEST(core_tournament, uci_chess960_follows_the_game_not_the_engines_settings) {
+  const auto on_log = temp_path("960_on.log"), offered_log = temp_path("960_offered.log");
+  auto on = fake("On", "--chess960 --log " + on_log);
+  on.options = { { "uci_chess960", "true" }, { "Hash", "32" } };
+  TournamentConfig config;
+  config.game = quick_game(1);
+  run_tournament({ on, fake("Offered", "--chess960 --log " + offered_log) }, config);
+  EXPECT_EQ(sent_lines(on_log, { "setoption" }),
+            (std::vector<std::string>{ "setoption name Hash value 32", "setoption name UCI_Chess960 value false" }));
+  EXPECT_EQ(sent_lines(offered_log, { "setoption" }), (std::vector<std::string>{ "setoption name UCI_Chess960 value false" }));
+
+  // on where the game castles so, also when the user left it off; nothing to an engine without it
+  for(const auto& [variant, value] : { std::pair{ "fischerandom", "true" }, std::pair{ "capablanca", "false" } }) {
+    const auto log = temp_path("960_variant.log"), plain_log = temp_path("960_plain.log");
+    auto off = fake("Off", "--chess960 --log " + log);
+    off.options = { { "UCI_Chess960", "false" } };
+    Engine engine(off), plain(fake("Plain", "--log " + plain_log));
+    for(Engine* e : { &engine, &plain }) {
+      e->set_rules(variant);
+      e->start();
+      e->stop();
+    }
+    EXPECT_EQ(sent_lines(log, { "setoption" }), (std::vector<std::string>{ std::string("setoption name UCI_Chess960 value ") + value }));
+    EXPECT_TRUE(sent_lines(plain_log, { "setoption" }).empty());
+  }
+}
+
 TEST(core_tournament, an_engine_that_cannot_start_aborts_before_the_first_game) {
   TournamentConfig config;
   config.game = quick_game(2);

@@ -1,6 +1,9 @@
-#include <cctype>
 #include "Engine.h"
 
+#include "Rules.h"
+
+#include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cerrno>
 #include <cstring>
@@ -36,6 +39,13 @@ namespace {
 long long now_ms() {
   using namespace std::chrono;
   return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+// UCI option names are case-insensitive
+bool is_chess960_option(const std::string& name) {
+  static const std::string wanted = "uci_chess960";
+  return std::equal(name.begin(), name.end(), wanted.begin(), wanted.end(),
+                    [](const char a, const char b) { return std::tolower(static_cast<unsigned char>(a)) == b; });
 }
 
 }  // namespace
@@ -608,7 +618,14 @@ void Engine::start(const int timeout_ms) {
       else if(line->rfind("id author ", 0) == 0) id_author_ = line->substr(10);
       else if(auto option = parse_option_line(*line)) options_.push_back(std::move(*option));
     }
-    for(const auto& [name, value] : config_.options) send("setoption name " + name + " value " + value);
+    // UCI_Chess960 only says how castling is written, and the game decides that: an engine
+    // with the other value misreads a castling move and soon plays an illegal one
+    bool has_chess960 = std::ranges::any_of(options_, [](const EngineOption& o) { return is_chess960_option(o.name); });
+    for(const auto& [name, value] : config_.options) {
+      if(is_chess960_option(name)) has_chess960 = true;
+      else send("setoption name " + name + " value " + value);
+    }
+    if(has_chess960) send(std::string("setoption name UCI_Chess960 value ") + (make_rules(rules_variant_)->chess960() ? "true" : "false"));
     send("isready");
     wait_for("readyok", timeout_ms);
   } catch(const EngineError& e) {

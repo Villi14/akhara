@@ -77,6 +77,9 @@ class Rules {
   // the PGN Variant tag of the current game: empty for orthodox chess
   [[nodiscard]] virtual std::string variant_tag() const = 0;
   [[nodiscard]] virtual GameDescription describe() const = 0;
+  // castling is written as the king taking its own rook ("e1h1", Chess960) instead of the
+  // king's two steps ("e1g1"): what UCI_Chess960 tells an engine
+  [[nodiscard]] virtual bool chess960() const { return false; }
 
   [[nodiscard]] virtual std::vector<std::string> legal_moves() = 0;
   // SAN of a legal move, with the + / # suffix

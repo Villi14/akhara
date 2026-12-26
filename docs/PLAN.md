@@ -1,4 +1,4 @@
-# Akhara — plan (current state, 2026-12-12)
+# Akhara — plan (current state, 2026-12-26)
 
 Engine-vs-engine tournament runner for the 17-piece base, in the spirit of cutechess-cli /
 XBoard's tourney manager. Akhara never plays: it runs engines, referees, records. **No new
@@ -125,7 +125,7 @@ backslash escapes only `\`, `"`, space, tab, so typed Windows paths survive. Com
 links with MinGW on the Mac (`brew install mingw-w64`, toolchain file with
 `CMAKE_SYSTEM_NAME Windows`); run only by CI (windows-2025, MSVC + Ninja).
 
-Outstanding in (b): Later, if wanted: pentanomial SPRT over game pairs (planned, see (d)), PGN in schedule order
+Outstanding in (b): Later, if wanted: pentanomial SPRT over game pairs (planned, see (e)), PGN in schedule order
 under concurrency, pondering.
 
 - Reuse by the UI: chosen in (c) — child process + JSON lines (`docs/PROTOCOL.md`).
@@ -272,7 +272,56 @@ Next in (c):
 - Later: move list / PGN viewer of finished games, board flip, piece themes, opening
   file preview, tournament presets.
 
-### (d) Later
+### (d) Next: an arena that is easy to use (owner, 2026-12-26)
+
+The owner wants the arena as friendly as possible. Agreed order: 1-3 first (they answer a
+real trap, below), then 4 and 5 for new users, the rest after. The app's look stays an exact
+copy of Maharajah_ui, and every new text is in all 16 languages (`ui/l10n/*.arb`).
+
+The trap: `UCI_Chess960` left on for Maharajah in ordinary chess. It read `e8g8` as no
+castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8a8".
+
+1. **Akhara tells engines the game itself.** `UCI_Chess960`: DONE 2026-12-26 (`Engine::start`
+   sends it from `Rules::chess960`, whatever the user set; the engine editor hides it).
+   `UCI_Variant` / `VariantPath`: the app sends them (`TournamentSetup.engineFields`) unless the
+   user set them; the CLI does not. Left: warn before the start when an engine does not
+   offer the variant (its advertised `UCI_Variant` choices) or has no `UCI_Chess960` in a
+   game that needs it.
+2. **Explain how a game ended** instead of "illegal move: e8a8": who did what, and a likely
+   cause. In the user's language: the app shows akhara's English `reason`; translate by the
+   stable `termination` code of `game_finished` (docs/PROTOCOL.md). `live_view.dart` shows
+   `reason`/`detail` in three places.
+3. **Stop after repeated failures.** An engine that loses two games running by an illegal
+   move, a crash or a false claim holds the tournament and asks: go on, or stop. To
+   decide: in the core (a CLI option and a JSON event) or in the app over `pause`.
+4. **Add an engine in one step**: pick the file; protocol (UCI, then xboard), name and options
+   are read at once. Today "Read options" is a separate button.
+5. **First run without an empty screen**: bundle Akhara Sparring (`akhara_sparring`, already
+   built here) as a ready engine, and a "Try it" button that starts a short tournament.
+6. **Ready-made modes**: quick match, exact comparison (openings, more games), testing a new
+   version (SPRT); the rest of the settings under "Advanced".
+7. **Built-in openings**: without them engines often repeat one game.
+8. **Check before the start, and an estimate**: a wrong `10+0.1` is marked at its field; show
+   the number of games and about how long they take.
+9. **Tournament history**: results are gone when the app closes unless a PGN was saved.
+
+Found in the code review of 2026-12-26 and still open (the first two reproduced, the rest
+read in the code):
+
+- **Stop at a long time control shows an error.** akhara waits for the move being thought
+  about; after 30 s the app kills it and shows an error instead of "stopped". Send UCI `stop`
+  (xboard `?`) on cancel, and no error after the user's own stop (`TournamentRun.stop`).
+- **An engine behind a wrapper script outlives its kill** and keeps using the processor:
+  `kill_process` ends the wrapper only. A process group on POSIX, a Job Object on Windows.
+- A double tap on Start may run two tournaments: `AppController.start` checks `_run` before an
+  `await`.
+- The app keeps the FEN of every move of every game (a long SPRT needs much memory), and the
+  narrow live page builds a row for every finished game at once.
+- A full disk ends the PGN file without a word (`run_tournament`, `if(pgn)`).
+- The CLI ranks by score percentage, the app by points: a gauntlet's places can differ.
+- `go nodes N` as a limit, so that results do not depend on the machine's load.
+
+### (e) Later
 
 - xboard (CECP) — DONE 2026-12-04 (`sources/Xboard.cpp`, `proto=xboard`, `variant=`; the
   app's engine editor has Protocol and Variant, the docs a Protocols chapter listing both

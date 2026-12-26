@@ -36,7 +36,7 @@ struct EngineConfig {
   // version 1 engines, which have no options)
   std::vector<std::pair<std::string, std::string>> options;
   // xboard: "variant V" after every "new" (empty = none, orthodox chess); UCI engines take
-  // option.UCI_Variant instead
+  // option.UCI_Variant instead. UCI_Chess960 is akhara's to set (Engine::set_rules)
   std::string variant;
   // the number of the board's first rank in the engine's moves: 1 (Fairy-Stockfish, UCI)
   // or 0 (Pikafish and the UCCI xiangqi engines, "h2e2" for Fairy-Stockfish's "h3e3");
@@ -136,8 +136,9 @@ class Engine {
   // the opponent's move, which it answers, and go only to start the game
   BestMove go(const std::string& start_fen, const std::vector<std::string>& moves, int white_ms,
               int black_ms, int white_increment_ms, int black_increment_ms, int timeout_ms);
-  // The referee of the games to come (GameConfig::variant): xboard engines get their moves
-  // in its notation and may answer in SAN
+  // The referee of the games to come (GameConfig::variant), set before start: xboard engines
+  // get their moves in its notation and may answer in SAN; UCI engines get UCI_Chess960 as
+  // the game castles, whatever their configured value
   void set_rules(std::string variant) { rules_variant_ = std::move(variant); }
   // "quit", then kills the process if it has not exited within grace_ms
   void stop(int grace_ms = 500);

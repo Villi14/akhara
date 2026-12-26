@@ -147,7 +147,8 @@ from the submodule `referee/third_party/fairy-stockfish`, Akhara's fork
 
 `--variant-file my.ini --variant myvariant` takes a variant from a variants.ini. The engines
 are not told the variant: give them `option.UCI_Variant=` (and `option.VariantPath=`), or
-`variant=` for xboard. The engine needs a large-board build (`largeboards=yes`) for games
+`variant=` for xboard. `UCI_Chess960` akhara sets itself, on in `fischerandom` and other games
+that castle so and off in the rest. The engine needs a large-board build (`largeboards=yes`) for games
 wider or taller than 8.
 
 An xboard engine may speak protocol version 2 or 1; akhara finds out at the start (an

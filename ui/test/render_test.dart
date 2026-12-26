@@ -396,6 +396,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the engine editor has no UCI_Chess960 switch: akhara sets it by the game', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = TestModel();
+    app.settings.engines = [
+      EngineEntry(
+        name: 'Fish',
+        command: '/opt/fish',
+        advertised: const [
+          EngineOption(name: 'UCI_Chess960', type: 'check', defaultValue: 'false'),
+          EngineOption(name: 'Ponder', type: 'check', defaultValue: 'false'),
+        ],
+      ),
+    ];
+    await tester.pumpWidget(AppProviders(app, home: const EnginesView()));
+    await settle(tester);
+    await tester.tap(find.text('Fish'));
+    await settle(tester);
+    expect(find.text('Ponder'), findsOneWidget);
+    expect(find.textContaining('UCI_Chess960'), findsNothing);
+  });
+
   testWidgets('the SPRT buttons set the bounds; own bounds can be typed', (tester) async {
     await tester.runAsync(loadFonts);
     tester.view.physicalSize = const Size(1500, 1800);

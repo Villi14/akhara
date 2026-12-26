@@ -39,7 +39,9 @@ Game:
   --variant NAME      the game, judged by Fairy-Stockfish's rules: a built-in variant
                       (capablanca, shogi, xiangqi, ...) or one of --variant-file;
                       start position its own. The engines are not told: give them
-                      option.UCI_Variant=NAME (UCI) or variant=NAME (xboard)
+                      option.UCI_Variant=NAME (UCI) or variant=NAME (xboard).
+                      UCI_Chess960 is set by akhara: on in fischerandom and other
+                      games that castle so, off in the rest
   --variant-file FILE variants.ini whose variants --variant may name
 
 Tournament:
