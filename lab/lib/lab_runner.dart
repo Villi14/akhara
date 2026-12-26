@@ -16,6 +16,7 @@ Akhara lab: real engine matches through akhara, recorded for the UI's visual tes
   bash lab/lab run <suite|all> [options]     play, check, record
       --only=id1,id2   only these scenarios
       --jobs=N         scenarios at the same time (default 2)
+      --no-record      play and check only: recordings/ stays as it is
   bash lab/lab validate                      suites sound, every scenario recorded,
                                              every recording meets its expectation
   bash lab/lab report                        the results of every recording (standings,
@@ -97,6 +98,7 @@ Future<int> _run(Workspace ws, List<String> args) async {
   String? option(String name) => args.where((a) => a.startsWith('--$name=')).map((a) => a.substring(name.length + 3)).firstOrNull;
   final only = option('only')?.split(',').toSet();
   final jobs = int.tryParse(option('jobs') ?? '') ?? 2;
+  final record = !args.contains('--no-record');
   if (target == null) {
     stderr.write(_usage);
     return 64;
@@ -134,7 +136,7 @@ Future<int> _run(Workspace ws, List<String> args) async {
   Future<void> worker() async {
     while (next < work.length) {
       final (suite, scenario) = work[next++];
-      final outcome = await _play(ws, suite, scenario);
+      final outcome = await _play(ws, suite, scenario, record: record);
       results.add((suite, scenario, outcome));
       final mark = outcome.passed ? 'PASS' : 'FAIL';
       stdout.writeln('$mark ${suite.name}/${scenario.id} (${outcome.summary})');
@@ -168,7 +170,7 @@ class Outcome {
   final int? seconds;
 }
 
-Future<Outcome> _play(Workspace ws, Suite suite, Scenario scenario) async {
+Future<Outcome> _play(Workspace ws, Suite suite, Scenario scenario, {required bool record}) async {
   var problems = <String>[];
   var summary = '';
   var recording = Recording(const [], null);
@@ -192,9 +194,11 @@ Future<Outcome> _play(Workspace ws, Suite suite, Scenario scenario) async {
     });
     final body = [header, ...run.lines.map(ws.anonymize)].join('\n');
     final dir = problems.isEmpty ? ws.recordings : ws.failed;
-    final file = File('${dir.path}/${suite.name}/${scenario.id}.jsonl');
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync('$body\n');
+    if (record || problems.isNotEmpty) {
+      final file = File('${dir.path}/${suite.name}/${scenario.id}.jsonl');
+      file.parent.createSync(recursive: true);
+      file.writeAsStringSync('$body\n');
+    }
     if (problems.isEmpty) {
       return Outcome(true, const [], summary, attempt, recording, clock.elapsed.inSeconds);
     }

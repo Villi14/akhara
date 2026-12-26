@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Akhara lab: real engine matches through akhara, recorded for the UI's visual tests.
-#   bash lab/lab list | run <suite|all> [--only=a,b] [--jobs=N] | validate | report
+#   bash lab/lab list | run <suite|all> [--only=a,b] [--jobs=N] [--no-record] | validate | report
 #   bash lab/lab app <suite|all> [--only=a,b]   the same suites in the Akhara app window
 set -euo pipefail
 LAB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

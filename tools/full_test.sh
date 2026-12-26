@@ -41,7 +41,7 @@ MICROCHESS_REF="${MICROCHESS_REF:-eb470d4efe8a758f2a0fa8058cc094db400199f7}"
 DIR="$(dirname "$REPO")/akhara-deps"
 JOBS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
 BUILD_ALL=0 DRAFTS=0 REBUILD=0 SKIP_BUILD=0
-TESTS="live_game,start_variants,fsf_variants,lab_suites"
+TESTS="live_game,new_features,start_variants,fsf_variants,lab_suites,lab_cli"
 SUITE=all ONLY=""
 
 usage() { sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
@@ -475,6 +475,18 @@ run_test() {
   if ((status == 0)); then SUMMARY+=("$name|passed (${took} min)"); else SUMMARY+=("$name|FAILED (${took} min)"); fi
 }
 
+# the lab's scenarios the app cannot play (lab_suites skips them), in the CLI
+run_lab_cli() {
+  step "lab scenarios in the CLI"
+  local start=$SECONDS status=0
+  {
+    bash "$REPO/lab/lab" run faults --only=start_failure,cancelled --no-record &&
+      bash "$REPO/lab/lab" run maharajah --only=self_play --no-record
+  } 2>&1 | tee "$LOGS/test-lab_cli.log" || status=$?
+  local took=$(( (SECONDS - start) / 60 ))
+  if ((status == 0)); then SUMMARY+=("lab_cli|passed (${took} min)"); else SUMMARY+=("lab_cli|FAILED (${took} min)"); fi
+}
+
 check_tools
 ARCH="$(engine_arch)"
 mode="release binaries for $PLATFORM"
@@ -536,10 +548,11 @@ printf 'uci\nisready\nposition startpos\ngo depth 1\n' | "$BIN_PIKAFISH" 2>&1 | 
 IFS=',' read -r -a tests <<< "$TESTS"
 for t in "${tests[@]}"; do
   case "$t" in
-    live_game|start_variants) run_test "$t" ;;
+    live_game|new_features|start_variants) run_test "$t" ;;
     fsf_variants) run_test "$t" --dart-define=FSF_VARIANTS="$AKHARA_LAB_FSF" ;;
     lab_suites) run_test "$t" --dart-define=LAB_SUITE="$SUITE" --dart-define=LAB_ONLY="$ONLY" ;;
-    *) die "unknown test $t (live_game, start_variants, fsf_variants, lab_suites)" ;;
+    lab_cli) run_lab_cli ;;
+    *) die "unknown test $t (live_game, new_features, start_variants, fsf_variants, lab_suites, lab_cli)" ;;
   esac
 done
 

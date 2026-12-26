@@ -442,8 +442,9 @@ pid_t pid_in(const std::string& path) {
 
 TEST(core_engine, an_engine_behind_a_wrapper_script_is_killed_with_it) {
   const auto pid_file = temp_path("wrapped.pid");
-  // the script waits for its engine, which never answers go
-  Engine engine(scripted("Wrapped", std::string("\"") + AKHARA_FAKE_ENGINE + "\" --hang-at 1 <&0 &\necho $! > \"" + pid_file + "\"\nwait\n"));
+  // the script waits for its engine, which never answers go (not in the background: dash
+  // gives a background process /dev/null as stdin)
+  Engine engine(scripted("Wrapped", "/bin/sh -c 'echo $$ > \"" + pid_file + "\"; exec \"" + AKHARA_FAKE_ENGINE + "\" --hang-at 1'\nexit $?\n"));
   engine.start();
   const pid_t pid = pid_in(pid_file);
   ASSERT_GT(pid, 0);

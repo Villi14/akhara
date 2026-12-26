@@ -121,7 +121,7 @@ CommandLineToArgvW), `CREATE_NO_WINDOW`; stdin an anonymous pipe, stdout a named
 poll does (one read stays pending across calls; cancelled before the buffer goes);
 stderr = Akhara's own or NUL. `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` = only the child's three
 handles are inherited (the CLOEXEC rule). The process starts suspended, joins its Job
-Object, then runs (2026-12-26, not yet compiled). A relative `cmd=` with a path separator is
+Object, then runs (2026-12-26). A relative `cmd=` with a path separator is
 resolved against `dir=` (CreateProcess would look in Akhara's directory). `split_command`:
 backslash escapes only `\`, `"`, space, tab, so typed Windows paths survive. Compiles and
 links with MinGW on the Mac (`brew install mingw-w64`, toolchain file with
@@ -340,13 +340,17 @@ Found in the code review of 2026-12-26:
   0.5 s without an answer, or a handshake under way, and it is killed
   (`Engine::set_cancel`, `Engine::abandon`). After the user's own stop the app shows no
   error however akhara ends (`TournamentRun.stop`), and the history says "stopped".
-- **An engine is killed with all it started: DONE 2026-12-26 on POSIX, not yet run on
-  Windows.** A process group per engine; since the terminal's Ctrl-C no longer reaches the
+- **An engine is killed with all it started: DONE 2026-12-26.** POSIX: a process group
+  per engine; since the terminal's Ctrl-C no longer reaches the
   engines, akhara kills them itself on SIGINT, SIGTERM, SIGHUP, SIGQUIT
   (`kill_engines_on_signals`). Not reached: a process that leaves the group (`setsid`), and
   any engine busy when akhara itself gets SIGKILL. Windows: a Job Object per engine with
-  KILL_ON_JOB_CLOSE, written without a compiler at hand: neither compiled nor tested (the
-  wrapper tests are POSIX only); CI's windows-2025 build is the first check.
+  KILL_ON_JOB_CLOSE; it compiles and the engines play in CI (windows-2025), but nothing has
+  checked there that a wrapped engine dies: the core's wrapper tests are POSIX only.
+  `new_features` (docs/FULL_TEST.md) checks it with a .cmd wrapper, not yet run on Windows.
+- **Integration tests of (d): DONE 2026-12-26**, `ui/integration_test/new_features_test.dart`,
+  part of `tools/full_test.sh`, which also plays in the CLI the three lab scenarios the app
+  cannot.
 
 Still open (read in the code):
 
