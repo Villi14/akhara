@@ -1332,4 +1332,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get openingsNone =>
       'This game has no built-in openings. Without a file engines often repeat one game.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'An engine\'s own time control is wrong: write seconds + increment, with a point, e.g. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Time control: write seconds + increment, with a point, e.g. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Seed: a whole number of up to 19 digits, or empty.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Openings: choose a file that exists, or other openings.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 must be less than elo1, alpha and beta between 0 and 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Games: $games · about $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Games: up to $games · at most about $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n h';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n d';
+  }
 }

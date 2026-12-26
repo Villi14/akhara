@@ -388,6 +388,63 @@ void main() {
       if (findAkhara('') != null) expect(model.checkSetup(), isNull);
     });
 
+    test('settings akhara would refuse are found before the start', () {
+      final model = AppModel(File('/nonexistent/settings.json'), AppSettings());
+      final a = EngineEntry(name: 'A', command: 'a'), b = EngineEntry(name: 'B', command: 'b');
+      model.settings.engines.addAll([a, b]);
+      final t = model.settings.tournament..selected = ['A', 'B'];
+      a.tc = '10,5';
+      expect(model.checkEngines(), SetupProblem.engineTimeControl);
+      a.tc = '10.5';
+      expect(model.checkEngines(), isNull);
+      if (findAkhara('') == null) return;
+      expect(model.checkSetup(), isNull);
+      t.tc = '10 + 0.1';
+      expect(model.checkSetup(), SetupProblem.timeControl);
+      t
+        ..tc = '10+0.1'
+        ..openings = OpeningsChoice.file;
+      expect(model.checkSetup(), SetupProblem.openingsFile);
+      t.openingsPath = '/no/such/file.epd';
+      expect(model.checkSetup(), SetupProblem.openingsFile);
+      t.openingsPath = Platform.resolvedExecutable;
+      expect(model.checkSetup(), isNull);
+      t.seed = '-5';
+      expect(model.checkSetup(), isNull); // not used in file order
+      t.randomOpenings = true;
+      expect(model.checkSetup(), SetupProblem.seed);
+      t.seed = '9999999999999999999';
+      expect(model.checkSetup(), isNull);
+      t
+        ..sprt = true
+        ..sprtElo0 = 5;
+      expect(model.checkSetup(), SetupProblem.sprtBounds);
+      t
+        ..sprtElo0 = 0
+        ..sprtAlpha = 0.5;
+      expect(model.checkSetup(), SetupProblem.sprtBounds);
+      t.sprt = false;
+      expect(model.checkSetup(), isNull);
+    });
+
+    test('the estimate counts the games and their time', () {
+      final e = [for (final n in ['A', 'B', 'C']) EngineEntry(name: n, command: 'x')];
+      final t = TournamentSetup(rounds: 10, tc: '4+0.1', concurrency: 1);
+      expect(t.estimate(e.sublist(0, 1)), isNull);
+      // 0.85 * (4 + 60 * 0.1) = 8.5 s an engine, 17 s a game
+      expect(t.estimate(e.sublist(0, 2)), (games: 20, time: const Duration(seconds: 340)));
+      expect(t.estimate(e), (games: 60, time: const Duration(seconds: 1020)));
+      t.format = TournamentFormat.gauntlet;
+      expect(t.estimate(e), (games: 40, time: const Duration(seconds: 680)));
+      t.concurrency = 1000;
+      expect(t.estimate(e)!.time, const Duration(seconds: 17)); // one game at least
+      t.concurrency = 4;
+      e[0].tc = '14+0.1';
+      expect(t.estimate(e)!.time, const Duration(milliseconds: 255000));
+      e[0].tc = 'x';
+      expect(t.estimate(e), isNull);
+    });
+
     test('engines of one tournament speak one protocol', () async {
       final model = AppModel(File('/nonexistent/settings.json'), AppSettings());
       final a = EngineEntry(name: 'A', command: 'a');
@@ -782,6 +839,21 @@ void main() {
         expect(schedule[0].fen, schedule[1].fen);
       });
     }
+
+    test('the app and akhara agree on what a time control is', () async {
+      for (final (tc, good) in const [
+        ('10+0.1', true), ('10', true), ('.5+0', true), ('10.', true), ('1000000', true),
+        ('', false), ('10,5', false), ('10 + 1', false), ('0+1', false), ('0.0004', false), ('10+', false),
+        ('+1', false), ('-1', false), ('1000001', false), ('10+0.1+1', false), ('a', false),
+      ]) {
+        expect(parseTimeControl(tc) != null, good, reason: "'$tc'");
+        // no such engine: the run ends there when the time control passed
+        final run = await Process.run(akhara!, [
+          for (final n in ['A', 'B']) ...['--engine', 'name=$n', 'cmd=/no/such/engine'], '--tc', tc,
+        ]);
+        expect('${run.stderr}'.contains('time control'), !good, reason: "'$tc': ${run.stderr}");
+      }
+    });
 
     test('an engine that keeps failing holds the tournament until the answer', () async {
       final dir = await Directory.systemTemp.createTemp('akhara_ui_test');

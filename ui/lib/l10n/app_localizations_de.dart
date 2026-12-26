@@ -1341,4 +1341,54 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get openingsNone =>
       'Für dieses Spiel gibt es keine eingebauten Eröffnungen. Ohne Datei wiederholen Engines oft dieselbe Partie.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'Die eigene Bedenkzeit einer Engine ist falsch: Sekunden + Inkrement, mit Punkt, z. B. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Bedenkzeit: Sekunden + Inkrement, mit Punkt, z. B. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Seed: eine ganze Zahl mit bis zu 19 Ziffern oder leer.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Eröffnungen: Wähle eine vorhandene Datei oder andere Eröffnungen.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 muss kleiner als elo1 sein, alpha und beta zwischen 0 und 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Partien: $games · etwa $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Partien: bis zu $games · höchstens etwa $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n h';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n T.';
+  }
 }

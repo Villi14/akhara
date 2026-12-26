@@ -390,5 +390,16 @@
   "openingsBuiltIn": "Aberturas incluídas",
   "openingsPieces17": "Formações das 17 peças",
   "openingsHint": "Cada abertura é jogada duas vezes com as cores trocadas. Sem aberturas, os motores costumam repetir a mesma partida.",
-  "openingsNone": "Este jogo não tem aberturas incluídas. Sem um arquivo, os motores costumam repetir a mesma partida."
+  "openingsNone": "Este jogo não tem aberturas incluídas. Sem um arquivo, os motores costumam repetir a mesma partida.",
+  "problemEngineTimeControl": "O controle de tempo próprio de um motor está errado: escreva segundos + incremento, com ponto, ex. 10+0.1.",
+  "problemTimeControl": "Controle de tempo: escreva segundos + incremento, com ponto, ex. 10+0.1.",
+  "problemSeed": "Semente: um número inteiro de até 19 algarismos, ou vazio.",
+  "problemOpeningsFile": "Aberturas: escolha um arquivo que exista ou outras aberturas.",
+  "problemSprtBounds": "SPRT: elo0 deve ser menor que elo1, e alpha e beta ficar entre 0 e 0.5.",
+  "estimate": "Partidas: {games} · cerca de {time}",
+  "estimateUpTo": "Partidas: até {games} · no máximo cerca de {time}",
+  "durationSeconds": "{n} s",
+  "durationMinutes": "{n} min",
+  "durationHours": "{n} h",
+  "durationDays": "{n} d"
 }

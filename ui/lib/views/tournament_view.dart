@@ -30,6 +30,11 @@ String setupProblemText(AppLocalizations l10n, SetupProblem problem) =>
       SetupProblem.sameName => l10n.problemSameName,
       SetupProblem.mixedProtocols => l10n.problemMixedProtocols,
       SetupProblem.sprtNeedsTwo => l10n.problemSprtNeedsTwo,
+      SetupProblem.engineTimeControl => l10n.problemEngineTimeControl,
+      SetupProblem.timeControl => l10n.problemTimeControl,
+      SetupProblem.seed => l10n.problemSeed,
+      SetupProblem.openingsFile => l10n.problemOpeningsFile,
+      SetupProblem.sprtBounds => l10n.problemSprtBounds,
     };
 
 class TournamentView extends StatefulWidget {

@@ -390,5 +390,16 @@
   "openingsBuiltIn": "Eingebaute Eröffnungen",
   "openingsPieces17": "Aufstellungen der 17 Figuren",
   "openingsHint": "Jede Eröffnung wird zweimal mit vertauschten Farben gespielt. Ohne Eröffnungen wiederholen Engines oft dieselbe Partie.",
-  "openingsNone": "Für dieses Spiel gibt es keine eingebauten Eröffnungen. Ohne Datei wiederholen Engines oft dieselbe Partie."
+  "openingsNone": "Für dieses Spiel gibt es keine eingebauten Eröffnungen. Ohne Datei wiederholen Engines oft dieselbe Partie.",
+  "problemEngineTimeControl": "Die eigene Bedenkzeit einer Engine ist falsch: Sekunden + Inkrement, mit Punkt, z. B. 10+0.1.",
+  "problemTimeControl": "Bedenkzeit: Sekunden + Inkrement, mit Punkt, z. B. 10+0.1.",
+  "problemSeed": "Seed: eine ganze Zahl mit bis zu 19 Ziffern oder leer.",
+  "problemOpeningsFile": "Eröffnungen: Wähle eine vorhandene Datei oder andere Eröffnungen.",
+  "problemSprtBounds": "SPRT: elo0 muss kleiner als elo1 sein, alpha und beta zwischen 0 und 0.5.",
+  "estimate": "Partien: {games} · etwa {time}",
+  "estimateUpTo": "Partien: bis zu {games} · höchstens etwa {time}",
+  "durationSeconds": "{n} s",
+  "durationMinutes": "{n} min",
+  "durationHours": "{n} h",
+  "durationDays": "{n} T."
 }

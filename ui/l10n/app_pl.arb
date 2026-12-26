@@ -390,5 +390,16 @@
   "openingsBuiltIn": "Wbudowane debiuty",
   "openingsPieces17": "Ustawienia 17 figur",
   "openingsHint": "Każdy debiut gra się dwa razy ze zmianą kolorów. Bez debiutów silniki często powtarzają tę samą partię.",
-  "openingsNone": "Ta gra nie ma wbudowanych debiutów. Bez pliku silniki często powtarzają tę samą partię."
+  "openingsNone": "Ta gra nie ma wbudowanych debiutów. Bez pliku silniki często powtarzają tę samą partię.",
+  "problemEngineTimeControl": "Własne tempo silnika jest błędne: wpisz sekundy + dodatek, z kropką, np. 10+0.1.",
+  "problemTimeControl": "Tempo: wpisz sekundy + dodatek, z kropką, np. 10+0.1.",
+  "problemSeed": "Ziarno: liczba całkowita do 19 cyfr albo puste.",
+  "problemOpeningsFile": "Debiuty: wybierz istniejący plik albo inne debiuty.",
+  "problemSprtBounds": "SPRT: elo0 musi być mniejsze od elo1, a alpha i beta między 0 a 0.5.",
+  "estimate": "Partie: {games} · około {time}",
+  "estimateUpTo": "Partie: do {games} · najwyżej około {time}",
+  "durationSeconds": "{n} s",
+  "durationMinutes": "{n} min",
+  "durationHours": "{n} godz.",
+  "durationDays": "{n} d"
 }

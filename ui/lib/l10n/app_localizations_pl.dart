@@ -1332,4 +1332,53 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get openingsNone =>
       'Ta gra nie ma wbudowanych debiutów. Bez pliku silniki często powtarzają tę samą partię.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'Własne tempo silnika jest błędne: wpisz sekundy + dodatek, z kropką, np. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Tempo: wpisz sekundy + dodatek, z kropką, np. 10+0.1.';
+
+  @override
+  String get problemSeed => 'Ziarno: liczba całkowita do 19 cyfr albo puste.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Debiuty: wybierz istniejący plik albo inne debiuty.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 musi być mniejsze od elo1, a alpha i beta między 0 a 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Partie: $games · około $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Partie: do $games · najwyżej około $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n godz.';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n d';
+  }
 }

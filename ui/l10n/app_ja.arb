@@ -390,5 +390,16 @@
   "openingsBuiltIn": "内蔵オープニング",
   "openingsPieces17": "17種の駒の布陣",
   "openingsHint": "各オープニングは色を入れ替えて2回指します。オープニングがないと、エンジンは同じ対局を繰り返しがちです。",
-  "openingsNone": "このゲームには内蔵オープニングがありません。ファイルがないと、エンジンは同じ対局を繰り返しがちです。"
+  "openingsNone": "このゲームには内蔵オープニングがありません。ファイルがないと、エンジンは同じ対局を繰り返しがちです。",
+  "problemEngineTimeControl": "エンジン個別の持ち時間が正しくありません。秒 + 加算を小数点付きで入力してください（例: 10+0.1）。",
+  "problemTimeControl": "持ち時間: 秒 + 加算を小数点付きで入力してください（例: 10+0.1）。",
+  "problemSeed": "シード: 19桁までの整数、または空欄。",
+  "problemOpeningsFile": "オープニング: 存在するファイルか、別のオープニングを選んでください。",
+  "problemSprtBounds": "SPRT: elo0 は elo1 より小さく、alpha と beta は 0 と 0.5 の間にしてください。",
+  "estimate": "対局数: {games} · 約{time}",
+  "estimateUpTo": "対局数: 最大{games} · 最長で約{time}",
+  "durationSeconds": "{n}秒",
+  "durationMinutes": "{n}分",
+  "durationHours": "{n}時間",
+  "durationDays": "{n}日"
 }

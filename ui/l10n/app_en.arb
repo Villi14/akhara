@@ -588,5 +588,64 @@
   "openingsBuiltIn": "Built-in openings",
   "openingsPieces17": "Armies of the 17 pieces",
   "openingsHint": "Each opening is played twice with colours swapped. Without openings engines often repeat one game.",
-  "openingsNone": "This game has no built-in openings. Without a file engines often repeat one game."
+  "openingsNone": "This game has no built-in openings. Without a file engines often repeat one game.",
+  "problemEngineTimeControl": "An engine's own time control is wrong: write seconds + increment, with a point, e.g. 10+0.1.",
+  "problemTimeControl": "Time control: write seconds + increment, with a point, e.g. 10+0.1.",
+  "problemSeed": "Seed: a whole number of up to 19 digits, or empty.",
+  "problemOpeningsFile": "Openings: choose a file that exists, or other openings.",
+  "problemSprtBounds": "SPRT: elo0 must be less than elo1, alpha and beta between 0 and 0.5.",
+  "estimate": "Games: {games} · about {time}",
+  "estimateUpTo": "Games: up to {games} · at most about {time}",
+  "durationSeconds": "{n} s",
+  "durationMinutes": "{n} min",
+  "durationHours": "{n} h",
+  "durationDays": "{n} d",
+  "@estimate": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@estimateUpTo": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@durationSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@durationMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@durationHours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@durationDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

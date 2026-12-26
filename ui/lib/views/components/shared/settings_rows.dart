@@ -7,6 +7,7 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:maharajah_shared_ui/model/app_colors.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
 import 'package:maharajah_shared_ui/model/game_palette.dart';
 import 'package:maharajah_shared_ui/views/components/settings_view/toggle_row.dart';
@@ -110,16 +111,21 @@ class SettingsRowLabel extends StatelessWidget {
   final String? subtitle;
   final bool dimmed;
 
+  /// What is wrong with the row's value, in the subtitle's place.
+  final String? error;
+
   const SettingsRowLabel(
     this.label, {
     super.key,
     this.subtitle,
     this.dimmed = false,
+    this.error,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = context.select((AppModel model) => model.theme);
+    final below = error ?? subtitle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -131,11 +137,16 @@ class SettingsRowLabel extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        if (subtitle != null && subtitle!.isNotEmpty) ...[
+        if (below != null && below.isNotEmpty) ...[
           const SizedBox(height: 0.5),
           Text(
-            subtitle!,
-            style: TextStyle(fontSize: 12, color: theme.mutedText),
+            below,
+            style: TextStyle(
+              fontSize: 12,
+              color: error == null
+                  ? theme.mutedText
+                  : AppColors.engineUnavailable,
+            ),
           ),
         ],
       ],
@@ -154,6 +165,9 @@ class SettingsTextField extends StatefulWidget {
   /// Paths, commands and numbers read left to right in every locale.
   final bool ltr;
 
+  /// The value is wrong: the border says so.
+  final bool invalid;
+
   const SettingsTextField({
     super.key,
     required this.value,
@@ -161,6 +175,7 @@ class SettingsTextField extends StatefulWidget {
     this.placeholder,
     this.numeric = false,
     this.ltr = true,
+    this.invalid = false,
   });
 
   @override
@@ -214,7 +229,11 @@ class _SettingsTextFieldState extends State<SettingsTextField> {
       decoration: BoxDecoration(
         color: theme.panelBackground,
         borderRadius: BorderRadius.circular(AppConstants.buttonRadius),
-        border: Border.all(color: theme.panelBorder),
+        border: Border.all(
+          color: widget.invalid
+              ? AppColors.engineUnavailable
+              : theme.panelBorder,
+        ),
       ),
     );
   }
@@ -233,6 +252,9 @@ class TextFieldRow extends StatelessWidget {
   final VoidCallback? onAction;
   final bool showDivider;
 
+  /// What is wrong with the value, or null.
+  final String? error;
+
   const TextFieldRow({
     super.key,
     required this.label,
@@ -243,6 +265,7 @@ class TextFieldRow extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.showDivider = true,
+    this.error,
   });
 
   @override
@@ -253,13 +276,14 @@ class TextFieldRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SettingsRowLabel(label, subtitle: subtitle),
+          SettingsRowLabel(label, subtitle: subtitle, error: error),
           const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
                 child: SettingsTextField(
                   value: value,
+                  invalid: error != null,
                   onChanged: onChanged,
                   placeholder: placeholder,
                 ),

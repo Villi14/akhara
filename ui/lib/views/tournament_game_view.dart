@@ -2,6 +2,8 @@
 // a ready-made mode, rounds, time control, the game, openings; adjudication, SPRT and the
 // PGN file under Advanced; Start.
 
+import 'dart:math';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:maharajah_shared_ui/model/app_constants.dart';
@@ -83,6 +85,23 @@ class _TournamentGameViewState extends State<TournamentGameView> {
     );
   }
 
+  /// A rough duration, no finer than the estimate is.
+  static String _duration(AppLocalizations l10n, Duration d) {
+    if (d.inSeconds < 55) {
+      return l10n.durationSeconds('${max(1, (d.inSeconds / 10).ceil()) * 10}');
+    }
+    final minutes = (d.inSeconds / 60).round();
+    if (minutes < 60) return l10n.durationMinutes('$minutes');
+    final tens = (minutes / 10).round() * 10;
+    if (tens < 48 * 60) {
+      final hours = l10n.durationHours('${tens ~/ 60}');
+      return tens % 60 == 0
+          ? hours
+          : '$hours ${l10n.durationMinutes('${tens % 60}')}';
+    }
+    return l10n.durationDays('${(minutes / (24 * 60)).round()}');
+  }
+
   /// SPRT's two usual questions, and what the marked one asks.
   List<Widget> _sprtPreset(AppLocalizations l10n) => [
     SettingsRowFrame(
@@ -154,6 +173,7 @@ class _TournamentGameViewState extends State<TournamentGameView> {
             TextFieldRow(
               label: l10n.openingsFile,
               subtitle: l10n.openingsFileHint,
+              error: _t.noOpeningsFile ? l10n.problemOpeningsFile : null,
               value: _t.openingsPath,
               showDivider: played,
               onChanged: (v) => _changed(() => _t.openingsPath = v),
@@ -177,6 +197,7 @@ class _TournamentGameViewState extends State<TournamentGameView> {
               TextFieldRow(
                 label: l10n.seed,
                 subtitle: l10n.seedHint,
+                error: _t.badSeed ? l10n.problemSeed : null,
                 value: _t.seed,
                 showDivider: false,
                 onChanged: (v) => _changed(() => _t.seed = v.trim()),
@@ -260,6 +281,9 @@ class _TournamentGameViewState extends State<TournamentGameView> {
     final problem = appModel.checkSetup();
     final running = appModel.running;
     final engines = appModel.settings.selectedEngines();
+    final estimate = _t.estimate(engines);
+    // bounds that keep the tournament from starting must be in sight
+    final advanced = _t.advanced || _t.badSprt;
 
     return SplitScreen(
       title: l10n.gameSettings,
@@ -342,11 +366,30 @@ class _TournamentGameViewState extends State<TournamentGameView> {
                 TextFieldRow(
                   label: l10n.timeControl,
                   subtitle: l10n.timeControlHint,
+                  error: parseTimeControl(_t.tc) == null
+                      ? l10n.problemTimeControl
+                      : null,
                   value: _t.tc,
                   placeholder: '10+0.1',
-                  showDivider: false,
+                  showDivider: estimate != null,
                   onChanged: (v) => _changed(() => _t.tc = v.trim()),
                 ),
+                if (estimate != null)
+                  SettingsRowFrame(
+                    showDivider: false,
+                    child: SettingsRowLabel(
+                      _t.sprt
+                          ? l10n.estimateUpTo(
+                              '${estimate.games}',
+                              _duration(l10n, estimate.time),
+                            )
+                          : l10n.estimate(
+                              '${estimate.games}',
+                              _duration(l10n, estimate.time),
+                            ),
+                      dimmed: true,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -364,12 +407,12 @@ class _TournamentGameViewState extends State<TournamentGameView> {
             child: ThemedToggleRow(
               label: l10n.advanced,
               subtitle: l10n.advancedHint,
-              value: _t.advanced,
+              value: advanced,
               showDivider: false,
               onChanged: (v) => _changed(() => _t.advanced = v),
             ),
           ),
-          if (_t.advanced) ...[
+          if (advanced) ...[
             const SizedBox(height: AppConstants.sectionGapL),
             SettingsSection(
               title: l10n.options,
@@ -470,6 +513,14 @@ class _TournamentGameViewState extends State<TournamentGameView> {
                   ),
                   if (_t.sprt) ...[
                     ..._sprtPreset(l10n),
+                    if (_t.badSprt)
+                      SettingsRowFrame(
+                        showDivider: false,
+                        child: SettingsRowLabel(
+                          l10n.sprt,
+                          error: l10n.problemSprtBounds,
+                        ),
+                      ),
                     NumberFieldsRow(
                       showDivider: false,
                       fields: [

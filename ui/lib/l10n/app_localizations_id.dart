@@ -1302,11 +1302,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get modeQuickHint =>
-      'Empat partai untuk tiap pasangan mesin, satu per satu: lihat siapa yang bermain lebih baik.';
+      'Empat permainan untuk tiap pasangan mesin, satu per satu: lihat siapa yang bermain lebih baik.';
 
   @override
   String get modeExactHint =>
-      '200 partai untuk tiap pasangan: selisih kekuatan dengan ketelitian sekitar ±40 Elo.';
+      '200 permainan untuk tiap pasangan: selisih kekuatan dengan ketelitian sekitar ±40 Elo.';
 
   @override
   String get modeNewVersionHint =>
@@ -1330,9 +1330,59 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get openingsHint =>
-      'Tiap pembukaan dimainkan dua kali dengan warna ditukar. Tanpa pembukaan, mesin sering mengulang partai yang sama.';
+      'Tiap pembukaan dimainkan dua kali dengan warna ditukar. Tanpa pembukaan, mesin sering mengulang permainan yang sama.';
 
   @override
   String get openingsNone =>
-      'Permainan ini tidak punya pembukaan bawaan. Tanpa berkas, mesin sering mengulang partai yang sama.';
+      'Permainan ini tidak punya pembukaan bawaan. Tanpa berkas, mesin sering mengulang permainan yang sama.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'Kontrol waktu sendiri sebuah mesin salah: tulis detik + tambahan, dengan titik, mis. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Kontrol waktu: tulis detik + tambahan, dengan titik, mis. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Seed: bilangan bulat hingga 19 angka, atau kosong.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Pembukaan: pilih berkas yang ada, atau pembukaan lain.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 harus lebih kecil dari elo1, alpha dan beta di antara 0 dan 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Permainan: $games · sekitar $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Permainan: hingga $games · paling lama sekitar $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n dtk';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n mnt';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n jam';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n hari';
+  }
 }

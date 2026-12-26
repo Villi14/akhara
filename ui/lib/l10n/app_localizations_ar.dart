@@ -1317,4 +1317,53 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get openingsNone =>
       'لا توجد افتتاحيات مدمجة لهذه اللعبة. ومن دون ملف كثيرًا ما تكرر المحركات المباراة نفسها.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'التحكم الزمني الخاص بأحد المحركات خاطئ: اكتب الثواني + الزيادة، بنقطة عشرية، مثل 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'التحكم الزمني: اكتب الثواني + الزيادة، بنقطة عشرية، مثل 10+0.1.';
+
+  @override
+  String get problemSeed => 'البذرة: عدد صحيح حتى 19 رقمًا، أو فارغة.';
+
+  @override
+  String get problemOpeningsFile =>
+      'الافتتاحيات: اختر ملفًا موجودًا أو افتتاحيات أخرى.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: يجب أن يكون elo0 أقل من elo1، وأن يقع alpha و beta بين 0 و 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'المباريات: $games · نحو $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'المباريات: حتى $games · نحو $time على الأكثر';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n ث';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n د';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n س';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n يوم';
+  }
 }

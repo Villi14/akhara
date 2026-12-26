@@ -1272,4 +1272,51 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get openingsNone =>
       'このゲームには内蔵オープニングがありません。ファイルがないと、エンジンは同じ対局を繰り返しがちです。';
+
+  @override
+  String get problemEngineTimeControl =>
+      'エンジン個別の持ち時間が正しくありません。秒 + 加算を小数点付きで入力してください（例: 10+0.1）。';
+
+  @override
+  String get problemTimeControl => '持ち時間: 秒 + 加算を小数点付きで入力してください（例: 10+0.1）。';
+
+  @override
+  String get problemSeed => 'シード: 19桁までの整数、または空欄。';
+
+  @override
+  String get problemOpeningsFile => 'オープニング: 存在するファイルか、別のオープニングを選んでください。';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 は elo1 より小さく、alpha と beta は 0 と 0.5 の間にしてください。';
+
+  @override
+  String estimate(String games, String time) {
+    return '対局数: $games · 約$time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return '対局数: 最大$games · 最長で約$time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n秒';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n分';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n時間';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n日';
+  }
 }

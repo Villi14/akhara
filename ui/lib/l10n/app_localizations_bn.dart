@@ -1293,11 +1293,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get modeQuickHint =>
-      'প্রতি ইঞ্জিন-জোড়ার চারটি গেম, একটির পর একটি: কে ভালো খেলে দেখুন।';
+      'প্রতি ইঞ্জিন-জোড়ার চারটি খেলা, একটির পর একটি: কে ভালো খেলে দেখুন।';
 
   @override
   String get modeExactHint =>
-      'প্রতি জোড়ার ২০০টি গেম: শক্তির পার্থক্য প্রায় ±40 Elo পর্যন্ত নিখুঁত।';
+      'প্রতি জোড়ার ২০০টি খেলা: শক্তির পার্থক্য প্রায় ±40 Elo পর্যন্ত নিখুঁত।';
 
   @override
   String get modeNewVersionHint =>
@@ -1321,9 +1321,58 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get openingsHint =>
-      'প্রতিটি ওপেনিং রং বদলে দুবার খেলা হয়। ওপেনিং না থাকলে ইঞ্জিন প্রায়ই একই গেম আবার খেলে।';
+      'প্রতিটি ওপেনিং রং বদলে দুবার খেলা হয়। ওপেনিং না থাকলে ইঞ্জিন প্রায়ই একই খেলা আবার খেলে।';
 
   @override
   String get openingsNone =>
-      'এই খেলার অন্তর্নির্মিত ওপেনিং নেই। ফাইল না থাকলে ইঞ্জিন প্রায়ই একই গেম আবার খেলে।';
+      'এই খেলার অন্তর্নির্মিত ওপেনিং নেই। ফাইল না থাকলে ইঞ্জিন প্রায়ই একই খেলা আবার খেলে।';
+
+  @override
+  String get problemEngineTimeControl =>
+      'একটি ইঞ্জিনের নিজস্ব সময় নিয়ন্ত্রণ ভুল: সেকেন্ড + বৃদ্ধি লিখুন, দশমিক বিন্দুসহ, যেমন 10+0.1।';
+
+  @override
+  String get problemTimeControl =>
+      'সময় নিয়ন্ত্রণ: সেকেন্ড + বৃদ্ধি লিখুন, দশমিক বিন্দুসহ, যেমন 10+0.1।';
+
+  @override
+  String get problemSeed => 'সিড: ১৯ অঙ্ক পর্যন্ত পূর্ণ সংখ্যা, অথবা খালি।';
+
+  @override
+  String get problemOpeningsFile =>
+      'ওপেনিং: আছে এমন ফাইল বা অন্য ওপেনিং বাছুন।';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 অবশ্যই elo1-এর চেয়ে কম, alpha ও beta 0 ও 0.5-এর মধ্যে।';
+
+  @override
+  String estimate(String games, String time) {
+    return 'খেলা: $games · প্রায় $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'খেলা: সর্বোচ্চ $games · বড়জোর প্রায় $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n সে.';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n মি.';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n ঘ.';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n দিন';
+  }
 }

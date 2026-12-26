@@ -78,6 +78,9 @@ class EngineEntry {
     advertised: List.of(advertised),
   );
 
+  /// A time control of its own that akhara refuses.
+  bool get badTimeControl => tc.isNotEmpty && parseTimeControl(tc) == null;
+
   factory EngineEntry.fromJson(Map<String, dynamic> j) => EngineEntry(
     name: j['name'] as String? ?? '',
     command: j['command'] as String? ?? '',
@@ -154,6 +157,19 @@ enum SprtPreset {
   const SprtPreset(this.elo0, this.elo1);
 
   final double elo0, elo1;
+}
+
+/// Base and increment, in seconds, of a time control akhara takes (`parse_tc`), or null.
+({double base, double increment})? parseTimeControl(String text) {
+  final match = RegExp(
+    r'^(\d+\.?\d*|\.\d+)(?:\+(\d+\.?\d*|\.\d+))?$',
+  ).firstMatch(text);
+  if (match == null) return null;
+  final base = double.parse(match[1]!);
+  final increment = double.parse(match[2] ?? '0');
+  // akhara counts in milliseconds
+  if ((base * 1000).round() <= 0 || base > 1e6 || increment > 1e6) return null;
+  return (base: base, increment: increment);
 }
 
 /// Where the games start.
@@ -421,6 +437,54 @@ class TournamentSetup {
       if (!engine.options.containsKey('UCI_Variant'))
         'option.UCI_Variant=$variant',
     ];
+  }
+
+  /// The seed is used and is no number akhara takes.
+  bool get badSeed =>
+      openingsArgument != null &&
+      randomOpenings &&
+      seed.isNotEmpty &&
+      !RegExp(r'^\d{1,19}$').hasMatch(seed);
+
+  /// Openings from a file, and no file.
+  bool get noOpeningsFile =>
+      openings == OpeningsChoice.file &&
+      (openingsPath.isEmpty || !File(openingsPath).existsSync());
+
+  /// SPRT bounds akhara refuses (`sprt_status`).
+  bool get badSprt =>
+      sprt &&
+      !(sprtElo0 < sprtElo1 &&
+          [sprtAlpha, sprtBeta].every((p) => p > 0 && p < 0.5));
+
+  /// The number of games between these engines (SPRT may stop earlier) and about how long
+  /// they take, or null when they cannot be played. An engine is taken to spend 0.85 of the
+  /// clock it gets for 60 moves: 67 games of Fairy-Stockfish and Maharajah at short time
+  /// controls took 0.70 to 0.92 of it.
+  ({int games, Duration time})? estimate(List<EngineEntry> engines) {
+    if (engines.length < 2) return null;
+    final moves = maxMoves > 0 ? min(60, maxMoves) : 60;
+    final clocks = <double>[];
+    for (final e in engines) {
+      final control = parseTimeControl(e.tc.isEmpty ? tc : e.tc);
+      if (control == null) return null;
+      clocks.add(0.85 * (control.base + control.increment * moves));
+    }
+    var pairs = 0;
+    var seconds = 0.0, longest = 0.0;
+    for (var i = 0; i < clocks.length; i++) {
+      if (format == TournamentFormat.gauntlet && i > 0) break;
+      for (var j = i + 1; j < clocks.length; j++) {
+        pairs++;
+        seconds += clocks[i] + clocks[j];
+        longest = max(longest, clocks[i] + clocks[j]);
+      }
+    }
+    final wall = max(longest, seconds * 2 * rounds / concurrency);
+    return (
+      games: pairs * 2 * rounds,
+      time: Duration(milliseconds: (wall * 1000).round()),
+    );
   }
 
   /// akhara's arguments for these engines (in this order), --json included.

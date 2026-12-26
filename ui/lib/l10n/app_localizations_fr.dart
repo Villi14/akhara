@@ -1348,4 +1348,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get openingsNone =>
       'Ce jeu n\'a pas d\'ouvertures intégrées. Sans fichier, les moteurs répètent souvent la même partie.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'La cadence propre d’un moteur est incorrecte : écrivez secondes + incrément, avec un point, ex. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Cadence : écrivez secondes + incrément, avec un point, ex. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Graine : un nombre entier de 19 chiffres au plus, ou vide.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Ouvertures : choisissez un fichier existant ou d’autres ouvertures.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT : elo0 doit être inférieur à elo1, alpha et beta entre 0 et 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Parties : $games · environ $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Parties : jusqu’à $games · au plus environ $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n h';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n j';
+  }
 }

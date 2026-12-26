@@ -1293,11 +1293,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get modeQuickHint =>
-      'Her motor çifti için sırayla dört parti: kimin daha iyi oynadığını görün.';
+      'Her motor çifti için sırayla dört oyun: kimin daha iyi oynadığını görün.';
 
   @override
   String get modeExactHint =>
-      'Her çift için 200 parti: güç farkı yaklaşık ±40 Elo doğrulukla.';
+      'Her çift için 200 oyun: güç farkı yaklaşık ±40 Elo doğrulukla.';
 
   @override
   String get modeNewVersionHint =>
@@ -1321,9 +1321,59 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get openingsHint =>
-      'Her açılış renkler değiştirilerek iki kez oynanır. Açılış yoksa motorlar çoğu kez aynı partiyi yineler.';
+      'Her açılış renkler değiştirilerek iki kez oynanır. Açılış yoksa motorlar çoğu kez aynı oyunu yineler.';
 
   @override
   String get openingsNone =>
-      'Bu oyunun yerleşik açılışı yok. Dosya olmadan motorlar çoğu kez aynı partiyi yineler.';
+      'Bu oyunun yerleşik açılışı yok. Dosya olmadan motorlar çoğu kez aynı oyunu yineler.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'Bir motorun kendi süre kontrolü yanlış: saniye + artış yazın, noktayla, ör. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Süre kontrolü: saniye + artış yazın, noktayla, ör. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Tohum: en çok 19 basamaklı bir tam sayı ya da boş.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Açılışlar: var olan bir dosya ya da başka açılışlar seçin.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0, elo1’den küçük; alpha ve beta 0 ile 0.5 arasında olmalı.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Oyunlar: $games · yaklaşık $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Oyunlar: en çok $games · en fazla yaklaşık $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n sn';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n dk';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n sa';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n gün';
+  }
 }

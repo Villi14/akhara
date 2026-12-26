@@ -625,7 +625,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get guideTournamentGamesThree =>
-      'Дебюты: встроенные, расстановки 17 фигур или файл FEN или EPD, по порядку или перемешанные по зерну.';
+      'Дебюты: встроенные, расстановки 17 фигур или файл FEN или EPD, по порядку или перемешанные по сиду.';
 
   @override
   String get guideTournamentGamesFour =>
@@ -1337,4 +1337,53 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get openingsNone =>
       'Для этой игры нет встроенных дебютов. Без файла движки часто повторяют одну и ту же партию.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'Собственный контроль времени движка неверен: пишите секунды + добавка, с точкой, напр. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Контроль времени: пишите секунды + добавка, с точкой, напр. 10+0.1.';
+
+  @override
+  String get problemSeed => 'Сид: целое число, до 19 цифр, или пусто.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Дебюты: выберите существующий файл или другие дебюты.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 должно быть меньше elo1, alpha и beta — между 0 и 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Партий: $games · около $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Партий: до $games · самое большее около $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n с';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n мин';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n ч';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n дн';
+  }
 }

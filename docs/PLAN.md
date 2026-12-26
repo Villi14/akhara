@@ -317,8 +317,13 @@ castling, moved for the other side, and lost 30 games of 30 by "illegal move: e8
    `chess`, 144 lines of ordinary theory, all within ±0.9 by Fairy-Stockfish at a short search;
    `base17`, 100 armies both sides share, +0.04 to +0.34 by Akhara Sparring; `chess960`, all
    960. In the app the book follows the game; other games have none, and the page says so.
-8. **Check before the start, and an estimate**: a wrong `10+0.1` is marked at its field; show
-   the number of games and about how long they take.
+8. **Check before the start, and an estimate: DONE 2026-12-26.** What akhara would refuse
+   keeps Start off (`AppController.checkSetup`) and is marked at its field: the time control
+   (an engine's own too), the seed, a missing openings file, the SPRT bounds. The number of
+   games and about how long they take stand under the time control (`TournamentSetup.estimate`):
+   an engine is taken to spend 0.85 of the clock it gets for 60 moves (67 games of
+   Fairy-Stockfish and Maharajah: 0.70 to 0.92); with SPRT it is the upper bound. Engines
+   that ignore the clock are not foreseen.
 9. **Tournament history**: results are gone when the app closes unless a PGN was saved.
 
 Found in the code review of 2026-12-26 and still open (the first two reproduced, the rest

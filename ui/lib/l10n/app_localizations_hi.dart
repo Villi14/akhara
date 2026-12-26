@@ -1327,4 +1327,53 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get openingsNone =>
       'इस खेल की कोई अंतर्निहित ओपनिंग नहीं है। फ़ाइल के बिना इंजन अक्सर वही बाज़ी दोहराते हैं।';
+
+  @override
+  String get problemEngineTimeControl =>
+      'एक इंजन का अपना समय नियंत्रण ग़लत है: सेकंड + वृद्धि लिखें, दशमलव बिंदु के साथ, जैसे 10+0.1।';
+
+  @override
+  String get problemTimeControl =>
+      'समय नियंत्रण: सेकंड + वृद्धि लिखें, दशमलव बिंदु के साथ, जैसे 10+0.1।';
+
+  @override
+  String get problemSeed => 'सीड: 19 अंकों तक की पूर्ण संख्या, या खाली।';
+
+  @override
+  String get problemOpeningsFile =>
+      'ओपनिंग: मौजूद फ़ाइल या दूसरी ओपनिंग चुनें।';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0, elo1 से कम हो; alpha और beta 0 और 0.5 के बीच हों।';
+
+  @override
+  String estimate(String games, String time) {
+    return 'बाज़ियाँ: $games · लगभग $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'बाज़ियाँ: अधिकतम $games · ज़्यादा से ज़्यादा लगभग $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n से.';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n मि.';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n घं.';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n दिन';
+  }
 }

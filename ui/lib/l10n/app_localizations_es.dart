@@ -1341,4 +1341,54 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get openingsNone =>
       'Este juego no tiene aperturas incluidas. Sin un archivo, los motores suelen repetir la misma partida.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'El control de tiempo propio de un motor es incorrecto: escribe segundos + incremento, con punto, p. ej. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Control de tiempo: escribe segundos + incremento, con punto, p. ej. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Semilla: un número entero de hasta 19 cifras, o vacío.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Aperturas: elige un archivo que exista u otras aperturas.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 debe ser menor que elo1, y alpha y beta estar entre 0 y 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Partidas: $games · unos $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Partidas: hasta $games · como mucho unos $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n h';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n d';
+  }
 }

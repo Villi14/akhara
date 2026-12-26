@@ -390,5 +390,16 @@
   "openingsBuiltIn": "Ouvertures intégrées",
   "openingsPieces17": "Armées des 17 pièces",
   "openingsHint": "Chaque ouverture est jouée deux fois, couleurs inversées. Sans ouvertures, les moteurs répètent souvent la même partie.",
-  "openingsNone": "Ce jeu n'a pas d'ouvertures intégrées. Sans fichier, les moteurs répètent souvent la même partie."
+  "openingsNone": "Ce jeu n'a pas d'ouvertures intégrées. Sans fichier, les moteurs répètent souvent la même partie.",
+  "problemEngineTimeControl": "La cadence propre d’un moteur est incorrecte : écrivez secondes + incrément, avec un point, ex. 10+0.1.",
+  "problemTimeControl": "Cadence : écrivez secondes + incrément, avec un point, ex. 10+0.1.",
+  "problemSeed": "Graine : un nombre entier de 19 chiffres au plus, ou vide.",
+  "problemOpeningsFile": "Ouvertures : choisissez un fichier existant ou d’autres ouvertures.",
+  "problemSprtBounds": "SPRT : elo0 doit être inférieur à elo1, alpha et beta entre 0 et 0.5.",
+  "estimate": "Parties : {games} · environ {time}",
+  "estimateUpTo": "Parties : jusqu’à {games} · au plus environ {time}",
+  "durationSeconds": "{n} s",
+  "durationMinutes": "{n} min",
+  "durationHours": "{n} h",
+  "durationDays": "{n} j"
 }

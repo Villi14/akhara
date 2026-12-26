@@ -2469,6 +2469,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This game has no built-in openings. Without a file engines often repeat one game.'**
   String get openingsNone;
+
+  /// No description provided for @problemEngineTimeControl.
+  ///
+  /// In en, this message translates to:
+  /// **'An engine\'s own time control is wrong: write seconds + increment, with a point, e.g. 10+0.1.'**
+  String get problemEngineTimeControl;
+
+  /// No description provided for @problemTimeControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Time control: write seconds + increment, with a point, e.g. 10+0.1.'**
+  String get problemTimeControl;
+
+  /// No description provided for @problemSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed: a whole number of up to 19 digits, or empty.'**
+  String get problemSeed;
+
+  /// No description provided for @problemOpeningsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Openings: choose a file that exists, or other openings.'**
+  String get problemOpeningsFile;
+
+  /// No description provided for @problemSprtBounds.
+  ///
+  /// In en, this message translates to:
+  /// **'SPRT: elo0 must be less than elo1, alpha and beta between 0 and 0.5.'**
+  String get problemSprtBounds;
+
+  /// No description provided for @estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Games: {games} · about {time}'**
+  String estimate(String games, String time);
+
+  /// No description provided for @estimateUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Games: up to {games} · at most about {time}'**
+  String estimateUpTo(String games, String time);
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} s'**
+  String durationSeconds(String n);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String durationMinutes(String n);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String durationHours(String n);
+
+  /// No description provided for @durationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} d'**
+  String durationDays(String n);
 }
 
 class _AppLocalizationsDelegate

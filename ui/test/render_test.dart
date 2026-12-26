@@ -10,6 +10,7 @@ import 'package:akhara_ui/views/about_view.dart';
 import 'package:akhara_ui/views/components/board/fen_board.dart';
 import 'package:akhara_ui/views/components/chess_view/chess_view_history_controls.dart';
 import 'package:akhara_ui/views/components/onboarding_view/move_diagram.dart';
+import 'package:akhara_ui/views/components/shared/settings_rows.dart';
 import 'package:akhara_ui/views/engines_view.dart';
 import 'package:akhara_ui/views/live_view.dart';
 import 'package:akhara_ui/views/main_menu_view.dart';
@@ -526,6 +527,52 @@ void main() {
     await settle(tester);
     expect(find.text('Ponder'), findsOneWidget);
     expect(find.textContaining('UCI_Chess960'), findsNothing);
+  });
+
+  testWidgets('a wrong time control is marked at its field; a right one gives the estimate', (tester) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1500, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = TestModel();
+    app.settings.engines
+      ..clear()
+      ..addAll([for (final n in ['A', 'B']) EngineEntry(name: n, command: 'x')]);
+    final t = app.settings.tournament
+      ..selected = ['A', 'B']
+      ..mode = TournamentMode.exact
+      ..concurrency = 1;
+    await tester.pumpWidget(AppProviders(app, home: const TournamentGameView()));
+    await settle(tester);
+    // 200 games of 2 * 0.85 * 16 s
+    expect(find.text('Games: 200 · about 1 h 30 min'), findsOneWidget);
+    final error = find.descendant(
+      of: find.widgetWithText(TextFieldRow, 'Time control'),
+      matching: find.text('Time control: write seconds + increment, with a point, e.g. 10+0.1.'),
+    );
+    expect(error, findsNothing);
+    final field = find.descendant(
+      of: find.widgetWithText(TextFieldRow, 'Time control'),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(field, '10,5');
+    await settle(tester);
+    expect(error, findsOneWidget);
+    expect(find.textContaining('Games: '), findsNothing);
+    await tester.enterText(field, '60+1');
+    await tester.tap(find.text('New version'));
+    t.concurrency = 1;
+    app.save();
+    await settle(tester);
+    expect(error, findsNothing);
+    expect(find.text('Games: up to 10000 · at most about 24 d'), findsOneWidget);
+    // refused SPRT bounds are in sight though Advanced is off
+    t.sprtElo0 = 9;
+    app.save();
+    await settle(tester);
+    expect(find.text('alpha'), findsOneWidget);
+    expect(find.textContaining('elo0 must be less'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a mode sets the games; the rest is under Advanced', (tester) async {

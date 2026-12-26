@@ -16,7 +16,12 @@ enum SetupProblem {
   tooFewEngines('select at least two engines'),
   sameName('two selected engines have the same name'),
   mixedProtocols('every engine must speak the same protocol (all UCI or all xboard)'),
-  sprtNeedsTwo('SPRT needs exactly two engines');
+  sprtNeedsTwo('SPRT needs exactly two engines'),
+  engineTimeControl('an engine has a bad time control of its own (expected e.g. 10+0.1)'),
+  timeControl('bad time control (expected seconds + increment, e.g. 10+0.1)'),
+  seed('the seed must be a whole number of at most 19 digits'),
+  openingsFile('the openings file is missing'),
+  sprtBounds('SPRT needs elo0 < elo1, and alpha and beta between 0 and 0.5');
 
   final String message;
   const SetupProblem(this.message);
@@ -156,6 +161,7 @@ class AppController extends ChangeNotifier {
     if (engines.map((e) => e.xboard).toSet().length > 1) {
       return SetupProblem.mixedProtocols;
     }
+    if (engines.any((e) => e.badTimeControl)) return SetupProblem.engineTimeControl;
     return null;
   }
 
@@ -167,6 +173,11 @@ class AppController extends ChangeNotifier {
     if (settings.tournament.sprt && settings.selectedEngines().length != 2) {
       return SetupProblem.sprtNeedsTwo;
     }
+    final t = settings.tournament;
+    if (parseTimeControl(t.tc) == null) return SetupProblem.timeControl;
+    if (t.noOpeningsFile) return SetupProblem.openingsFile;
+    if (t.badSeed) return SetupProblem.seed;
+    if (t.badSprt) return SetupProblem.sprtBounds;
     return null;
   }
 

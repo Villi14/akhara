@@ -1340,4 +1340,54 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get openingsNone =>
       'Este jogo não tem aberturas incluídas. Sem um arquivo, os motores costumam repetir a mesma partida.';
+
+  @override
+  String get problemEngineTimeControl =>
+      'O controle de tempo próprio de um motor está errado: escreva segundos + incremento, com ponto, ex. 10+0.1.';
+
+  @override
+  String get problemTimeControl =>
+      'Controle de tempo: escreva segundos + incremento, com ponto, ex. 10+0.1.';
+
+  @override
+  String get problemSeed =>
+      'Semente: um número inteiro de até 19 algarismos, ou vazio.';
+
+  @override
+  String get problemOpeningsFile =>
+      'Aberturas: escolha um arquivo que exista ou outras aberturas.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 deve ser menor que elo1, e alpha e beta ficar entre 0 e 0.5.';
+
+  @override
+  String estimate(String games, String time) {
+    return 'Partidas: $games · cerca de $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'Partidas: até $games · no máximo cerca de $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n s';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n h';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n d';
+  }
 }

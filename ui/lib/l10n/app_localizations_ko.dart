@@ -1276,4 +1276,51 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get openingsNone =>
       '이 게임에는 내장 오프닝이 없습니다. 파일이 없으면 엔진은 같은 판을 되풀이하기 쉽습니다.';
+
+  @override
+  String get problemEngineTimeControl =>
+      '엔진 개별 시간 제한이 잘못되었습니다. 초 + 증가를 소수점으로 적으세요. 예: 10+0.1.';
+
+  @override
+  String get problemTimeControl => '시간 제한: 초 + 증가를 소수점으로 적으세요. 예: 10+0.1.';
+
+  @override
+  String get problemSeed => '시드: 19자리 이하의 정수 또는 빈칸.';
+
+  @override
+  String get problemOpeningsFile => '오프닝: 있는 파일이나 다른 오프닝을 고르세요.';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0은 elo1보다 작아야 하고, alpha와 beta는 0과 0.5 사이여야 합니다.';
+
+  @override
+  String estimate(String games, String time) {
+    return '대국: $games · 약 $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return '대국: 최대 $games · 길어도 약 $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n초';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n분';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n시간';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n일';
+  }
 }

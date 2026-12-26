@@ -146,9 +146,10 @@ class _EngineEditorState extends State<EngineEditor> {
                 label: l10n.engineOwnTimeControl,
                 subtitle: l10n.engineOwnTimeControlHint,
                 value: engine.tc,
+                error: engine.badTimeControl ? l10n.problemTimeControl : null,
                 placeholder: '10+0.1',
                 onChanged: (v) {
-                  engine.tc = v.trim();
+                  setState(() => engine.tc = v.trim());
                   _app.save();
                 },
               ),

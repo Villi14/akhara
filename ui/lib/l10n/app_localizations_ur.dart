@@ -1324,4 +1324,52 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get openingsNone =>
       'اس کھیل کی کوئی شامل اوپننگ نہیں۔ فائل کے بغیر انجن اکثر وہی بازی دہراتے ہیں۔';
+
+  @override
+  String get problemEngineTimeControl =>
+      'ایک انجن کا اپنا وقت کنٹرول غلط ہے: سیکنڈ + اضافہ لکھیں، اعشاریہ نقطے کے ساتھ، مثلاً 10+0.1۔';
+
+  @override
+  String get problemTimeControl =>
+      'وقت کنٹرول: سیکنڈ + اضافہ لکھیں، اعشاریہ نقطے کے ساتھ، مثلاً 10+0.1۔';
+
+  @override
+  String get problemSeed => 'سیڈ: 19 ہندسوں تک کا مکمل عدد، یا خالی۔';
+
+  @override
+  String get problemOpeningsFile => 'اوپننگ: موجود فائل یا دوسری اوپننگز چنیں۔';
+
+  @override
+  String get problemSprtBounds =>
+      'SPRT: elo0 کا elo1 سے کم ہونا اور alpha اور beta کا 0 اور 0.5 کے درمیان ہونا ضروری ہے۔';
+
+  @override
+  String estimate(String games, String time) {
+    return 'بازیاں: $games · تقریباً $time';
+  }
+
+  @override
+  String estimateUpTo(String games, String time) {
+    return 'بازیاں: زیادہ سے زیادہ $games · حد سے حد تقریباً $time';
+  }
+
+  @override
+  String durationSeconds(String n) {
+    return '$n سیکنڈ';
+  }
+
+  @override
+  String durationMinutes(String n) {
+    return '$n منٹ';
+  }
+
+  @override
+  String durationHours(String n) {
+    return '$n گھنٹے';
+  }
+
+  @override
+  String durationDays(String n) {
+    return '$n دن';
+  }
 }
